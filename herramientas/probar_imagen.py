@@ -39,7 +39,7 @@ if caso in ("sstv", "corte"):
     r.foto("2_recibiendo")
     debe(v("im_state") == 3 and v("im_lines") > 80, f"recibiendo, {v('im_lines')} lineas")
     if caso == "sstv":
-        r.toca(440, 258); r.ms(1500); r.foto("3_completa")
+        r.toca(355, 258); r.ms(1500); r.foto("3_completa")
         debe(v("im_full") == 1, "pantalla completa")
         r.ms(int(dur * 0.4) + 800); r.ms(1500); r.foto("4_final")
         r.tecla(14, 4); debe(v("im_full") == 0, "EXIT vuelve a la vista pequena"); r.ms(1500); r.foto("5_pequena")
@@ -60,8 +60,8 @@ else:
     x = S.fax_audio(120, mapa, True, fase=16) if caso == "fax" else S.fax_audio(120, mapa, True, fase=0, tono=0, parada=0, giro=0.4)
     if caso == "manual":
         r.suena(np.concatenate([x, x]))
-        r.ms(400); r.toca(350, 258); debe(v("im_state") == 3, "empieza con el boton")
-        r.toca(440, 258); r.ms(4000); r.foto("2_descentrado")
+        r.ms(400); r.toca(355, 258); r.ms(900); r.toca(400, 175); debe(v("im_state") == 3, "empieza con el boton")
+        r.ms(4000); r.foto("2_descentrado")
         r.toca(192, 100); r.ms(500)                                    # el borde esta donde se empezo, mas o menos
         r.ms(9000); r.foto("3_centrado"); r.toca(400, 175); r.ms(1200)
         debe(v("im_state") != 3 and v("im_saved") == 1, "parado y guardado")
@@ -69,7 +69,7 @@ else:
         dur = r.suena(x)
         r.ms(5000 + 8000 + 4000); r.foto("2_recibiendo")
         debe(v("im_state") == 3, f"en imagen, {v('im_lines')} lineas")
-        r.toca(440, 258); r.ms(2500); r.foto("3_completa")
+        r.toca(355, 258); r.ms(2500); r.foto("3_completa")
         r.toca(400, 212); r.ms(4000); r.foto("4_zoom"); debe(v("zoom") == 1, "zoom")
         r.arrastra(250, 20, 60, 20); r.ms(3500); r.foto("5_arrastrado"); debe(v("pan_x") > 292, f"arrastre {v('pan_x')}")
         r.ms(max(0, int(dur) - 5000 - 8000 - 4000 - 15000) + 3000); r.toca(400, 212); r.ms(2500); r.foto("6_final")

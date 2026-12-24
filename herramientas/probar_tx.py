@@ -53,31 +53,31 @@ def en_tx(uc, a, n, u):
 
 r.m.uc.hook_add(unicorn.UC_HOOK_CODE, en_tx, begin=TX_BL, end=TX_BL)
 if caso == "olivia":
-    r.toca(328, 258); r.ms(600); r.foto("1_teclado"); debe(r.var("tec_abierto") == 1, "se abre el teclado")
+    r.toca(314, 258); r.ms(600); r.foto("1_teclado"); debe(r.var("tec_abierto") == 1, "se abre el teclado")
     r.toca(126, 250)                                                     # macro CQ
     for x, y in ((25 + 47 * 6, 95 + 0), (25 + 47 * 2, 132), (25, 65)): r.toca(x, y, 80, 120)
     r.ms(300); r.foto("2_escrito"); texto = "CQ CQ CQ DE EA2OY EA2OY EA2OY PSE K UD1"; r.toca(430, 250)
 elif caso == "sstv":
-    r.toca(440, 258); r.ms(800); r.toca(400, 212); n = 0
+    r.toca(355, 258); r.ms(800); r.toca(400, 212); n = 0
     while r.var("p_rows") != 256 and n < 20000: r.ms(200); n += 200
     r.ms(1500); r.foto("1_pagina"); debe(r.var("tx_pag") == 1 and r.var("p_rows") == 256, f"carga la foto de la SD en {n} ms")
-    for _ in range(12 if "pd290" in OPC else 0): r.toca(400, 175, 100, 250)
+    if "pd290" in OPC: r.toca(400, 175); r.ms(800); r.foto("1b_modos"); r.toca(83, 198); r.ms(800)
     r.toca(400, 212)
 else:
-    r.toca(330, 258); r.ms(700); r.foto("1_pagina"); r.toca(420, 258)
+    r.toca(314, 258); r.ms(700); r.foto("1_pagina"); r.toca(350, 258)
 if "sin-indicativo" in OPC:
     if caso == "olivia":                                                 # medio indicativo y VOLVER: no vale, lo vuelve a pedir
-        debe(r.var("tec_abierto") == 1 and r.var("pide_call") == 1, "UD1 no es un indicativo: el OK no lo acepta")
+        debe(r.var("tec_abierto") == 1 and r.var("men_pag") == 6, "UD1 no es un indicativo: el OK no lo acepta")
         for x, y in ((122, 104), (25, 141), (75, 67)): r.toca(x, y, 80, 120)
-        r.ms(300); r.foto("a_medias"); r.toca(40, 250); r.ms(800); r.toca(328, 258); r.ms(800)
-        debe(r.var("pide_call") == 1, "un indicativo a medias no se queda puesto")
+        r.ms(300); r.foto("a_medias"); r.toca(40, 250); r.ms(800); r.toca(314, 258); r.ms(800)
+        debe(r.var("men_pag") == 6, "un indicativo a medias no se queda puesto")
     r.ms(6000); r.foto("pide"); debe(r.var("tec_abierto") == 1, "se abre el teclado"); debe(not tx and "voz.lista_T" not in r.log() and r.var("voz_estado") != EMITE, "no prepara ni transmite nada")
     print("RESULTADO: tx", caso, *OPC, "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))
 r.espera("voz.lista_T", 120000); r.paso("memoria preparada: T" + r.log().split("voz.lista_T=")[1][:8].lstrip("0"))
 r.espera("voz.emite", 150000); r.ms(4000); r.foto("3_emite"); debe(len(tx) > 100, f"sale audio: {len(tx) * 6} muestras")
 if caso == "wspr": debe(r.var("sec_in") in range(2, 9), f"empieza al principio del minuto par: segundo {r.var('sec_in')} a los 4 s")
 if PARA:
-    {"olivia": lambda: r.toca(328, 258, 80, 0), "sstv": lambda: r.toca(400, 212, 80, 0), "wspr": lambda: r.toca(420, 258, 80, 0)}[caso](); r.ms(700)
+    {"olivia": lambda: r.toca(314, 258, 80, 0), "sstv": lambda: r.toca(400, 212, 80, 0), "wspr": lambda: r.toca(350, 258, 80, 0)}[caso](); r.ms(700)
     n = len(tx); r.ms(2000); debe(len(tx) == n and r.var("voz_estado") != EMITE, "se corta con el boton"); r.foto("4_cortada")
     debe(r.m.uc.mem_read(0x203903F0, 1)[0] == 0, "la radio vuelve a recibir")
 else:

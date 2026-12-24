@@ -38,7 +38,7 @@ class Aire:
 
 
 class Radio:
-    def __init__(self, app, marca, dest, out="work/out", archivos=(), ruido=60, todas=False):
+    def __init__(self, app, marca, dest, out="work/out", archivos=(), ruido=60, todas=False, idioma=True):
         """app: archivo .ICM; marca: una variable global que solo tiene esa app; archivos: (ruta en la SD, bytes)"""
         self.t0, self.out, self.dest = time.time(), p.RAIZ / out, p.RAIZ / "work/prueba" / dest
         self.dest.mkdir(parents=True, exist_ok=True)
@@ -53,6 +53,8 @@ class Radio:
             for f in (self.out / "MODS").iterdir():
                 if f.name not in (app, "LIST.TXT"):
                     fs.write_file(f"IC-7300/MODS/{f.name}", f.read_bytes())
+        if idioma and not any("LINCE.SET" in n for n, _ in archivos):     # si no, lo primero que sale es la pregunta del idioma
+            fs.write_file("IC-7300/LINCE.SET", b"lang=es\r\n")
         for n, b in archivos:
             fs.write_file(n, b)
         self.R = simbolos(self.out / "obj/resident.elf")

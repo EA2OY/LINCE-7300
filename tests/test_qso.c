@@ -6,6 +6,8 @@
 #ifdef _WIN32
 static char *stpcpy(char *d, const char *s) { while ((*d = *s)) d++, s++; return d; }
 #endif
+#include <stdint.h>
+volatile uint32_t idioma;            /* de comun/datos.inc */
 #include "../mods/ft8/src/qso.c"
 struct ft8_cfg ft8_cfg; static char cola[40]; static int logs, mal;
 void ic_log(const char *s) { (void)s; } uint32_t ic_frequency_hz(void) { return 14074000; } void ic_clock(struct ic_clock *c) { memset(c, 0, sizeof *c); }

@@ -8,7 +8,7 @@ from pathlib import Path
 from radio_app import Radio, np
 caso, out = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "work/out")
 FS = 12000
-r = Radio("WSPR.ICM", "ws_turns", f"wspr_{caso}", out, [("IC-7300/WSPR.SET", b"mygrid=IN91\r\n")])
+r = Radio("WSPR.ICM", "ws_turns", f"wspr_{caso}", out, [("IC-7300/LINCE.SET", b"lang=es\r\nmycall=EA2OY\r\nmygrid=IN91\r\n")])
 r.espera("wspr.ready", 8000)
 mal = []
 
@@ -41,7 +41,7 @@ if caso == "wspr":
     debe(len(s.splitlines()) == len(L), "nada de mas")
     debe(r.var("ws_state") == 1, "ya oye el turno siguiente"); r.paso("ms de descifrado en el emulador", r.var("ws_decode_ms"))
 else:
-    r.toca(60, 258); r.ms(1500); r.foto("1_ayuda"); debe(r.var("ws_cal") == 1 and r.var("cal_ref") == 0, "sin patron cerca, explica que hacer")
+    r.toca(60, 258); r.ms(700); r.toca(240, 45); r.ms(1500); r.foto("1_ayuda"); debe(r.var("ws_cal") == 1 and r.var("cal_ref") == 0, "sin patron cerca, explica que hacer")
     a = (r.M["refs"] + r.u32(r.R["ic__mod_delta"])) & 0xFFFFFFFF     # se anade "un patron" a 1 kHz del dial del emulador
     r.m.uc.mem_write(a, (14101000).to_bytes(4, "little"))
     t = np.arange(FS * 30) / FS

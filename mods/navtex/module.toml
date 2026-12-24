@@ -3,10 +3,10 @@ models = ["ic7300"]
 id = "es.ea2oy.navtex"
 name = "NAVTEX RX"
 short = "NAVTEX"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["EA2OY"]
 license = "GPL-3.0-only"
-description = "Recibe NAVTEX / SITOR-B (100 baudios, 170 Hz) desde el audio, lo muestra en la parte baja de la pantalla y guarda los mensajes ZCZC..NNNN en la SD. Solo recepcion: no transmite ni cambia la frecuencia."
+description = "Recibe NAVTEX / SITOR-B (100 baudios, 170 Hz) desde el audio, lo muestra en la parte baja de la pantalla y guarda los mensajes ZCZC..NNNN en la SD. Solo recepcion: no transmite. Solo cambia la frecuencia si se toca una banda."
 sdk = ">=0.2, <0.3"
 
 [firmware]
@@ -15,6 +15,7 @@ supports = ["7300-1.43"]
 [hooks]
 "audio.rx" = "on_audio"
 "ui.tick" = "on_tick"
+"key.filter" = "on_key"
 "touch.event" = "on_touch"
 "display.flip" = "on_flip"
 
@@ -29,9 +30,9 @@ modes = ["any"]
 code_bytes = 40960
 ram_bytes = 16384
 
-# Solo recepcion: sin "tx" ni "radio.tune"
+# Solo recepcion: sin "tx"
 [permissions]
-list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "settings", "sd"]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "radio.tune", "settings", "sd"]
 
 [[settings]]
 key = "center"

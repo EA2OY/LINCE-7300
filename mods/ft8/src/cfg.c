@@ -12,10 +12,12 @@
 #include <string.h>
 #include "ic705.h"
 #include "ft8_shared.h"
+#include "../../comun/datos.h"
 
 struct ft8_cfg ft8_cfg;
 static struct ft8_cfg draft;
-static volatile uint32_t save_req, default_req;
+static volatile uint32_t save_req, default_req, lang_req;
+volatile uint32_t ft8_lang_ask;                /* no language chosen yet: ui.c asks for it at the first start */
 
 static const char SET_PATH[] = "C:\\IC-705\\FT8.SET";   /* module.toml [module] short = "FT8" */
 static const char CFG_PATH[] = "C:\\IC-705\\FT8.CFG";   /* the earlier file: carried over once */
@@ -23,20 +25,20 @@ static const char CFG_PATH[] = "C:\\IC-705\\FT8.CFG";   /* the earlier file: car
 enum { K_TEXT, K_INT, K_BOOL, K_MODE };
 
 static const struct item {
-    const char *key, *tkey, *label;  /* key: FT8.CFG (earlier); tkey: module.toml / FT8.SET */
+    const char *key, *tkey, *label, *label_es;  /* key: FT8.CFG (earlier); tkey: module.toml / FT8.SET */
     uint8_t kind, len;               /* len: text items, the buffer size */
     int16_t min, max, step;
 } items[FT8_CFG_ITEMS] = {
-    { "MYCALL", "mycall",     "MY CALL",     K_TEXT, 12, 0, 0, 0 },
-    { "MYGRID", "mygrid",     "MY GRID",     K_TEXT, 5, 0, 0, 0 },
-    { "UTC",    "utc_offset", "UTC OFFSET",  K_INT, 0, -12, 14, 1 },
-    { "TXHZ",   "tx_hz",      "TX AUDIO HZ", K_INT, 0, 300, 2500, 50 },
-    { "RETRY",  "retries",    "RETRIES",     K_INT, 0, 1, 5, 1 },
-    { "MAXTX",  "max_tx",     "MAX TX",      K_INT, 0, 1, 99, 1 },
-    { "LOG",    "log",        "SD LOG",      K_BOOL, 0, 0, 1, 1 },
-    { "PRESET", "preset",     "PRESET",      K_INT, 0, 0, 5, 1 },
-    { "MODE",   "mode",       "START MODE",  K_MODE, 0, 0, M_COUNT - 1, 1 },
-    { "SYNC",   "time_sync",  "TIME SYNC",   K_BOOL, 0, 0, 1, 1 },
+    { "MYCALL", "mycall",     "MY CALL", "INDICATIVO",     K_TEXT, 12, 0, 0, 0 },
+    { "MYGRID", "mygrid",     "MY GRID", "LOCATOR",     K_TEXT, 5, 0, 0, 0 },
+    { "UTC",    "utc_offset", "UTC OFFSET", "HORA - UTC",  K_INT, 0, -12, 14, 1 },
+    { "TXHZ",   "tx_hz",      "TX AUDIO HZ", "TONO TX HZ", K_INT, 0, 300, 2500, 50 },
+    { "RETRY",  "retries",    "RETRIES", "REINTENTOS",     K_INT, 0, 1, 5, 1 },
+    { "MAXTX",  "max_tx",     "MAX TX", "MAXIMO DE TX",      K_INT, 0, 1, 99, 1 },
+    { "LOG",    "log",        "SD LOG", "LOG EN LA SD",      K_BOOL, 0, 0, 1, 1 },
+    { "PRESET", "preset",     "PRESET", "PRESET",      K_INT, 0, 0, 5, 1 },
+    { "MODE",   "mode",       "START MODE", "MODO INICIAL",  K_MODE, 0, 0, M_COUNT - 1, 1 },
+    { "SYNC",   "time_sync",  "TIME SYNC", "AJUSTAR HORA",   K_BOOL, 0, 0, 1, 1 },
 };
 
 static char *text_of(struct ft8_cfg *c, int i)
@@ -227,7 +229,27 @@ static uint32_t legacy_load(struct ft8_cfg *c)
 
 /* worker start: the build's values, then FT8.SET's; the first time (no
  * FT8.SET yet) the earlier FT8.CFG's values, saved as FT8.SET */
+static void own_load(void);
+
 void ft8_cfg_load(void)
+{
+    own_load();
+    /* the callsign and the grid are the same in all our apps (LINCE.SET, comun/datos.inc) */
+    ft8_lang_ask = !Dat_Carga();
+    if (mi_call[0])
+        strcpy(ft8_cfg.mycall, mi_call);
+    if (mi_grid[0])
+        strcpy(ft8_cfg.mygrid, mi_grid);
+}
+
+void ft8_cfg_lang(uint32_t english)
+{
+    idioma = english;
+    ft8_lang_ask = 0;
+    lang_req = 1;
+}
+
+static void own_load(void)
 {
     defaults(&ft8_cfg);
     int have = file_exists(SET_PATH);
@@ -266,11 +288,18 @@ static char *put_int(char *p, int32_t v)
 /* worker loop: a [SAVE] or [DEFAULT] from the settings page */
 void ft8_cfg_poll(void)
 {
+    if (lang_req) {
+        lang_req = 0;
+        Dat_Guarda();
+    }
     if (!save_req && !default_req)
         return;
     struct ft8_cfg next = draft;
-    if (default_req)
+    if (default_req) {                       /* the station's own data stay */
         defaults(&next);
+        strcpy(next.mycall, ft8_cfg.mycall);
+        strcpy(next.mygrid, ft8_cfg.mygrid);
+    }
     if (strcmp(next.mycall, ft8_cfg.mycall) || strcmp(next.mygrid, ft8_cfg.mygrid)) {
         ft8_qso_stop();                      /* the running exchange used the old call */
         ft8_tx_unqueue();
@@ -279,6 +308,11 @@ void ft8_cfg_poll(void)
     ft8_cfg = next;
     if (other)
         ft8_qso_init();                      /* the new call into the hash table, as at the start */
+    if (strcmp(mi_call, next.mycall) || strcmp(mi_grid, next.mygrid)) {
+        strcpy(mi_call, next.mycall);
+        strcpy(mi_grid, next.mygrid);
+        Dat_Guarda();
+    }
     to_table(&next);
     if (default_req)
         ic_log_u32("ft8.cfg_default", (uint32_t)ic_settings_save());   /* FT8.SET with the build's values */
@@ -293,7 +327,7 @@ void ft8_cfg_edit(void) { draft = ft8_cfg; }
 void ft8_cfg_save(void) { save_req = 1; }
 void ft8_cfg_default(void) { default_req = 1; }
 int ft8_cfg_busy(void) { return (int)(save_req | default_req); }
-const char *ft8_cfg_label(int i) { return items[i].label; }
+const char *ft8_cfg_label(int i) { return T(items[i].label_es, items[i].label); }
 int ft8_cfg_is_text(int i) { return items[i].kind == K_TEXT; }
 int ft8_cfg_text_max(int i) { return items[i].len - 1; }
 const char *ft8_cfg_text(int i) { return text_of(&draft, i); }
@@ -315,7 +349,7 @@ void ft8_cfg_value(int i, char *out)
     } else if (items[i].kind == K_MODE) {
         strcpy(out, ft8_mode_name(*int_of(&draft, i)));
     } else if (items[i].kind == K_BOOL) {
-        strcpy(out, *int_of(&draft, i) ? "ON" : "OFF");
+        strcpy(out, *int_of(&draft, i) ? T("SI", "ON") : T("NO", "OFF"));
     } else {
         char *p = out;
         int32_t v = *int_of(&draft, i);

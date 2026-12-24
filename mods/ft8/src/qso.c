@@ -23,6 +23,7 @@
 #include "ic705.h"
 #include "ft8/message.h"
 #include "ft8_shared.h"
+#include "../../comun/datos.h"
 
 enum { Q_OFF, Q_CQ, Q_REPORT, Q_RR73, Q_CALL, Q_RREPORT };
 static const char *const state_name[] = { "IDLE", "CQ", "REPORT", "RR73", "CALL", "R-REPORT" };
@@ -180,7 +181,7 @@ void ft8_qso_pick(const char *call)
 
 void ft8_qso_status(char *out)
 {
-    char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? "SET YOUR CALLSIGN" : state_name[state]);
+    char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? T("FALTA TU INDICATIVO", "SET YOUR CALLSIGN") : state == Q_OFF ? T("OYENDO", "LISTENING") : state_name[state]);
     if (state == Q_REPORT || state == Q_RR73 || state == Q_CALL || state == Q_RREPORT) {
         *p++ = ' ';
         p = stpcpy(p, his);

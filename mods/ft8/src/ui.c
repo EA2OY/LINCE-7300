@@ -4,20 +4,20 @@
  * its empty top-right place; tapping it starts FT8 (and loads the preset of
  * the `preset` setting, as MENU > PRESET does), tapping it again stops it.
  * One overlay buffer for the whole screen. Band mode shows rows 150..261 over
- * the radio's main screen (transparent background, input not grabbed); a long
- * press (0.8 s) on the band opens the panel: opaque, full screen, keys and
- * touches grabbed. Only a long press, because the band lies over the radio's
- * own menus when they are open, and a short tap there belongs to them.
+ * the radio's main screen (transparent background, input not grabbed); a touch
+ * on the band opens the panel: opaque, full screen, keys and touches grabbed
+ * (not while the radio shows a menu of its own there: radio_busy).
  * In the panel a tap on a line selects it, a second tap works it (a CQ: answer
  * it; a station calling us: pick it), [CLOSE] or EXIT closes, [STOP TX]
- * stops a test transmission, [SET] opens the settings page (callsign,
- * grid and so on). Only the worker thread draws (ft8_ui_draw); the
+ * stops the transmission, [MENU] opens the menu (band, callsign, grid,
+ * language, settings, help). Only the worker thread draws (ft8_ui_draw); the
  * touch and key handlers change the state and ask for a redraw. */
 #include <stdint.h>
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
 #include "ft8_shared.h"
+#include "../../comun/datos.h"
 
 /* the band: a header line and BAND_ROWS decode lines of 16, its bottom at row 262. With 6 rows it
  * covers only the empty lower part of the radio's main screen; with more (the build setting
@@ -62,8 +62,7 @@ static volatile uint32_t panel_first;           /* the panel's list: the first d
 static int r7300(void) { return !ic_has("dv.read"); }
 
 int ft8_ui_launched(void) { return (int)launched; }
-static uint32_t touching, press_at, press_in_band, long_done;
-#define LONG_PRESS 6400u                 /* 0.8 s of 8 kHz receive samples */
+static uint32_t touching, press_in_band, long_done;
 
 int ft8_ui_open(void)
 {
@@ -155,7 +154,7 @@ static void header(char *line, const struct ft8_slot *s)
 {
     char *p = line;
     if (!s->valid) {
-        stpcpy(stpcpy(p, ft8_mode_name(ft8_mode())), "  RECEIVING...");      /* until the first slot is decoded */
+        stpcpy(stpcpy(p, ft8_mode_name(ft8_mode())), T("  RECIBIENDO...", "  RECEIVING..."));      /* until the first slot is decoded */
         return;
     }
     p = stpcpy(p, ft8_mode_name((int)s->mode));
@@ -177,7 +176,7 @@ static void header(char *line, const struct ft8_slot *s)
         p = put_u(p, (uint32_t)a % 10u, 1);
     }
     if (lejos) {
-        stpcpy(p, " SET CLOCK");
+        stpcpy(p, T(" PON HORA", " SET CLOCK"));
     } else if (aj) {
         const int32_t a = aj < 0 ? -aj : aj;
         p = stpcpy(p, aj < 0 ? " ADJ-" : " ADJ+");
@@ -319,9 +318,11 @@ static void draw_panel_plain(void)
 #define SET_PLUS_X 408u
 #define SET_BTN_W 64u
 
-static volatile uint32_t page;           /* 0 panel, 1 settings, 2 keyboard */
+static volatile uint32_t page;           /* 0 panel, 1 settings, 2 keyboard, 3 menu, 4 bands, 5 help, 6 language */
+static int band_err;                     /* the radio did not take the band: ic_radio_tune's answer */
 static uint32_t kb_item;
-static uint32_t kb_ask;                  /* the keyboard was opened by ask_call: OK saves, both ways lead to the panel */
+static uint32_t kb_ask;                  /* the keyboard was opened by ask_call (1) or from the menu (2): OK saves; both ways lead to the panel or the menu */
+#define KB_BACK (kb_ask == 1u ? 0u : kb_ask ? 3u : 1u)
 static char kb_text[12];
 static const char *const kb_rows[4] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM" };
 #define KB_Y 64u
@@ -482,8 +483,9 @@ static void draw_band_colour(void)
     if (!head_only) {
         header(line, s);
         txt(6, (int)BAND_TOP - 1, line, 14, IC_COL_TEXT, IC_TEXT_LEFT);    /* letters in lines 3..14: inside the bar */
-        if (freq_label(line))
-            txt(BAND_ROWS > 6u ? (int)HEAD_FREQ_X - 12 : 474, (int)BAND_TOP - 1, line, 14, IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
+        if (!freq_label(line))
+            stpcpy(line, T("TOCA: MENU", "TOUCH: MENU"));
+        txt(BAND_ROWS > 6u ? (int)HEAD_FREQ_X - 12 : 474, (int)BAND_TOP - 1, line, 14, IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
     }
     if (BAND_ROWS > 6u) {
         if (shapes())                            /* not in the later passes: what is shown is the first pass's */
@@ -532,9 +534,9 @@ static void draw_panel_colour(void)
     char *p = tx;
     *p = 0;
     if (!ft8_tx_enabled()) {
-        stpcpy(p, "TX OFF");
+        stpcpy(p, T("SIN TX", "TX OFF"));
     } else if (*ft8_tx_text()) {
-        p = stpcpy(p, ft8_tx_active() ? "SENDING: " : "NEXT: ");
+        p = stpcpy(p, ft8_tx_active() ? T("EMITE: ", "SENDING: ") : T("LUEGO: ", "NEXT: "));
         const char *t = ft8_tx_text();
         for (int i = 0; i < 37 && t[i]; i++)
             *p++ = t[i];
@@ -544,14 +546,14 @@ static void draw_panel_colour(void)
     txt(6, y, line, 14, IC_COL_TEXT_SUB, IC_TEXT_LEFT);
     txt(474, y, tx, 14, ft8_tx_active() ? IC_COL_ORANGE : IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
     /* the buttons in the plain form's touch places (on_touch) */
-    cbutton(4, BTN_Y, 84, 43, IC_BTN_DARK, IC_STATE_NORMAL, "CLOSE", 0);
+    cbutton(4, BTN_Y, 84, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
     cbutton(92, BTN_Y, 84, 43, IC_BTN_DARK, IC_STATE_NORMAL, ft8_mode_name(ft8_mode()), 0);
     cbutton(180, BTN_Y, 92, 43, IC_BTN_DARK,
             !TX_BUILD ? IC_STATE_OFF : ft8_qso_running() ? IC_STATE_ON_TEAL : IC_STATE_NORMAL,
-            "CQ", ft8_qso_running() ? "ON" : "OFF");
+            "CQ", ft8_qso_running() ? T("SI", "ON") : T("NO", "OFF"));
     cbutton(276, BTN_Y, 104, 43, IC_BTN_DARK,
-            ft8_tx_active() ? IC_STATE_ON_ORANGE : *ft8_tx_text() ? IC_STATE_NORMAL : IC_STATE_OFF, "STOP TX", 0);
-    cbutton(384, BTN_Y, 92, 43, IC_BTN_DARK, IC_STATE_NORMAL, "SET", 0);
+            ft8_tx_active() ? IC_STATE_ON_ORANGE : *ft8_tx_text() ? IC_STATE_NORMAL : IC_STATE_OFF, T("PARAR TX", "STOP TX"), 0);
+    cbutton(384, BTN_Y, 92, 43, IC_BTN_DARK, IC_STATE_NORMAL, "MENU", 0);
     ic_overlay_window(0, 272);
 }
 
@@ -562,9 +564,9 @@ static void draw_settings_colour(void)
         ic_ui_panel();
         ic_ui_title(0, 0);
     }
-    txt(240, 2, "FT8 SETTINGS", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    txt(240, 2, T("AJUSTES DE FT8", "FT8 SETTINGS"), 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (ft8_cfg_busy())
-        txt(469, 2, "SAVING...", 14, IC_COL_TEXT, IC_TEXT_RIGHT);
+        txt(469, 2, T("GUARDANDO...", "SAVING..."), 14, IC_COL_TEXT, IC_TEXT_RIGHT);
     for (int i = 0; i < FT8_CFG_ITEMS; i++) {
         uint32_t y = SET_Y + (uint32_t)i * SET_ROW;
         txt(6, (int)y + 3, ft8_cfg_label(i), 14, IC_COL_TEXT, IC_TEXT_LEFT);
@@ -584,9 +586,9 @@ static void draw_settings_colour(void)
             }
         }
     }
-    cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, "BACK", 0);
-    cbutton(168, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, "SAVE", 0);
-    cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, "DEFAULT", 0);
+    cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
+    cbutton(168, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("GUARDAR", "SAVE"), 0);
+    cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("DE FABRICA", "DEFAULT"), 0);
     ic_overlay_window(0, 272);
 }
 
@@ -607,10 +609,145 @@ static void draw_keyboard_colour(void)
             t[0] = kb_rows[r][k];
             cbutton(4 + k * (KB_KEY + 2u), KB_Y + r * (KB_H + 4u), KB_KEY, KB_H, IC_BTN_GREY, IC_STATE_NORMAL, t, 0);
         }
-    cbutton(4 + 7u * (KB_KEY + 2u), KB_Y + 3u * (KB_H + 4u), 3u * KB_KEY + 4u, KB_H, IC_BTN_DARK, IC_STATE_NORMAL, "DEL", 0);
-    cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, "CANCEL", 0);
+    cbutton(4 + 7u * (KB_KEY + 2u), KB_Y + 3u * (KB_H + 4u), 3u * KB_KEY + 4u, KB_H, IC_BTN_DARK, IC_STATE_NORMAL, T("BORRAR", "DEL"), 0);
+    cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
     cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, "OK", 0);
     ic_overlay_window(0, 272);
+}
+
+/* ---- the menu, in the same places as in our other apps (comun/menu.inc) ---- */
+static const char *const help_es[] = {
+    "SE OYE SOLO: LA LISTA SALE AL ACABAR",
+    "CADA TURNO. TOCALA PARA ABRIRLA ENTERA.",
+    "MENU, BANDA: CAMBIA LA FRECUENCIA.",
+    "BOTON FT8: PASA A FT4 Y A FT2.",
+    "CONTESTAR: TOCA LA LINEA DE UN CQ Y",
+    "TOCALA OTRA VEZ.",
+    "CQ: LLAMA, CONTESTA Y ACABA EL SOLO.",
+    "PARAR TX: CORTA EN EL ACTO.",
+    "CONTACTOS: EN LA SD, FT8LOG.ADI.",
+    "SI SALE PON HORA, AJUSTA EL RELOJ.",
+    "POTENCIA: SIN MOVER APENAS EL ALC.",
+    0 };
+static const char *const help_en[] = {
+    "RECEPTION IS AUTOMATIC: THE LIST COMES",
+    "AFTER EACH SLOT. TOUCH IT TO OPEN IT.",
+    "MENU, BAND: CHANGES THE FREQUENCY.",
+    "FT8 BUTTON: GOES TO FT4 AND FT2.",
+    "TO ANSWER: TOUCH THE LINE OF A CQ, AND",
+    "TOUCH IT AGAIN.",
+    "CQ: CALLS, ANSWERS AND ENDS BY ITSELF.",
+    "STOP TX: STOPS AT ONCE.",
+    "CONTACTS: ON THE SD CARD, FT8LOG.ADI.",
+    "SET CLOCK: THE RADIO'S CLOCK IS WRONG.",
+    "POWER: ALC SHOULD HARDLY MOVE.",
+    0 };
+
+#define BAND_MAX 15u
+
+static void draw_menu_pages(void)
+{
+    char b[24];
+    if (shapes()) {
+        ic_ui_panel();
+        ic_ui_title(0, 0);
+    }
+    txt(240, 2, page == 3 ? "MENU" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : page == 5 ? T("AYUDA", "HELP") : "IDIOMA / LANGUAGE", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    if (page == 3) {
+        const char *const t[6] = { T("BANDA", "BAND"), T("INDICATIVO", "CALLSIGN"), T("AYUDA", "HELP"), T("LOCATOR", "GRID"), "IDIOMA / LANGUAGE", T("AJUSTES", "SETTINGS") };
+        const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("CASTELLANO", "ENGLISH"), 0 };
+        for (uint32_t i = 0; i < 6u; i++)
+            cbutton(8u + 236u * (i & 1u), 26u + 64u * (i / 2u), 228, 58, IC_BTN_DARK, IC_STATE_NORMAL, t[i], v[i]);
+        cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("CERRAR APP", "CLOSE APP"), 0);
+    } else if (page == 4) {
+        const struct ft8_freq *e;
+        const uint32_t dial = ic_frequency_hz();
+        for (uint32_t i = 0; i < BAND_MAX && (e = ft8_freq_of(ft8_mode(), i)); i++) {
+            char *p = stpcpy(b, e->name);
+            p = put_u(stpcpy(p, "  "), e->hz / 1000u, 1);
+            if (e->hz % 1000u) {
+                *p++ = '.';
+                *p++ = (char)('0' + e->hz / 100u % 10u);
+                *p = 0;
+            }
+            cbutton(8u + 157u * (i % 3u), 25u + 40u * (i / 3u), 150, 36, IC_BTN_DARK, dial + 500u > e->hz && dial < e->hz + 500u ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, b, 0);
+        }
+        if (band_err)
+            txt(170, (int)BTN_Y + 14, band_err == -2 ? T("ESTA TRANSMITIENDO", "TRANSMITTING NOW") : T("LA RADIO NO LO ADMITE", "REFUSED BY THE RADIO"), 14, IC_COL_WARN, IC_TEXT_LEFT);
+    } else if (page == 5) {
+        const char *const *h = idioma ? help_en : help_es;
+        for (uint32_t i = 0; shapes() && h[i]; i++)     /* the radio's font takes 31 letters at most */
+            ic_gfx_text(8, 28u + 17u * i, h[i], 2, IC_COL_TEXT);
+    } else {
+        cbutton(20, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && !idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "CASTELLANO", 0);
+        cbutton(250, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "ENGLISH", 0);
+    }
+    if (page != 6 || !ft8_lang_ask)
+        cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
+    ic_overlay_window(0, 272);
+}
+
+static void close_panel(void);
+void toggle_launch(void);
+
+static void menu_touch(uint32_t x, uint32_t y)
+{
+    if (page == 6) {
+        if (y >= 70u && y < 170u) {
+            const int first = (int)ft8_lang_ask;
+            ft8_cfg_lang(x >= 240u);
+            if (first)
+                close_panel();
+            else
+                page = 3;
+        } else if (y >= BTN_Y && x < 148u && !ft8_lang_ask) {
+            page = 3;
+        }
+        return;
+    }
+    if (y >= BTN_Y) {
+        if (x < 148u) {
+            page = page == 3 ? 0 : 3;
+        } else if (page == 3 && x >= 332u) {
+            close_panel();
+            toggle_launch();
+        }
+        return;
+    }
+    if (page == 3 && y >= 26u && y < 26u + 3u * 64u) {
+        const uint32_t i = (y - 26u) / 64u * 2u + (x >= 240u);
+        band_err = 0;
+        if (i == 0) {
+            page = 4;
+        } else if (i == 2u) {
+            page = 5;
+        } else if (i == 4u) {
+            page = 6;
+        } else if (!ft8_cfg_busy()) {
+            ft8_cfg_edit();
+            if (i == 5u) {
+                page = 1;
+            } else {
+                kb_item = i == 3u;
+                Dat_Propone(kb_text);
+                if (kb_item)
+                    strcpy(kb_text, ft8_cfg_text(1));
+                kb_ask = 2;
+                page = 2;
+            }
+        }
+    } else if (page == 4 && x >= 8u && y >= 25u) {
+        const uint32_t c = (x - 8u) / 157u, i = (y - 25u) / 40u * 3u + (c > 2u ? 2u : c);
+        const struct ft8_freq *e = i < BAND_MAX ? ft8_freq_of(ft8_mode(), i) : 0;
+        if (!e)
+            return;
+        band_err = ic_radio_mode(1, 0);               /* USB */
+        if (!band_err)
+            band_err = ic_radio_tune(e->hz);
+        ic_log_u32("ft8.band", (uint32_t)band_err);
+        if (!band_err)
+            page = 0;
+    }
 }
 
 /* no callsign yet: the build has none, so that nobody transmits with another's. Asked for before the first
@@ -621,7 +758,7 @@ static int ask_call(void)
         return !ft8_cfg.mycall[0];
     ft8_cfg_edit();
     kb_item = 0;
-    kb_text[0] = 0;
+    Dat_Propone(kb_text);                          /* the radio's own MY CALL, if it has one: the user has to say OK */
     kb_ask = 1;
     page = 2;
     dirty = 1;
@@ -636,7 +773,7 @@ static void settings_touch(uint32_t x, uint32_t y)
         return;
     if (y >= BTN_Y) {
         if (x < 148u) {
-            page = 0;                                  /* BACK: the draft is dropped */
+            page = 3;                                  /* BACK: the draft is dropped */
         } else if (x >= 168u && x < 312u) {
             ft8_cfg_save();
             page = 0;
@@ -669,10 +806,17 @@ static void keyboard_touch(uint32_t x, uint32_t y)
     size_t n = strlen(kb_text);
     if (y >= BTN_Y) {
         if (x < 148u) {
-            page = kb_ask ? 0 : 1;                     /* CANCEL */
-        } else if (x >= 332u && !(kb_ask && !n)) {
+            if (kb_ask && kb_item && strcmp(ft8_cfg_text(0), ft8_cfg.mycall))
+                ft8_cfg_save();                        /* the call was new, the grid is left for later */
+            page = KB_BACK;                            /* CANCEL */
+        } else if (x >= 332u && !(kb_ask && !n && !kb_item)) {
             if (ft8_cfg_set_text((int)kb_item, kb_text)) {
-                page = kb_ask ? 0 : 1;                 /* OK; a bad call or grid stays here */
+                if (kb_ask && !kb_item && !ft8_cfg_text(1)[0]) {
+                    kb_item = 1;                       /* and now the grid; BACK leaves it empty */
+                    kb_text[0] = 0;
+                    return;
+                }
+                page = KB_BACK;                        /* OK; a bad call or grid stays here */
                 if (kb_ask)
                     ft8_cfg_save();
             }
@@ -829,6 +973,8 @@ void ft8_ui_draw(void)
             colour ? draw_settings_colour() : draw_settings_plain();
         else if (page == 2)
             colour ? draw_keyboard_colour() : draw_keyboard_plain();
+        else if (page)
+            draw_menu_pages();
         else
             colour ? draw_panel_colour() : draw_panel_plain();
         if (nt > (pass + 1u) * TQ)
@@ -945,6 +1091,12 @@ void ft8_ui_tick(void)                            /* ui.tick (task context) */
         launch_pending = 0;
         toggle_launch();
     }
+    if (launched && ft8_lang_ask && !panel && !radio_busy && colour && !ic_ui_mode_list_open() && !ic_launcher_open()) {
+        page = 6;                                 /* the first time: the language */
+        panel = 1;
+        ic_input_grab(1);
+        dirty = 1;
+    }
     int b = preset_fix;
     if (b == -2 || launched)
         return;
@@ -1051,17 +1203,15 @@ void on_touch(void)
     if (!panel && !launched)
         return;
     if (!panel) {
-        /* a long press inside the band opens the panel; a short tap is left to
-         * the radio (its menus can lie under the band) */
+        /* a touch inside the band opens the panel */
         int in_band = t && !radio_busy && y >= BAND_TOP && y < BAND_TOP + BAND_H;
         if (press) {
-            press_at = ft8_rx_samples();
             press_in_band = (uint32_t)in_band;
             long_done = 0;
         }
         if (!in_band)
             press_in_band = 0;                    /* moved out of the band, or released */
-        if (press_in_band && !long_done && ft8_rx_samples() - press_at >= LONG_PRESS) {
+        if (press_in_band && !long_done) {        /* EA2OY: a plain touch, as in our other apps (radio_busy tells the radio's menus) */
             long_done = 1;
             panel = 1;
             selected = 0xFFu;
@@ -1076,6 +1226,8 @@ void on_touch(void)
     if (page) {                                   /* the settings page or its keyboard */
         if (page == 1)
             settings_touch(x, y);
+        else if (page != 2)
+            menu_touch(x, y);
         else
             keyboard_touch(x, y);
         dirty = 1;
@@ -1107,9 +1259,8 @@ void on_touch(void)
                 ft8_tx_cancel();
                 dirty = 1;
             }
-        } else if (x >= 384u) {                       /* the settings page, on a draft */
-            ft8_cfg_edit();
-            page = 1;
+        } else if (x >= 384u) {                       /* the menu */
+            page = 3;
             dirty = 1;
         }
     }
@@ -1197,9 +1348,13 @@ uint32_t on_key(uint32_t k)
         uint32_t n = ft8_last_slot()->n;
         if (k == IC_KEY_EXIT) {
             if (page == 2)
-                page = kb_ask ? 0 : 1;              /* the keyboard: cancel */
-            else if (page == 1)
-                page = 0;                           /* the settings page: back, nothing saved */
+                page = KB_BACK;                     /* the keyboard: cancel */
+            else if (page == 1 || page == 4 || page == 5 || (page == 6 && !ft8_lang_ask))
+                page = 3;                           /* back to the menu, nothing saved */
+            else if (page == 3)
+                page = 0;
+            else if (page == 6)
+                ;                                   /* the first time a language has to be chosen */
             else
                 close_panel();
             dirty = 1;

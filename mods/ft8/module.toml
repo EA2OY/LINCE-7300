@@ -4,10 +4,10 @@ models = ["ic7300"]
 id = "es.ea2oy.ft8"
 name = "FT8 / FT4 / FT2"
 short = "FT8"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["EA2OY", "ic705-cleanroom contributors"]
 license = "GPL-3.0-only"
-description = "FT8, FT4 y FT2 (Decodium) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. No cambia la frecuencia."
+description = "FT8, FT4 y FT2 (Decodium) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. Solo cambia la frecuencia si se toca una banda."
 sdk = ">=0.2, <0.3"
 
 [firmware]
@@ -43,7 +43,7 @@ code_bytes = 90000
 ram_bytes = 32768
 
 [permissions]
-list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "time.read", "tx", "sd", "ui.input", "radio.read", "settings"]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "time.read", "tx", "sd", "ui.input", "radio.read", "radio.tune", "settings"]
 optional = ["radio.preset"]
 
 [[settings]]

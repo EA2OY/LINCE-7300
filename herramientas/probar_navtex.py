@@ -81,6 +81,7 @@ def main():
         if f.name == "NAVTEX.ICM":
             fs.write_file(f"IC-7300/MODS/{f.name}", f.read_bytes())
     fs.write_file("IC-7300/MODS/LIST.TXT", b"NAVTEX.ICM\r\n")
+    fs.write_file("IC-7300/LINCE.SET", b"lang=es\r\n")
     previo = "ANTERIOR\r\n" if "anadir" in sys.argv else ""      # ya hay un archivo: la app debe anadir
     if previo:
         fs.write_file("IC-7300/NAVTEX.TXT", previo.encode())

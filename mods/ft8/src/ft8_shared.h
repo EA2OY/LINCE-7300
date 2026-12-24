@@ -45,6 +45,7 @@ int ft8_freq_find(const struct ft8_freq *t, uint32_t n, uint32_t hz);
 uint32_t ft8_freq_load(void);            /* worker start */
 int ft8_freq_at(uint32_t hz, const struct ft8_freq **e);    /* index or -1; any task */
 int ft8_freq_auto_mode(void);
+const struct ft8_freq *ft8_freq_of(int mode, uint32_t k);     /* the k-th entry of that mode, or 0; any task */
 
 /* glue.c */
 void ft8_alloc_record(int on);
@@ -113,6 +114,8 @@ const char *ft8_cfg_text(int i);
 int ft8_cfg_set_text(int i, const char *s);
 void ft8_cfg_value(int i, char *out);
 void ft8_cfg_step(int i, int dir);
+void ft8_cfg_lang(uint32_t english);     /* any task: the language, saved by the worker */
+extern volatile uint32_t ft8_lang_ask;
 
 /* ui.c */
 int ft8_ui_open(void);

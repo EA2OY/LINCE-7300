@@ -6,6 +6,7 @@
  * archivo de silencio se hace tan largo como haga falta. El archivo de marca es el mismo que usa FT8 (FT8VTX.INF):
  * tras un corte de corriente, la primera app que transmita deja la memoria como estaba. */
 #include "voz.h"
+#include "datos.h"
 #include <string.h>
 #include "ic705.h"
 
@@ -277,10 +278,11 @@ const char *Voz_Texto(void)
 {
     switch (voz_fin) {
     case 0: case IC_TX_DONE: case IC_TX_CANCELLED: return "";
-    case 1000: return "SD: NO PUEDO TX";
-    case IC_TX_E_INHIBIT: return "TX NO PERMITIDA";
-    case IC_TX_E_OTHER: return "RADIO OCUPADA";
-    case IC_TX_E_STOPPED: return "TX CORTADA";
-    default: return "FALLO DE TX";
+    case 1000: return T("SD: NO PUEDO TX", "SD: CANNOT TX");
+    case IC_TX_E_INHIBIT: return T("TX NO PERMITIDA", "TX NOT ALLOWED");
+    case IC_TX_E_MODE: return T("PON CW Y BK-IN", "SET CW + BK-IN");
+    case IC_TX_E_OTHER: return T("RADIO OCUPADA", "RADIO BUSY");
+    case IC_TX_E_STOPPED: return T("TX CORTADA", "TX STOPPED");
+    default: return T("FALLO DE TX", "TX FAILED");
     }
 }

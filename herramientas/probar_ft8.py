@@ -110,6 +110,7 @@ def main():
     fs.write_file("IC-7300/MODS/FT8.ICM", (OUT / "MODS/FT8.ICM").read_bytes())
     fs.write_file("IC-7300/MODS/LIST.TXT", b"FT8.ICM\r\n")
     fs.write_file("IC-7300/FT8.SET", f"mode={sys.argv[1]}\r\n".encode() + (b"" if FABRICA else b"mycall=EA2OY\r\nmygrid=IN91\r\nutc_offset=0\r\n"))
+    fs.write_file("IC-7300/LINCE.SET", b"lang=es\r\n")
     corta = b"RIFF" + (36 + 8000).to_bytes(4, "little") + bytes.fromhex("57415645666d74201000000001000100401f0000803e00000200100064617461") + (8000).to_bytes(4, "little") + bytes(range(250)) * 32
     if "grabacion" in OPC:
         fs.write_file("IC-7300/VoiceTx/voicetx8.wav", corta)
@@ -170,7 +171,7 @@ def main():
     ms(500)
     foto("2_app")
     paso("app en marcha: " + " ".join(l for l in log().split() if l.startswith("ft8."))[-700:])
-    toca(240, 200, 1300)
+    toca(240, 200)
     ms(600)
     foto("3_panel")
     if "ft8.panel_open" not in log():
@@ -200,6 +201,11 @@ def main():
             toca(4 + TECLAS[f].index(c) * (TK_AN + 2) + TK_AN // 2, TK_Y + f * (TK_AL + 4) + TK_AL // 2)
         foto("3c_escrito")
         toca(400, 247)
+        ms(500)
+        foto("3c_locator")
+        if u32(M["page"]) != 2 or u32(M["kb_item"]) != 1:
+            fin(False, "tras el indicativo no pide el locator")
+        toca(46, 247)                           # VOLVER: se queda sin locator, pero el indicativo se guarda
         espera("ft8.cfg_saved", 5000)
         ms(500)
         foto("3d_guardado")
@@ -213,7 +219,7 @@ def main():
     if CASO == "contesta":
         decir, mia = f"CQ {EL} IN73", 0
     antes = 0
-    ultima, seq, fines = None, u32(M['last_seq']), []
+    ultima, seq, fines = (u32(M["slot_mark"]), u32(M["slot_parity"])), u32(M['last_seq']), []     # ya puede emitir en el turno en curso
     retraso = 500 + hora + (300 if MODO == 2 else 0)      # Decodium arranca algo tarde
     limite = u32(p.MS) + (260000, 160000, 100000)[MODO]
     while u32(p.MS) < limite:
@@ -249,7 +255,7 @@ def main():
         sec = u32(M["slot_seq"])
         turnos += 1
         marca, par = u32(M["slot_mark"]), u32(M["slot_parity"])
-        if tx:                                  # lo que la app acaba de transmitir
+        if len(tx) > 200:                       # lo que la app acaba de transmitir (unas pocas son ya del turno que empieza)
             b = np.frombuffer(b"".join(x for _, x in tx), "<i2")
             ini = (tx[0][0] - ultima[0]) & 0xFFFFFFFF
             nz = np.flatnonzero(b)

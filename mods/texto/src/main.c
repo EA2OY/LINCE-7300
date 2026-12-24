@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * EA2OY - CW (seis a la vez), Olivia y Contestia para la IC-7300: enlaces con la radio, archivo y pantalla.
+ * EA2OY - CW (seis a la vez), RTTY, PSK31 / PSK63, Olivia y Contestia para la IC-7300: enlaces con la radio, archivo y pantalla.
  *
  * on_audio corre en una interrupcion: solo enteros (48 kHz -> 12 kHz, media de 4) a un anillo.
- * El hilo descifra (cwmulti.c, olivia.c) y escribe la SD; on_tick (hilo de pantalla de la radio) solo dibuja.
+ * El hilo descifra (cwmulti.c, teletipo.c, olivia.c) y escribe la SD; on_tick (hilo de pantalla de la radio) solo dibuja.
  */
 #include <stdint.h>
 #include <string.h>
@@ -11,8 +11,9 @@
 #include "cwmulti.h"
 #include "olivia.h"
 #include "olivia_tx.h"
+#include "teletipo.h"
 #include "../../comun/voz.h"
-#include "../../comun/teclado.h"
+#include "../../comun/menu.h"
 
 #define RING    32768u              /* 2,7 s a 12 kHz; potencia de dos */
 #define BLOCK   120u                /* 10 ms */
@@ -24,9 +25,9 @@
 #define ROW_Y   155u
 #define ROW_H   16u
 #define CW_H    15u
-#define BOT_Y   248u
 #define CARD    1024u
-#define MODES   (OLV_MODES + 1u)    /* 0: CW */
+#define OLV0    (TTY_MODES + 1u)     /* 0: CW; 1-3: RTTY, PSK31, PSK63; de ahi en adelante, Olivia */
+#define MODES   (OLV0 + OLV_MODES)
 
 static int16_t *ring;
 static volatile uint32_t wr;
@@ -37,16 +38,26 @@ static volatile uint32_t line_n = 1, text_gen;
 static uint32_t col;
 
 volatile uint32_t tx_on, tx_ready, tx_mem_ok, tx_hidden, tx_mode, tx_saved, tx_lost, tx_file_err;
-static volatile uint32_t tx_chars, ask_mode, ask_clear, back;       /* back: lineas hacia atras desde el final */
+static volatile uint32_t tx_chars, ask_mode, new_mode, ask_clear, ask_otra, back;       /* back: lineas hacia atras desde el final */
 static uint32_t cfg_log, cfg_center;
 
 /* transmision: se edita tx_edit; al enviar pasa a tx_sale */
 #define TXMAX 240u
-static char tx_edit[TXMAX + 1u], tx_sale[TXMAX + 1u], my_call[12];
-static volatile uint32_t tx_quiere, tx_eco, ask_save, tx_seg;
+static char tx_edit[TXMAX + 1u], tx_sale[TXMAX + 1u];
+static volatile uint32_t tx_quiere, tx_eco, tx_seg;
 static volatile int32_t tx_hz;                                       /* donde se oyo al ultimo; 0: el centro de siempre */
-static uint32_t tx_len, pide_call;
+static uint32_t tx_len, quiere_tx;                                   /* quiere_tx: pulso TX y antes hay que poner el indicativo */
 static void *dec;
+
+/* CW: el manipulador de la radio, a trozos */
+static uint32_t cw_de, cw_hasta, cw_t0, cw_dits, cw_para;
+static int cw_h;                                                     /* la peticion en marcha, o 0 */
+static uint32_t cw_sale;
+
+static const char *nombre[MODES];
+static const char *const clave[MODES] = { "CW", "RTTY", "PSK31", "PSK63", "OL8250", "OL16500", "OL321000", "OL8500", "OL161000", "OL4250", "OL642000", "CON4250", "CON8250" };
+static const Olv_View *vista(void) { return tx_mode >= OLV0 ? Olv_Get(dec) : Tty_Get(dec); }
+static uint32_t emite(void) { return tx_quiere || cw_sale || voz_estado == VOZ_EMITE; }
 
 /* ---- texto ---- */
 static char *put(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
@@ -113,7 +124,7 @@ static uint32_t card_n, olv_open;
 static void card_flush(void)
 {
     /* El SDK lo lleva a \IC-7300 */
-    const char *path = tx_mode ? "C:\\IC-705\\OLIVIA.TXT" : "C:\\IC-705\\CW.TXT";
+    const char *path = tx_mode >= OLV0 ? "C:\\IC-705\\OLIVIA.TXT" : tx_mode > TTY_RTTY + 1u ? "C:\\IC-705\\PSK.TXT" : tx_mode ? "C:\\IC-705\\RTTY.TXT" : "C:\\IC-705\\CW.TXT";
     if (!card_n)
         return;
     int h = ic_file_open(path, 2);
@@ -171,7 +182,7 @@ static void on_cw_line(uint32_t ch, int hz, int wpm, const char *text)
     (void)ch;
     stamp(hz);
     p = putn(b, wpm);
-    p = put(p, " ppm  ");
+    p = put(p, T(" ppm  ", " wpm  "));
     *p = 0;
     card_text(b);
     card_text(text);
@@ -190,8 +201,8 @@ static void olv_close(void)
 static void on_olv(char c)
 {
     if (!olv_open) {
-        stamp(Olv_Get(dec)->hz);
-        card_text(olv_mode[tx_mode - 1u].name);
+        stamp(vista()->hz);
+        card_text(nombre[tx_mode]);
         card_put('\n');
         olv_open = 1;
         show_char('\n');
@@ -211,7 +222,7 @@ static void on_olv(char c)
 /* centro de lo que se emite: el de la estacion oida, si cabe en el paso de banda */
 static uint32_t tx_donde(void)
 {
-    const int32_t half = olv_mode[(tx_mode ? tx_mode : 1u) - 1u].bw / 2, lo = 300 + half, hi = 2700 - half;
+    const int32_t half = tx_mode >= OLV0 ? olv_mode[tx_mode - OLV0].bw / 2 : 100, lo = 300 + half, hi = 2700 - half;
     const int32_t hz = tx_hz ? tx_hz : (int32_t)cfg_center;
     return (uint32_t)(lo > hi ? 1500 : hz < lo ? lo : hz > hi ? hi : hz);
 }
@@ -242,8 +253,8 @@ static void eco(void)
 {
     olv_close();
     show_char('\n');
-    stamp((int32_t)tx_donde());
-    card_text(olv_mode[tx_mode - 1u].name);
+    stamp(tx_mode ? (int32_t)tx_donde() : (int32_t)ic_cw_pitch_hz());
+    card_text(nombre[tx_mode]);
     card_text(" TX ");
     for (const char *p = "TX: "; *p; p++)
         show_char(*p);
@@ -266,8 +277,10 @@ static void leave_mode(void)
 static void enter_mode(void)
 {
     tx_hz = 0;
-    if (tx_mode)
-        Olv_Init(dec, tx_mode - 1u, (int)cfg_center, on_olv);
+    if (tx_mode >= OLV0)
+        Olv_Init(dec, tx_mode - OLV0, (int)cfg_center, on_olv);
+    else if (tx_mode)
+        Tty_Init(dec, tx_mode - 1u, (int)cfg_center, on_olv);
     else
         Cwm_Init(dec, on_cw_line);
     rd = wr;
@@ -279,14 +292,18 @@ static void worker(void *arg)
     (void)arg;
     uint32_t was_on = 0, idle = 0;
     int16_t *const mem = (int16_t *)ic_alloc(RING * sizeof(int16_t));
-    dec = ic_alloc(Cwm_Bytes() > Olv_Bytes() ? Cwm_Bytes() : Olv_Bytes());
+    uint32_t pide = Cwm_Bytes() > Olv_Bytes() ? Cwm_Bytes() : Olv_Bytes();
+    dec = ic_alloc(pide > Tty_Bytes() ? pide : Tty_Bytes());
     card = (char *)ic_alloc(CARD);
     tx_mem_ok = mem && card && dec;
     ic_settings_load();
     cfg_log = (uint32_t)ic_setting_int("log");
     cfg_center = (uint32_t)ic_setting_int("center");
     tx_mode = (uint32_t)ic_setting_int("mode") % MODES;
-    Dat_Lee("mycall", my_call, sizeof my_call);
+    Men_Carga();
+    nombre[0] = "CW";
+    for (uint32_t i = 1; i < MODES; i++)
+        nombre[i] = i < OLV0 ? tty_mode[i - 1u] : olv_mode[i - OLV0].name;
     if (tx_mem_ok) {
         enter_mode();
         ring = mem;
@@ -313,23 +330,26 @@ static void worker(void *arg)
         was_on = on;
         if (on) {
             Voz_Hilo();
-            if (ask_save) {
-                ask_save = 0;
-                ic_setting_set("mycall", my_call);
-                ic_log_u32("texto.ajustes", (uint32_t)ic_settings_save());
-            }
+            Men_Hilo();
             if (tx_eco) {
                 tx_eco = 0;
                 eco();
             }
-            if (voz_estado == VOZ_EMITE)      /* no oirse a si mismo */
+            if (voz_estado == VOZ_EMITE || cw_sale)      /* no oirse a si mismo */
                 rd = wr;
             if (ask_mode) {
                 ask_mode = 0;
                 leave_mode();
-                tx_mode = (tx_mode + 1u) % MODES;
+                tx_mode = new_mode % MODES;
                 enter_mode();
+                ic_setting_set("mode", clave[tx_mode]);      /* la proxima vez, este */
+                ic_log_u32("texto.ajustes", (uint32_t)ic_settings_save());
                 text_gen++;
+            }
+            if (ask_otra) {
+                ask_otra = 0;
+                if (tx_mode && tx_mode < OLV0)
+                    Tty_Otra(dec);
             }
             if (ask_clear) {
                 ask_clear = 0;
@@ -350,14 +370,16 @@ static void worker(void *arg)
                 for (uint32_t i = 0; i < BLOCK; i++)
                     f[i] = (float)ring[(rd + i) % RING] * (1.0f / 32768.0f);
                 rd += BLOCK;
-                if (tx_mode)
+                if (tx_mode >= OLV0)
                     Olv_Feed(dec, f, BLOCK);
+                else if (tx_mode)
+                    Tty_Feed(dec, f, BLOCK);
                 else
                     Cwm_Feed(dec, f, BLOCK);
             }
-            if (tx_mode && Olv_Get(dec)->sync)
-                tx_hz = Olv_Get(dec)->hz;
-            if (tx_mode && olv_open && !Olv_Get(dec)->sync)
+            if (tx_mode && vista()->sync)
+                tx_hz = vista()->hz;
+            if (tx_mode && olv_open && !vista()->sync)
                 olv_close();
             if (++idle >= 1000u) {            /* cada 20 s, a la tarjeta lo que haya */
                 idle = 0;
@@ -369,6 +391,7 @@ static void worker(void *arg)
 }
 
 /* ---- pantalla ---- */
+void on_launch(void);
 static uint32_t started, touching, ui_ok, shown, epoch, seen_gen, seen_back, ticks, row_i, bottom_due, frame_due = 1;
 static struct { uint32_t n, hz, wpm, on; } seen[CWM_CH];
 
@@ -432,169 +455,263 @@ static char status_seen[40];
 static void bottom(void)
 {
     char b[48], *p = b;
-    const uint32_t up = back < max_back(), down = back != 0u, sale = tx_quiere || voz_estado == VOZ_EMITE,
+    const uint32_t up = back < max_back(), down = back != 0u, sale = emite(),
                    now = 1u | up << 1 | down << 2 | tx_mem_ok << 3 | tx_mode << 4 | sale << 8;
     if (now != bottom_seen) {
         bottom_seen = now;
         status_seen[0] = 0;
-        ic_gfx_fill(0, BOT_Y - 1u, 480, 272u - (BOT_Y - 1u), IC_COL_BG);
-        if (!tx_mem_ok) {
-            ic_gfx_text(4, BOT_Y + 5u, "SIN MEMORIA", 2, IC_COL_WARN);
-            return;
-        }
-        ic_ui_button(4, BOT_Y, 118, 23, IC_BTN_DARK, IC_STATE_NORMAL, tx_mode ? olv_mode[tx_mode - 1u].name : "CW", 0);
-        ic_ui_button(364, BOT_Y, 48, 23, IC_BTN_DARK, IC_STATE_NORMAL, "CLR", 0);
-        if (tx_mode) {
-            ic_ui_button(296, BOT_Y, 64, 23, IC_BTN_DARK, sale ? IC_STATE_ON_ORANGE : IC_STATE_NORMAL, sale ? "PARA" : "TX", 0);
-            ic_ui_button(416, BOT_Y, 28, 23, IC_BTN_DARK, up ? IC_STATE_NORMAL : IC_STATE_OFF, 0, 0);
-            ic_gfx_tri(424, (int)BOT_Y + 15, 436, (int)BOT_Y + 15, 430, (int)BOT_Y + 6, up ? IC_COL_TEXT : IC_COL_TEXT_OFF);
-            ic_ui_button(448, BOT_Y, 28, 23, IC_BTN_DARK, down ? IC_STATE_NORMAL : IC_STATE_OFF, 0, 0);
-            ic_gfx_tri(456, (int)BOT_Y + 7, 468, (int)BOT_Y + 7, 462, (int)BOT_Y + 16, down ? IC_COL_TEXT : IC_COL_TEXT_OFF);
-        }
+        Bar_Dibuja(tx_mem_ok ? nombre[tx_mode] : 0, !tx_mem_ok ? 0 : sale ? T("PARA", "STOP") : "TX", sale, tx_mode ? (int)up : -1, tx_mode ? (int)down : -1);
+        if (!tx_mem_ok)
+            Bar_Estado(T("SIN MEMORIA", "NO MEMORY"), IC_COL_WARN);
         return;
     }
     if (!tx_mem_ok)
         return;
     uint32_t live = 0;
-    const char *const mal = tx_mode ? Voz_Texto() : "";
-    if (tx_mode && voz_estado == VOZ_EMITE) {
+    const char *const mal = Voz_Texto();
+    if (cw_sale || voz_estado == VOZ_EMITE) {
         live = 1;
         p = put(p, "TX ");
-        p = putn(p, (int32_t)(Otx_Letras() * 100u / (tx_len ? tx_len : 1u)));
+        p = putn(p, (int32_t)((cw_sale ? cw_de : tx_mode >= OLV0 ? Otx_Letras() : Ttx_Letras()) * 100u / (tx_len ? tx_len : 1u)));
         p = put(p, "%");
-    } else if (tx_mode && tx_quiere) {
-        p = put(p, "PREPARA SD");
+    } else if (tx_quiere) {
+        p = put(p, T("PREPARA SD", "PREPARING SD"));
     } else if (tx_file_err) {
-        p = put(p, "SD NO GUARDA");
-    } else if (mal[0] && !Olv_Get(dec)->sync) {
+        p = put(p, T("SD NO GUARDA", "SD NOT SAVING"));
+    } else if (mal[0] && !(tx_mode && vista()->sync)) {
         p = put(p, mal);
     } else if (tx_mode) {
-        const Olv_View *v = Olv_Get(dec);
+        const Olv_View *v = vista();
         live = v->sync;
-        p = put(p, live ? "" : "----");
+        p = put(p, live ? "" : T("BUSCANDO", "SEARCHING"));
         if (live) {
             p = putn(p, v->hz);
             p = put(p, "Hz Q");
-            p = putn(p, v->snr10 > 999 ? 99 : v->snr10 / 10);
+            p = putn(p, v->snr10 > 999 ? 99 : v->snr10 / (tx_mode < OLV0 ? 1 : 10));
         }
     } else {
         for (uint32_t c = 0; c < CWM_CH; c++)
             live += Cwm_Get(dec, c)->active;
         p = putn(p, (int32_t)live);
-        p = put(p, live == 1u ? " ESTACION" : " ESTACIONES");
+        p = put(p, live == 1u ? T(" ESTACION", " STATION") : T(" ESTACIONES", " STATIONS"));
     }
     *p = 0;
     if (!strcmp(b, status_seen))
         return;
     strcpy(status_seen, b);
-    ic_gfx_fill(126, BOT_Y, tx_mode ? 168 : 236, 23, IC_COL_BG);
-    ic_gfx_text(tx_mode ? 126 : 130, BOT_Y + 5u, b, 2, tx_file_err || mal[0] ? IC_COL_WARN : live ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+    Bar_Estado(b, tx_file_err || mal[0] ? IC_COL_WARN : live ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+}
+
+/* ---- el menu ---- */
+static const char *const ay_es[] = {
+    "ARRIBA SALE EL TEXTO RECIBIDO. SE", "GUARDA EN LA SD, CARPETA IC-7300.",
+    "BOTON DE LA IZQUIERDA: ELEGIR MODO.", "MENU, BANDA: CAMBIA LA FRECUENCIA.",
+    "TX: SE ABRE EL TECLADO, ESCRIBE Y", "PULSA ENVIAR. PARA: CORTA LA EMISION.",
+    "RTTY, PSK Y OLIVIA: RADIO EN USB.", "PSK: SI EL ALC SE MUEVE, BAJA POTENCIA.",
+    "CW: RADIO EN CW Y CON BK-IN PUESTO.", "TOCA EL TONO (HZ): BUSCA OTRA ESTACION", "EN RTTY Y PSK.", 0 };
+static const char *const ay_en[] = {
+    "RECEIVED TEXT IS SHOWN ABOVE AND SAVED", "ON THE SD CARD, FOLDER IC-7300.",
+    "LEFT BUTTON: CHOOSE THE MODE.", "MENU, BAND: CHANGES THE FREQUENCY.",
+    "TX: OPENS THE KEYBOARD. TYPE AND PRESS", "SEND. STOP: ENDS THE TRANSMISSION.",
+    "RTTY, PSK AND OLIVIA: RADIO IN USB.", "PSK: IF ALC MOVES, LOWER THE POWER.",
+    "CW: RADIO IN CW WITH BK-IN ON.", "TOUCH THE TONE (HZ): NEXT STATION IN", "RTTY AND PSK.", 0 };
+const Men_App men_app = { { ay_es, ay_en }, 1 };
+
+static const Men_Banda b_cw[] = { { "80 M", 3560000, MEN_CW }, { "40 M", 7030000, MEN_CW }, { "30 M", 10116000, MEN_CW }, { "20 M", 14060000, MEN_CW },
+    { "17 M", 18086000, MEN_CW }, { "15 M", 21060000, MEN_CW }, { "12 M", 24906000, MEN_CW }, { "10 M", 28060000, MEN_CW } },
+    b_rtty[] = { { "80 M", 3590000, MEN_USB }, { "40 M", 7045000, MEN_USB }, { "30 M", 10145000, MEN_USB }, { "20 M", 14085000, MEN_USB },
+    { "17 M", 18105000, MEN_USB }, { "15 M", 21085000, MEN_USB }, { "12 M", 24925000, MEN_USB }, { "10 M", 28085000, MEN_USB } },
+    b_psk[] = { { "160 M", 1838000, MEN_USB }, { "80 M", 3580000, MEN_USB }, { "40 M", 7040000, MEN_USB }, { "30 M", 10142000, MEN_USB }, { "20 M", 14070000, MEN_USB },
+    { "17 M", 18100000, MEN_USB }, { "15 M", 21070000, MEN_USB }, { "12 M", 24920000, MEN_USB }, { "10 M", 28120000, MEN_USB } },
+    b_olv[] = { { "80 M", 3581500, MEN_USB }, { "40 M", 7038500, MEN_USB }, { "30 M", 10141500, MEN_USB }, { "20 M", 14071500, MEN_USB }, { "20 M DX", 14106000, MEN_USB },
+    { "17 M", 18101500, MEN_USB }, { "15 M", 21071500, MEN_USB }, { "12 M", 24921500, MEN_USB }, { "10 M", 28121500, MEN_USB } };
+#define CUANTAS(t) (uint32_t)(sizeof t / sizeof *t)
+uint32_t Men_Bandas(const Men_Banda **b)
+{
+    if (tx_mode >= OLV0) { *b = b_olv; return CUANTAS(b_olv); }
+    if (tx_mode > 1u) { *b = b_psk; return CUANTAS(b_psk); }
+    if (tx_mode) { *b = b_rtty; return CUANTAS(b_rtty); }
+    *b = b_cw;
+    return CUANTAS(b_cw);
+}
+uint32_t Men_Modos(const char *const **n) { *n = nombre; return MODES; }
+uint32_t Men_ModoActual(void) { return tx_mode; }
+const char *Men_Extra(uint32_t k)
+{
+    return !k ? T("BORRAR TEXTO", "CLEAR TEXT") : tx_mode && tx_mode < OLV0 ? T("OTRA ESTACION", "NEXT STATION") : 0;
 }
 
 /* ---- teclado y transmision (hilo de pantalla) ---- */
-static uint32_t kb_on, kb_lista;
-static char titulo[40], kb_call[12];          /* aparte: uno a medio escribir no vale hasta el OK */
+static char titulo[48];
 
 static void abre(void)
 {
     static const char *const macros[TEC_MACROS] = { "CQ", "DE", "RST", "73" };
-    pide_call = !Dat_Indicativo(my_call);
-    if (pide_call) {
-        strcpy(kb_call, my_call);
-        Tec_Abre("TU INDICATIVO", kb_call, 11, "OK", 0);
+    quiere_tx = 1;
+    if (Men_Pide())
         return;
-    }
+    quiere_tx = 0;
     char *p = put(titulo, "TX ");
-    p = put(p, olv_mode[tx_mode - 1u].name);
+    p = put(p, nombre[tx_mode]);
     p = put(p, "  ");
-    p = putn(p, (int32_t)tx_donde());
-    p = put(p, " Hz  DE ");
-    p = put(p, my_call);
+    if (tx_mode) {
+        p = putn(p, (int32_t)tx_donde());
+        p = put(p, " Hz  DE ");
+    } else {
+        p = putn(p, (int32_t)ic_cw_wpm());
+        p = put(p, T(" PPM  DE ", " WPM  DE "));
+    }
+    p = put(p, mi_call);
     *p = 0;
-    Tec_Abre(titulo, tx_edit, TXMAX, "ENVIAR", macros);
+    Tec_Abre(titulo, tx_edit, TXMAX, T("ENVIAR", "SEND"), macros);
 }
 
 static void macro(uint32_t i)
 {
     if (i == 0) {
-        Tec_Pon("CQ CQ CQ DE "); Tec_Pon(my_call); Tec_Pon(" "); Tec_Pon(my_call); Tec_Pon(" "); Tec_Pon(my_call); Tec_Pon(" PSE K ");
+        Tec_Pon("CQ CQ CQ DE "); Tec_Pon(mi_call); Tec_Pon(" "); Tec_Pon(mi_call); Tec_Pon(" "); Tec_Pon(mi_call); Tec_Pon(" PSE K ");
     } else if (i == 1u) {
-        Tec_Pon(" DE "); Tec_Pon(my_call); Tec_Pon(" ");
+        Tec_Pon(" DE "); Tec_Pon(mi_call); Tec_Pon(" ");
     } else if (i == 2u) {
         Tec_Pon(" UR RST 599 599 ");
     } else {
-        Tec_Pon(" TNX QSO 73 DE "); Tec_Pon(my_call); Tec_Pon(" SK ");
+        Tec_Pon(" TNX QSO 73 DE "); Tec_Pon(mi_call); Tec_Pon(" SK ");
     }
 }
 
-static void tecla_tactil(uint32_t x, uint32_t y)
+static void envia(void)
 {
-    const int r = Tec_Toca(x, y);
-    if (r >= TEC_MACRO) {
-        macro((uint32_t)(r - TEC_MACRO));
-    } else if (r == TEC_VOLVER) {
-        Tec_Cierra();
-    } else if (r == TEC_OK && pide_call) {
-        if (Dat_Indicativo(kb_call)) {
-            strcpy(my_call, kb_call);
-            ask_save = 1;
-            abre();
-            kb_lista = 0;
+    strcpy(tx_sale, tx_edit);
+    tx_edit[0] = 0;
+    tx_len = (uint32_t)strlen(tx_sale);
+    if (!tx_mode) {
+        cw_de = cw_hasta = cw_para = 0;
+        cw_h = 0;
+        voz_fin = 0;
+        cw_sale = 1;
+        return;
+    }
+    tx_seg = (tx_mode >= OLV0 ? Otx_Init(tx_mode - OLV0, (int32_t)tx_donde(), tx_sale) : Ttx_Init(tx_mode - 1u, (int32_t)tx_donde(), tx_sale)) / 8000u + 3u;
+    tx_quiere = 1;
+    Voz_Pide((tx_seg + 59u) / 60u * 60u);         /* de minuto en minuto: no rehacer el archivo cada vez */
+}
+
+/* lo que ha tocado en el menu o en el teclado */
+static void del_menu(int r)
+{
+    if (r >= MEN_TEC + TEC_MACRO) {
+        macro((uint32_t)(r - MEN_TEC - TEC_MACRO));
+    } else if (r == MEN_TEC + TEC_VOLVER) {
+        Men_Cierra();
+    } else if (r == MEN_TEC + TEC_OK) {
+        if (tx_edit[0] && !emite()) {
+            envia();
+            Men_Cierra();
         }
-    } else if (r == TEC_OK && tx_edit[0] && voz_estado != VOZ_EMITE && tx_mode) {
-        strcpy(tx_sale, tx_edit);
-        tx_edit[0] = 0;
-        tx_len = (uint32_t)strlen(tx_sale);
-        tx_seg = Otx_Init(tx_mode - 1u, (int32_t)tx_donde(), tx_sale) / 8000u + 3u;
-        tx_quiere = 1;
-        Voz_Pide((tx_seg + 59u) / 60u * 60u);     /* de minuto en minuto: no rehacer el archivo cada vez */
-        Tec_Cierra();
+    } else if (r == MEN_MODO && !emite()) {
+        new_mode = men_valor;
+        ask_mode = 1;
+    } else if (r == MEN_EXTRA) {
+        ask_clear = 1;
+    } else if (r == MEN_EXTRA2) {
+        ask_otra = 1;
+    } else if (r == MEN_APAGA) {
+        on_launch();
+    } else if (r == MEN_DATOS && quiere_tx) {
+        abre();
     }
+    if (!Men_Abierto())
+        quiere_tx = 0;
 }
 
-/* 1: el teclado ocupa la pantalla */
-static int teclado(void)
+/* puntos que dura un trozo en morse: para saber si la radio lo ha emitido entero */
+static uint32_t puntos(const char *s, uint32_t n)
 {
-    if (kb_on && (!tec_abierto || !tx_on || !ic_input_grabbed())) {
-        Tec_Cierra();
-        ic_input_grab(0);
-        kb_on = 0;
-        ic_overlay_show(0);
-        shown = 0;
-        frame_due = 1;
-        return 0;
+    static const char *const m[36] = { "-----", ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..", "----.",
+        ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.." };
+    uint32_t d = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        const char c = s[i], *q = c >= '0' && c <= '9' ? m[c - '0'] : c >= 'A' && c <= 'Z' ? m[c - 'A' + 10] : c == ' ' ? "" : "-..-.";
+        d += c == ' ' ? 4u : 2u;
+        for (; *q; q++)
+            d += *q == '-' ? 4u : 2u;
     }
-    if (!tec_abierto)
-        return 0;
-    if (!kb_on) {
-        ic_input_grab(1);
-        kb_on = 1;
-        kb_lista = 0;
+    return d;
+}
+
+static uint32_t reloj(void)                       /* segundos del dia */
+{
+    struct ic_clock t;
+    ic_clock(&t);
+    return t.hour * 3600u + t.min * 60u + t.sec;
+}
+
+static void cw_tick(void)
+{
+    if (!cw_sale)
+        return;
+    if (cw_h > 0) {
+        if (cw_para || !tx_on)
+            ic_tx_end(cw_h);
+        const int st = ic_tx_state_of(cw_h);
+        if (st == IC_TX_WAITING || st == IC_TX_ON)
+            return;
+        cw_h = 0;
+        const uint32_t dura = (reloj() + 86400u - cw_t0) % 86400u + 2u, wpm = ic_cw_wpm();
+        /* si la radio ha callado mucho antes de tiempo, la ha parado el operador: no seguir con el resto */
+        const uint32_t cortada = wpm && dura * wpm * 10u < cw_dits * 9u;
+        ic_log_u32("texto.cw_fin", (uint32_t)st);
+        if (st != IC_TX_DONE || cw_para || cortada || !tx_on) {
+            voz_fin = st == IC_TX_DONE && cortada && !cw_para ? IC_TX_E_STOPPED : st;
+            cw_sale = 0;
+            return;
+        }
+        cw_de = cw_hasta;
     }
-    if (!kb_lista) {
-        if (shown)
-            ic_overlay_show(0);
-        shown = 0;
-        kb_lista = 1;
-        Tec_Dibuja(1);
-    } else if (Tec_Dibuja(0) && !shown) {
-        ic_overlay_window(0, 272);
-        ic_overlay_show(1);
-        shown = 1;
+    if (cw_para || !tx_on || cw_de >= tx_len) {
+        cw_sale = 0;
+        return;
     }
-    return 1;
+    if (ic_tx_state())                            /* entre trozo y trozo, que la radio acabe de volver a recepcion */
+        return;
+    /* un trozo: que quepa en 90 s a esta velocidad, y que acabe en un espacio */
+    static char trozo[IC_TX_TEXT_MAX + 1];
+    const uint32_t wpm = ic_cw_wpm() ? ic_cw_wpm() : 6u, max = 60u * wpm;       /* 72 s en puntos de 1,2 / wpm s */
+    uint32_t n = 0, corte = 0;
+    while (cw_de + n < tx_len && n < IC_TX_TEXT_MAX && puntos(tx_sale + cw_de, n + 1u) <= max)
+        if (tx_sale[cw_de + n++] == ' ')
+            corte = n;
+    if (cw_de + n < tx_len && corte)
+        n = corte;
+    memcpy(trozo, tx_sale + cw_de, n);
+    trozo[n] = 0;
+    cw_dits = puntos(trozo, n);
+    cw_hasta = cw_de + n;
+    cw_t0 = reloj();
+    const struct ic_tx_req r = { IC_TX_CW, 0, 0, IC_TX_CW_MAX_MS, 2000u, trozo };
+    cw_h = ic_tx_request(&r);
+    if (cw_h <= 0) {
+        ic_log_u32("texto.cw_no", (uint32_t)cw_h);
+        voz_fin = cw_h;
+        cw_h = 0;
+        cw_sale = 0;
+    } else if (!cw_de) {
+        ic_log("texto.cw_emite");
+        tx_eco = 1;
+    }
 }
 
 static void emision(void)
 {
     Voz_Tick();
+    cw_tick();
     if (!tx_quiere)
         return;
     if (!tx_on || voz_estado == VOZ_NADA) {
         tx_quiere = 0;
     } else if (voz_estado == VOZ_LISTA) {
         tx_quiere = 0;
-        if (Voz_Empieza(Otx_Muestra, tx_seg))
+        if (Voz_Empieza(tx_mode >= OLV0 ? Otx_Muestra : Ttx_Muestra, tx_seg))
             tx_eco = 1;
     }
 }
@@ -604,10 +721,10 @@ uint32_t on_key(uint32_t k)
     static uint32_t prev;
     const uint32_t edge = k && k != prev;
     prev = k;
-    if (!tx_on || !kb_on)
+    if (!tx_on || !Men_Abierto())
         return k;
     if (edge && k == IC_KEY_EXIT)
-        Tec_Cierra();
+        Men_Exit();
     return 0;
 }
 
@@ -626,7 +743,7 @@ void on_tick(void)
         epoch = ic_launcher_epoch();
         frame_due = 1;
     }
-    if (teclado())
+    if (Men_Pantalla(tx_on, &shown, &frame_due))
         return;
     if (!tx_on || tx_hidden) {
         if (shown)
@@ -635,6 +752,8 @@ void on_tick(void)
         frame_due = 1;
         return;
     }
+    if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
+        return;
     if (frame_due || mode_seen != tx_mode) {
         frame_due = 0;
         mode_seen = tx_mode;
@@ -690,31 +809,44 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
-    if (kb_on) {
+    if (Men_Abierto()) {
         if (press && shown && !ic_launcher_open())
-            tecla_tactil(x, y);
+            del_menu(Men_Toca(x, y));
         return;
     }
-    if (!press || !tx_on || tx_hidden || ic_launcher_open() || ic_ui_mode_list_open() || y < BOT_Y - 2u)
+    if (!press || !tx_on || tx_hidden || ic_launcher_open() || ic_ui_mode_list_open())
         return;
-    const uint32_t sale = tx_quiere || voz_estado == VOZ_EMITE;
-    if (x < 124u) {
-        if (!sale)
-            ask_mode = 1;
-    } else if (tx_mode && tx_mem_ok && x >= 294u && x < 362u) {
-        if (sale) {
+    const uint32_t m = max_back();
+    switch (Bar_Toca(x, y)) {
+    case BAR_NADA:
+        return;
+    case BAR_MODO:
+        if (!emite() && tx_mem_ok)
+            Men_Abre(MP_MODOS);
+        break;
+    case BAR_ESTADO:
+        ask_otra = 1;
+        break;
+    case BAR_TX:
+        if (!tx_mem_ok)
+            break;
+        if (emite()) {
             tx_quiere = 0;
+            cw_para = 1;
             Voz_Para();
         } else {
             abre();
         }
-    } else if (x >= 362u && x < 414u) {
-        ask_clear = 1;
-    } else if (tx_mode && x >= 414u && x < 446u) {
-        const uint32_t m = max_back();
-        back = back + ROWS - 1u < m ? back + ROWS - 1u : m;
-    } else if (tx_mode && x >= 446u) {
+        break;
+    case BAR_UP:
+        if (tx_mode)
+            back = back + ROWS - 1u < m ? back + ROWS - 1u : m;
+        break;
+    case BAR_DOWN:
         back = back > ROWS - 1u ? back - (ROWS - 1u) : 0u;
+        break;
+    default:
+        Men_Abre(MP_MENU);
     }
     bottom_due = 1;
 }
@@ -722,7 +854,7 @@ void on_touch(void)
 /* La radio dibuja algo suyo en esa zona (menus, espectro): nos apartamos. */
 void on_flip(const uint32_t *next)
 {
-    if (!tx_on || kb_on || !next || !*next || ic_ui_mode_list_open())
+    if (!tx_on || Men_Abierto() || !next || !*next || ic_ui_mode_list_open())
         return;
     const uint16_t *fb = (const uint16_t *)*next;
     const uint16_t bg = ic_screen_background(fb);
@@ -741,6 +873,7 @@ void on_launch(void)
 void on_stop(void)
 {
     tx_on = 0;
+    cw_para = 1;
     Voz_Para();
     ic_input_grab(0);
     ic_log("texto.stop");

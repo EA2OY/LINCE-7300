@@ -6,7 +6,7 @@
  * the rest of the line). Lines starting with '#' and blank lines are skipped, as are lines that do
  * not read. With no file on the card the module writes the default list there (DEFAULT, below) so
  * that it can be edited; with no card it uses DEFAULT as it is.
- * The list is only read: the module never changes the radio's frequency (CLAUDE.md). ui.c shows
+ * The list is only read. ui.c tunes the radio to an entry when the user touches it in the BAND page, shows
  * the name of the entry the dial is on and, with the setting auto_mode, switches FT8 / FT4 to the
  * entry's mode when the dial comes to it. Worker thread for ft8_freq_load (file calls); the rest
  * from any task (the table is filled before `count` is set). */
@@ -217,4 +217,12 @@ int ft8_freq_at(uint32_t hz, const struct ft8_freq **e)
 int ft8_freq_auto_mode(void)
 {
     return (int)auto_mode;
+}
+
+const struct ft8_freq *ft8_freq_of(int mode, uint32_t k)
+{
+    for (uint32_t i = 0; i < count; i++)
+        if ((int)table[i].mode == mode && !k--)
+            return &table[i];
+    return 0;
 }
