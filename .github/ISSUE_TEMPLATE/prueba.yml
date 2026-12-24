@@ -1,0 +1,22 @@
+name: Lo he probado en mi radio / Test report
+description: Funcione o no, me sirve. Working or not, it helps.
+labels: ["prueba"]
+body:
+  - type: checkboxes
+    id: funciona
+    attributes:
+      label: Qué te ha funcionado / What worked
+      options:
+        - label: Instalar / Install
+        - label: Abrir las apps / Open the apps
+        - label: Recibir / Receive
+        - label: Transmitir con carga artificial / Transmit into a dummy load
+        - label: Transmitir con antena / Transmit on air
+        - label: Volver al firmware oficial / Back to the official firmware
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas / Notes
+      description: Apps, bandas, potencia, temperatura, tarjeta SD, lo que te haya llamado la atención.
+    validations:
+      required: true

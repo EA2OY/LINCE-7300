@@ -1,0 +1,43 @@
+name: Algo no funciona / Bug report
+description: Cuéntame qué falla en LINCE. In English is fine too.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**No adjuntes** `mod.dat`, archivos `.ICM` ni el firmware de Icom. / Please do not attach firmware files."
+  - type: input
+    id: version
+    attributes:
+      label: Versión de LINCE / Version
+      placeholder: 0.1 beta
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options: [FT8 / FT4 / FT2, SSTV / fax, CW / Olivia, WSPR / calibrar, NAVTEX, Instalación o compilación / Install or build, Otra cosa / Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: Dónde / Where
+      options: [En una IC-7300 real / Real radio, En el emulador / Emulator, En el PC al compilar / PC build]
+    validations:
+      required: true
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasa y cómo repetirlo / What happens and how to reproduce it
+      placeholder: |
+        1. Modo, banda y frecuencia
+        2. Qué pulsas
+        3. Qué esperabas y qué hace
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Fotos o archivos / Photos or files
+      description: Una foto de la pantalla ayuda mucho.

@@ -1,0 +1,156 @@
+# Guía técnica de LINCE 7300
+
+Para quien quiera compilar, cambiar algo o entender por qué está hecho así. Uso normal: [USO.md](USO.md).
+
+## Cómo funciona
+- **Cargador** (JJ1BBY, MIT): se añade al firmware 1.43 en `mod.dat`. Lee las apps de la SD y les presta audio, pantalla, SD y
+  transmisión con permisos. Se graba una vez.
+- **App** (`.ICM`): se carga en memoria al abrirla y desaparece al cerrarla. No se graba en la radio.
+- **Límites:** 155.904 bytes para la app, 64 kB de código por app (90 kB en FT8), dos archivos abiertos a la vez y dos zonas de memoria, de
+  1 MB y 256 kB.
+
+| Carpeta | Contenido |
+|---|---|
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `wspr` | Las cinco apps |
+| `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
+| `parches` | Cambios al cargador |
+| `memorias` | Los 40 canales CB, por USB |
+| `herramientas` | Compilar, y pruebas en la radio emulada |
+| `tests` | Pruebas en el PC |
+
+## Transmisión
+La app pide a la radio que emita una memoria de voz (`ic_tx_request`) y sustituye sus muestras en `on_tx`: bloques de 6, a 8 kHz.
+La radio hace todas sus comprobaciones, como si se pulsara la memoria. `mods/comun/voz.inc` se encarga de:
+
+1. Buscar una memoria vacía, de T8 a T1. Si no hay, copiar T8 a `FT8VTX.BAK`.
+2. Escribir la marca `FT8VTX.INF` (canal y si hay copia) **antes** de tocar la memoria.
+3. Crear un WAV de silencio de la duración necesaria y esperar a que la radio lo vea.
+4. Al cerrar, devolverlo todo. La marca se borra **antes** que la copia: al revés, un corte de luz entre las dos borraría la
+   grabación. Mientras quede algo por devolver, no se prepara otra memoria.
+
+**Duración máxima, 300 s.** `parches/sdk-voz-larga.patch` cambia dos topes: el del cargador (`IC_TX_VOICE_MAX_MS`, 30 s) y un número del
+programa de Icom, en `0x2004BCA8` (90.000 ms), que corta cualquier memoria de voz. Con el original, WSPR y los SSTV de más de 90 s
+salían a medias. Los demás cambios del firmware son los del cargador; `auditar_firmware.py` los comprueba todos.
+
+Los generadores producen una muestra cada vez, sin guardar la transmisión entera: `olivia_tx.c`, `sstv_tx.c` y `wspr_tx.c`.
+
+## Ajuste de la hora
+`mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
+empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
+práctica solo actúa con el reloj atrasado: lo que llega más de medio segundo tarde queda fuera de la ventana de escucha.
+Comprobado en el emulador: −700 ms lo corrige, +300 ms se oye sin corregir, +700 ms no se oye.
+
+## Qué se ha comprobado (24-12-2026)
+Todo en el PC o en la radio emulada; **nada en una radio real**.
+
+| Prueba | Resultado |
+|---|---|
+| Olivia y Contestia, 9 modos | fldigi y la app leen el texto entero |
+| SSTV, 15 modos | Se reciben bien; las frecuencias coinciden con las de pySSTV donde lo tiene |
+| WSPR | Descifrado a −22 dB por el receptor de la app; los 162 símbolos, idénticos a los de un codificador ajeno (SM0YSR) en 7 indicativos |
+| Transmisión en la radio emulada | Olivia, WSPR (111 s), Martin M1 (115 s) y PD 290 (290 s), enteros; se cortan con el botón |
+| Ocho grabaciones del usuario | Quedan idénticas byte a byte tras transmitir |
+| Hora, con el reloj 0,7 s mal | FT8 y FT4 lo corrigen; FT2, solo si va atrasado |
+| Recepción de las cinco apps | Sin cambios respecto a lo anterior |
+| Instalar, corte de luz a mitad y vuelta a la oficial | Bien |
+
+## Seguridad de la actualización
+Comprobado en el emulador: la actualización por el menú solo escribe la otra mitad (la original queda idéntica byte a
+byte); con un corte de corriente a mitad de la escritura arranca la oficial, porque la marca de cambio se escribe la
+última; una SD ausente, cortada o con archivos dañados no impide arrancar. En la memoria de ajustes cambian 13 bytes
+de 65536. No he encontrado forma de sacar de la radio una copia completa de su memoria: la red de seguridad es la otra mitad.
+
+## Sensibilidad medida en el PC
+Señales sintéticas; SNR en 2500 Hz. En la radio puede ser menos.
+
+| Modo | Resultado |
+|---|---|
+| FT8 / FT4 / FT2 | Mitad de los mensajes a −20,6 / −16,6 / −13,5 dB |
+| WSPR | 8 de 8 a −26 dB, 6 de 8 a −28 dB |
+| CW, 20 ppm | 100 % a −3 dB, 83 % a −8 dB |
+| Olivia | 94-100 % a −13 dB |
+| Fax | Sincronía hasta unos 5 dB |
+
+Cambiando `diag` a `true` en `mods/ft8/module.toml` se graba `FT8DIAG.TXT`, para medir lo que tarda en la radio. El log ADIF guarda FT4 y FT2
+como `MFSK` con `SUBMODE`.
+
+## Base
+- `base/ic_cfw_apps`: https://github.com/JJ1BBY/ic_cfw_apps, commit `cbc56cc0be66fbb9752c3a632b6a543b769c348a`
+- `base/ic705-emulator`: https://github.com/JJ1BBY/ic705-emulator, commit `ff152946f9012c73abf326c239dca554fd484dd1`
+- `base/arm`: Arm GNU Toolchain 14.3.Rel1 · `base/venv`: Python 3.14 con los requisitos del emulador
+- Firmware de Icom **1.43** (`7300_143.dat`): cada usuario lo descarga de
+  https://www.icomjapan.com/support/firmware_driver/4800/ y lo deja en `firmware/`.
+
+`base/`, `firmware/` y `work/` no se suben a Git. `base/` lo prepara `herramientas/compilar.ps1`. El firmware de Icom y lo que sale de él no se publica nunca.
+
+## Decisiones
+- Colección de apps sobre un cargador existente, no un firmware propio.
+- La app no cambia los límites de transmisión: manda lo que permita la propia radio, también en CB.
+- La hora se afina con lo que se oye, pero nunca se toca el reloj de la radio ni se hace caso a una sola estación.
+- Transmitir CW queda fuera: la radio ya lo hace.
+- Todo se prueba en el emulador antes de grabar nada en la radio, y graba el usuario.
+- Un firmware modificado se graba siempre desde el lado original, para no borrar la copia de fábrica.
+
+## Compilar
+```powershell
+powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
+```
+
+La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
+`parches/sdk-voz-larga.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las cinco apps. Con
+`-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
+
+Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
+la tarjeta en `work\SD`. `mod.dat` y `MODS` tienen que ser de la misma compilación.
+
+Para compilar solo algunas apps, desde Git Bash: `bash herramientas/construir.sh work/prueba ft8 wspr`.
+
+## Pruebas en PC
+`tests/test_navtex.c` prueba el decodificador. `tests/test_app.c` prueba la app completa con una radio simulada
+(modos `normal`, `sin-sd` y `atasco`).
+
+`tests/test_ft8_rx.c` (se compila con `tests/compilar_ft8_rx.sh`) mide la recepción de FT8, FT4 y FT2: `tabla`
+(constantes contra Decodium), `curva MODO SNR N` y `ruido MODO N` (falsos).
+`tests/probar_ft8_onda.sh` compara la onda que transmite la app con la de Decodium / WSJT-X.
+
+`tests/test_imagen.py`, `test_cw.py`, `test_olivia.py` y `test_wspr.py` prueban los decodificadores nuevos con señales de
+emisores ajenos donde los hay (pySSTV, fldigi, el codificador WSPR de FÉNIX para mcHF). `tests/radio_falsa.c` maltrata una app
+entera: toques al azar, SD que falla, cierres, y control de lo que dibuja y de su memoria.
+
+`tests/test_emisores.py` descifra lo que transmiten las apps: Olivia y Contestia con el receptor de fldigi (`olivia_rx.cpp`) y con el
+nuestro; SSTV contra pySSTV instante a instante y con nuestro receptor; WSPR con el nuestro. `emisor simbolos` da los símbolos WSPR
+para compararlos con otro codificador. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
+
+## Pruebas en el emulador
+Primero, una vez: desde `base/ic705-emulator`,
+`python -m emu_unicorn.bootcheck7300 ../../firmware/7300_143.dat --save-eeprom work/ic7300/eeprom_after_init.bin`. Después, desde la carpeta del proyecto:
+
+- `herramientas/probar_navtex.py`: arranque, apertura desde la SD, emisión con ruido, pantalla y archivo. Unos 4-6 min.
+  Con `anadir`, la SD ya trae un `NAVTEX.TXT` y la app debe añadir al final.
+- `herramientas/diag_audio.py` y luego `herramientas/probar_cierre.py`: instantánea con la app abierta, y cierre.
+
+- `herramientas/probar_ft8.py FT8|FT4|FT2 contesta|llama`: un QSO completo contra una estación simulada que oye lo que
+  la radio transmite. Comprueba mensajes, turnos, log y memoria T8. Unos 5-10 min. Opciones, en el propio archivo. La variable
+  `FT8PC` debe apuntar al ejecutable que sale de `tests/compilar_ft8_rx.sh`.
+- `herramientas/probar_imagen.py sstv|fax|manual|corte`, `probar_texto.py cw|olivia`, `probar_wspr.py wspr|calibra`: cada
+  app nueva, de la señal al archivo de la SD.
+- `herramientas/probar_tx.py olivia|sstv|wspr [llena] [para]`: transmite, descifra en el PC lo que la radio entrega a su DSP y
+  comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
+- `herramientas/probar_todas.py`: las cinco apps en la SD, abiertas una tras otra dos veces sin apagar.
+- `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
+- `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.
+
+Límites conocidos de esta prueba:
+- **Se pierden dos bloques de audio (1,5 ms) cada 1,5 s.** El programa de Icom consulta cada 250 µs si hay audio nuevo y,
+  cuando la consulta coincide con la llegada, el aviso se borra. Se nota como un escalón en el fax. En la radio depende
+  de sus relojes: hay que mirarlo.
+- El "TX" rojo de la pantalla lo pone el emulador; no hay transmisión.
+- **Audio activado a mano.** El modelo de la 7300 no genera el reloj de audio que el firmware espera al arrancar
+  (P2_9 y P3_5). Si se conecta, hasta el firmware original se para. La prueba pone la bandera `0x2039038C`
+  con la radio ya en marcha.
+- El audio es sintético. El receptor, el DSP y la transmisión no se emulan.
+- El emulador usa Unicorn 2.1.4 con los parches 0002-0007 de `emu_unicorn/unicorn-patches` (se compila como dice su
+  README, en `work/unicorn`). Sin ellos los hilos comparten los registros de coma flotante y la pantalla sale mal.
+- El tiempo de cálculo es aproximado (una instrucción por ciclo): la radio real puede tardar más en descifrar.
+- La SD virtual debe tener 1 GB o más: con 256 MB la radio la toma por FAT16 y no la monta.
+- El SDK no puede crear carpetas: las apps guardan sus archivos en la raíz de `IC-7300`.

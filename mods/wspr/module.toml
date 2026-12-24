@@ -1,0 +1,79 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.wspr"
+name = "WSPR / CALIBRAR"
+short = "WSPR"
+version = "0.1.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Recibe WSPR (turnos de dos minutos, guarda en WSPR.TXT) y mide el error de frecuencia de la radio con emisoras patron (RWM, WWV, BPM, CHU). Transmite WSPR por la memoria de voz de la radio, con sus comprobaciones. No cambia la frecuencia ni la potencia."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "WSPR / CALIBRAR"
+entry = "on_launch"
+stop = "on_stop"
+order = 50
+modes = ["any"]
+
+[resources]
+code_bytes = 65536
+ram_bytes = 12288
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "settings", "sd"]
+
+[[settings]]
+key = "mygrid"
+type = "str"
+label = "Tu locator (vacio: el de la app FT8)"
+default = ""
+max = 6
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar lo recibido en la SD (WSPR.TXT)"
+default = true
+
+[[settings]]
+key = "mycall"
+type = "str"
+label = "Tu indicativo (vacio: el de la app FT8)"
+default = ""
+max = 11
+
+[[settings]]
+key = "dbm"
+type = "int"
+label = "Potencia que se anuncia, en dBm (37 = 5 W). La de verdad se pone en la radio"
+default = 37
+min = 0
+max = 60
+
+[[settings]]
+key = "tx_pct"
+type = "int"
+label = "Parte de los turnos en que transmite (%)"
+default = 20
+min = 10
+max = 50
+
+[[settings]]
+key = "tx_hz"
+type = "int"
+label = "Tono de transmision, 1410 a 1590 Hz (0: uno segun el indicativo)"
+default = 0
+min = 0
+max = 1590

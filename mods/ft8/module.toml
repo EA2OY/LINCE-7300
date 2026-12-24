@@ -1,0 +1,174 @@
+# App FT8 / FT4 / FT2 para la IC-7300. Base: mods/ft8 de https://github.com/JJ1BBY/ic_cfw_apps (MIT); ver README.md
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.ft8"
+name = "FT8 / FT4 / FT2"
+short = "FT8"
+version = "0.1.0"
+authors = ["EA2OY", "ic705-cleanroom contributors"]
+license = "GPL-3.0-only"
+description = "FT8, FT4 y FT2 (Decodium) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. No cambia la frecuencia."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"touch.event" = "on_touch"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"display.flip" = "on_flip"
+"preset.record" = "on_preset"
+
+[launcher]
+name = "FT8 / FT4 / FT2"
+entry = "on_launch"
+stop = "on_stop"
+order = 10
+modes = ["SSB"]
+
+# ft8_lib (MIT; KISS FFT BSD-3-Clause) tal cual, menos decode.c y monitor.c: copias con cambios en src/rx_*.c
+[build]
+one_file = false
+optimize = "O2"
+sources = ["third_party/ft8_lib/ft8/constants.c", "third_party/ft8_lib/ft8/crc.c", "third_party/ft8_lib/ft8/encode.c",
+           "third_party/ft8_lib/ft8/ldpc.c", "third_party/ft8_lib/ft8/message.c", "third_party/ft8_lib/ft8/text.c",
+           "third_party/ft8_lib/fft/kiss_fft.c", "third_party/ft8_lib/fft/kiss_fftr.c"]
+include = ["third_party/ft8_lib"]
+
+[resources]
+code_bytes = 90000
+ram_bytes = 32768
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "time.read", "tx", "sd", "ui.input", "radio.read", "settings"]
+optional = ["radio.preset"]
+
+[[settings]]
+key = "time_osr"
+build_only = true
+type = "int"
+label = "Pasos de tiempo por simbolo en FT8 (2: 1 dB mejor, 142 KB)"
+default = 2
+min = 1
+max = 2
+
+[[settings]]
+key = "band_rows"
+build_only = true
+type = "int"
+label = "Lineas descifradas en la parte baja de la pantalla (mas de 6 tapan el medidor)"
+default = 6
+min = 6
+max = 12
+
+[[settings]]
+key = "diag"
+build_only = true
+type = "bool"
+label = "Diagnostico en FT8DIAG.TXT (para la primera prueba en la radio)"
+default = false
+
+[[settings]]
+key = "tx_test"
+build_only = true
+type = "bool"
+label = "Transmision de prueba en los segundos 0 y 30"
+default = false
+
+[[settings]]
+key = "tx_channel"
+build_only = true
+type = "int"
+label = "Memoria de voz para transmitir (T1 a T8). Una grabacion que haya se aparta y se devuelve al salir"
+default = 8
+min = 1
+max = 8
+
+[[settings]]
+key = "tx_hz"
+type = "int"
+label = "Tono de transmision en Hz"
+default = 1500
+min = 300
+max = 2500
+
+[[settings]]
+key = "qso"
+build_only = true
+type = "bool"
+label = "Contestar y llamar CQ"
+default = true
+
+[[settings]]
+key = "mycall"
+type = "str"
+label = "Tu indicativo"
+default = "EA2OY"
+max = 11
+
+[[settings]]
+key = "mygrid"
+type = "str"
+label = "Tu locator de 4 caracteres (se pone en SET)"
+default = ""
+max = 4
+
+[[settings]]
+key = "retries"
+type = "int"
+label = "Repeticiones de un mismo mensaje"
+default = 3
+min = 1
+max = 5
+
+[[settings]]
+key = "max_tx"
+type = "int"
+label = "Transmisiones seguidas antes de parar solo"
+default = 20
+min = 1
+max = 99
+
+[[settings]]
+key = "utc_offset"
+type = "int"
+label = "Horas que adelanta el reloj de la radio a UTC (Espana: 1 en invierno, 2 en verano; 0 si esta en UTC)"
+default = 1
+min = -12
+max = 14
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar los contactos en FT8LOG.ADI"
+default = true
+
+[[settings]]
+key = "mode"
+type = "enum"
+label = "Modo al empezar"
+default = "FT8"
+choices = { FT8 = "FT8", FT4 = "FT4", FT2 = "FT2" }
+
+[[settings]]
+key = "auto_mode"
+type = "bool"
+label = "Cambiar de modo segun la lista FT8FREQ.TXT al sintonizar"
+default = true
+
+[[settings]]
+key = "time_sync"
+type = "bool"
+label = "Ajustar la hora de los turnos con las estaciones que se oyen"
+default = true
+
+[[settings]]
+key = "preset"
+type = "int"
+label = "Preset de la radio que se carga al empezar (0: ninguno)"
+default = 2
+min = 0
+max = 5

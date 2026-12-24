@@ -1,0 +1,63 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.texto"
+name = "CW / OLIVIA"
+short = "TEXTO"
+version = "0.1.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Lee hasta seis estaciones CW a la vez en todo el paso de banda, y Olivia / Contestia. Texto en pantalla y en la SD (CW.TXT, OLIVIA.TXT). Transmite Olivia y Contestia por la memoria de voz de la radio, con sus comprobaciones. No cambia la frecuencia."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "CW / OLIVIA"
+entry = "on_launch"
+stop = "on_stop"
+order = 40
+modes = ["any"]
+
+[resources]
+code_bytes = 65536
+ram_bytes = 12288
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "settings", "sd"]
+
+[[settings]]
+key = "mode"
+type = "enum"
+label = "Lo que lee al abrirla"
+default = "CW"
+choices = { CW = "CW", OL8250 = "OL 8/250", OL16500 = "OL 16/500", OL321000 = "OL 32/1000", OL8500 = "OL 8/500", OL161000 = "OL 16/1000", OL4250 = "OL 4/250", OL642000 = "OL 64/2000", CON4250 = "CON 4/250", CON8250 = "CON 8/250" }
+
+[[settings]]
+key = "mycall"
+type = "str"
+label = "Tu indicativo (vacio: el de la app FT8)"
+default = ""
+max = 11
+
+[[settings]]
+key = "center"
+type = "int"
+label = "Olivia: centro de la senal en audio (Hz)"
+default = 1500
+min = 500
+max = 2500
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar el texto en la SD"
+default = true

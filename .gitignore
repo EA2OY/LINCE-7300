@@ -1,0 +1,22 @@
+# Firmware de Icom y todo lo derivado: nunca se publica
+*.dat
+*.DAT
+*.flash.bin
+*.img
+*.snap
+/firmware/
+/work/
+/base/
+*.key
+*.ICM
+*.ICL
+*.exe
+*.obj
+*.pdb
+__pycache__/
+.venv/
+# Copias de las memorias del usuario
+copia_*.json
+.idea/
+.vscode/
+.claude/

@@ -1,0 +1,61 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.imagen"
+name = "SSTV / FAX"
+short = "IMAGEN"
+version = "0.1.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Recibe imagenes SSTV (15 modos, deteccion automatica) y fax meteorologico (WEFAX 120/90/60) y las guarda en la SD en BMP a resolucion completa. Transmite SSTV (la imagen recibida o fotos BMP de la SD) por la memoria de voz de la radio, con sus comprobaciones. No cambia la frecuencia."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"key.filter" = "on_key"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "SSTV / FAX"
+entry = "on_launch"
+stop = "on_stop"
+order = 30
+modes = ["any"]
+
+[resources]
+code_bytes = 65536
+ram_bytes = 16384
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "settings", "sd"]
+
+[[settings]]
+key = "mode"
+type = "enum"
+label = "Lo que recibe al abrirla"
+default = "SSTV"
+choices = { SSTV = "SSTV", FAX120 = "FAX 120", FAX90 = "FAX 90", FAX60 = "FAX 60" }
+
+[[settings]]
+key = "save"
+type = "bool"
+label = "Guardar las imagenes en la SD (SSTV_fecha.BMP y FAX_fecha.BMP)"
+default = true
+
+[[settings]]
+key = "mycall"
+type = "str"
+label = "Tu indicativo (vacio: el de la app FT8)"
+default = ""
+max = 11
+
+[[settings]]
+key = "rotulo"
+type = "bool"
+label = "Escribir tu indicativo sobre la foto que se transmite"
+default = true

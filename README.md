@@ -1,0 +1,226 @@
+<div align="center">
+
+<img src="docs/img/banner.gif" alt="LINCE 7300: oído fino para tu IC-7300. Pantallas de las apps: FT8, SSTV, WSPR, Olivia y la lista de apps" width="100%">
+
+# LINCE 7300 · apps para la Icom IC-7300
+
+**FT8, SSTV, WSPR, Olivia, CW y NAVTEX dentro de tu IC-7300. Sin ordenador y sin tocar un tornillo.**
+
+Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
+
+[![Instalar paso a paso](https://img.shields.io/badge/Instalar-Paso%20a%20paso-f7b04a?style=for-the-badge&logo=github&logoColor=white)](docs/INSTALACION.md)
+[![Manual completo](https://img.shields.io/badge/Manual-PDF-1fa97f?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/LINCE-7300-Manual.pdf)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Invítame%20a%20un%20café-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/ea2oy)
+
+[![Radio: IC-7300 original](https://img.shields.io/badge/radio-IC--7300%20original%20·%20firmware%201.43-555)](#-es-para-mi-radio)
+[![Base: ic_cfw_apps de JJ1BBY](https://img.shields.io/badge/base-ic__cfw__apps%20de%20JJ1BBY-2ea44f)](https://github.com/JJ1BBY/ic_cfw_apps)
+[![Estado: beta, solo emulador](https://img.shields.io/badge/estado-beta%20·%20solo%20emulador-c0392b)](#-estado)
+[![Licencia GPL v3](https://img.shields.io/badge/licencia-GPL%20v3-blue)](LICENSE)
+
+[Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
+
+</div>
+
+> [!WARNING]
+> **Nadie lo ha probado todavía en una radio real.** Pasa todas sus pruebas en una IC-7300 emulada, con señales sintéticas.
+> Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
+> Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
+
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da cinco apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+
+¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
+
+## 📺 Así se ve
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/ft8.png" alt="FT8 con cinco estaciones y el ajuste de hora en la cabecera" width="100%"><br><b>FT8 / FT4 / FT2</b><br>Descifra, contesta, llama y guarda el log. Afina la hora escuchando a los demás.</td>
+<td width="50%" valign="top"><img src="docs/img/sstv_tx.png" alt="Transmitiendo una foto por SSTV en Martin M1" width="100%"><br><b>SSTV</b><br>Transmite tus fotos de la SD con el indicativo puesto. Recibe en 15 modos.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/wspr.png" alt="WSPR con cuatro estaciones y su distancia" width="100%"><br><b>WSPR</b><br>Quién llega, con cuánta señal y desde cuántos kilómetros. También transmite.</td>
+<td width="50%" valign="top"><img src="docs/img/olivia_tx.png" alt="Teclado en pantalla para escribir en Olivia" width="100%"><br><b>Olivia y Contestia</b><br>Conversación con teclado en la pantalla táctil y frases hechas.</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Más pantallas</b></summary>
+
+<br>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/img/lista.png" alt="Lista de apps" width="100%"><br>La lista de apps, con QUICK</td>
+<td width="50%" align="center"><img src="docs/img/ft8_tx.png" alt="FT8 transmitiendo el final de un contacto" width="100%"><br>FT8 cerrando un contacto</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/sstv.png" alt="Imagen SSTV recibida en Robot 36" width="100%"><br>SSTV recibida en Robot 36</td>
+<td width="50%" align="center"><img src="docs/img/wspr_tx.png" alt="WSPR transmitiendo" width="100%"><br>WSPR transmitiendo</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/olivia.png" alt="Olivia recibiendo" width="100%"><br>Olivia recibiendo</td>
+<td width="50%" align="center"><img src="docs/img/cw.png" alt="Cuatro estaciones de CW a la vez" width="100%"><br>CW: varias estaciones a la vez</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/navtex.png" alt="Aviso NAVTEX" width="100%"><br>NAVTEX</td>
+<td width="50%" align="center"><img src="docs/img/calibrar.png" alt="Calibración con una emisora patrón" width="100%"><br>Calibración con emisoras patrón</td>
+</tr>
+</table>
+
+</details>
+
+<sub>Capturas de la radio emulada. Las estaciones y las señales son de ejemplo. Los escalones de la imagen SSTV recibida son del emulador, que pierde algo de audio.</sub>
+
+## 🐾 Qué añade
+
+| App | Recibe | Transmite |
+| :--- | :--- | :--- |
+| 💬 **FT8 · FT4 · FT2** | Sí, con señales de hasta −20 dB | Sí: contesta, llama y apunta el QSO en ADIF |
+| 🖼️ **SSTV y fax** | SSTV en 15 modos y fax meteorológico 120/90/60. Guarda BMP | SSTV: tus fotos o la última recibida |
+| 📡 **WSPR y calibrar** | WSPR, y mide el error de frecuencia de tu radio | WSPR, al azar y sin pisar dos turnos seguidos |
+| ⌨️ **CW y Olivia** | Hasta seis estaciones de CW a la vez, Olivia y Contestia | Olivia y Contestia, con teclado en pantalla |
+| ⚓ **NAVTEX** | Avisos marítimos en 518 y 490 kHz | No |
+
+Además:
+
+- 🕐 **Se pone en hora sola.** FT8, FT4 y FT2 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
+- 💾 **Todo queda en la SD:** log, imágenes y textos, listos para el ordenador.
+- 🎙️ **Cuida tus grabaciones.** Para transmitir usa una memoria de voz y al terminar la deja como estaba.
+- 🔒 **No toca los límites de la radio:** ni frecuencias, ni potencia, ni protecciones.
+- 📻 **Extra:** un programa para el PC que carga los [40 canales CB](docs/MEMORIAS-CB.md) en las memorias, sin firmware modificado.
+
+## 🔎 ¿Es para mi radio?
+
+| Radio | ¿Sirve? |
+| :--- | :--- |
+| ✅ **IC-7300** con firmware **1.43** | Sí, es para esta |
+| ⚠️ **IC-7300** con otra versión | Instala antes la 1.43 oficial. Las apps son para esa versión exacta |
+| ⛔ **IC-7300 MK2** | No. Por dentro es otra radio |
+| ⛔ **IC-705** y demás | No. Para la IC-705 mira el [proyecto de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps) |
+
+## ⚡ Instalar
+
+> [!NOTE]
+> **¿Por qué no hay un archivo para descargar?** Porque llevaría dentro el firmware de Icom, que no se puede repartir. Tú bajas el oficial y un script le añade LINCE en tu ordenador.
+
+**1. Prepara el PC** (Windows). Instala [Git](https://git-scm.com/download/win) y [Python 3.14](https://www.python.org/downloads/), y baja este proyecto:
+
+```powershell
+git clone https://github.com/EA2OY/LINCE-7300
+cd LINCE-7300
+```
+
+**2. Baja el firmware 1.43** de la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) y déjalo en `firmware\7300_143.dat`.
+
+**3. Compila.** La primera vez descarga unos 300 MB de herramientas:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
+```
+
+**4. Copia a la SD** la carpeta `IC-7300` que aparece en `work\SD`.
+
+**5. Graba desde la radio:** `MENU > SET > SD Card > Firmware Update`.
+
+Antes del paso 5, **lee la [guía completa](docs/INSTALACION.md)**: explica las copias de seguridad, la primera transmisión y qué hacer si algo va mal.
+
+**¿Quieres volver atrás?** La radio guarda dos firmwares y el oficial se queda en el otro lado. Enciende manteniendo `POWER` y vuelve a él. Funciona en el emulador.
+
+## 📡 Primeros pasos
+
+1. **Quita el espectro** y cierra los menús: las apps usan la parte baja de la pantalla.
+2. **Mantén `QUICK`** y toca `FT8 / FT4 / FT2`.
+3. **En `SET`** pon tu indicativo, tu locator y la diferencia con UTC.
+4. **Escucha un minuto.** Si tu reloj no va fino, en la cabecera verás la corrección (`ADJ`).
+5. **Toca dos veces un CQ** para contestarlo, o pulsa `CQ` para llamar. `STOP TX` corta.
+
+> [!CAUTION]
+> SSTV, WSPR y Olivia transmiten **sin pausas**, hasta cinco minutos seguidos. No pases de la mitad de la potencia y vigila la temperatura.
+
+## 📚 Manuales
+
+| | |
+| :--- | :--- |
+| 📕 **Manual completo** | [PDF](docs/LINCE-7300-Manual.pdf): instalación, uso y dudas, para llevar en el móvil |
+| ⚡ **Instalación** | [Paso a paso](docs/INSTALACION.md), y cómo volver al firmware oficial |
+| 📘 **Uso** | [Cada app](docs/USO.md), con sus archivos y sus avisos |
+| ❓ **Dudas** | [Preguntas frecuentes](docs/DUDAS.md) |
+| 📻 **Canales CB** | [Cargarlos por USB](docs/MEMORIAS-CB.md) |
+| 🛠️ **Guía técnica** | [Cómo funciona, compilar y probar](docs/TECNICO.md) |
+| 📝 **Cambios** | [CHANGELOG](CHANGELOG.md) |
+
+## 🧪 Estado
+
+**Beta 0.1.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
+
+- Contactos completos en FT8, FT4 y FT2 con una estación simulada.
+- Olivia y Contestia leídos por el receptor de fldigi, y WSPR idéntico al de otro codificador, símbolo a símbolo.
+- Transmisiones enteras de hasta 290 segundos, con las grabaciones de voz intactas al terminar.
+- Instalar, un corte de luz a mitad de la grabación y volver al firmware oficial.
+
+**Falta lo más importante: una radio de verdad.** Audio real, potencia, temperatura y velocidad de la SD. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
+
+**En la lista:** JS8. **No es posible por ahora:** FreeDV, porque el cargador no deja sacar otro audio por el altavoz.
+
+## ☕ Apoyo voluntario
+
+LINCE es **libre y gratuito**, hecho en ratos libres por y para radioaficionados. Si te ha quitado un ordenador de la mesa, puedes invitarme a un café:
+
+<div align="center">
+
+[![Apoyar en Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ea2oy)
+
+**¿Sin café? Una ⭐ en el repositorio también ayuda.**
+
+</div>
+
+## 🙏 Créditos y licencia
+
+- **[JJ1BBY](https://github.com/JJ1BBY)**: el cargador, el SDK, el emulador y la app FT8 de partida. Sin su trabajo, LINCE no existiría.
+- **[ft8_lib](https://github.com/kgoba/ft8_lib)**, de Kārlis Goba, y **KISS FFT**.
+- **FT2** según [Decodium](https://github.com/iu8lmc/Decodium-4.0-Core-Shannon), de IU8LMC.
+- **Olivia** sigue a [fldigi](http://www.w1hkj.com/) (Pawel Jalocha y W1HKJ).
+- **WSPR**: protocolo de K1JT y método de recepción de WSJT-X (K9AN y K1JT).
+- NAVTEX, SSTV, fax y CW nacen en **[FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy)**, el firmware de EA2OY para la mcHF.
+
+Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramientas de prueba son GPL v2 ([detalle](AVISOS.md)). Proyecto independiente, **sin relación con Icom Inc.** «Icom» e «IC-7300» son marcas suyas y aquí solo identifican la radio. 73 de **EA2OY**.
+
+---
+
+## 🌍 English
+
+**LINCE 7300 puts FT8, SSTV, WSPR, Olivia, CW and NAVTEX inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+
+> [!WARNING]
+> **Nobody has tested this on a real radio yet.** It passes its tests on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+
+| App | Receive | Transmit |
+| :--- | :--- | :--- |
+| 💬 **FT8 · FT4 · FT2** | Yes, down to about −20 dB SNR | Yes: answers, calls CQ and logs to ADIF |
+| 🖼️ **SSTV and weather fax** | 15 SSTV modes, fax 120/90/60, saved as BMP | SSTV: your photos or the last picture received |
+| 📡 **WSPR and calibration** | WSPR, plus your radio's frequency error | WSPR |
+| ⌨️ **CW and Olivia** | Up to six CW stations at once, Olivia, Contestia | Olivia and Contestia, with an on-screen keyboard |
+| ⚓ **NAVTEX** | 518 and 490 kHz | No |
+
+FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. LINCE never changes the radio's frequency limits, power or protections.
+
+**Only for the original IC-7300 with firmware 1.43.** Not for the MK2.
+
+**Install** (Windows)
+
+1. Install [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/), then `git clone https://github.com/EA2OY/LINCE-7300`
+2. Download firmware 1.43 from [Icom](https://www.icomjapan.com/support/firmware_driver/4800/) and save it as `firmware\7300_143.dat`. We cannot distribute it, which is why there is no ready-made file.
+3. Run `powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1`
+4. Save your settings on the radio (`MENU > SET > SD Card > Save Setting`), then copy the `IC-7300` folder from `work\SD` to the SD card.
+5. On the radio: `MENU > SET > SD Card > Firmware Update`, pick `mod.dat`, and do not touch anything until it restarts.
+6. Hold `QUICK` to open the app list.
+
+To go back, switch on while holding `POWER` until about 3 seconds after the screen appears, with the SD card in. The official firmware stays in the radio's other half.
+
+SSTV, WSPR and Olivia transmit with no breaks: stay at half power or less. The app menus mix Spanish and English, and the manuals are in Spanish.
+
+<div align="center">
+
+**73 de EA2OY**
+
+</div>

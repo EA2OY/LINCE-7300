@@ -1,0 +1,10 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Compila mod.dat y las apps. Uso: bash herramientas/construir.sh CARPETA_SALIDA app [app...]   (apps: carpetas de mods/)
+P="$(cd "$(dirname "$0")/.." && pwd)"; o="$1"; shift
+a=(); for m in "$@"; do a+=(--mod "../../mods/$m"); done
+cd "$P/base/ic_cfw_apps" || exit 1
+# transmisiones de hasta 300 s (WSPR y SSTV): el tope del cargador, 30 s, y el del programa de la radio, 90 s
+grep -q "max_ms_at" core/profiles/7300-1.43.toml || git apply "$P/parches/sdk-voz-larga.patch" || exit 1
+PATH="$P/base/arm/bin:$PATH" IC_EMULATOR="$(cygpath -m "$P/base/ic705-emulator")" ../venv/Scripts/python -m tools.ic705mod build \
+  --dat ../../firmware/7300_143.dat "${a[@]}" --split --sd --out "../../$o"

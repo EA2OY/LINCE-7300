@@ -1,0 +1,32 @@
+/* Recepcion de FT8 / FT4 / FT2 en la IC-7300 (EA2OY, GPLv3). */
+#ifndef RX_H
+#define RX_H
+#include <stdint.h>
+#include <stdbool.h>
+#include "ft8/decode.h"
+
+/* 0 FT8, 1 FT4, 2 FT2. FT2 (Decodium, IU8LMC) es la trama de FT4 al doble de velocidad: simbolo de 24 ms,
+ * tonos a 41,667 Hz, turnos de 3,75 s. Mismas Costas, mismo aleatorizador, mismo LDPC, BT 1. */
+enum { M_FT8, M_FT4, M_FT2, M_COUNT };
+#define RX_FS 8000
+static inline uint32_t rx_nsps(uint32_t mode) { return mode == M_FT2 ? 192u : mode == M_FT4 ? 384u : 1280u; }
+/* turno en cuartos de segundo */
+static inline uint32_t rx_slot_q(uint32_t mode) { return mode == M_FT2 ? 15u : mode == M_FT4 ? 30u : 60u; }
+
+/* rx_monitor.c, rx_decode.c */
+extern float rx_symbol, rx_capture;
+extern int rx_t_min, rx_t_max;
+bool rx_decode_llr(int is_ft4, float *log174, int max_iterations, ftx_message_t *message, ftx_decode_status_t *status);
+
+/* antes de monitor_init: tiempos y margen de busqueda de un modo */
+void rx_ldpc(const float llr[], int max_iters, uint8_t plain[], int *ok);
+void rx_set_mode(uint32_t mode);
+/* muestra (8 kHz, desde el principio del turno) en la que empieza la senal de un candidato */
+int rx_start(uint32_t mode, int time_osr, int freq_osr, const ftx_candidate_t *c);
+
+/* coh.c: a partir del audio, sumando en fase hasta 4 simbolos (FT8: 3). *hz y *start entran con los del
+ * candidato y salen afinados. work: RX_COH_FLOATS numeros. */
+#define RX_COH_FLOATS (2 * 16 * (105 + 4) + 8)
+bool rx_coh_decode(const int16_t *x, int n, int nsps, float *hz, int *start, float *work, int max_iterations,
+                   ftx_message_t *message, ftx_decode_status_t *status);
+#endif

@@ -1,0 +1,55 @@
+diff --git a/core/profiles/7300-1.43.toml b/core/profiles/7300-1.43.toml
+index 2904c46..f4419fb 100644
+--- a/core/profiles/7300-1.43.toml
++++ b/core/profiles/7300-1.43.toml
+@@ -334,6 +334,12 @@ state = 0x203902CB
+ table = 0x203DC916
+ rescan = 0x2006A3AC
+ rescan_busy = 0x2006A410
++# EA2OY: the longest play of a memory, ms. A literal, read once (0x2004B7C8) and passed to the player with the
++# file name [V disassembly; V emulator: every play stopped after exactly 720,000 samples, 90 s]. WSPR needs 111 s,
++# SSTV up to 290 s. The radio's own recordings are 90 s at most, so nothing changes for them.
++max_ms_at = 0x2004BCA8
++max_ms_stock = 90000
++max_ms = 300000
+ 
+ # The radio's state, read only.
+ [radio]
+diff --git a/sdk/include/ic705.h b/sdk/include/ic705.h
+index 06bd4c3..9fc6959 100644
+--- a/sdk/include/ic705.h
++++ b/sdk/include/ic705.h
+@@ -57,7 +57,7 @@ enum {
+ #define IC_TX_DV    3                 /* a line of D-STAR slow data through the radio's own DV data path
+                                          (as from USB(B)); the radio keys by itself ("DV data TX" Auto).
+                                          The SDK adds a LF and queues the line twice */
+-#define IC_TX_VOICE_MAX_MS 30000u     /* the owner's limits (2026-12-17) */
++#define IC_TX_VOICE_MAX_MS 300000u    /* EA2OY: 30 s -> 300 s, for WSPR (111 s) and SSTV (up to 290 s) */
+ #define IC_TX_CW_MAX_MS    90000u
+ #define IC_TX_TEXT_MAX     128
+ #define IC_TX_DV_TEXT_MAX  200
+diff --git a/tools/ic705mod/split.py b/tools/ic705mod/split.py
+index 5585aab..e8282bc 100644
+--- a/tools/ic705mod/split.py
++++ b/tools/ic705mod/split.py
+@@ -1294,6 +1294,12 @@ def build_split(program: bytes, mod_dir, settings: dict | None = None, out: Path
+         struct.pack_into("<I", image, at - pbase, B.bl_word(at, r_syms[f"ic__site_{s}"] & ~1))
+     version_patched = H.version_display_patch(profile, program, image, pbase, r_syms)
+     rtos_patched = rtos_extend_patch(profile, program, image, pbase, r_syms)
++    vt = profile.data.get("voice_tx", {})
++    if "max_ms_at" in vt:                                    # EA2OY: the longest voice memory (7300-1.43.toml)
++        off = vt["max_ms_at"] - pbase
++        if struct.unpack_from("<I", program, off)[0] != vt["max_ms_stock"]:
++            raise H.HarnessError("[voice_tx] max_ms_at does not hold max_ms_stock (profile mismatch)")
++        struct.pack_into("<I", image, off, vt["max_ms"])
+     # the tests look for symbols in obj/mod.elf (the resident part: ic__log, ...) and
+     # the module's variables in obj/mod.map (written by the module link)
+     (obj_dir / "mod.elf").write_bytes(r_elf.read_bytes())
+@@ -1313,6 +1319,7 @@ def build_split(program: bytes, mod_dir, settings: dict | None = None, out: Path
+                 **({"check": "every module file: no d16-d31, no NEON"} if fpu == "vfpv3-d16" else {})},
+         "version_display": version_patched,
+         "rtos_extend": rtos_patched,
++        "voice_max": [hex(vt["max_ms_at"])] if "max_ms_at" in vt else [],
+         "stock_program_sha256": hashlib.sha256(program).hexdigest(),
+         "mod_program_sha256": hashlib.sha256(bytes(image)).hexdigest(),
+         "sdk": ".".join(map(str, H.SDK_VERSION)),

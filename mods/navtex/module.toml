@@ -1,0 +1,48 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.navtex"
+name = "NAVTEX RX"
+short = "NAVTEX"
+version = "0.1.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Recibe NAVTEX / SITOR-B (100 baudios, 170 Hz) desde el audio, lo muestra en la parte baja de la pantalla y guarda los mensajes ZCZC..NNNN en la SD. Solo recepcion: no transmite ni cambia la frecuencia."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "NAVTEX RX"
+entry = "on_launch"
+stop = "on_stop"
+order = 20
+modes = ["any"]
+
+[resources]
+code_bytes = 40960
+ram_bytes = 16384
+
+# Solo recepcion: sin "tx" ni "radio.tune"
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "settings", "sd"]
+
+[[settings]]
+key = "center"
+type = "int"
+label = "Tono central en Hz (en USB, dial = frecuencia - tono)"
+default = 1700
+min = 400
+max = 2500
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar los mensajes en la SD (archivo NAVTEX.TXT)"
+default = true

@@ -1,0 +1,71 @@
+# Dudas frecuentes
+
+## Sobre LINCE
+**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y cinco apps en la tarjeta. La
+radio sigue haciendo todo lo de siempre.
+
+**¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la
+mcHF; LINCE son apps para la IC-7300 y aprovecha parte de sus decodificadores.
+
+## Antes de instalar
+**¿Sirve para la IC-7300 MK2?** No. Es otra radio por dentro. No lo intentes.
+
+**¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y nadie ha probado esto aún en una radio real. Lo
+que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial queda dentro y la radio puede volver a ella.
+
+**¿Pierdo la garantía?** Es un firmware no oficial: cuenta con que Icom no se haga cargo.
+
+**¿Puedo hacer una copia completa del firmware de la radio?** No he encontrado forma. La red de seguridad es la otra mitad.
+
+**¿Por qué no hay un `mod.dat` para descargar?** Porque lleva dentro el firmware de Icom, que no se puede repartir. Cada uno descarga el
+suyo de Icom y compila con [un solo comando](INSTALACION.md#1-compilar-en-el-pc).
+
+**¿Y si Icom saca una versión posterior a la 1.43?** Las apps no valdrían para ella: las direcciones internas cambian.
+
+## Con las apps
+**¿Las apps están en la radio o en la tarjeta?** En la tarjeta. Sin la SD, la radio funciona como siempre, sin apps.
+
+**¿Puedo usar dos a la vez?** No. Al abrir una se cierra la otra.
+
+**No veo la app aunque esté abierta.** Quita el espectro y cierra los menús: se aparta si la radio dibuja en su sitio.
+
+**No descifra nada.** Comprueba USB, la frecuencia y la hora. En FT2, prueba antes un minuto en FT8. FT8, FT4, FT2 y WSPR no funcionan con la radio fuera de hora.
+
+**¿Qué pasa con mis memorias y ajustes?** Se quedan. Aun así, guárdalos antes en la SD.
+
+## La hora
+**¿Puede una estación con el reloj mal desajustarme?** No. Hacen falta tres estaciones de acuerdo y la mayoría de las que se oyen.
+[Detalles](USO.md#la-hora).
+
+**¿Y si casi todas las que oigo van mal?** Entonces la app iría con ellas, que es lo que permite trabajarlas. Lo verás en la cabecera
+(`ADJ`). Si no te convence, apaga `TIME SYNC`.
+
+**¿Cambia el reloj de la radio?** No, solo cuándo empieza cada turno en la app. Al cerrarla se pierde.
+
+**¿Vale para WSPR?** No. WSPR usa el reloj de la radio tal cual.
+
+## Transmitir
+**¿Cambia los límites de mi radio?** No, ni los amplía ni los recorta. Si tu radio está abierta de bandas, las apps transmiten donde ella
+transmita. Lo que esté permitido en cada frecuencia es cosa de quien opera.
+
+**¿Por qué `PREPARA SD` tarda?** La app escribe un archivo de silencio tan largo como la transmisión: unos 2 MB en WSPR y hasta
+5 MB en el SSTV más largo. No conviene usar una tarjeta lenta.
+
+**¿Borra mis grabaciones de voz?** No. Si las ocho memorias están ocupadas aparta la T8 y la devuelve al cerrar. Si se va la luz, lo
+hace la primera app que transmita. No borres `FT8VTX.INF` ni `FT8VTX.BAK` de la SD: `FT8VTX.BAK` es tu grabación.
+
+**¿Qué pasa si la app se cuelga transmitiendo?** El cargador corta al llegar al tiempo previsto, 5 minutos como mucho. Hay dos topes
+ampliados a propósito, porque WSPR dura 111 s y SSTV hasta 290 s: el del cargador de JJ1BBY (30 s) y el de las memorias de voz de la
+radio (90 s).
+
+**¿Cuánta potencia?** Olivia, SSTV y WSPR no hacen pausas: como mucho la mitad de la máxima, y mira la temperatura. En WSPR bastan
+5 W o menos.
+
+**¿Por qué no transmite CW?** La radio ya lo hace por sí misma, con llave y con memorias.
+
+**¿WSPR me sirve para saber dónde me oyen?** Sí: transmite unas cuantas veces y mira tu indicativo en wsprnet.org desde otro
+aparato. Lo que oyes tú no se sube.
+
+## Lo que no hay
+**JS8:** es posible, pero sin empezar. **FreeDV:** no se puede hoy. El cargador no permite poner otro audio en el altavoz, y su modo
+actual pide un ordenador moderno.
