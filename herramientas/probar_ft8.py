@@ -192,6 +192,10 @@ def main():
         if u32(M["page"]) != 2:
             fin(False, "acepta un indicativo vacio")
         for c in YO:
+            if c == "O":                        # EA2, a medias: el OK no lo acepta
+                toca(400, 247)
+                if u32(M["page"]) != 2:
+                    fin(False, "acepta medio indicativo")
             f = next(i for i, l in enumerate(TECLAS) if c in l)
             toca(4 + TECLAS[f].index(c) * (TK_AN + 2) + TK_AN // 2, TK_Y + f * (TK_AL + 4) + TK_AL // 2)
         foto("3c_escrito")

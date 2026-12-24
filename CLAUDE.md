@@ -22,10 +22,10 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 ## Estado (24-12-2026)
 - Cinco apps: FT8/FT4/FT2, NAVTEX, SSTV/fax, CW/Olivia y WSPR/calibración. Transmiten FT8/FT4/FT2, Olivia/Contestia, SSTV y WSPR.
 - Probado en PC y emulador. **Nada probado todavía en una radio real.**
+- Publicado el instalador `v0.1.1-beta` en GitHub. Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
 ## Pendiente
 1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
 2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
-4. Después de probarlo en la radio, publicar el instalador como versión en GitHub (`docs/TECNICO.md`, apartado Instalador) y actualizar el README.
-5. Posible: JS8.
+4. Posible: JS8.

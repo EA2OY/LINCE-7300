@@ -116,7 +116,7 @@ falla si algún trozo de 16 bytes del cargador o de las apps está también en e
 descomprime el programa oficial, aplica los cambios, lo vuelve a comprimir y exige que el SHA-256 sea el del `mod.dat` compilado.
 
 **Probado el 24-12-2026** en Windows 11: con ZIP, con `.dat`, arrastrando, sin firmware, con firmware o ZIP roto, con una app dañada y sin
-aceptar. **Por decidir:** no publicar el ZIP hasta probar LINCE en una radio real. Al publicarlo, cambiar los pasos de instalación del README.
+aceptar. Publicado como beta en GitHub (`v0.1.1-beta`) el mismo día, por decisión de EA2OY, antes de probarlo en una radio real.
 
 ## Pruebas en PC
 `tests/test_navtex.c` prueba el decodificador. `tests/test_app.c` prueba la app completa con una radio simulada
@@ -128,11 +128,11 @@ aceptar. **Por decidir:** no publicar el ZIP hasta probar LINCE en una radio rea
 
 `tests/test_imagen.py`, `test_cw.py`, `test_olivia.py` y `test_wspr.py` prueban los decodificadores nuevos con señales de
 emisores ajenos donde los hay (pySSTV, fldigi, el codificador WSPR de FÉNIX para mcHF). `tests/radio_falsa.c` maltrata una app
-entera: toques al azar, SD que falla, cierres, y control de lo que dibuja y de su memoria.
+entera (compilarla en 32 bits): toques al azar, SD que falla, cierres, y control de lo que dibuja y de su memoria.
 
 `tests/test_emisores.py` descifra lo que transmiten las apps: Olivia y Contestia con el receptor de fldigi (`olivia_rx.cpp`) y con el
 nuestro; SSTV contra pySSTV instante a instante y con nuestro receptor; WSPR con el nuestro. `emisor simbolos` da los símbolos WSPR
-para compararlos con otro codificador. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
+para compararlos con otro codificador. `tests/test_qso.c` prueba los contactos de FT8 sin radio: qué se contesta a cada mensaje. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
 
 ## Pruebas en el emulador
 Primero, una vez: desde `base/ic705-emulator`,

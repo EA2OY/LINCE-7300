@@ -58,20 +58,20 @@ static int32_t *int_of(struct ft8_cfg *c, int i)
     }
 }
 
-/* a callsign: empty (not set yet) or A-Z 0-9 /, 3 to 11, with a letter and a digit; a grid: empty or AA00 */
+/* a callsign: empty (not set yet) or A-Z 0-9 /, 3 to 11, with a letter right after a digit (EA2 is half a call); a grid: empty or AA00 */
 static int text_ok(int i, const char *s)
 {
     size_t n = strlen(s);
     if (i == 0) {
-        int let = 0, num = 0;
-        for (size_t k = 0; k < n; k++)
-            if (s[k] >= 'A' && s[k] <= 'Z')
-                let = 1;
-            else if (s[k] >= '0' && s[k] <= '9')
-                num = 1;
-            else if (s[k] != '/')
+        int good = 0, digit = 0;
+        for (size_t k = 0; k < n; k++) {
+            const int d = s[k] >= '0' && s[k] <= '9', l = s[k] >= 'A' && s[k] <= 'Z';
+            if (!d && !l && s[k] != '/')
                 return 0;
-        return n == 0 || (n >= 3 && n <= 11 && let && num);
+            good |= l && digit;
+            digit = d;
+        }
+        return n == 0 || (n >= 3 && n <= 11 && good);
     }
     return n == 0 || (n == 4 && s[0] >= 'A' && s[0] <= 'R' && s[1] >= 'A' && s[1] <= 'R'
                       && s[2] >= '0' && s[2] <= '9' && s[3] >= '0' && s[3] <= '9');
@@ -275,7 +275,10 @@ void ft8_cfg_poll(void)
         ft8_qso_stop();                      /* the running exchange used the old call */
         ft8_tx_unqueue();
     }
+    const int other = strcmp(next.mycall, ft8_cfg.mycall) != 0;
     ft8_cfg = next;
+    if (other)
+        ft8_qso_init();                      /* the new call into the hash table, as at the start */
     to_table(&next);
     if (default_req)
         ic_log_u32("ft8.cfg_default", (uint32_t)ic_settings_save());   /* FT8.SET with the build's values */

@@ -493,14 +493,15 @@ static void bottom(void)
 
 /* ---- teclado y transmision (hilo de pantalla) ---- */
 static uint32_t kb_on, kb_lista;
-static char titulo[40];
+static char titulo[40], kb_call[12];          /* aparte: uno a medio escribir no vale hasta el OK */
 
 static void abre(void)
 {
     static const char *const macros[TEC_MACROS] = { "CQ", "DE", "RST", "73" };
     pide_call = !Dat_Indicativo(my_call);
     if (pide_call) {
-        Tec_Abre("TU INDICATIVO", my_call, 11, "OK", 0);
+        strcpy(kb_call, my_call);
+        Tec_Abre("TU INDICATIVO", kb_call, 11, "OK", 0);
         return;
     }
     char *p = put(titulo, "TX ");
@@ -534,7 +535,8 @@ static void tecla_tactil(uint32_t x, uint32_t y)
     } else if (r == TEC_VOLVER) {
         Tec_Cierra();
     } else if (r == TEC_OK && pide_call) {
-        if (Dat_Indicativo(my_call)) {
+        if (Dat_Indicativo(kb_call)) {
+            strcpy(my_call, kb_call);
             ask_save = 1;
             abre();
             kb_lista = 0;

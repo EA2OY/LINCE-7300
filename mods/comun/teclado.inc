@@ -152,16 +152,15 @@ void Dat_Lee(const char *clave, char *out, uint32_t size)
 
 int Dat_Indicativo(const char *s)
 {
-    uint32_t n = 0, num = 0, let = 0;
+    uint32_t n = 0, num = 0, bien = 0;                   /* bien: una letra justo despues de una cifra. EA2 esta a medias */
     for (; s[n]; n++) {
-        if (s[n] >= '0' && s[n] <= '9')
-            num = 1;
-        else if (s[n] >= 'A' && s[n] <= 'Z')
-            let = 1;
-        else if (s[n] != '/')
+        const uint32_t cifra = s[n] >= '0' && s[n] <= '9', letra = s[n] >= 'A' && s[n] <= 'Z';
+        if (!cifra && !letra && s[n] != '/')
             return 0;
+        bien |= letra && num;
+        num = cifra;
     }
-    return n >= 3u && n <= 11u && num && let;
+    return n >= 3u && n <= 11u && bien;
 }
 
 int Dat_Locator(const char *s)

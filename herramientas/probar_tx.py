@@ -66,6 +66,11 @@ elif caso == "sstv":
 else:
     r.toca(330, 258); r.ms(700); r.foto("1_pagina"); r.toca(420, 258)
 if "sin-indicativo" in OPC:
+    if caso == "olivia":                                                 # medio indicativo y VOLVER: no vale, lo vuelve a pedir
+        debe(r.var("tec_abierto") == 1 and r.var("pide_call") == 1, "UD1 no es un indicativo: el OK no lo acepta")
+        for x, y in ((122, 104), (25, 141), (75, 67)): r.toca(x, y, 80, 120)
+        r.ms(300); r.foto("a_medias"); r.toca(40, 250); r.ms(800); r.toca(328, 258); r.ms(800)
+        debe(r.var("pide_call") == 1, "un indicativo a medias no se queda puesto")
     r.ms(6000); r.foto("pide"); debe(r.var("tec_abierto") == 1, "se abre el teclado"); debe(not tx and "voz.lista_T" not in r.log() and r.var("voz_estado") != EMITE, "no prepara ni transmite nada")
     print("RESULTADO: tx", caso, *OPC, "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))
 r.espera("voz.lista_T", 120000); r.paso("memoria preparada: T" + r.log().split("voz.lista_T=")[1][:8].lstrip("0"))

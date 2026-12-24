@@ -61,9 +61,9 @@ static int split(const char *text, char tok[4][14])
     return n;
 }
 
-static int is_grid(const char *t)
+static int is_grid(const char *t)             /* RR73 has the form of one, and never is */
 {
-    return strlen(t) == 4 && t[0] >= 'A' && t[0] <= 'R' && t[1] >= 'A' && t[1] <= 'R'
+    return strlen(t) == 4 && strcmp(t, "RR73") && t[0] >= 'A' && t[0] <= 'R' && t[1] >= 'A' && t[1] <= 'R'
         && t[2] >= '0' && t[2] <= '9' && t[3] >= '0' && t[3] <= '9';
 }
 
@@ -341,8 +341,9 @@ void ft8_qso_slot(const struct ft8_slot *s)
         int best = -1, best_new = 0, best_snr = -99;
         for (uint32_t i = 0; i < s->n; i++) {
             int n = split(s->d[i].text, tok);
-            if (n != 3 || strcmp(tok[0], ft8_cfg.mycall) || !(is_grid(tok[2]) || is_report(tok[2])))
+            if (n != 3 || strcmp(tok[0], ft8_cfg.mycall) || tok[1][0] == '.' || !(is_grid(tok[2]) || is_report(tok[2])))
                 continue;
+            /* above, '.': "<...>", a call that is not known yet cannot be answered */
             if (pick_valid && !strcmp(tok[1], picked)) {
                 best = (int)i;
                 break;
