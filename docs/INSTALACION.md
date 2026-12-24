@@ -2,7 +2,10 @@
 
 Para la **IC-7300 original**, no la MK2. Lee el tutorial entero antes de empezar.
 **Nadie lo ha probado todavía en una radio real:** todo está comprobado en un emulador. Grabar un firmware no oficial
-es bajo tu responsabilidad.
+puede averiar la radio o hacerte perder la garantía.
+
+> **Lo instalas por tu cuenta y riesgo, sin garantía.** Ni EA2OY ni los autores de los proyectos en que se basa responden de averías,
+> pérdidas o mal uso. Si no puedes asumirlo, no sigas. [Descargo completo](../AVISOS.md#descargo-de-responsabilidad).
 
 ## Lo que hay que entender primero
 La radio guarda **dos firmwares**, uno en cada mitad de su memoria. Al actualizar escribe solo la mitad que no está usando

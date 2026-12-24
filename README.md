@@ -126,6 +126,13 @@ Antes del paso 5, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 **¿Quieres volver atrás?** La radio guarda dos firmwares y el oficial se queda en el otro lado. Enciende manteniendo `POWER` y vuelve a él. Funciona en el emulador.
 
+## ⚖️ Descargo de responsabilidad
+
+> [!IMPORTANT]
+> **Si grabas LINCE en tu radio, lo haces por tu cuenta y riesgo.** Es un proyecto de aficionado, gratuito y **sin garantía de ningún tipo**. Un firmware no oficial puede dejar la radio inutilizada, averiarla o hacerte perder la garantía de Icom.
+> En la medida en que lo permita la ley, ni EA2OY, ni quienes colaboren, ni los autores de los proyectos en que se basa responden de averías, reparaciones, pérdida de datos o de garantía, ni de interferencias o sanciones por el uso que hagas de él.
+> **Si no puedes asumir ese riesgo, no lo instales.** [Texto completo](AVISOS.md#descargo-de-responsabilidad).
+
 ## 📡 Primeros pasos
 
 1. **Quita el espectro** y cierra los menús: las apps usan la parte baja de la pantalla.
@@ -216,6 +223,9 @@ FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. LIN
 6. Hold `QUICK` to open the app list.
 
 To go back, switch on while holding `POWER` until about 3 seconds after the screen appears, with the SD card in. The official firmware stays in the radio's other half.
+
+> [!IMPORTANT]
+> **Disclaimer: you flash LINCE at your own risk.** It is a free hobby project with **no warranty of any kind**. Unofficial firmware can brick or damage your radio, or void its warranty. To the extent permitted by law, neither EA2OY, nor contributors, nor the authors of the projects it builds on are liable for damage, repairs, loss of data or warranty, or for interference or penalties arising from its use. **If you cannot accept that risk, do not install it.** [Full text](AVISOS.md#disclaimer).
 
 SSTV, WSPR and Olivia transmit with no breaks: stay at half power or less. The app menus mix Spanish and English, and the manuals are in Spanish.
 

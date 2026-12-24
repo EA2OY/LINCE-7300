@@ -26,7 +26,7 @@ for doc, titulo in DOCS:
         a, _, f = u.partition("#"); d = a[:-3] if a.endswith(".md") else (doc if not a else "")
         if d in [x for x, _ in DOCS]:
             return f'href="#{ancla(d, f) if f else ancla(d, dict(DOCS)[d])}"'
-        return f'href="{WEB}{u}"'
+        return f'href="{WEB.replace("docs/", "") + u[3:] if u.startswith("../") else WEB + u}"'
     h = re.sub(r'href="([^"]+)"', enlace, h)
     cuerpo += f'<section>{h}</section>'
     indice += f'<li><a href="#{ancla(doc, titulo)}"><b>{titulo}</b></a><ul>' + "".join(
@@ -42,7 +42,7 @@ section img{display:block;width:94mm;margin:3mm auto;border-radius:5px;break-ins
 .portada .n{font:900 22pt 'Segoe UI Black';color:#14715a;letter-spacing:8px}.portada .av{margin:16mm 12mm 0;border:2px solid #c0392b;border-radius:8px;padding:4mm}.ind{break-before:page}.ind ul{list-style:none;padding-left:6mm}.ind>ul{padding:0}"""
 html = f'''<!doctype html><html lang="es"><meta charset="utf-8"><title>LINCE 7300 - Manual</title><style>{css}</style>
 <div class="portada"><img src="brand/lince_logo.svg"><h1>LINCE</h1><div class="n">7300</div><p style="font-size:15pt"><b>oído fino para tu IC-7300</b><br>Manual de instalación y uso</p>
-<div class="av"><b>Beta 0.1, sin probar todavía en una radio real.</b><br>Solo para la IC-7300 original con firmware 1.43. Firmware no oficial, sin relación con Icom, bajo tu responsabilidad.</div>
+<div class="av"><b>Beta 0.1, sin probar todavía en una radio real.</b><br>Solo para la IC-7300 original con firmware 1.43. Firmware no oficial, sin relación con Icom.<br><b>Lo instalas por tu cuenta y riesgo, sin garantía de ningún tipo:</b> puede averiar la radio o hacerte perder la garantía. En la medida en que lo permita la ley, ni EA2OY ni los autores de los proyectos en que se basa responden de daños.</div>
 <p>EA2OY · {date.today():%d-%m-%Y} · github.com/EA2OY/LINCE-7300</p></div><div class="ind"><h1>Contenido</h1><ul>{indice}</ul></div>{cuerpo}</html>'''
 html = re.sub(r'src="(?!file:)([^"]+)"', lambda m: f'src="{(D / m[1]).as_uri()}"', html)     # sin <base>: los enlaces internos llevarian la ruta del PC
 (T / "manual.html").write_text(html, encoding="utf-8")
