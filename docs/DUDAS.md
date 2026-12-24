@@ -18,7 +18,11 @@ que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial que
 **¿Puedo hacer una copia completa del firmware de la radio?** No he encontrado forma. La red de seguridad es la otra mitad.
 
 **¿Por qué no hay un `mod.dat` para descargar?** Porque lleva dentro el firmware de Icom, que no se puede repartir. Cada uno descarga el
-suyo de Icom y compila con [un solo comando](INSTALACION.md#1-compilar-en-el-pc).
+suyo de Icom y compila con [un solo comando](INSTALACION.md#2-compilar-en-el-pc).
+
+**¿Y si Icom deja de ofrecer la 1.43?** LINCE la necesita, así que [guarda tu copia](INSTALACION.md#1-descargar-el-firmware-de-icom). En
+diciembre de 2026, Icom aún ofrece todas las versiones desde la 1.12. Si una futura exigiera firmwares firmados, lo prudente sería no
+instalarla: quizá ya no se pudiera volver atrás.
 
 **¿Y si Icom saca una versión posterior a la 1.43?** Las apps no valdrían para ella: las direcciones internas cambian.
 

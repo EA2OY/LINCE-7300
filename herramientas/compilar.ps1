@@ -2,7 +2,7 @@
 # LINCE 7300: prepara todo lo necesario la primera vez y compila mod.dat y las apps.
 # Uso, desde la carpeta del proyecto:
 #   powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
-# Antes: instala Git y Python 3.14 (64 bits), y deja el firmware oficial de Icom en firmware\7300_143.dat
+# Antes: instala Git y Python 3.14 (64 bits), y descarga el firmware oficial 1.43 de Icom
 param([string]$Zip = "", [switch]$SoloPreparar)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -15,10 +15,25 @@ function Comprobar($t) { if ($LASTEXITCODE -ne 0) { Parar $t } }
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Parar "falta Git: https://git-scm.com/download/win" }
 $py = if (Get-Command py -ErrorAction SilentlyContinue) { "py" } else { "python" }
 if (-not (Get-Command $py -ErrorAction SilentlyContinue)) { Parar "falta Python 3.14: https://www.python.org/downloads/" }
+
+# Firmware oficial: vale el .dat, o el ZIP tal como lo da Icom, en firmware\ o en Descargas
 $fw = Join-Path $raiz "firmware\7300_143.dat"
-if (-not $SoloPreparar -and -not (Test-Path $fw)) {
-    New-Item -ItemType Directory -Force (Join-Path $raiz "firmware") | Out-Null
-    Parar "falta firmware\7300_143.dat. Descarga la version 1.43 de la IC-7300 desde`n  https://www.icomjapan.com/support/firmware_driver/4800/`ny copia ahi el archivo .dat con ese nombre."
+$shaFw = "4D84A2A6065E3EE93233C4B2381E6EE2C8079ED9CB6A4E6314DD8E73A5C81B3D"
+if (-not $SoloPreparar) {
+    New-Item -ItemType Directory -Force "$raiz\firmware" | Out-Null
+    if (-not (Test-Path $fw)) {
+        foreach ($d in "$raiz\firmware", "$env:USERPROFILE\Downloads") {
+            if (Test-Path "$d\7300_143.dat") { Copy-Item "$d\7300_143.dat" $fw; break }
+            if (Test-Path "$d\7300_143.zip") { Expand-Archive "$d\7300_143.zip" "$raiz\firmware" -Force; break }
+        }
+    }
+    if (-not (Test-Path $fw)) {
+        Parar "falta el firmware oficial 1.43 de la IC-7300. Descargalo de`n  https://www.icomjapan.com/support/firmware_driver/4800/`ny deja el archivo (7300_143.zip o 7300_143.dat) en la carpeta firmware."
+    }
+    if ((Get-FileHash $fw).Hash -ne $shaFw) {
+        Parar "firmware\7300_143.dat no es el firmware 1.43 oficial, o se ha descargado mal. Borralo y descargalo otra vez de Icom."
+    }
+    Write-Host "Firmware oficial 1.43: correcto"
 }
 New-Item -ItemType Directory -Force "base", "work" | Out-Null
 

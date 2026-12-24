@@ -17,41 +17,87 @@ Hay dos cosas distintas:
 
 Los dos tienen que salir de la misma compilación.
 
-## Qué necesitas
+## Descargas
+
+| Qué | Dónde |
+|---|---|
+| **Firmware oficial 1.43 de Icom** | [Página de descarga de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) |
+| Versiones oficiales anteriores | [Lista de Icom, desde la 1.12](https://www.icomjapan.com/support/firmware_driver/?product=%7CIC-7300%28EUR%29%7CIC-7300%28USA%29%7C&frm_type=Firmware&class=&open=tab2&type=5&business=3&old=true#download_result) |
+| Git para Windows | [git-scm.com](https://git-scm.com/download/win) |
+| Python 3.14, 64 bits | [python.org](https://www.python.org/downloads/) |
+
+También necesitas:
 - Una tarjeta SD que la radio ya use sin problemas, de 2 GB o más.
 - Alimentación estable. No lo hagas con batería justa ni con tormenta.
 - Un PC con Windows, unos 3 GB libres e internet.
-- El firmware oficial **1.43**, descargado de [la página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/).
 
-## 1. Compilar en el PC
+## 1. Descargar el firmware de Icom
+1. Abre la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/). Comprueba que pone **IC-7300** y **Version 1.43**.
+2. Baja hasta el final, lee las condiciones, marca que las aceptas y pulsa **Download (2.74MB)**.
+3. Guarda el archivo `7300_143.zip`. No hace falta descomprimirlo.
+
+**Guarda una copia para ti** en otro disco o en un pendrive, por si algún día Icom lo retira. Es de Icom: no lo publiques ni lo repartas.
+
+Para saber si una copia es la auténtica, escribe esto en PowerShell, en la carpeta donde esté:
+
+```powershell
+Get-FileHash 7300_143.*
+```
+
+| Archivo | SHA-256 |
+|---|---|
+| `7300_143.zip` | `CBD443317BAC73843C4AABA181D2F1694AD4E74F65B52CBC5FC613ADDB3BB0A1` |
+| `7300_143.dat` | `4D84A2A6065E3EE93233C4B2381E6EE2C8079ED9CB6A4E6314DD8E73A5C81B3D` |
+
+La del `.dat` es la que cuenta: es el firmware en sí.
+
+## 2. Compilar en el PC
 `mod.dat` no se puede descargar hecho porque lleva dentro el firmware de Icom. Un script lo prepara en tu ordenador:
 
-1. Instala [Git](https://git-scm.com/download/win) y [Python 3.14](https://www.python.org/downloads/) de 64 bits.
-2. Abre PowerShell y descarga el proyecto:
+1. Instala Git y Python con los enlaces de arriba. Las opciones que vienen marcadas valen.
+2. Abre PowerShell (menú Inicio, escribe `powershell`) y descarga el proyecto:
 
    ```powershell
    git clone https://github.com/EA2OY/LINCE-7300
    cd LINCE-7300
    ```
 
-3. Dentro de `LINCE-7300`, crea la carpeta `firmware` y deja en ella el firmware de Icom con el nombre `7300_143.dat`.
-4. Compila. La primera vez descarga unos 300 MB; las siguientes tarda unos minutos:
+3. Compila:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
    ```
 
-Al terminar tendrás la carpeta `work\SD\IC-7300` lista para la tarjeta. Si algo falla, el script dice qué falta: corrígelo y
+El script busca el firmware en tu carpeta de Descargas y comprueba que es el auténtico. Si lo tienes en otro sitio, copia el ZIP o el
+`.dat` a la carpeta `firmware` del proyecto. La primera vez descarga unos 300 MB de herramientas; las siguientes tarda unos minutos.
+
+Al terminar pone `Listo` y tendrás la carpeta `work\SD\IC-7300` preparada para la tarjeta. Si algo falla, dice qué falta: corrígelo y
 vuelve a lanzarlo.
 
-## 2. Preparar la radio
-1. Pon la SD en la radio. Si es nueva, formatéala allí: `MENU > SET > SD Card > Format`. **Formatear borra la tarjeta.**
-2. Guarda tus ajustes: `MENU > SET > SD Card > Save Setting`.
-3. Copia al ordenador todo lo que haya en la SD.
-4. Mira tu versión en `MENU > SET > Others > Information > Version`. Si no es la 1.43, instala primero la oficial 1.43 con las
-   instrucciones de Icom y comprueba que la radio va bien. No instales una posterior: las apps son para la 1.43.
+## 3. Preparar la radio
+1. **Tarjeta:** ponla en la radio. Si es nueva, formatéala allí: `MENU > SET > SD Card > Format`. **Formatear borra la tarjeta.**
+2. **Copia tus ajustes y memorias:** `MENU > SET > SD Card > Save Setting`, toca `<<New File>>`, `ENT` y `YES`. No te lo saltes: Icom
+   avisa de que actualizar puede borrarlos.
+3. **Copia al ordenador** todo lo que haya en la SD.
+4. **Mira tu versión** en `MENU > SET > Others > Information > Version`, en `Main CPU`:
 
-## 3. Copiar los archivos a la SD
+| Pone | Qué hacer |
+|---|---|
+| **1.43** | Sigue en el paso 4 |
+| **Menos de 1.43** | Instala antes la oficial 1.43, como se explica debajo |
+| **Más de 1.43** | Para aquí. LINCE es solo para la 1.43 y no se ha comprobado que la radio deje bajar de versión |
+
+### Poner la 1.43 oficial
+Solo si tu radio lleva una anterior.
+
+1. Descomprime `7300_143.zip` y copia `7300_143.dat` a la carpeta `IC-7300` de la SD.
+2. En la radio, `MENU > SET > SD Card > Firmware Update`. Baja hasta el final de los avisos y toca `YES`.
+3. Si te ofrece copiar los ajustes, di que sí. Elige `7300_143`.
+4. Mantén pulsado `YES` un segundo y **no toques nada** hasta que se reinicie sola.
+5. Comprueba la versión: `Main CPU 1.43`, `DSP Program 1.07`, `DSP Data 1.00`, `FPGA 1.13`.
+6. Usa la radio un rato y mira que recibe y transmite como siempre. Así, si después algo cambia, sabrás que no venía de aquí.
+
+## 4. Copiar los archivos a la SD
 Apaga la radio, pon la SD en el ordenador y copia en su raíz la carpeta `IC-7300` de `work\SD`. Si la tarjeta ya tiene una, deja que
 Windows las junte. Debe quedar así:
 
@@ -69,22 +115,24 @@ IC-7300\
 
 Expulsa la tarjeta desde Windows antes de sacarla.
 
-## 4. Grabar
+## 5. Grabar
 1. Pon la SD, enciende y entra en `MENU > SET > SD Card > Firmware Update`.
-2. Lee los avisos, elige `mod.dat` y confirma.
-3. **No toques nada y no quites la corriente** hasta que la radio se reinicie sola.
+2. Baja con `▼` hasta el final de los avisos y toca `YES`. Si ofrece copiar los ajustes, di que sí.
+3. Elige **`mod`** (es `mod.dat`), lee el aviso y mantén pulsado `YES` un segundo.
+4. **No toques nada y no quites la corriente** hasta que la radio se reinicie sola.
+5. Si se han borrado tus ajustes, recupéralos: `MENU > SET > SD Card > Load Setting`, elige tu copia y `ALL`. Después apaga y enciende.
 
 Si se va la luz mientras escribe, la radio debe arrancar con el firmware anterior: la marca de cambio se escribe la última.
 Está comprobado en el emulador.
 
-## 5. Primera prueba, sin transmitir
+## 6. Primera prueba, sin transmitir
 1. Mantén pulsado `QUICK`: debe salir la lista de apps.
 2. Quita el espectro de la pantalla y cierra los menús: las apps usan la parte de abajo.
 3. Abre `CW / OLIVIA` en una frecuencia con telegrafía y mira si sale texto.
 4. Vuelve a mantener `QUICK` y toca la misma app para cerrarla.
 5. Comprueba que la radio hace lo de siempre: recibir, cambiar de banda, memorias.
 
-## 6. Primera transmisión
+## 7. Primera transmisión
 1. **Con carga artificial** y la potencia al mínimo.
 2. USB, compresor (`COMP`) apagado y filtro de transmisión ancho (`TBW WIDE`).
 3. La radio debe ir en hora (`MENU > SET > Time Set`).

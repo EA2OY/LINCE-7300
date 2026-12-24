@@ -110,7 +110,7 @@ git clone https://github.com/EA2OY/LINCE-7300
 cd LINCE-7300
 ```
 
-**2. Baja el firmware 1.43** de la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) y déjalo en `firmware\7300_143.dat`.
+**2. Baja el firmware 1.43** de la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) (el botón está al final) y guarda el ZIP en Descargas: el script lo encuentra y comprueba que es el auténtico. **Quédate una copia**, por si Icom lo retira.
 
 **3. Compila.** La primera vez descarga unos 300 MB de herramientas:
 
@@ -216,7 +216,7 @@ FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. LIN
 **Install** (Windows)
 
 1. Install [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/), then `git clone https://github.com/EA2OY/LINCE-7300`
-2. Download firmware 1.43 from [Icom](https://www.icomjapan.com/support/firmware_driver/4800/) and save it as `firmware\7300_143.dat`. We cannot distribute it, which is why there is no ready-made file.
+2. Download firmware 1.43 from [Icom](https://www.icomjapan.com/support/firmware_driver/4800/) and leave the ZIP in your Downloads folder: the script finds it and checks it is genuine. We cannot distribute it, which is why there is no ready-made file. Keep your own copy.
 3. Run `powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1`
 4. Save your settings on the radio (`MENU > SET > SD Card > Save Setting`), then copy the `IC-7300` folder from `work\SD` to the SD card.
 5. On the radio: `MENU > SET > SD Card > Firmware Update`, pick `mod.dat`, and do not touch anything until it restarts.
