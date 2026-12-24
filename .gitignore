@@ -20,3 +20,4 @@ copia_*.json
 .idea/
 .vscode/
 .claude/
+/Microsoft/
