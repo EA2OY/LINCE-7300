@@ -16,7 +16,8 @@ Mandan las comprobaciones de la radio, y ninguna app cambia la frecuencia, la po
 - **Tus grabaciones:** Olivia, SSTV y WSPR usan una memoria de voz vacía. Si las ocho están ocupadas, apartan la T8 y la devuelven al
   cerrar la app. FT8 usa siempre la T8. Si se va la luz, la devuelve la primera app que transmita.
 - **Parar:** el mismo botón que empezó, que se pone naranja.
-- **Indicativo y locator:** los que pusiste en FT8 valen para todas. Si faltan, la app los pide con un teclado.
+- **Indicativo y locator:** vienen vacíos. La app te pide tu indicativo con un teclado antes de transmitir, y sin él no transmite. El que
+  pongas en FT8 vale para todas.
 
 | Aviso | Significa |
 |---|---|
@@ -30,7 +31,7 @@ Mandan las comprobaciones de la radio, y ninguna app cambia la frecuencia, la po
 ![FT8 con cinco estaciones](img/ft8.png)
 
 - El botón de modo cambia FT8 → FT4 → FT2. Tocar dos veces un CQ lo contesta, `CQ` llama y `STOP TX` corta.
-- En `SET`: indicativo, locator (viene vacío) y diferencia con UTC (viene 1; en verano, 2).
+- En `SET`: indicativo y locator (vienen vacíos) y diferencia con UTC (viene 1; en verano, 2).
 - Archivos: `FT8LOG.ADI` (log), `FT8FREQ.TXT` (frecuencias, editable) y `FT8.SET` (ajustes).
 - FT2 es el de Decodium (IU8LMC), comprobado con su código. No se ha comprobado con otras variantes.
 

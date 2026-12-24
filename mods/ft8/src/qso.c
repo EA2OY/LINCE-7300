@@ -180,7 +180,7 @@ void ft8_qso_pick(const char *call)
 
 void ft8_qso_status(char *out)
 {
-    char *p = stpcpy(out, state_name[state]);
+    char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? "SET YOUR CALLSIGN" : state_name[state]);
     if (state == Q_REPORT || state == Q_RR73 || state == Q_CALL || state == Q_RREPORT) {
         *p++ = ' ';
         p = stpcpy(p, his);

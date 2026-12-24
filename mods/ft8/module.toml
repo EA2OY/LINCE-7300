@@ -105,8 +105,8 @@ default = true
 [[settings]]
 key = "mycall"
 type = "str"
-label = "Tu indicativo"
-default = "EA2OY"
+label = "Tu indicativo (vacio: la app lo pide antes de transmitir)"
+default = ""
 max = 11
 
 [[settings]]

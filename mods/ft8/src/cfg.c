@@ -58,17 +58,20 @@ static int32_t *int_of(struct ft8_cfg *c, int i)
     }
 }
 
-/* a callsign: A-Z 0-9 /, at most 11; a grid: empty or AA00 */
+/* a callsign: empty (not set yet) or A-Z 0-9 /, 3 to 11, with a letter and a digit; a grid: empty or AA00 */
 static int text_ok(int i, const char *s)
 {
     size_t n = strlen(s);
     if (i == 0) {
-        if (n > 11)
-            return 0;
+        int let = 0, num = 0;
         for (size_t k = 0; k < n; k++)
-            if (!((s[k] >= 'A' && s[k] <= 'Z') || (s[k] >= '0' && s[k] <= '9') || s[k] == '/'))
+            if (s[k] >= 'A' && s[k] <= 'Z')
+                let = 1;
+            else if (s[k] >= '0' && s[k] <= '9')
+                num = 1;
+            else if (s[k] != '/')
                 return 0;
-        return 1;
+        return n == 0 || (n >= 3 && n <= 11 && let && num);
     }
     return n == 0 || (n == 4 && s[0] >= 'A' && s[0] <= 'R' && s[1] >= 'A' && s[1] <= 'R'
                       && s[2] >= '0' && s[2] <= '9' && s[3] >= '0' && s[3] <= '9');

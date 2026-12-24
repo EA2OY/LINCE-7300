@@ -87,6 +87,8 @@ como `MFSK` con `SUBMODE`.
 - Colección de apps sobre un cargador existente, no un firmware propio.
 - La app no cambia los límites de transmisión: manda lo que permita la propia radio, también en CB.
 - La hora se afina con lo que se oye, pero nunca se toca el reloj de la radio ni se hace caso a una sola estación.
+- Ningún indicativo de fábrica: `mycall` y `mygrid` van vacíos en todas las apps, y sin indicativo no se transmite. Así nadie sale al aire con
+  el de otra persona. No poner nunca uno real como valor por defecto.
 - Transmitir CW queda fuera: la radio ya lo hace.
 - Todo se prueba en el emulador antes de grabar nada en la radio, y graba el usuario.
 - Un firmware modificado se graba siempre desde el lado original, para no borrar la copia de fábrica.

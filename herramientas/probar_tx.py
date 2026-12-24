@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Transmision de Olivia, SSTV y WSPR en la IC-7300 emulada. Nada sale a una radio.
-    base/venv/Scripts/python herramientas/probar_tx.py olivia|sstv|wspr [carpeta_compilacion] [llena] [para] [pd290]
+    base/venv/Scripts/python herramientas/probar_tx.py olivia|sstv|wspr [carpeta_compilacion] [llena] [para] [pd290] [sin-indicativo]
 llena: las ocho memorias de voz tienen grabaciones del usuario, que deben quedar como estaban. para: se corta a medias. pd290: el SSTV mas largo, 290 s.
+sin-indicativo: FT8.SET no lo trae; la app debe abrir el teclado y no transmitir.
 PCBIN = carpeta con los programas del PC (olivia_rx: receptor de fldigi; imagen y wspr: tests/banco_*.c).
 Las muestras se toman donde la radio las entrega a su DSP."""
 import io, os, subprocess, sys
@@ -10,7 +11,7 @@ from radio_app import Radio, np                      # antes que unicorn: elige 
 import unicorn
 from unicorn.arm_const import UC_ARM_REG_R0
 from PIL import Image, ImageDraw
-OPC = [a for a in sys.argv[2:] if a in ("llena", "para", "pd290")]; resto = [a for a in sys.argv[2:] if a not in OPC]
+OPC = [a for a in sys.argv[2:] if a in ("llena", "para", "pd290", "sin-indicativo")]; resto = [a for a in sys.argv[2:] if a not in OPC]
 caso, out = sys.argv[1], (resto[0] if resto else "work/out"); PC = Path(os.environ["PCBIN"])
 LLENA, PARA = "llena" in OPC, "para" in OPC
 EMITE, TX_BL = 3, 0x2005FA30
@@ -35,7 +36,7 @@ def foto():
 
 
 arch = {"olivia": [("IC-7300/TEXTO.SET", b"mode=OL8500\r\n")], "wspr": [("IC-7300/WSPR.SET", b"dbm=30\r\n")], "sstv": []}[caso]
-arch.append(("IC-7300/FT8.SET", b"".join(b"relleno%02d=1\r\n" % i for i in range(60)) + b"mycall=EA2OY\r\nmygrid=IN91\r\n"))
+arch.append(("IC-7300/FT8.SET", b"".join(b"relleno%02d=1\r\n" % i for i in range(60)) + (b"mycall=\r\n" if "sin-indicativo" in OPC else b"mycall=EA2OY\r\n") + b"mygrid=IN91\r\n"))
 if caso == "sstv":
     b = io.BytesIO(); foto().save(b, "BMP"); arch.append(("IC-7300/SSTVTX1.BMP", b.getvalue()))
 mias = {f"IC-7300/VoiceTx/voicetx{k}.wav": wav(k) for k in range(1, 9)} if LLENA else {}
@@ -64,6 +65,9 @@ elif caso == "sstv":
     r.toca(400, 212)
 else:
     r.toca(330, 258); r.ms(700); r.foto("1_pagina"); r.toca(420, 258)
+if "sin-indicativo" in OPC:
+    r.ms(6000); r.foto("pide"); debe(r.var("tec_abierto") == 1, "se abre el teclado"); debe(not tx and "voz.lista_T" not in r.log() and r.var("voz_estado") != EMITE, "no prepara ni transmite nada")
+    print("RESULTADO: tx", caso, *OPC, "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))
 r.espera("voz.lista_T", 120000); r.paso("memoria preparada: T" + r.log().split("voz.lista_T=")[1][:8].lstrip("0"))
 r.espera("voz.emite", 150000); r.ms(4000); r.foto("3_emite"); debe(len(tx) > 100, f"sale audio: {len(tx) * 6} muestras")
 if caso == "wspr": debe(r.var("sec_in") in range(2, 9), f"empieza al principio del minuto par: segundo {r.var('sec_in')} a los 4 s")

@@ -6,7 +6,7 @@
 contesta: la estacion llama CQ y la app le responde. llama: la app llama CQ y la estacion le responde.
 Opciones: sin-carpeta (la SD no tiene VoiceTx), grabacion (T8 tiene una grabacion corta del usuario),
 hora=MS (la estacion va MS milisegundos retrasada respecto al reloj de la radio), solo-oir=N (N turnos de recepcion),
-snr=DB (fuerza de la estacion en 2500 Hz; +37 si no se dice), de-fabrica (sin locator y con 1 hora de UTC, como sale la app),
+snr=DB (fuerza de la estacion en 2500 Hz; +37 si no se dice), de-fabrica (sin indicativo ni locator y con 1 hora de UTC, como sale la app: debe pedirlo y no transmitir hasta tenerlo),
 cambia (en FT4: espera el ajuste de hora, pasa a FT2 con el boton y sigue oyendo), para (STOP TX a media transmision).
 Lo que la radio transmite se toma donde la radio lo entrega a su DSP, se descifra con el banco del PC
 (tests/compilar_ft8_rx.sh, ruta en FT8PC) y la estacion contesta segun lo que ha oido.
@@ -34,6 +34,8 @@ snr = next((float(o[4:]) for o in OPC if o.startswith("snr=")), 37)
 FABRICA, CAMBIA, PARA = "de-fabrica" in OPC, "cambia" in OPC, "para" in OPC
 PC = os.environ["FT8PC"]
 YO, EL = "EA2OY", "EA1ABC"
+TECLAS = ["1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM"]   # el teclado de ui.c
+TK_AN, TK_AL, TK_Y = 44, 36, 64
 TURNO = (120000, 60000, 30000)[MODO]            # muestras a 8 kHz
 DEST = p.RAIZ / "work/prueba" / ("_".join([sys.argv[1], CASO, *OPC, OUT.name]).replace("=", ""))
 DEST.mkdir(parents=True, exist_ok=True)
@@ -107,7 +109,7 @@ def main():
     fs = Fat32.open(card.image)
     fs.write_file("IC-7300/MODS/FT8.ICM", (OUT / "MODS/FT8.ICM").read_bytes())
     fs.write_file("IC-7300/MODS/LIST.TXT", b"FT8.ICM\r\n")
-    fs.write_file("IC-7300/FT8.SET", f"mode={sys.argv[1]}\r\n".encode() + (b"" if FABRICA else b"mygrid=IN91\r\nutc_offset=0\r\n"))
+    fs.write_file("IC-7300/FT8.SET", f"mode={sys.argv[1]}\r\n".encode() + (b"" if FABRICA else b"mycall=EA2OY\r\nmygrid=IN91\r\nutc_offset=0\r\n"))
     corta = b"RIFF" + (36 + 8000).to_bytes(4, "little") + bytes.fromhex("57415645666d74201000000001000100401f0000803e00000200100064617461") + (8000).to_bytes(4, "little") + bytes(range(250)) * 32
     if "grabacion" in OPC:
         fs.write_file("IC-7300/VoiceTx/voicetx8.wav", corta)
@@ -180,6 +182,26 @@ def main():
         if u32(M["tx_active"]):
             tx.append((u32(M["wr"]), bytes(uc.mem_read(uc.reg_read(UC_ARM_REG_R0), 12))))
     m.uc.hook_add(unicorn.UC_HOOK_CODE, en_tx, begin=TX_BL, end=TX_BL)
+    if FABRICA:                                 # CQ sin indicativo: teclado, y nada al aire
+        toca(226, 247)
+        ms(1500)
+        foto("3b_pide")
+        if u32(M["page"]) != 2 or u32(M["state"]) or tx or "ft8.ask_call" not in log():
+            fin(False, "sin indicativo no lo pide, o transmite")
+        toca(400, 247)                          # OK con el campo vacio: sigue pidiendo
+        if u32(M["page"]) != 2:
+            fin(False, "acepta un indicativo vacio")
+        for c in YO:
+            f = next(i for i, l in enumerate(TECLAS) if c in l)
+            toca(4 + TECLAS[f].index(c) * (TK_AN + 2) + TK_AN // 2, TK_Y + f * (TK_AL + 4) + TK_AL // 2)
+        foto("3c_escrito")
+        toca(400, 247)
+        espera("ft8.cfg_saved", 5000)
+        ms(500)
+        foto("3d_guardado")
+        if u32(M["page"]) or u32(M["state"]) or tx:
+            fin(False, "al guardar el indicativo no vuelve al panel, o transmite solo")
+        paso("pide el indicativo y lo guarda sin transmitir")
     if CASO == "llama":
         toca(226, 247)
     sec, oido, decir, turnos, dichos, tocada, ondas = u32(M["slot_seq"]), [], None, 0, [], 0, []

@@ -321,6 +321,7 @@ static void draw_panel_plain(void)
 
 static volatile uint32_t page;           /* 0 panel, 1 settings, 2 keyboard */
 static uint32_t kb_item;
+static uint32_t kb_ask;                  /* the keyboard was opened by ask_call: OK saves, both ways lead to the panel */
 static char kb_text[12];
 static const char *const kb_rows[4] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM" };
 #define KB_Y 64u
@@ -612,6 +613,22 @@ static void draw_keyboard_colour(void)
     ic_overlay_window(0, 272);
 }
 
+/* no callsign yet: the build has none, so that nobody transmits with another's. Asked for before the first
+ * transmission; 1 = the keyboard is open and nothing is sent */
+static int ask_call(void)
+{
+    if (ft8_cfg.mycall[0] || ft8_cfg_busy())
+        return !ft8_cfg.mycall[0];
+    ft8_cfg_edit();
+    kb_item = 0;
+    kb_text[0] = 0;
+    kb_ask = 1;
+    page = 2;
+    dirty = 1;
+    ic_log("ft8.ask_call");
+    return 1;
+}
+
 /* a tap on the settings page */
 static void settings_touch(uint32_t x, uint32_t y)
 {
@@ -636,6 +653,7 @@ static void settings_touch(uint32_t x, uint32_t y)
         if (x >= 200u) {
             kb_item = (uint32_t)i;
             strcpy(kb_text, ft8_cfg_text(i));
+            kb_ask = 0;
             page = 2;
         }
     } else if (x >= SET_MINUS_X && x < SET_MINUS_X + SET_BTN_W) {
@@ -651,10 +669,13 @@ static void keyboard_touch(uint32_t x, uint32_t y)
     size_t n = strlen(kb_text);
     if (y >= BTN_Y) {
         if (x < 148u) {
-            page = 1;                                  /* CANCEL */
-        } else if (x >= 332u) {
-            if (ft8_cfg_set_text((int)kb_item, kb_text))
-                page = 1;                              /* OK; a bad grid stays here */
+            page = kb_ask ? 0 : 1;                     /* CANCEL */
+        } else if (x >= 332u && !(kb_ask && !n)) {
+            if (ft8_cfg_set_text((int)kb_item, kb_text)) {
+                page = kb_ask ? 0 : 1;                 /* OK; a bad call or grid stays here */
+                if (kb_ask)
+                    ft8_cfg_save();
+            }
         }
         return;
     }
@@ -1077,7 +1098,7 @@ void on_touch(void)
             selected = 0xFFu;
             dirty = 1;
         } else if (x >= 180u && x < 272u) {
-            if (TX_BUILD) {
+            if (TX_BUILD && !ask_call()) {
                 ft8_qso_cq(!ft8_qso_running());
                 dirty = 1;
             }
@@ -1143,7 +1164,7 @@ static void confirm(void)
             strcpy(call, last);
             grid[0] = 0;
         }
-        if (n < 2 || !call[0])
+        if (n < 2 || !call[0] || ask_call())
             return;
         ft8_qso_call(call, grid, parity, d.snr, d.hz);
         ic_log("ft8.answer");
@@ -1176,7 +1197,7 @@ uint32_t on_key(uint32_t k)
         uint32_t n = ft8_last_slot()->n;
         if (k == IC_KEY_EXIT) {
             if (page == 2)
-                page = 1;                           /* the keyboard: cancel */
+                page = kb_ask ? 0 : 1;              /* the keyboard: cancel */
             else if (page == 1)
                 page = 0;                           /* the settings page: back, nothing saved */
             else
