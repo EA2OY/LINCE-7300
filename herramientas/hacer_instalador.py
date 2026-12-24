@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Crea work/LINCE-7300-<version>.zip: el instalador para quien no quiera compilar. Lleva solo lo nuestro, nada de Icom.
+    base/venv/Scripts/python herramientas/hacer_instalador.py VERSION     (despues de compilar en work/out)
+Falla si las fuentes no estan en un commit, si un cambio repite el byte de Icom o si algo coincide con su firmware."""
+import hashlib, json, re, struct, subprocess, sys, zipfile
+from pathlib import Path
+R = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(R / "base/ic705-emulator"))
+from tools.ic7300dat import format as F
+VER, OUT, INS = sys.argv[1], R / "work/out", R / "herramientas/instalador"
+sha = lambda b: hashlib.sha256(b).hexdigest().upper()
+git = lambda *a: subprocess.run(["git", "-C", str(R), *a], capture_output=True, text=True, check=True).stdout.strip()
+if git("status", "--porcelain", "--", "mods", "parches", "herramientas/instalador"):
+    sys.exit("hay fuentes sin guardar en un commit: lo publicado tiene que corresponder a un commit (GPL)")
+stock, mod = (R / "firmware/7300_143.dat").read_bytes(), (OUT / "mod.dat").read_bytes()
+da, db = F.parse(stock), F.parse(mod)
+pa, pb = da.program(), db.program()
+pay = json.loads((OUT / "report.json").read_text(encoding="utf-8"))["payload"]
+ini = int(pay["start"], 16) - F.PROGRAM_LOAD
+fin = ini + pay["limit"]
+while pb[fin - 1] == 0xFF:
+    fin -= 1
+assert len(pa) == len(pb) and set(pa[ini:fin]) == {255}, "la zona del cargador no esta vacia en el oficial"
+cambios, i = [(ini, pb[ini:fin])], 0
+while i < len(pa):                              # fuera de esa zona, solo los bytes que cambian
+    if pa[i] != pb[i] and not ini <= i < fin:
+        j = i
+        while pa[j] != pb[j] and not ini <= j < fin:
+            j += 1
+        cambios.append((i, pb[i:j])); i = j
+    else:
+        i += 1
+lince = b"LNC1" + struct.pack("<I", len(cambios)) + b"".join(struct.pack("<II", a + F.PROGRAM_LOAD, len(b)) + b for a, b in cambios)
+apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir())}
+
+# nada de Icom: ningun trozo de 16 bytes (que no sea relleno) esta en su firmware
+imagenes = [stock, pa, *(da.part_image(n) for n in F.PARTS)]
+comun = lambda t: all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef"    # numeros seguidos y cifras: de nadie
+trozos = set()
+for im in imagenes:
+    for d in range(0, len(im) - 15, 4):
+        trozos.add(im[d:d + 16])
+mal = 0
+for n, b in {"lince.bin": lince, **apps}.items():
+    hay = [k for k in range(len(b) - 15) if len(set(b[k:k + 16])) > 5 and not comun(b[k:k + 16]) and b[k:k + 16] in trozos]
+    if hay:
+        mal += len(hay)
+        print(f"{n}: {len(hay)} coincidencias; {[(hex(k), b[k:k + 16].hex()) for k in hay[:12]]}")
+fuera = sum(len(b) for _, b in cambios[1:])
+print(f"cargador {fin - ini} bytes; {len(cambios) - 1} retoques, {fuera} bytes; coincidencias con el firmware de Icom: {mal}")
+if mal and "--ver" not in sys.argv:
+    sys.exit("hay coincidencias: mirarlas una a una (--ver) antes de publicar")
+
+com = git("rev-parse", "HEAD")
+ps = (R / "herramientas/compilar.ps1").read_text(encoding="utf-8")
+print("commits en compilar.ps1:", re.findall(r"[0-9a-f]{40}", ps))
+datos = {"version": VER, "commit": com, "firmware": sha(stock), "resultado": sha(mod),
+         "archivos": [{"nombre": n.replace("/", "\\"), "sha256": sha(b)} for n, b in {"lince.bin": lince, **apps}.items()]}
+crlf = lambda s: s.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8")
+leeme = (INS / "LEEME.txt").read_text(encoding="utf-8").replace("@VERSION@", VER).replace("@COMMIT@", com)
+arch = {"LEEME.txt": b"\xef\xbb\xbf" + crlf(leeme), "Instalar.cmd": crlf((INS / "Instalar.cmd").read_text(encoding="ascii")),
+        "instalar.ps1": crlf((INS / "instalar.ps1").read_text(encoding="ascii")), "datos.json": crlf(json.dumps(datos, indent=1)),
+        "lince.bin": lince, **apps, "Manual.pdf": (R / "docs/LINCE-7300-Manual.pdf").read_bytes(), "AVISOS.md": (R / "AVISOS.md").read_bytes()}
+for o, d in (("LICENSE", "GPL-3.0.txt"), ("LICENSES/GPL-2.0-only.txt", "GPL-2.0-only.txt"), ("LICENSES/MIT-ic_cfw_apps.txt", "MIT-ic_cfw_apps.txt"), ("mods/ft8/LICENSE-ft8_lib.txt", "MIT-ft8_lib.txt")):
+    arch["LICENCIAS/" + d] = (R / o).read_bytes()
+for q in sorted((R / "base/ic_cfw_apps/third_party").rglob("*")):
+    if q.is_file() and re.match(r"(LICEN|COPYING)", q.name, re.I):
+        arch["LICENCIAS/" + "-".join(q.relative_to(R / "base/ic_cfw_apps/third_party").parts) + ("" if q.suffix else ".txt")] = q.read_bytes()
+z = R / f"work/LINCE-7300-{VER}.zip"
+with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as f:
+    for n, b in arch.items():
+        f.writestr(zipfile.ZipInfo(f"LINCE-7300-{VER}/{n}", (2026, 12, 24, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
+print(z.name, z.stat().st_size, "bytes", sha(z.read_bytes()))
+print("\n".join(sorted(arch)))

@@ -107,6 +107,17 @@ la tarjeta en `work\SD`. `mod.dat` y `MODS` tienen que ser de la misma compilaci
 
 Para compilar solo algunas apps, desde Git Bash: `bash herramientas/construir.sh work/prueba ft8 wspr`.
 
+## Instalador
+`herramientas/hacer_instalador.py VERSION` crea `work\LINCE-7300-VERSION.zip` con lo compilado en `work\out`. Para que lo publicado
+corresponda al código, exige que las fuentes estén en un commit: compilar siempre después del último cambio.
+
+Dentro va `lince.bin`: el cargador, que ocupa una zona vacía del programa de Icom, y solo los bytes que cambian fuera de ella. El generador
+falla si algún trozo de 16 bytes del cargador o de las apps está también en el firmware oficial. En el PC de cada persona, `instalar.ps1`
+descomprime el programa oficial, aplica los cambios, lo vuelve a comprimir y exige que el SHA-256 sea el del `mod.dat` compilado.
+
+**Probado el 24-12-2026** en Windows 11: con ZIP, con `.dat`, arrastrando, sin firmware, con firmware o ZIP roto, con una app dañada y sin
+aceptar. **Por decidir:** no publicar el ZIP hasta probar LINCE en una radio real. Al publicarlo, cambiar los pasos de instalación del README.
+
 ## Pruebas en PC
 `tests/test_navtex.c` prueba el decodificador. `tests/test_app.c` prueba la app completa con una radio simulada
 (modos `normal`, `sin-sd` y `atasco`).

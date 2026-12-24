@@ -26,8 +26,9 @@ emergencies or navigation. To the extent permitted by law, neither EA2OY, nor co
 are liable for any direct or indirect damage arising from its use. If you do not accept this, do not install it.
 
 ## Sin firmware de Icom
-Aquí no hay firmware de Icom, ni entero ni en parte, ni archivos para grabar en la radio (`mod.dat`, `.ICM`). Cada persona descarga el
-oficial y compila en su ordenador. **No adjuntes esos archivos en Issues ni en Pull Requests**: se borrarán. En las capturas se ve la
+Aquí no hay firmware de Icom, ni entero ni en parte, ni el archivo que se graba en la radio (`mod.dat`). Cada persona descarga el
+oficial y le añade LINCE en su ordenador, compilando o con el instalador. El instalador lleva solo las apps, el cargador y los bytes que
+cambian. **No adjuntes `.dat` ni `mod.dat` en Issues ni en Pull Requests**: se borrarán. En las capturas se ve la
 interfaz de la radio, que es de Icom.
 
 ## Licencias
@@ -35,6 +36,7 @@ interfaz de la radio, que es de Icom.
 |---|---|
 | El conjunto, las apps (`mods/`) y la documentación | [GPL-3.0-only](LICENSE) |
 | `herramientas/*.py` y `tests/*.py` marcados `GPL-2.0-only`, que usan el emulador | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
+| El instalador (`herramientas/instalador/`), que sigue el formato de [ic705-emulator](https://github.com/JJ1BBY/ic705-emulator) | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
 | `parches/sdk-voz-larga.patch` | La de los archivos que cambia, de [ic_cfw_apps](https://github.com/JJ1BBY/ic_cfw_apps) |
 
 La licencia de cada archivo está en su primera línea (`SPDX`).

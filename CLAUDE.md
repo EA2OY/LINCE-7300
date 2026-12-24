@@ -12,7 +12,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - `base/`, `firmware/` y `work/` no están en Git; `herramientas/compilar.ps1` prepara `base/`.
 
 ## Reglas
-- No subir nunca firmware de Icom ni nada que salga de él: `.dat`, `mod.dat`, `.ICM`.
+- No subir nunca firmware de Icom ni `mod.dat`. Las apps (`.ICM`) solo se reparten dentro del instalador, no en Git.
 - No poner indicativos ni locators reales de fábrica. Sin indicativo no se transmite.
 - No limitar bandas ni potencia: avisar, nunca bloquear.
 - Cada cambio se prueba en el emulador. En la radio graba siempre su dueño.
@@ -27,4 +27,5 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
 2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
-4. Posible: JS8.
+4. Después de probarlo en la radio, publicar el instalador como versión en GitHub (`docs/TECNICO.md`, apartado Instalador) y actualizar el README.
+5. Posible: JS8.

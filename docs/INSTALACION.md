@@ -15,7 +15,7 @@ Hay dos cosas distintas:
 - **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez.
 - **`MODS`**: las apps (`.ICM`). Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
 
-Los dos tienen que salir de la misma compilación.
+Los dos tienen que salir de la misma compilación o del mismo instalador.
 
 ## Descargas
 
@@ -23,13 +23,14 @@ Los dos tienen que salir de la misma compilación.
 |---|---|
 | **Firmware oficial 1.43 de Icom** | [Página de descarga de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) |
 | Versiones oficiales anteriores | [Lista de Icom, desde la 1.12](https://www.icomjapan.com/support/firmware_driver/?product=%7CIC-7300%28EUR%29%7CIC-7300%28USA%29%7C&frm_type=Firmware&class=&open=tab2&type=5&business=3&old=true#download_result) |
-| Git para Windows | [git-scm.com](https://git-scm.com/download/win) |
-| Python 3.14, 64 bits | [python.org](https://www.python.org/downloads/) |
+| Instalador de LINCE | [Página de versiones](https://github.com/EA2OY/LINCE-7300/releases), si hay alguna publicada |
+| Git para Windows (solo para compilar) | [git-scm.com](https://git-scm.com/download/win) |
+| Python 3.14, 64 bits (solo para compilar) | [python.org](https://www.python.org/downloads/) |
 
 También necesitas:
 - Una tarjeta SD que la radio ya use sin problemas, de 2 GB o más.
 - Alimentación estable. No lo hagas con batería justa ni con tormenta.
-- Un PC con Windows, unos 3 GB libres e internet.
+- Un PC con Windows, internet y, si vas a compilar, unos 3 GB libres.
 
 ## 1. Descargar el firmware de Icom
 1. Abre la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/). Comprueba que pone **IC-7300** y **Version 1.43**.
@@ -51,7 +52,19 @@ Get-FileHash 7300_143.*
 
 La del `.dat` es la que cuenta: es el firmware en sí.
 
-## 2. Compilar en el PC
+## 2. Preparar los archivos
+Hay dos formas y el resultado es el mismo. La fácil es el **instalador**. Se descarga de la [página de versiones](https://github.com/EA2OY/LINCE-7300/releases); si ahí todavía no
+hay ninguna, toca compilar.
+
+### Con el instalador
+1. Descarga el ZIP de LINCE y descomprímelo entero en una carpeta.
+2. Haz doble clic en `Instalar.cmd`. Si Windows avisa de que no reconoce el programa: «Más información» y «Ejecutar de todas formas».
+3. Lee el aviso y escribe `ACEPTO`.
+
+Busca el ZIP de Icom en Descargas, comprueba que es el auténtico y le añade LINCE. Si lo tienes en otro sitio, arrástralo encima de
+`Instalar.cmd`. Al terminar abre la carpeta `TARJETA-SD`, con la carpeta `IC-7300` para la tarjeta. No hace falta Git ni Python.
+
+### Compilar en el PC
 `mod.dat` no se puede descargar hecho porque lleva dentro el firmware de Icom. Un script lo prepara en tu ordenador:
 
 1. Instala Git y Python con los enlaces de arriba. Las opciones que vienen marcadas valen.
@@ -98,7 +111,7 @@ Solo si tu radio lleva una anterior.
 6. Usa la radio un rato y mira que recibe y transmite como siempre. Así, si después algo cambia, sabrás que no venía de aquí.
 
 ## 4. Copiar los archivos a la SD
-Apaga la radio, pon la SD en el ordenador y copia en su raíz la carpeta `IC-7300` de `work\SD`. Si la tarjeta ya tiene una, deja que
+Apaga la radio, pon la SD en el ordenador y copia en su raíz la carpeta `IC-7300` de `TARJETA-SD` (o de `work\SD`, si has compilado). Si la tarjeta ya tiene una, deja que
 Windows las junte. Debe quedar así:
 
 ```
@@ -149,7 +162,7 @@ Está comprobado en el emulador.
 Si solo quieres dejar de usar las apps no hace falta nada de esto: saca la SD o borra la carpeta `MODS`.
 
 ## Poner una versión nueva
-Actualiza el proyecto con `git pull` y compila otra vez.
+Descarga el instalador nuevo, o actualiza el proyecto con `git pull` y compila otra vez.
 - **Si solo cambian las apps** y `mod.dat` es el mismo: copia los `.ICM` nuevos a `IC-7300\MODS`.
 - **Si cambia `mod.dat`:** vuelve primero a la oficial y actualiza desde ahí. **No cargues nunca un `mod.dat` con el modificado en
   marcha:** se escribiría encima de tu copia oficial.

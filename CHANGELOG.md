@@ -1,6 +1,7 @@
 # Cambios
 
-## Sin publicar como versión
+## 0.1.1 beta (sin publicar todavía)
+- **Instalador para Windows:** añade LINCE al firmware que descargas de Icom sin compilar ni instalar nada.
 - **Sin indicativo de fábrica:** FT8 traía puesto el de EA2OY y las demás apps lo heredaban. Ahora viene vacío, la app te pide el tuyo antes de
   transmitir y sin él no transmite. Si ya lo compilaste, vuelve a compilar y copia las apps, y revisa tu indicativo en `SET`.
 - **Guía de instalación** con enlaces a Icom y comprobación del firmware.
