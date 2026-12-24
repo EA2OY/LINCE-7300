@@ -111,12 +111,16 @@ Para compilar solo algunas apps, desde Git Bash: `bash herramientas/construir.sh
 `herramientas/hacer_instalador.py VERSION` crea `work\LINCE-7300-VERSION.zip` con lo compilado en `work\out`. Para que lo publicado
 corresponda al código, exige que las fuentes estén en un commit: compilar siempre después del último cambio.
 
+Cada copia del proyecto crea su clave de firma (`base/ic_cfw_apps/work/keys/module.key`) y el cargador solo abre apps firmadas con ella. Por eso
+dos compilaciones nunca son iguales byte a byte y no se pueden mezclar. El ZIP publicado sale de un clon limpio, con una clave de usar y tirar.
+Para probar en el emulador hace falta la carpeta de salida entera: arranca con `flash_a.bin`, no con `mod.dat`.
+
 Dentro va `lince.bin`: el cargador, que ocupa una zona vacía del programa de Icom, y solo los bytes que cambian fuera de ella. El generador
 falla si algún trozo de 16 bytes del cargador o de las apps está también en el firmware oficial. En el PC de cada persona, `instalar.ps1`
 descomprime el programa oficial, aplica los cambios, lo vuelve a comprimir y exige que el SHA-256 sea el del `mod.dat` compilado.
 
-**Probado el 24-12-2026** en Windows 11: con ZIP, con `.dat`, arrastrando, sin firmware, con firmware o ZIP roto, con una app dañada y sin
-aceptar. Publicado como beta en GitHub (`v0.1.1-beta`) el mismo día, por decisión de EA2OY, antes de probarlo en una radio real.
+**Probado el 24-12-2026** en Windows 11: con ZIP, con `.dat`, arrastrando, sin firmware, con firmware o ZIP roto, con una app dañada, sin
+aceptar, con descargas repetidas, desde carpetas con `[ ]` y `&`, y abierto sin descomprimir el ZIP. Publicado como beta en GitHub (`v0.1.1-beta`) el mismo día, por decisión de EA2OY, antes de probarlo en una radio real.
 
 ## Pruebas en PC
 `tests/test_navtex.c` prueba el decodificador. `tests/test_app.c` prueba la app completa con una radio simulada

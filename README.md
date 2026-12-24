@@ -100,7 +100,7 @@ Además:
 
 ## ⚡ Instalar
 
-Hay **dos formas** y las dos dan el mismo resultado: con el **instalador** (fácil) o **compilando** tú el código.
+Hay **dos formas** y las dos dan las mismas apps: con el **instalador** (fácil) o **compilando** tú el código.
 
 **1. Baja el firmware 1.43** de la [página de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) (el botón está al final) y deja el ZIP en Descargas. **Quédate una copia**, por si Icom lo retira.
 
@@ -137,6 +137,9 @@ Resultado: carpeta `work\SD`
 
 > [!NOTE]
 > El instalador no lleva nada de Icom: su firmware no se puede repartir, por eso lo descargas tú. Tampoco compartas el `mod.dat` que se crea.
+
+> [!IMPORTANT]
+> `mod.dat` y la carpeta `MODS` van siempre **juntos**. Cada compilación lleva su propia firma: si mezclas archivos del instalador con los tuyos, o de dos versiones, las apps no se abren.
 
 **3. Copia a la SD** la carpeta `IC-7300` que aparece en el resultado.
 
@@ -236,7 +239,7 @@ FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. LIN
 **Install** (Windows)
 
 1. Download firmware 1.43 from [Icom](https://www.icomjapan.com/support/firmware_driver/4800/) and leave the ZIP in your Downloads folder. We cannot distribute it. Keep your own copy.
-2. Prepare the files. Both ways give the same result:
+2. Prepare the files. Both ways give the same apps. Never mix files from the two, or from two builds: `mod.dat` and `MODS` are signed as a pair, and the apps will not open.
    - **A. Installer (easy):** download the ZIP from [Releases](https://github.com/EA2OY/LINCE-7300/releases), unzip all of it, double-click `Instalar.cmd`, read the warning and type `ACEPTO` ("I accept"). Result: `TARJETA-SD`.
    - **B. Build it yourself:** install [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/), then run `git clone https://github.com/EA2OY/LINCE-7300`, `cd LINCE-7300` and `powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1`. Result: `work\SD`.
 3. Save your settings on the radio (`MENU > SET > SD Card > Save Setting`), then copy the `IC-7300` folder from the result to the SD card.
