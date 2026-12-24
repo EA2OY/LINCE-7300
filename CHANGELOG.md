@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.2 beta (24-12-2026)
+- **Español e inglés** en todas las apps. La primera vez pregunta el idioma.
+- **Mismo menú en todas:** banda, indicativo, locator, ayuda, idioma y cerrar, en los mismos sitios.
+- **Botón de banda:** pone la frecuencia y el modo de la radio, solo al tocarlo.
+- **Tu indicativo, una sola vez:** propone el que tengas en la radio y vale para todas las apps.
+- **RTTY, PSK31 y PSK63:** recepción y transmisión, con teclado en pantalla.
+- **CW con teclado:** escribes y manipula la radio.
+- **Lista de modos** en lugar de pasar uno a uno, también en SSTV.
+- **FT8:** basta tocar la lista para abrir la pantalla entera, y los ajustes pasan a `MENU > AJUSTES`.
+
 ## 0.1.1 beta (24-12-2026)
 - **Instalador para Windows:** añade LINCE al firmware que descargas de Icom sin compilar ni instalar nada.
 - **Sin indicativo de fábrica:** FT8 traía puesto el de EA2OY y las demás apps lo heredaban. Ahora viene vacío, la app te pide el tuyo antes de

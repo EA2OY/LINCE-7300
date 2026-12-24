@@ -49,6 +49,7 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Datos del modo FT2 | Decodium 4 Core Shannon, IU8LMC | GPLv3 |
 | Decodificadores de NAVTEX, SSTV, fax y CW | FÉNIX para mcHF, EA2OY | GPLv3 |
 | WSPR, escrito siguiendo el método de `wsprd` | K9AN y K1JT, WSJT-X | GPLv3 |
+| Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
 
 Al compilar se descargan aparte el cargador, el SDK y el emulador de JJ1BBY, y el compilador de Arm, cada uno con su licencia.

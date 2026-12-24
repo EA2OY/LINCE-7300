@@ -5,7 +5,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 
 ## Dónde está cada cosa
 - `docs/TECNICO.md`: cómo funciona, decisiones, qué se ha probado, cómo compilar y cómo probar en el emulador.
-- `docs/USO.md`, `docs/INSTALACION.md`, `docs/DUDAS.md`: manuales. `docs/LINCE-7300-Manual.pdf` sale de ellos con
+- `docs/USO.md` (y su resumen en inglés, `USAGE.en.md`), `docs/INSTALACION.md`, `docs/DUDAS.md`: manuales. `docs/LINCE-7300-Manual.pdf` sale de ellos con
   `herramientas/manual_pdf.py`: rehacerlo cuando cambien.
 - `CHANGELOG.md`: cambios. `AVISOS.md`: licencias y autores.
 - `mods/`: las apps. `herramientas/`: compilar y probar. `tests/`: pruebas en el PC. `memorias/`: canales CB por USB.
@@ -20,12 +20,13 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los documentos se actualizan con cada cambio.
 
 ## Estado (24-12-2026)
-- Cinco apps: FT8/FT4/FT2, NAVTEX, SSTV/fax, CW/Olivia y WSPR/calibración. Transmiten FT8/FT4/FT2, Olivia/Contestia, SSTV y WSPR.
+- Cinco apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, SSTV/fax, CW/RTTY/PSK/Olivia y WSPR/calibración. Solo NAVTEX y el fax no transmiten.
 - Probado en PC y emulador. **Nada probado todavía en una radio real.**
-- Publicado el instalador `v0.1.1-beta` en GitHub. Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
+- Publicado el instalador `v0.2-beta` en GitHub (idiomas, menú, bandas, RTTY, PSK y CW con teclado).
+- Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
 ## Pendiente
 1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
 2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
-4. Posible: JS8.
+4. JS8: pedir antes permiso a EA2OY para descargar el código de JS8Call (tabla LDPC y diccionario, GPL-3).

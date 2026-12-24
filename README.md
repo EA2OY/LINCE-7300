@@ -4,7 +4,7 @@
 
 # LINCE 7300 · apps para la Icom IC-7300
 
-**FT8, SSTV, WSPR, Olivia, CW y NAVTEX dentro de tu IC-7300. Sin ordenador y sin tocar un tornillo.**
+**FT8, SSTV, WSPR, RTTY, PSK31, Olivia, CW y NAVTEX dentro de tu IC-7300. Sin ordenador y sin tocar un tornillo.**
 
 Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
 
@@ -39,7 +39,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/img/wspr.png" alt="WSPR con cuatro estaciones y su distancia" width="100%"><br><b>WSPR</b><br>Quién llega, con cuánta señal y desde cuántos kilómetros. También transmite.</td>
-<td width="50%" valign="top"><img src="docs/img/olivia_tx.png" alt="Teclado en pantalla para escribir en Olivia" width="100%"><br><b>Olivia y Contestia</b><br>Conversación con teclado en la pantalla táctil y frases hechas.</td>
+<td width="50%" valign="top"><img src="docs/img/olivia_tx.png" alt="Teclado en pantalla para escribir" width="100%"><br><b>RTTY, PSK31, CW y Olivia</b><br>Conversación con teclado en la pantalla táctil y frases hechas.</td>
 </tr>
 </table>
 
@@ -58,12 +58,16 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 <td width="50%" align="center"><img src="docs/img/wspr_tx.png" alt="WSPR transmitiendo" width="100%"><br>WSPR transmitiendo</td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="docs/img/olivia.png" alt="Olivia recibiendo" width="100%"><br>Olivia recibiendo</td>
+<td width="50%" align="center"><img src="docs/img/rtty.png" alt="RTTY recibido y contestado" width="100%"><br>RTTY: lo oído y lo contestado</td>
 <td width="50%" align="center"><img src="docs/img/cw.png" alt="Cuatro estaciones de CW a la vez" width="100%"><br>CW: varias estaciones a la vez</td>
 </tr>
 <tr>
 <td width="50%" align="center"><img src="docs/img/navtex.png" alt="Aviso NAVTEX" width="100%"><br>NAVTEX</td>
 <td width="50%" align="center"><img src="docs/img/calibrar.png" alt="Calibración con una emisora patrón" width="100%"><br>Calibración con emisoras patrón</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/menu.png" alt="Menú común a todas las apps" width="100%"><br>El mismo menú en todas las apps</td>
+<td width="50%" align="center"><img src="docs/img/bandas.png" alt="Lista de bandas de FT8" width="100%"><br>Un toque y la radio cambia de banda</td>
 </tr>
 </table>
 
@@ -78,15 +82,17 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | 💬 **FT8 · FT4 · FT2** | Sí, con señales de hasta −20 dB | Sí: contesta, llama y apunta el QSO en ADIF |
 | 🖼️ **SSTV y fax** | SSTV en 15 modos y fax meteorológico 120/90/60. Guarda BMP | SSTV: tus fotos o la última recibida |
 | 📡 **WSPR y calibrar** | WSPR, y mide el error de frecuencia de tu radio | WSPR, al azar y sin pisar dos turnos seguidos |
-| ⌨️ **CW y Olivia** | Hasta seis estaciones de CW a la vez, Olivia y Contestia | Olivia y Contestia, con teclado en pantalla |
+| ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones de CW a la vez, RTTY, PSK31/63, Olivia y Contestia | Todos, con teclado en pantalla |
 | ⚓ **NAVTEX** | Avisos marítimos en 518 y 490 kHz | No |
 
 Además:
 
+- 🌍 **En español o en inglés,** con el mismo menú y una ayuda corta en cada app.
+- 🎚️ **Un botón para cada banda:** pone la frecuencia y el modo, y solo cuando lo tocas.
 - 🕐 **Se pone en hora sola.** FT8, FT4 y FT2 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
 - 💾 **Todo queda en la SD:** log, imágenes y textos, listos para el ordenador.
 - 🎙️ **Cuida tus grabaciones.** Para transmitir usa una memoria de voz y al terminar la deja como estaba.
-- 🔒 **No toca los límites de la radio:** ni frecuencias, ni potencia, ni protecciones.
+- 🔒 **No toca los límites de la radio:** ni bandas, ni potencia, ni protecciones.
 - 📻 **Extra:** un programa para el PC que carga los [40 canales CB](docs/MEMORIAS-CB.md) en las memorias, sin firmware modificado.
 
 ## 🔎 ¿Es para mi radio?
@@ -160,12 +166,12 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 1. **Quita el espectro** y cierra los menús: las apps usan la parte baja de la pantalla.
 2. **Mantén `QUICK`** y toca `FT8 / FT4 / FT2`.
-3. **En `SET`** pon tu indicativo, tu locator y la diferencia con UTC.
+3. **Elige el idioma,** toca la lista y entra en `MENU`: tu indicativo, tu locator y la banda. La diferencia con UTC está en `AJUSTES`.
 4. **Escucha un minuto.** Si tu reloj no va fino, en la cabecera verás la corrección (`ADJ`).
-5. **Toca dos veces un CQ** para contestarlo, o pulsa `CQ` para llamar. `STOP TX` corta.
+5. **Toca dos veces un CQ** para contestarlo, o pulsa `CQ` para llamar. `PARAR TX` corta.
 
 > [!CAUTION]
-> SSTV, WSPR y Olivia transmiten **sin pausas**, hasta cinco minutos seguidos. No pases de la mitad de la potencia y vigila la temperatura.
+> SSTV, WSPR, RTTY, PSK y Olivia transmiten **sin pausas**, hasta cinco minutos seguidos. No pases de la mitad de la potencia y vigila la temperatura.
 
 ## 📚 Manuales
 
@@ -173,7 +179,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 | :--- | :--- |
 | 📕 **Manual completo** | [PDF](docs/LINCE-7300-Manual.pdf): instalación, uso y dudas, para llevar en el móvil |
 | ⚡ **Instalación** | [Paso a paso](docs/INSTALACION.md), y cómo volver al firmware oficial |
-| 📘 **Uso** | [Cada app](docs/USO.md), con sus archivos y sus avisos |
+| 📘 **Uso** | [Cada app](docs/USO.md), con sus archivos y sus avisos · [In English](docs/USAGE.en.md) |
 | ❓ **Dudas** | [Preguntas frecuentes](docs/DUDAS.md) |
 | 📻 **Canales CB** | [Cargarlos por USB](docs/MEMORIAS-CB.md) |
 | 🛠️ **Guía técnica** | [Cómo funciona, compilar y probar](docs/TECNICO.md) |
@@ -181,7 +187,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.1.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
+**Beta 0.2.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
 
 - Contactos completos en FT8, FT4 y FT2 con una estación simulada.
 - Olivia y Contestia leídos por el receptor de fldigi, y WSPR idéntico al de otro codificador, símbolo a símbolo.
@@ -219,7 +225,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 ## 🌍 English
 
-**LINCE 7300 puts FT8, SSTV, WSPR, Olivia, CW and NAVTEX inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+**LINCE 7300 puts FT8, SSTV, WSPR, RTTY, PSK31, Olivia, CW and NAVTEX inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
 > **Nobody has tested this on a real radio yet.** It passes its tests on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
@@ -229,10 +235,10 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | 💬 **FT8 · FT4 · FT2** | Yes, down to about −20 dB SNR | Yes: answers, calls CQ and logs to ADIF |
 | 🖼️ **SSTV and weather fax** | 15 SSTV modes, fax 120/90/60, saved as BMP | SSTV: your photos or the last picture received |
 | 📡 **WSPR and calibration** | WSPR, plus your radio's frequency error | WSPR |
-| ⌨️ **CW and Olivia** | Up to six CW stations at once, Olivia, Contestia | Olivia and Contestia, with an on-screen keyboard |
+| ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW stations at once, RTTY, PSK31/63, Olivia, Contestia | All of them, with an on-screen keyboard |
 | ⚓ **NAVTEX** | 518 and 490 kHz | No |
 
-FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. LINCE never changes the radio's frequency limits, power or protections.
+FT8, FT4 and FT2 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
 
 **Only for the original IC-7300 with firmware 1.43.** Not for the MK2.
 
@@ -251,7 +257,7 @@ To go back, switch on while holding `POWER` until about 3 seconds after the scre
 > [!IMPORTANT]
 > **Disclaimer: you flash LINCE at your own risk.** It is a free hobby project with **no warranty of any kind**. Unofficial firmware can brick or damage your radio, or void its warranty. To the extent permitted by law, neither EA2OY, nor contributors, nor the authors of the projects it builds on are liable for damage, repairs, loss of data or warranty, or for interference or penalties arising from its use. **If you cannot accept that risk, do not install it.** [Full text](AVISOS.md#disclaimer).
 
-SSTV, WSPR and Olivia transmit with no breaks: stay at half power or less. The app menus mix Spanish and English, and the manuals are in Spanish.
+SSTV, WSPR, RTTY, PSK and Olivia transmit with no breaks: stay at half power or less. **[App guide in English](docs/USAGE.en.md)**.
 
 <div align="center">
 

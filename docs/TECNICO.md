@@ -34,6 +34,12 @@ salían a medias. Los demás cambios del firmware son los del cargador; `auditar
 
 Los generadores producen una muestra cada vez, sin guardar la transmisión entera: `olivia_tx.c`, `sstv_tx.c` y `wspr_tx.c`.
 
+## Lo común a todas las apps
+En `mods/comun/`: `datos` (idioma, indicativo y locator, en `LINCE.SET`; los textos van con `T("español", "inglés")`), `menu` (menú, bandas,
+modos, ayuda y barra de abajo), `teclado` y `voz` (transmitir). FT8 usa `datos`, pero dibuja sus propias páginas porque pinta desde otro
+hilo. Los rótulos los escribe la radio con retraso: antes de repintar hay que esperar a que `ic_text_pending()` sea 0, o salen
+montados. Su letra admite 31 caracteres por línea; `ic_gfx_text`, 39.
+
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
 empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
@@ -45,6 +51,8 @@ Todo en el PC o en la radio emulada; **nada en una radio real**.
 
 | Prueba | Resultado |
 |---|---|
+| RTTY 45, PSK31 y PSK63 | La app lee entero lo que ella misma transmite, y no saca texto del ruido ni de FT8. No comparado aún con otro programa |
+| CW con teclado | La radio emulada manipula, acaba sola y se corta con el botón |
 | Olivia y Contestia, 9 modos | fldigi y la app leen el texto entero |
 | SSTV, 15 modos | Se reciben bien; las frecuencias coinciden con las de pySSTV donde lo tiene |
 | WSPR | Descifrado a −22 dB por el receptor de la app; los 162 símbolos, idénticos a los de un codificador ajeno (SM0YSR) en 7 indicativos |
@@ -68,6 +76,8 @@ Señales sintéticas; SNR en 2500 Hz. En la radio puede ser menos.
 | FT8 / FT4 / FT2 | Mitad de los mensajes a −20,6 / −16,6 / −13,5 dB |
 | WSPR | 8 de 8 a −26 dB, 6 de 8 a −28 dB |
 | CW, 20 ppm | 100 % a −3 dB, 83 % a −8 dB |
+| RTTY 45 | 94 % a −4 dB, 59 % a −6 dB |
+| PSK31 / PSK63 | 99 % a −8 dB / 99 % a −5 dB |
 | Olivia | 94-100 % a −13 dB |
 | Fax | Sincronía hasta unos 5 dB |
 
@@ -89,7 +99,8 @@ como `MFSK` con `SUBMODE`.
 - La hora se afina con lo que se oye, pero nunca se toca el reloj de la radio ni se hace caso a una sola estación.
 - Ningún indicativo de fábrica: `mycall` y `mygrid` van vacíos en todas las apps, y sin indicativo no se transmite. Así nadie sale al aire con
   el de otra persona. No poner nunca uno real como valor por defecto.
-- Transmitir CW queda fuera: la radio ya lo hace.
+- La frecuencia solo cambia si se toca una banda (`ic_radio_mode` y `ic_radio_tune`).
+- CW se transmite con el manipulador de la propia radio, en trozos de hasta 128 letras. RTTY va como AFSK en USB, por la memoria de voz.
 - Todo se prueba en el emulador antes de grabar nada en la radio, y graba el usuario.
 - Un firmware modificado se graba siempre desde el lado original, para no borrar la copia de fábrica.
 
@@ -136,7 +147,7 @@ entera (compilarla en 32 bits): toques al azar, SD que falla, cierres, y control
 
 `tests/test_emisores.py` descifra lo que transmiten las apps: Olivia y Contestia con el receptor de fldigi (`olivia_rx.cpp`) y con el
 nuestro; SSTV contra pySSTV instante a instante y con nuestro receptor; WSPR con el nuestro. `emisor simbolos` da los símbolos WSPR
-para compararlos con otro codificador. `tests/test_qso.c` prueba los contactos de FT8 sin radio: qué se contesta a cada mensaje. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
+para compararlos con otro codificador. `tests/test_teletipo.py` prueba RTTY y PSK con ruido, sin señal y con lo que transmite la app. `tests/test_qso.c` prueba los contactos de FT8 sin radio: qué se contesta a cada mensaje. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
 
 ## Pruebas en el emulador
 Primero, una vez: desde `base/ic705-emulator`,
@@ -146,6 +157,7 @@ Primero, una vez: desde `base/ic705-emulator`,
   Con `anadir`, la SD ya trae un `NAVTEX.TXT` y la app debe añadir al final.
 - `herramientas/diag_audio.py` y luego `herramientas/probar_cierre.py`: instantánea con la app abierta, y cierre.
 
+- `herramientas/probar_menus.py ft8|imagen|wspr|navtex [carpeta] [en]` y `probar_texto.py menu|rtty|psk31|cw`: primer arranque, idioma, menú, bandas y modos nuevos.
 - `herramientas/probar_ft8.py FT8|FT4|FT2 contesta|llama`: un QSO completo contra una estación simulada que oye lo que
   la radio transmite. Comprueba mensajes, turnos, log y memoria T8. Unos 5-10 min. Opciones, en el propio archivo. La variable
   `FT8PC` debe apuntar al ejecutable que sale de `tests/compilar_ft8_rx.sh`.

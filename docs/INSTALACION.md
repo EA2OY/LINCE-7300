@@ -141,7 +141,7 @@ Está comprobado en el emulador.
 ## 6. Primera prueba, sin transmitir
 1. Mantén pulsado `QUICK`: debe salir la lista de apps.
 2. Quita el espectro de la pantalla y cierra los menús: las apps usan la parte de abajo.
-3. Abre `CW / OLIVIA` en una frecuencia con telegrafía y mira si sale texto.
+3. Abre `CW RTTY PSK OLIVIA`, elige el idioma, y en `MENU > BANDA` una banda con telegrafía. Mira si sale texto.
 4. Vuelve a mantener `QUICK` y toca la misma app para cerrarla.
 5. Comprueba que la radio hace lo de siempre: recibir, cambiar de banda, memorias.
 
@@ -149,9 +149,9 @@ Está comprobado en el emulador.
 1. **Con carga artificial** y la potencia al mínimo.
 2. USB, compresor (`COMP`) apagado y filtro de transmisión ancho (`TBW WIDE`).
 3. La radio debe ir en hora (`MENU > SET > Time Set`).
-4. Abre FT8, pulsa `SET`, pon tu indicativo y tu locator, y pulsa `CQ`. `STOP TX` corta.
+4. Abre FT8, toca la lista y luego `MENU`. Pon tu indicativo y tu locator, elige la banda, vuelve y pulsa `CQ`. `PARAR TX` corta.
 5. Mira que el ALC apenas se mueva y que al parar la radio vuelve a recibir.
-6. Sube la potencia poco a poco. WSPR, SSTV y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
+6. Sube la potencia poco a poco. WSPR, SSTV, RTTY, PSK y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
    vigila la temperatura.
 
 ## Volver al firmware oficial

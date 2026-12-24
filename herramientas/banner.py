@@ -7,7 +7,7 @@ from PIL import Image
 R = Path(__file__).resolve().parents[1]
 T = Path(sys.argv[1]).resolve(); T.mkdir(parents=True, exist_ok=True)
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-PANT = [("ft8", "FT8 · FT4 · FT2"), ("sstv_tx", "SSTV"), ("wspr", "WSPR"), ("olivia_tx", "OLIVIA"), ("lista", "APPS EN LA SD")]
+PANT = [("ft8", "FT8 · FT4 · FT2"), ("sstv_tx", "SSTV"), ("wspr", "WSPR"), ("rtty", "RTTY · PSK31"), ("olivia_tx", "OLIVIA"), ("lista", "APPS EN LA SD")]
 random.seed(7300)
 def barras(f):
     s = ""

@@ -29,6 +29,10 @@ instalarla: quizá ya no se pudiera volver atrás.
 ## Con las apps
 **¿Las apps están en la radio o en la tarjeta?** En la tarjeta. Sin la SD, la radio funciona como siempre, sin apps.
 
+**¿Cómo cambio el idioma?** `MENU > IDIOMA / LANGUAGE`. Vale para todas las apps.
+
+**¿Me cambian la frecuencia?** Solo si tocas una banda en `MENU > BANDA`.
+
 **¿Puedo usar dos a la vez?** No. Al abrir una se cierra la otra.
 
 **No veo la app aunque esté abierta.** Quita el espectro y cierra los menús: se aparta si la radio dibuja en su sitio.
@@ -42,7 +46,7 @@ instalarla: quizá ya no se pudiera volver atrás.
 [Detalles](USO.md#la-hora).
 
 **¿Y si casi todas las que oigo van mal?** Entonces la app iría con ellas, que es lo que permite trabajarlas. Lo verás en la cabecera
-(`ADJ`). Si no te convence, apaga `TIME SYNC`.
+(`ADJ`). Si no te convence, apaga `AJUSTAR HORA` en `MENU > AJUSTES`.
 
 **¿Cambia el reloj de la radio?** No, solo cuándo empieza cada turno en la app. Al cerrarla se pierde.
 
@@ -62,10 +66,12 @@ hace la primera app que transmita. No borres `FT8VTX.INF` ni `FT8VTX.BAK` de la 
 ampliados a propósito, porque WSPR dura 111 s y SSTV hasta 290 s: el del cargador de JJ1BBY (30 s) y el de las memorias de voz de la
 radio (90 s).
 
-**¿Cuánta potencia?** Olivia, SSTV y WSPR no hacen pausas: como mucho la mitad de la máxima, y mira la temperatura. En WSPR bastan
+**¿Cuánta potencia?** RTTY, PSK, Olivia, SSTV y WSPR no hacen pausas: como mucho la mitad de la máxima, y mira la temperatura. En WSPR bastan
 5 W o menos.
 
-**¿Por qué no transmite CW?** La radio ya lo hace por sí misma, con llave y con memorias.
+**No transmite CW.** Pon la radio en CW y activa `BK-IN`. La velocidad es la de `KEY SPEED`.
+
+**En RTTY no sale nada.** La radio tiene que estar en `USB`, no en `RTTY`. Elige la banda en `MENU` y queda puesto.
 
 **¿WSPR me sirve para saber dónde me oyen?** Sí: transmite unas cuantas veces y mira tu indicativo en wsprnet.org desde otro
 aparato. Lo que oyes tú no se sube.
