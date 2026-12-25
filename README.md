@@ -130,7 +130,7 @@ Resultado: carpeta `TARJETA-SD`
 
 </td><td valign="top">
 
-1. Instala [Git](https://git-scm.com/download/win) y [Python 3.14](https://www.python.org/downloads/).
+1. Instala [Git](https://git-scm.com/download/win) y [Python 3.14](https://www.python.org/downloads/release/python-31411/).
 2. En PowerShell:
 
 ```powershell
@@ -157,6 +157,9 @@ Resultado: carpeta `work\SD`
 **4. Graba desde la radio:** `MENU > SET > SD Card > Firmware Update`.
 
 Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las copias de seguridad, la primera transmisión y qué hacer si algo va mal.
+
+> [!WARNING]
+> **¿Ya tienes LINCE y quieres poner una versión nueva?** Vuelve antes al firmware oficial. Si grabas con LINCE en marcha, borras tu copia oficial. [Cómo hacerlo](docs/INSTALACION.md#poner-una-versión-nueva).
 
 **¿Quieres volver atrás?** La radio guarda dos firmwares y el oficial se queda en el otro lado. Enciende manteniendo `POWER` y vuelve a él. Funciona en el emulador.
 
@@ -255,10 +258,12 @@ FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**
 1. Download firmware 1.43 from [Icom](https://www.icomjapan.com/support/firmware_driver/4800/) and leave the ZIP in your Downloads folder. We cannot distribute it. Keep your own copy.
 2. Prepare the files. Both ways give the same apps. Never mix files from the two, or from two builds: `mod.dat` and `MODS` are signed as a pair, and the apps will not open.
    - **A. Installer (easy):** download the ZIP from [Releases](https://github.com/EA2OY/LINCE-7300/releases), unzip all of it, double-click `Instalar.cmd`, read the warning and type `ACEPTO` ("I accept"). Result: `TARJETA-SD`.
-   - **B. Build it yourself:** install [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/), then run `git clone https://github.com/EA2OY/LINCE-7300`, `cd LINCE-7300` and `powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1`. Result: `work\SD`.
+   - **B. Build it yourself:** install [Git](https://git-scm.com/download/win) and [Python 3.14](https://www.python.org/downloads/release/python-31411/), then run `git clone https://github.com/EA2OY/LINCE-7300`, `cd LINCE-7300` and `powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1`. Result: `work\SD`.
 3. Save your settings on the radio (`MENU > SET > SD Card > Save Setting`), then copy the `IC-7300` folder from the result to the SD card.
 4. On the radio: `MENU > SET > SD Card > Firmware Update`, pick `mod.dat`, and do not touch anything until it restarts.
 5. Hold `QUICK` to open the app list.
+
+**Updating from an earlier LINCE?** Go back to the official firmware first (see below) and check that `MENU > SET > Others > Information > Version` shows plain `1.43`, not `CFW 1.43`. The radio writes the half it is not running, so flashing while LINCE is running erases your official copy.
 
 To go back, switch on while holding `POWER` until about 3 seconds after the screen appears, with the SD card in. The official firmware stays in the radio's other half.
 

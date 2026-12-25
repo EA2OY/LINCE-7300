@@ -12,10 +12,13 @@ La radio guarda **dos firmwares**, uno en cada mitad de su memoria. Al actualiza
 y luego se cambia a ella. Por eso el firmware de Icom sigue dentro después de instalar LINCE, y se puede volver a él.
 
 Hay dos cosas distintas:
-- **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez.
-- **`MODS`**: las apps (`.ICM`). Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
+- **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez por cada versión de LINCE.
+- **`MODS`** y `JS8.BIN`: las apps (`.ICM`) y el diccionario de JS8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
 
-Los dos tienen que salir de la misma compilación o del mismo instalador.
+`mod.dat` y `MODS` tienen que salir de la misma compilación o del mismo instalador.
+
+> **La regla más importante: graba siempre con el firmware oficial en marcha.** La radio escribe la mitad que no está usando. Si grabas con LINCE en
+> marcha, borras tu copia oficial y ya no podrás volver a ella con `POWER`. Mira la versión antes de grabar: si pone `CFW`, no sigas.
 
 ## Descargas
 
@@ -23,9 +26,9 @@ Los dos tienen que salir de la misma compilación o del mismo instalador.
 |---|---|
 | **Firmware oficial 1.43 de Icom** | [Página de descarga de Icom](https://www.icomjapan.com/support/firmware_driver/4800/) |
 | Versiones oficiales anteriores | [Lista de Icom, desde la 1.12](https://www.icomjapan.com/support/firmware_driver/?product=%7CIC-7300%28EUR%29%7CIC-7300%28USA%29%7C&frm_type=Firmware&class=&open=tab2&type=5&business=3&old=true#download_result) |
-| Instalador de LINCE | [Página de versiones](https://github.com/EA2OY/LINCE-7300/releases), si hay alguna publicada |
+| Instalador de LINCE | [Página de versiones](https://github.com/EA2OY/LINCE-7300/releases) |
 | Git para Windows (solo para compilar) | [git-scm.com](https://git-scm.com/download/win) |
-| Python 3.14, 64 bits (solo para compilar) | [python.org](https://www.python.org/downloads/) |
+| Python 3.14, 64 bits (solo para compilar) | [python.org](https://www.python.org/downloads/release/python-31411/), al final: **Windows installer (64-bit)** |
 
 También necesitas:
 - Una tarjeta SD que la radio ya use sin problemas, de 2 GB o más.
@@ -53,11 +56,10 @@ Get-FileHash 7300_143.*
 La del `.dat` es la que cuenta: es el firmware en sí.
 
 ## 2. Preparar los archivos
-Hay dos formas y el resultado es el mismo. La fácil es el **instalador**. Se descarga de la [página de versiones](https://github.com/EA2OY/LINCE-7300/releases); si ahí todavía no
-hay ninguna, toca compilar.
+Hay dos formas y el resultado es el mismo. La fácil es el **instalador**.
 
 ### Con el instalador
-1. Descarga el ZIP de LINCE y descomprímelo entero en una carpeta.
+1. Descarga el ZIP de LINCE más reciente de la [página de versiones](https://github.com/EA2OY/LINCE-7300/releases) y descomprímelo entero en una carpeta.
 2. Haz doble clic en `Instalar.cmd`. Si Windows avisa de que no reconoce el programa: «Más información» y «Ejecutar de todas formas».
 3. Lee el aviso y escribe `ACEPTO`.
 
@@ -96,7 +98,8 @@ vuelve a lanzarlo.
 
 | Pone | Qué hacer |
 |---|---|
-| **1.43** | Sigue en el paso 4 |
+| **1.43**, sin nada más | Es la oficial. Sigue en el paso 4 |
+| **CFW 1.43…** | Ya tienes LINCE en marcha. No grabes: ve a [Poner una versión nueva](#poner-una-versión-nueva) |
 | **Menos de 1.43** | Instala antes la oficial 1.43, como se explica debajo |
 | **Más de 1.43** | Para aquí. LINCE es solo para la 1.43 y no se ha comprobado que la radio deje bajar de versión |
 
@@ -131,11 +134,12 @@ IC-7300\
 Expulsa la tarjeta desde Windows antes de sacarla.
 
 ## 5. Grabar
-1. Pon la SD, enciende y entra en `MENU > SET > SD Card > Firmware Update`.
+1. Pon la SD, enciende y comprueba que la versión es **1.43**, sin `CFW`. Después entra en `MENU > SET > SD Card > Firmware Update`.
 2. Baja con `▼` hasta el final de los avisos y toca `YES`. Si ofrece copiar los ajustes, di que sí.
 3. Elige **`mod`** (es `mod.dat`), lee el aviso y mantén pulsado `YES` un segundo.
 4. **No toques nada y no quites la corriente** hasta que la radio se reinicie sola.
 5. Si se han borrado tus ajustes, recupéralos: `MENU > SET > SD Card > Load Setting`, elige tu copia y `ALL`. Después apaga y enciende.
+6. Mira otra vez la versión: ahora debe poner **CFW 1.43** y algo más detrás. Eso es LINCE en marcha.
 
 Si se va la luz mientras escribe, la radio debe arrancar con el firmware anterior: la marca de cambio se escribe la última.
 Está comprobado en el emulador.
@@ -153,28 +157,34 @@ Está comprobado en el emulador.
 3. La radio debe ir en hora (`MENU > SET > Time Set`).
 4. Abre FT8, toca la lista y luego `MENU`. Pon tu indicativo y tu locator, elige la banda, vuelve y pulsa `CQ`. `PARAR TX` corta.
 5. Mira que el ALC apenas se mueva y que al parar la radio vuelve a recibir.
-6. Sube la potencia poco a poco. WSPR, SSTV, RTTY, PSK y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
+6. Sube la potencia poco a poco. JS8, WSPR, SSTV, RTTY, PSK y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
    vigila la temperatura.
 
 ## Volver al firmware oficial
-1. Con la SD puesta, enciende y mantén pulsado `POWER` hasta unos 3 segundos después de que salga la pantalla.
-2. Suelta. La radio se reinicia sola en la oficial.
-3. **Si no hay SD no se reinicia sola:** haz lo mismo, suelta, espera 10 segundos, quita la alimentación y vuelve a encender.
+1. Apaga la radio, con la SD puesta.
+2. Enciende y **no sueltes `POWER`** hasta unos 3 segundos después de que salga la pantalla. No esperes más de 30 segundos.
+3. La radio se reinicia sola en la oficial. Compruébalo: la versión pone **1.43**, sin `CFW`.
+4. **Si no hay SD no se reinicia sola:** haz lo mismo, suelta, espera 10 segundos, quita la alimentación y vuelve a encender.
+
+Para volver a LINCE hay que grabar `mod.dat` otra vez, desde la oficial: `POWER` solo sirve para ir de LINCE a la oficial.
 
 Si solo quieres dejar de usar las apps no hace falta nada de esto: saca la SD o borra la carpeta `MODS`.
 
 ## Poner una versión nueva
-Descarga el instalador nuevo, o actualiza el proyecto con `git pull` y compila otra vez.
-- **Si solo cambian las apps** y `mod.dat` es el mismo: copia los `.ICM` nuevos a `IC-7300\MODS` y `JS8.BIN` a `IC-7300`.
-- **Si cambia `mod.dat`:** vuelve primero a la oficial y actualiza desde ahí. **No cargues nunca un `mod.dat` con el modificado en
-  marcha:** se escribiría encima de tu copia oficial.
+Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grabar. **No lo hagas con LINCE en marcha:** borrarías tu copia oficial.
+
+1. Prepara los archivos con el instalador nuevo, o con `git pull` y compilando otra vez.
+2. Guarda tus ajustes (`Save Setting`).
+3. [Vuelve al firmware oficial](#volver-al-firmware-oficial) y comprueba que la versión pone **1.43**, sin `CFW`.
+4. Apaga y copia a la SD la carpeta `IC-7300` entera, reemplazando lo que haya. Tus logs e imágenes se quedan.
+5. Graba como en el [paso 5](#5-grabar).
 
 ## Si algo va mal
 | Qué pasa | Qué hacer |
 |---|---|
 | La lista de apps no sale | Mantén `QUICK` más tiempo. Mira que la SD tenga `IC-7300\MODS\LIST.TXT` |
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
-| Una app no abre | `mod.dat` y `MODS` son de compilaciones distintas: copia los dos otra vez |
+| Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | La app no se ve | Quita el espectro y cierra los menús |
 | La radio hace cosas raras | Vuelve al oficial. Tus ajustes están en la SD (`Load Setting`) |
 | No arranca | Quita la alimentación, espera 10 segundos y prueba el gesto de `POWER` |
