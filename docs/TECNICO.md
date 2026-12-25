@@ -82,7 +82,11 @@ Todo en el PC o en la radio emulada; **nada en una radio real**.
 Comprobado en el emulador: la actualización por el menú solo escribe la otra mitad (la original queda idéntica byte a
 byte); con un corte de corriente a mitad de la escritura arranca la oficial, porque la marca de cambio se escribe la
 última; una SD ausente, cortada o con archivos dañados no impide arrancar. En la memoria de ajustes cambian 13 bytes
-de 65536. No he encontrado forma de sacar de la radio una copia completa de su memoria: la red de seguridad es la otra mitad.
+de 65536. Instalando
+desde la 1.43 oficial hay 0 escrituras en el arranque (0-0x10000) y 0 en la cara A: el programa de Icom se salta los bloques de 64 kB que no cambian. Desde
+otra versión no se ha probado. Por menú no hay copia completa de la memoria; por hardware, `IC391` es una flash SPI de 8 MB (EN25Q64; el emulador
+la trata como 16 MB) y hay JTAG en `J491`: ver [HB-7300](https://github.com/VK3TR/HB-7300/blob/HEAD/docs/recovery.md) e
+[ic7300-homebrew](https://github.com/jeskko/ic7300-homebrew/blob/HEAD/notes/ic7300-hardware.md). Sin probar en una radio.
 
 ## Sensibilidad medida en el PC
 Señales sintéticas; SNR en 2500 Hz. En la radio puede ser menos.

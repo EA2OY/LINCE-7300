@@ -104,7 +104,12 @@ vuelve a lanzarlo.
 | **Más de 1.43** | Para aquí. LINCE es solo para la 1.43 y no se ha comprobado que la radio deje bajar de versión |
 
 ### Poner la 1.43 oficial
-Solo si tu radio lleva una anterior.
+Solo si tu radio lleva una anterior. **El orden es siempre este: primero la 1.43 oficial y después LINCE.**
+
+- **Por qué:** LINCE solo vale para la 1.43. Además, si ya la tienes, al instalar LINCE no se reescribe el programa de arranque de Icom, que es lo único sin
+  copia doble (comprobado en el emulador).
+- **Cuidado en este paso:** al subir desde una versión anterior, la radio sí podría reescribir ese programa. Es una actualización normal de Icom, pero hazla con
+  alimentación estable y no la interrumpas.
 
 1. Descomprime `7300_143.zip` y copia `7300_143.dat` a la carpeta `IC-7300` de la SD.
 2. En la radio, `MENU > SET > SD Card > Firmware Update`. Baja hasta el final de los avisos y toca `YES`.
@@ -187,6 +192,6 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | La app no se ve | Quita el espectro y cierra los menús |
 | La radio hace cosas raras | Vuelve al oficial. Tus ajustes están en la SD (`Load Setting`) |
-| No arranca | Quita la alimentación, espera 10 segundos y prueba el gesto de `POWER` |
+| No arranca | Quita la alimentación, espera 10 segundos y prueba el gesto de `POWER`. Si tampoco, mira [¿Y si no arranca?](DUDAS.md#antes-de-instalar) |
 
 Más respuestas en las [dudas frecuentes](DUDAS.md).

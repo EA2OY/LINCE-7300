@@ -16,7 +16,24 @@ que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial que
 
 **¿Pierdo la garantía?** Es un firmware no oficial: cuenta con que Icom no se haga cargo.
 
-**¿Puedo hacer una copia completa del firmware de la radio?** No he encontrado forma. La red de seguridad es la otra mitad.
+**¿Puedo hacer una copia completa del firmware de la radio?** Desde el menú, no. Abriendo la radio y con un programador, en principio sí: mira la
+pregunta siguiente. Hecha antes de grabar, es la mejor red de seguridad.
+
+**¿Y si no arranca?** Prueba primero el [gesto de `POWER`](INSTALACION.md#volver-al-firmware-oficial). Ese gesto lo atiende el firmware modificado: si se cuelga nada
+más encender, puede no funcionar. Entonces queda el servicio técnico o regrabar la memoria a mano. **No he encontrado a nadie que cuente haberlo hecho en una IC-7300**,
+así que esto es orientación, no una receta probada:
+- La memoria principal es un chip corriente: una flash SPI de 8 MB y 3,3 V, `IC391` (EN25Q64 según la lista de piezas; tu placa puede llevar un equivalente).
+- Se lee y se graba con un programador tipo CH341A **a 3,3 V** (algunos baratos dan 5 V), con una pinza SOIC-8 o desoldando el chip. La placa tiene
+  también un conector JTAG, `J491`.
+- Copia: dos lecturas idénticas, guardadas fuera de la radio. Sin copia, el contenido se puede reconstruir desde el `.dat` oficial; así arranca en el
+  emulador, pero no está probado en un chip real.
+- Los ajustes van en otra memoria. No la toques: por su uso, ahí estaría también la calibración.
+- Abrir la radio puede afectar a la garantía. Si no te manejas soldando, busca a quien sepa.
+
+Más detalle, en inglés, en el proyecto de VK3TR: [recuperación](https://github.com/VK3TR/HB-7300/blob/HEAD/docs/recovery.md) y [copia de la memoria](https://github.com/VK3TR/HB-7300/blob/HEAD/docs/flash-backup-restore.md).
+
+**¿Se toca el programa de arranque de Icom?** Es la única parte sin copia doble. En el emulador, instalar LINCE desde la 1.43 oficial no escribe nada en él.
+Pasar de una versión anterior a la 1.43 oficial no lo he probado: podría reescribirlo, así que hazlo con alimentación estable.
 
 **¿Por qué no hay un `mod.dat` para descargar?** Porque lleva dentro el firmware de Icom, que no se puede repartir. Cada uno descarga el
 suyo de Icom y compila con [un solo comando](INSTALACION.md#compilar-en-el-pc).

@@ -71,6 +71,7 @@ while time.time() - t0 < 560 and not m.resets:
         paso("copia de un corte a mitad: marca", medio[0x7F0000:0x7F0010].hex())
     if not m.resets: reg = list(m.bus.spibsc.log)
 donde = [x[1] for x in reg]
+arranque = [q for q in donde if q < 0x10000]
 ult_b = max(i for i, x in enumerate(donde) if 0x400000 <= x < 0x7F0000)
 marca = [i for i, x in enumerate(donde) if x >= 0x7F0000 and reg[i][0] == "program"]
 paso("reinicio", [hex(r[1]) for r in m.resets])
@@ -82,6 +83,7 @@ im = frame(m)
 if im: im.save(d / "99_arranca_la_nuestra.png")
 n = len(mod) - F.SIDE_B_FROM
 r = {"arranca en la cara B": u8(CARA) == 0,
+     "nada escrito en el arranque": not arranque,
      "cara A identica": x[:0x400000] == antes[:0x400000],
      "cara B = mod.dat": x[0x400000:0x400000 + n] == mod[F.SIDE_B_FROM:],
      "la marca se escribe la ultima": bool(marca) and marca[0] > ult_b,
