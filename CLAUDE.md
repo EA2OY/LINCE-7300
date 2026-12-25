@@ -22,12 +22,11 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 ## Estado (25-12-2026)
 - Seis apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, SSTV/fax, JS8, CW/RTTY/PSK/Olivia y WSPR/calibración. Solo NAVTEX y el fax no transmiten.
 - Probado en PC y emulador. **Nada probado todavía en una radio real.**
-- Publicado el instalador `v0.2-beta` en GitHub (idiomas, menú, bandas, RTTY, PSK y CW con teclado).
+- Publicado el instalador `v0.3-beta` en GitHub (añade JS8 y el archivo `JS8.BIN` en la SD).
 - Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
 ## Pendiente
 1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
 2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
-4. Publicar la 0.3 beta (JS8 y `JS8.BIN` en la SD) cuando EA2OY lo diga.
-5. JS8: cruzarlo con JS8Call de verdad, por radio o por cable.
+4. JS8: cruzarlo con JS8Call de verdad, por radio o por cable.

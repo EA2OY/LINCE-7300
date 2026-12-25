@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.3 beta (sin publicar)
+## 0.3 beta (25-12-2026)
 - **JS8, app nueva:** mensajes escritos con señales muy débiles, compatible con JS8Call. Recibe y transmite a las cuatro velocidades, se
   contesta tocando el mensaje y nunca transmite por su cuenta.
 - **Un archivo más en la SD:** `JS8.BIN`, el diccionario, va en la carpeta `IC-7300`, al lado de `mod.dat`. El instalador ya lo copia.

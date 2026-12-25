@@ -192,7 +192,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.2.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
+**Beta 0.3.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
 
 - Contactos completos en FT8, FT4 y FT2 con una estación simulada.
 - JS8 descifra las grabaciones de prueba de JS8Call y arma los mismos mensajes, bit a bit.
