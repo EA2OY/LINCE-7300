@@ -1,7 +1,8 @@
 LINCE 7300 @VERSION@
 Apps para la Icom IC-7300 original (no MK2) con el firmware oficial 1.43
 
-FIRMWARE NO OFICIAL, SIN GARANTÍA Y SIN PROBAR EN UNA RADIO REAL.
+FIRMWARE NO OFICIAL Y SIN GARANTÍA. Probado en una IC-7300 real solo que se instala,
+arranca y abre las apps; recibir y transmitir, de momento, solo en un emulador.
 Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
 
 1. Descarga el firmware 1.43 de la web de Icom (hay que aceptar sus condiciones):

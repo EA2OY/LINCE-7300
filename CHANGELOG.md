@@ -4,6 +4,7 @@
 - **JS8, app nueva:** mensajes escritos con señales muy débiles, compatible con JS8Call. Recibe y transmite a las cuatro velocidades, se
   contesta tocando el mensaje y nunca transmite por su cuenta.
 - **Un archivo más en la SD:** `JS8.BIN`, el diccionario, va en la carpeta `IC-7300`, al lado de `mod.dat`. El instalador ya lo copia.
+- **Probada en una IC-7300 real (26-12-2026):** se instala, arranca y abre las apps. Falta probar ahí la recepción con antena y la transmisión.
 
 ## 0.2 beta (24-12-2026)
 - **Español e inglés** en todas las apps. La primera vez pregunta el idioma.

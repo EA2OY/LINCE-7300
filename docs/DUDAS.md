@@ -10,7 +10,7 @@ mcHF; LINCE son apps para la IC-7300 y aprovecha parte de sus decodificadores.
 ## Antes de instalar
 **¿Sirve para la IC-7300 MK2?** No. Es otra radio por dentro. No lo intentes.
 
-**¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y nadie ha probado esto aún en una radio real. Lo
+**¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y de momento solo se ha instalado en una radio real, donde arranca y abre las apps. Lo
 que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial queda dentro y la radio puede volver a ella. Para eso hay que
 [grabar siempre desde la oficial](INSTALACION.md#poner-una-versión-nueva).
 

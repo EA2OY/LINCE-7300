@@ -14,7 +14,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 
 [![Radio: IC-7300 original](https://img.shields.io/badge/radio-IC--7300%20original%20·%20firmware%201.43-555)](#-es-para-mi-radio)
 [![Base: ic_cfw_apps de JJ1BBY](https://img.shields.io/badge/base-ic__cfw__apps%20de%20JJ1BBY-2ea44f)](https://github.com/JJ1BBY/ic_cfw_apps)
-[![Estado: beta, solo emulador](https://img.shields.io/badge/estado-beta%20·%20solo%20emulador-c0392b)](#-estado)
+[![Estado: beta, arranca en una IC-7300 real](https://img.shields.io/badge/estado-beta%20·%20arranca%20en%20radio%20real-e08e0b)](#-estado)
 [![Licencia GPL v3](https://img.shields.io/badge/licencia-GPL%20v3-blue)](LICENSE)
 
 [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
@@ -22,7 +22,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **Nadie lo ha probado todavía en una radio real.** Pasa todas sus pruebas en una IC-7300 emulada, con señales sintéticas.
+> **Probado en una IC-7300 real: se instala, arranca y las apps se abren.** Falta probar ahí la recepción con antena y la transmisión, que de momento solo están comprobadas en una IC-7300 emulada.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
@@ -195,7 +195,12 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.3.** Esto es lo que se ha comprobado, siempre en el PC y en la radio emulada:
+**Beta 0.3.** En una **IC-7300 real** (26-12-2026, la de EA2OY):
+
+- La actualización desde la 1.43 oficial termina bien y la radio arranca con LINCE.
+- Las apps se abren desde la tarjeta SD.
+
+En el PC y en la radio emulada:
 
 - Contactos completos en FT8, FT4 y FT2 con una estación simulada.
 - JS8 descifra las grabaciones de prueba de JS8Call y arma los mismos mensajes, bit a bit.
@@ -203,7 +208,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 - Transmisiones enteras de hasta 290 segundos, con las grabaciones de voz intactas al terminar.
 - Instalar, un corte de luz a mitad de la grabación y volver al firmware oficial.
 
-**Falta lo más importante: una radio de verdad.** Audio real, potencia, temperatura y velocidad de la SD. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
+**Falta en la radio real:** recibir con antena, transmitir (audio, potencia y temperatura) y volver al firmware oficial con `POWER`. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
 
 **No es posible por ahora:** FreeDV, porque el cargador no deja sacar otro audio por el altavoz.
 
@@ -238,7 +243,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 **LINCE 7300 puts FT8, JS8, SSTV, WSPR, RTTY, PSK31, Olivia, CW and NAVTEX inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Nobody has tested this on a real radio yet.** It passes its tests on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Tested on a real IC-7300: it installs, starts up and the apps open.** Reception with an antenna and transmission have not been tried there yet; those are only proven on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |

@@ -62,7 +62,11 @@ práctica solo actúa con el reloj atrasado: lo que llega más de medio segundo 
 Comprobado en el emulador: −700 ms lo corrige, +300 ms se oye sin corregir, +700 ms no se oye.
 
 ## Qué se ha comprobado (24-12-2026)
-Todo en el PC o en la radio emulada; **nada en una radio real**.
+**En una IC-7300 real** (la de EA2OY, 26-12-2026, 0.3 beta sobre la 1.43 oficial): se instala por el menú, arranca (`1.43 dev` al encender) y las apps se
+abren. `SIDESW.TXT`, que escribe el cargador en la SD, confirma que corre desde la cara B con `CFW 1.43 dev.7ccc`. Primera lectura de `POWER` a los 3,8 s de
+encender: para volver a la oficial hay que tenerlo pulsado desde antes. Sin probar ahí: recepción con antena, transmisión y esa vuelta.
+
+Lo de la tabla, en el PC o en la radio emulada.
 
 | Prueba | Resultado |
 |---|---|

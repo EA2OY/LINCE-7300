@@ -1,7 +1,7 @@
 # Instalar LINCE 7300, paso a paso
 
 Para la **IC-7300 original**, no la MK2. Lee el tutorial entero antes de empezar.
-**Nadie lo ha probado todavía en una radio real:** todo está comprobado en un emulador. Grabar un firmware no oficial
+**Probado en una IC-7300 real: se instala, arranca y las apps se abren.** La recepción con antena, la transmisión y la vuelta a la oficial solo están comprobadas en un emulador. Grabar un firmware no oficial
 puede averiar la radio o hacerte perder la garantía.
 
 > **Lo instalas por tu cuenta y riesgo, sin garantía.** Ni EA2OY ni los autores de los proyectos en que se basa responden de averías,
@@ -144,7 +144,7 @@ Expulsa la tarjeta desde Windows antes de sacarla.
 3. Elige **`mod`** (es `mod.dat`), lee el aviso y mantén pulsado `YES` un segundo.
 4. **No toques nada y no quites la corriente** hasta que la radio se reinicie sola.
 5. Si se han borrado tus ajustes, recupéralos: `MENU > SET > SD Card > Load Setting`, elige tu copia y `ALL`. Después apaga y enciende.
-6. Mira otra vez la versión: ahora debe poner **CFW 1.43** y algo más detrás. Eso es LINCE en marcha.
+6. Al encender verás **1.43 dev** y, en la pantalla de versión, **CFW 1.43** y algo más detrás. Eso es LINCE en marcha.
 
 Si se va la luz mientras escribe, la radio debe arrancar con el firmware anterior: la marca de cambio se escribe la última.
 Está comprobado en el emulador.

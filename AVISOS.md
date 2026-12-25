@@ -9,7 +9,7 @@ LINCE 7300 se ofrece gratis, «tal cual» y **sin garantía de ningún tipo**, c
 
 - **Lo instalas y lo usas por tu cuenta y riesgo.** Grabar un firmware no oficial puede dejar la radio inutilizada, averiarla, borrar
   ajustes o memorias, o hacerte perder la garantía del fabricante.
-- **No se ha probado en una radio real.** Las pruebas en un emulador no aseguran que en la tuya funcione igual.
+- **Solo se ha probado en una radio real, y solo que se instala, arranca y abre las apps.** Lo demás está probado en un emulador. Nada de eso asegura que en la tuya funcione igual.
 - **Transmitir es responsabilidad de quien opera:** la licencia, la frecuencia, la potencia, la antena, la temperatura del equipo y las
   interferencias. Que la radio deje transmitir en un sitio no significa que esté permitido.
 - **No sirve para emergencias** ni para nada donde un fallo ponga en peligro a personas o bienes. Tampoco uses sus avisos NAVTEX para navegar.
@@ -20,8 +20,8 @@ Si no estás de acuerdo o no puedes asumir el riesgo, no lo instales.
 
 ### Disclaimer
 LINCE 7300 is provided free of charge, "as is", with **no warranty of any kind** (sections 15 and 16 of the [GPL v3](LICENSE)). You install and
-use it **at your own risk**. Unofficial firmware can brick or damage your radio, erase settings or void its warranty. It has not been
-tested on a real radio. You alone are responsible for your transmissions and for following your licence. Do not rely on it for
+use it **at your own risk**. Unofficial firmware can brick or damage your radio, erase settings or void its warranty. It has been
+tested on one real radio only, and only that it installs, starts up and opens the apps. You alone are responsible for your transmissions and for following your licence. Do not rely on it for
 emergencies or navigation. To the extent permitted by law, neither EA2OY, nor contributors, nor the authors of the projects it builds on
 are liable for any direct or indirect damage arising from its use. If you do not accept this, do not install it.
 
