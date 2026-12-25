@@ -5,6 +5,8 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
+Con seis apps la lista tiene dos páginas: JS8 y WSPR están en la segunda.
+
 ![Lista de apps](img/lista.png)
 
 ## La primera vez
@@ -30,15 +32,15 @@ Las frecuencias son las habituales. Comprueba que puedes usarlas y que están li
 El botón de abajo a la izquierda es el modo (en SSTV está junto a `VER`; NAVTEX no tiene). EXIT vuelve atrás.
 
 ## Transmitir
-FT8, RTTY, PSK, Olivia, SSTV y WSPR transmiten igual: la radio emite una **memoria de voz** y la app cambia su sonido por el suyo.
+FT8, JS8, RTTY, PSK, Olivia, SSTV y WSPR transmiten igual: la radio emite una **memoria de voz** y la app cambia su sonido por el suyo.
 Mandan las comprobaciones de la radio, y ninguna app cambia la potencia ni los límites.
 CW es distinto: lo manipula la propia radio.
 
 - **Radio:** USB, `COMP` apagado, `TBW` ancho y poco ALC.
-- **Potencia:** RTTY, PSK, Olivia, SSTV y WSPR transmiten sin pausas. No pases de la mitad de la potencia y vigila la temperatura.
+- **Potencia:** JS8, RTTY, PSK, Olivia, SSTV y WSPR transmiten sin pausas. No pases de la mitad de la potencia y vigila la temperatura.
 - **`PREPARA SD`:** antes de emitir, la app escribe en la SD un archivo de silencio tan largo como la transmisión. En una
   tarjeta lenta puede tardar.
-- **Tus grabaciones:** RTTY, PSK, Olivia, SSTV y WSPR usan una memoria de voz vacía. Si las ocho están ocupadas, apartan la T8 y la devuelven al
+- **Tus grabaciones:** JS8, RTTY, PSK, Olivia, SSTV y WSPR usan una memoria de voz vacía. Si las ocho están ocupadas, apartan la T8 y la devuelven al
   cerrar la app. FT8 usa siempre la T8. Si se va la luz, la devuelve la primera app que transmita.
 - **Parar:** el mismo botón que empezó, que se pone naranja.
 - **Indicativo:** viene vacío y sin él no se transmite.
@@ -75,6 +77,36 @@ Pon la radio en hora lo mejor que puedas. A partir de ahí la app afina escuchan
 - **FT2 se corrige solo a medias.** Si tu reloj va atrasado, lo arregla (hasta 1,5 s). Si va adelantado más de medio segundo, las
   señales se salen del turno y no oirás a nadie. Por eso, empieza siempre un minuto en FT8 o FT4: la corrección se conserva.
 - Nunca toca el reloj de la radio. Con `AJUSTAR HORA` apagado, manda el reloj.
+
+## JS8
+
+![Mensajes JS8](img/js8.png)
+
+Mensajes escritos a mano que llegan con señales tan débiles como las de FT8. Se entiende con [JS8Call](http://js8call.com/), el programa de ordenador.
+
+- **Antes de nada:** radio en USB y en hora, con un par de segundos de margen. Los turnos se afinan solos con [las mismas reglas que FT8](#la-hora). Elige la banda en `MENU`.
+- **Leer:** cada mensaje sale con su señal en dB. En gris, los que aún están llegando; en amarillo, los que son para ti; en azul, los tuyos.
+- **Contestar:** toca el mensaje. Se abre el teclado con el indicativo de esa estación ya escrito. Escribe y pulsa `ENVIAR`.
+- **Botones del teclado:** `CQ` llama a cualquiera, `HB` avisa de que estás ahí, `SNR` le dice a la otra estación cómo te llega y `73` se despide.
+- **Un mensaje largo ocupa varios turnos.** `TX 2 DE 5` dice por cuál va. `PARA` corta.
+- **La app elige un hueco libre** para llamar y nunca transmite por su cuenta: no contesta sola a balizas ni a preguntas, como sí hace JS8Call.
+- Todo se guarda en `JS8.TXT`.
+
+| Velocidad | Turno | Cuándo |
+|---|---|---|
+| `NORMAL` | 15 s | La que usa casi todo el mundo |
+| `RAPIDO`, `TURBO` | 10 y 6 s | Con buena señal |
+| `LENTO` | 30 s | Con señales muy flojas |
+
+Solo se oye a quien use **tu misma velocidad**. Se elige en el botón de la izquierda.
+
+| Aviso | Significa |
+|---|---|
+| `FALTA JS8.BIN` | Falta el diccionario en la carpeta `IC-7300` de la SD. Sin él casi no se puede escribir ni leer texto |
+| `NO PUEDO ENVIAR` | JS8 no admite ese texto o tu indicativo. Los que llevan barra tienen límites |
+| `[?]` al final | El mensaje ha llegado con algún fallo |
+| `[...]` | Falta un trozo |
+| `RELOJ MAL` | Tu reloj va más de 3 segundos mal |
 
 ## CW, RTTY, PSK y Olivia
 

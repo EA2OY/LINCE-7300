@@ -49,6 +49,8 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Datos del modo FT2 | Decodium 4 Core Shannon, IU8LMC | GPLv3 |
 | Decodificadores de NAVTEX, SSTV, fax y CW | FÉNIX para mcHF, EA2OY | GPLv3 |
 | WSPR, escrito siguiendo el método de `wsprd` | K9AN y K1JT, WSJT-X | GPLv3 |
+| JS8: formato, tabla de corrección y diccionario (`mods/js8/JS8.BIN`) de [JS8Call](http://js8call.com/), reescrito en C | Jordan Sherer, KN4CRD, y colaboradores; parte de WSJT-X (K1JT) | GPLv3 |
+| KISS FFT, en FT8 y JS8 | Mark Borgerding | BSD-3-Clause |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
 

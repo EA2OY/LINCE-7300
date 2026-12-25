@@ -31,7 +31,7 @@ while i < len(pa):                              # fuera de esa zona, solo los by
     else:
         i += 1
 lince = b"LNC1" + struct.pack("<I", len(cambios)) + b"".join(struct.pack("<II", a + F.PROGRAM_LOAD, len(b)) + b for a, b in cambios)
-apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir())}
+apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir())} | {"JS8.BIN": (R / "mods/js8/JS8.BIN").read_bytes()}      # el diccionario de JS8, al lado de mod.dat
 
 # nada de Icom: ningun trozo de 16 bytes (que no sea relleno) esta en su firmware
 imagenes = [stock, pa, *(da.part_image(n) for n in F.PARTS)]

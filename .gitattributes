@@ -4,3 +4,4 @@
 *.gif binary
 *.pdf binary
 *.cmd text eol=crlf
+*.BIN binary

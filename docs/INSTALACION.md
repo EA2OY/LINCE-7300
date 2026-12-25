@@ -117,10 +117,12 @@ Windows las junte. Debe quedar así:
 ```
 IC-7300\
    mod.dat
+   JS8.BIN
    MODS\
       LIST.TXT
       FT8.ICM
       IMAGEN.ICM
+      JS8.ICM
       NAVTEX.ICM
       TEXTO.ICM
       WSPR.ICM
@@ -163,7 +165,7 @@ Si solo quieres dejar de usar las apps no hace falta nada de esto: saca la SD o 
 
 ## Poner una versión nueva
 Descarga el instalador nuevo, o actualiza el proyecto con `git pull` y compila otra vez.
-- **Si solo cambian las apps** y `mod.dat` es el mismo: copia los `.ICM` nuevos a `IC-7300\MODS`.
+- **Si solo cambian las apps** y `mod.dat` es el mismo: copia los `.ICM` nuevos a `IC-7300\MODS` y `JS8.BIN` a `IC-7300`.
 - **Si cambia `mod.dat`:** vuelve primero a la oficial y actualiza desde ahí. **No cargues nunca un `mod.dat` con el modificado en
   marcha:** se escribiría encima de tu copia oficial.
 
@@ -171,6 +173,7 @@ Descarga el instalador nuevo, o actualiza el proyecto con `git pull` y compila o
 | Qué pasa | Qué hacer |
 |---|---|
 | La lista de apps no sale | Mantén `QUICK` más tiempo. Mira que la SD tenga `IC-7300\MODS\LIST.TXT` |
+| JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
 | Una app no abre | `mod.dat` y `MODS` son de compilaciones distintas: copia los dos otra vez |
 | La app no se ve | Quita el espectro y cierra los menús |
 | La radio hace cosas raras | Vuelve al oficial. Tus ajustes están en la SD (`Load Setting`) |

@@ -76,7 +76,7 @@ Paso "Compilando (unos minutos)"
 $env:PATH = "$raiz\base\arm\bin;$env:PATH"
 $env:IC_EMULATOR = "$raiz\base\ic705-emulator"
 Set-Location "base\ic_cfw_apps"
-& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\navtex --mod ..\..\mods\imagen --mod ..\..\mods\texto --mod ..\..\mods\wspr --split --sd --out ..\..\work\out
+& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\navtex --mod ..\..\mods\imagen --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\wspr --split --sd --out ..\..\work\out
 $fallo = $LASTEXITCODE
 Set-Location $raiz
 if ($fallo -ne 0) { Parar "la compilacion ha fallado; el motivo esta en las lineas de arriba" }
@@ -86,4 +86,5 @@ $sd = "work\SD\IC-7300"
 New-Item -ItemType Directory -Force "$sd\MODS" | Out-Null
 Copy-Item "work\out\mod.dat" "$sd\mod.dat" -Force
 Copy-Item "work\out\MODS\*" "$sd\MODS\" -Force
+Copy-Item "mods\js8\JS8.BIN" "$sd\JS8.BIN" -Force
 Write-Host "`nListo. Copia la carpeta IC-7300 de $raiz\work\SD a la tarjeta y sigue docs\INSTALACION.md" -ForegroundColor Green

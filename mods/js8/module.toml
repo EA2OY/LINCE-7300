@@ -1,0 +1,61 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.js8"
+name = "JS8"
+short = "JS8"
+version = "0.3.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "JS8, el modo de JS8Call: mensajes escritos con senales muy debiles. Lee todas las estaciones del paso de banda, contesta y llama CQ, y guarda los mensajes en JS8.TXT. Transmite por la memoria de voz de la radio y nunca por su cuenta. Solo cambia la frecuencia si se toca una banda."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "JS8"
+entry = "on_launch"
+stop = "on_stop"
+order = 45
+modes = ["any"]
+
+# KISS FFT (BSD-3-Clause), de ft8_lib
+[build]
+one_file = false
+optimize = "O2"
+sources = ["third_party/ft8_lib/fft/kiss_fft.c", "third_party/ft8_lib/fft/kiss_fftr.c"]
+include = ["third_party/ft8_lib"]
+
+[resources]
+code_bytes = 65536
+ram_bytes = 20480
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "radio.tune", "settings", "sd"]
+
+[[settings]]
+key = "mode"
+type = "enum"
+label = "Velocidad al abrirla"
+default = "NORMAL"
+choices = { NORMAL = "NORMAL", FAST = "FAST", TURBO = "TURBO", SLOW = "SLOW" }
+
+[[settings]]
+key = "time_sync"
+type = "bool"
+label = "Ajustar la hora de los turnos con las estaciones que se oyen"
+default = true
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar los mensajes en JS8.TXT"
+default = true

@@ -81,11 +81,14 @@ static void aire(uint32_t bloques) { int16_t x[36]; while (bloques--) { static u
 void ic_sleep_ms(uint32_t ms) {
     if (n++ > vueltas + 9000) { puts("RESULTADO: FAIL, el hilo no termina"); exit(1); }
     if (n >= vueltas) { if (n == vueltas) { on_stop(); stopping = 1; sd_mala = 0; } now_ms += ms; emisora(ms); on_tick(); rotulos = 0; return; }
-    aire((ms * 4 + 2) / 3); now_ms += ms; emisora(ms);
+    { static uint32_t resto; resto += ms * 4; aire(resto / 3); resto %= 3; } now_ms += ms; emisora(ms);
     if (lento) { lento = 0; aire(4000); now_ms += 3000; }                       /* tarjeta lenta: se llena el anillo */
     if (!rnd(400 * calma)) sd_mala = !rnd(3);
     if (!rnd(300 * calma)) { launcher ^= 1; epoch++; }
     if (!rnd(900 * calma)) on_launch();
+#ifdef CON_JS8
+    { extern volatile uint32_t js_on; if (!js_on && !rnd(200)) on_launch(); }      /* si no, se pasa casi todo el rato cerrada */
+#endif
     if (!rnd(500 * calma)) fb[480 * (156 + 24 * rnd(5)) + 200] ^= 0xFFFF;
     if (!rnd(700 * calma)) dial = (uint32_t[]){ 14100000, 14995000, 9999000, 3578500, 5001000, 30000, 74800000 }[rnd(7)];
     if (!rnd(12 * calma)) { tdown = 1; tx = rnd(480); ty = rnd(3) ? 246 + rnd(26) : rnd(272); if (grab && rnd(2)) tx = 330 + rnd(150); if (grab && !rnd(3)) ty = 30 + rnd(180); if (!rnd(40)) cw_wpm = rnd(4) ? 6 + rnd(43) : 0; }
@@ -105,7 +108,14 @@ int main(int c, char **a) {
 #ifdef GUION
     if (vueltas & 1) calma = atoi(a[1]) % 2 ? 8 : 60;
 #endif
-    if (c > 3) { FILE *g = fopen(a[3], "rb"); fseek(g, 0, SEEK_END); au_n = (size_t)ftell(g) / 2; rewind(g); au = malloc(au_n * 2 + 2); if (fread(au, 2, au_n, g) != au_n) return 2; au_at = au_n == 1440000 ? 110u * 12000u : rnd((uint32_t)au_n); }
+    if (c > 3) { FILE *g = fopen(a[3], "rb"); fseek(g, 0, SEEK_END); au_n = (size_t)ftell(g) / 2; rewind(g); au = malloc(au_n * 2 + 2); if (fread(au, 2, au_n, g) != au_n) return 2; au_at = au_n == 1440000 ? 110u * 12000u : rnd((uint32_t)au_n);
+#ifdef CON_JS8
+        au_at = 5u * 12000u;                                                    /* el reloj empieza en el segundo 50: en hora con los turnos de 15 s */
+#endif
+    }
+#ifdef CON_JS8
+    { FILE *g = fopen("mods/js8/JS8.BIN", "rb"); if (g && rnd(4)) { const int i = 45; strcpy(f[i].name, "C:\\IC-705\\JS8.BIN"); f[i].used = 1; f[i].d = malloc(8 << 20); f[i].len = (uint32_t)fread(f[i].d, 1, 8 << 20, g); } if (g) fclose(g); }
+#endif
     static uint8_t mia[60]; memset(mia, 7, 60); memset(mia + 40, 0, 4); mia[40] = 16;                              /* una grabacion del usuario en cada memoria, o en ninguna */
     if (rnd(2)) for (int c2 = 0; c2 < 8; c2++) { vruta[25] = (char)('1' + c2); strcpy(f[c2].name, vruta); f[c2].used = 1; f[c2].d = malloc(8 << 20); f[c2].len = 60; memcpy(f[c2].d, mia, 60); tabla[c2] = 0; }
     const uint32_t habia = !tabla[0];
@@ -122,5 +132,8 @@ int main(int c, char **a) {
     if (abiertos) MAL("%u archivos sin cerrar", abiertos);
     uint32_t bmp = 0, rotos = 0, bytes = 0;
     for (int i = 0; i < 64; i++) if (f[i].used) { bytes += f[i].len; if (strstr(f[i].name, ".BMP")) { uint32_t s; memcpy(&s, f[i].d + 2, 4); bmp++; if (f[i].len < 54 || s != f[i].len) rotos++; } }
+#ifdef CON_JS8
+    { extern volatile uint32_t js_tramas, js_lost, js_on, js_modo, js_hidden, js_decode_ms, men_pag; const int i = find("C:\\IC-705\\JS8.TXT"); printf("on %u modo %u oculta %u menu %u ultimo %u; tramas %u, turnos perdidos %u; JS8.TXT, el final: %.400s\n", js_on, js_modo, js_hidden, men_pag, js_decode_ms, js_tramas, js_lost, i < 0 ? "no hay" : (char *)f[i].d + (f[i].len > 400 ? f[i].len - 400 : 0)); }
+#endif
     printf("%s semilla %s: %u vueltas, %u aperturas de archivo, %u bytes, %u BMP (%u con cabecera sin cuadrar), %u emisiones, %u negadas, %u trozos de CW\n", errores ? "FAIL" : "PASS", a[1], n, open_ops, bytes, bmp, rotos, tx_ok, tx_neg, cw_trozos);
     return errores != 0; }

@@ -1,7 +1,7 @@
 # Dudas frecuentes
 
 ## Sobre LINCE
-**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y cinco apps en la tarjeta. La
+**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y seis apps en la tarjeta. La
 radio sigue haciendo todo lo de siempre.
 
 **¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la
@@ -73,9 +73,14 @@ radio (90 s).
 
 **En RTTY no sale nada.** La radio tiene que estar en `USB`, no en `RTTY`. Elige la banda en `MENU` y queda puesto.
 
+**¿Por qué JS8 no contesta solo, como JS8Call?** A propósito: la radio solo transmite cuando tú lo mandas. Quien te pregunte con `SNR?` no recibirá
+respuesta hasta que toques su mensaje y contestes.
+
+**JS8 dice `FALTA JS8.BIN`.** Copia ese archivo a la carpeta `IC-7300` de la SD, al lado de `mod.dat`. Es el diccionario.
+
 **¿WSPR me sirve para saber dónde me oyen?** Sí: transmite unas cuantas veces y mira tu indicativo en wsprnet.org desde otro
 aparato. Lo que oyes tú no se sube.
 
 ## Lo que no hay
-**JS8:** es posible, pero sin empezar. **FreeDV:** no se puede hoy. El cargador no permite poner otro audio en el altavoz, y su modo
+**FreeDV:** no se puede hoy. El cargador no permite poner otro audio en el altavoz, y su modo
 actual pide un ordenador moderno.

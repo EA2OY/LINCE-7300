@@ -171,7 +171,7 @@ try {
     $ic = Join-Path $Destino "IC-7300"
     New-Item -ItemType Directory -Force "$ic\MODS" | Out-Null
     [IO.File]::WriteAllBytes((Join-Path (Resolve-Path -LiteralPath $ic).ProviderPath "mod.dat"), $mod)
-    foreach ($a in $datos.archivos | Where-Object { $_.nombre -like "MODS\*" }) { Copy-Item -LiteralPath (Join-Path $aqui $a.nombre) -Destination (Join-Path $ic $a.nombre) -Force }
+    foreach ($a in $datos.archivos | Where-Object { $_.nombre -ne "lince.bin" }) { Copy-Item -LiteralPath (Join-Path $aqui $a.nombre) -Destination (Join-Path $ic $a.nombre) -Force }
     if ((Get-FileHash -LiteralPath "$ic\mod.dat").Hash -ne $datos.resultado) { Parar "no se ha guardado bien. Mira si queda sitio en el disco." }
     Write-Host "`nListo. Copia a la tarjeta SD la carpeta:" -ForegroundColor Green
     Write-Host "  $ic"
