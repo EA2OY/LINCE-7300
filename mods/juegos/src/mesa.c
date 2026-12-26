@@ -207,9 +207,10 @@ static void da_toca(int x, int y, int ev)
     da_dibuja();
 }
 static void da_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; da_aplica(&da_mejor); } }
+static const Zona damas_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_damas = { "DAMAS", "DRAUGHTS", da_ini, da_paso, da_toca, 0, da_piensa,
     "REGLAS ESPANOLAS: ES OBLIGATORIO COMER, Y LO MAS QUE SE PUEDA. LA DAMA CORRE TODA LA DIAGONAL.",
-    "SPANISH RULES: YOU MUST CAPTURE, AND AS MANY AS POSSIBLE. KINGS FLY ALONG THE DIAGONAL." };
+    "SPANISH RULES: YOU MUST CAPTURE, AND AS MANY AS POSSIBLE. KINGS FLY ALONG THE DIAGONAL.", 0, damas_z, 2, 0, 0 };
 
 /* ---- REVERSI: 1 quien juega (blancas), 2 la radio ---- */
 static uint8_t rv[64], rv_ia[64];
@@ -350,9 +351,10 @@ static void rv_paso(uint32_t dt)
     beep(400, 50);
     rv_sigue();
 }
+static const Zona reversi_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_reversi = { "REVERSI", "REVERSI", rv_ini, rv_paso, rv_toca, 0, rv_piensa,
     "ENCIERRA FICHAS NEGRAS ENTRE DOS BLANCAS PARA DARLES LA VUELTA. LAS ESQUINAS VALEN MUCHO.",
-    "TRAP BLACK DISCS BETWEEN TWO WHITES TO FLIP THEM. CORNERS ARE WORTH A LOT." };
+    "TRAP BLACK DISCS BETWEEN TWO WHITES TO FLIP THEM. CORNERS ARE WORTH A LOT.", 0, reversi_z, 2, 0, 0 };
 
 /* ---- CONECTA 4: 7 x 6 ---- */
 static uint8_t c4[6][7], c4_ia[6][7];                    /* fila 0 abajo */
@@ -450,6 +452,7 @@ static void c4_echa(int c)
     if (f < 0) return;
     c4_ficha(f, c);
     beep(c4_turno == 1 ? 600 : 400, 60);
+    if (c4_n > 40 || c4_gana(c4, f, c)) dice("", GRIS);
     if (c4_gana(c4, f, c)) { if (c4_turno == 1) J_pon((int)(100 * (nivel + 1u)) + 42 - c4_n); J_fin(c4_turno == 1, c4_turno == 1 ? T("CUATRO EN RAYA", "FOUR IN A ROW") : T("GANA LA RADIO", "RADIO WINS")); return; }
     if (++c4_n > 41) { J_fin(0, T("EMPATE", "DRAW")); return; }
     c4_turno = 3 - c4_turno;
@@ -457,9 +460,10 @@ static void c4_echa(int c)
 }
 static void c4_toca(int x, int y, int ev) { if (ev == EV_BAJA && !t_nivel(x, y, 100) && c4_turno == 1 && x >= 6 && x < 244) c4_echa((x - 6) / 34); }
 static void c4_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; if (c4_mejor >= 0) c4_echa(c4_mejor); } }
+static const Zona conecta_z[2] = { { 6, 54, 34, 204, 34, 0, 7, 1, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_conecta = { "4 EN RAYA", "4 IN A ROW", c4_ini, c4_paso, c4_toca, 0, c4_piensa,
     "TOCA UNA COLUMNA Y LA FICHA CAE. GANA QUIEN PONE CUATRO SEGUIDAS.",
-    "TOUCH A COLUMN TO DROP A DISC. FOUR IN A ROW WINS." };
+    "TOUCH A COLUMN TO DROP A DISC. FOUR IN A ROW WINS.", 0, conecta_z, 2, 0, 0 };
 
 /* ---- TRES EN RAYA ---- */
 static uint8_t tr[9];
@@ -532,9 +536,10 @@ static void tr_paso(uint32_t dt)
     tr_mira();
 }
 static void tr_ini2(void) { tr_otra = 0; tr_ini(); }
+static const Zona raya_z[2] = { { 10, 30, 80, 80, 80, 80, 3, 3, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_raya = { "TRES EN RAYA", "TIC-TAC-TOE", tr_ini2, tr_paso, tr_toca, 0, 0,
     "TRES SEGUIDAS GANAN. CUANTAS VICTORIAS SACAS ANTES DE PERDER UNA?",
-    "THREE IN A ROW WINS. HOW MANY WINS BEFORE YOU LOSE ONE?" };
+    "THREE IN A ROW WINS. HOW MANY WINS BEFORE YOU LOSE ONE?", 0, raya_z, 2, 0, 0 };
 
 /* ---- HUNDIR LA FLOTA: 10 x 10 ---- */
 static uint8_t mar[2][10][10];                           /* 0 agua, 1-5 barco; +16 disparado. 0: la de la radio */
@@ -624,9 +629,10 @@ static void fl_paso_(uint32_t dt)
     if (fl_dispara(1, bx, by)) fl_ms = J_ms + 700u; else fl_turno = 0;
     if (!J_acabado()) fl_cab();
 }
+static const Zona flota_z[2] = { { 6, 44, 21, 21, 22, 22, 10, 10, 0 }, { 254, 44, 219, 219, 0, 0, 1, 1, 0 } };
 const Juego g_flota = { "HUNDIR FLOTA", "BATTLESHIPS", fl_ini_, fl_paso_, fl_toca_, 0, 0,
     "DISPARA EN EL MAR DE LA IZQUIERDA. SI DAS, REPITES. LOS BARCOS NO SE TOCAN: 5, 4, 3, 3 Y 2.",
-    "SHOOT AT THE LEFT SEA. A HIT GIVES ANOTHER SHOT. SHIPS NEVER TOUCH: 5, 4, 3, 3 AND 2." };
+    "SHOOT AT THE LEFT SEA. A HIT GIVES ANOTHER SHOT. SHIPS NEVER TOUCH: 5, 4, 3, 3 AND 2.", 0, flota_z, 2, 0, 0 };
 
 /* ---- VEINTIUNA: fichas de mentira, diez manos ---- */
 static uint8_t baraja[52];
@@ -720,6 +726,7 @@ static void bj_paso(uint32_t dt)
     else if (b > 21) bj_cierra(bj_ap, T("LA RADIO SE PASA", "RADIO BUSTS"));
     else bj_cierra(a > b ? bj_ap : a < b ? -bj_ap : 0, a > b ? T("GANAS", "YOU WIN") : a < b ? T("GANA LA RADIO", "RADIO WINS") : T("EMPATE", "PUSH"));
 }
+static const Zona veintiuno_z[1] = { { 6, 220, 152, 46, 158, 0, 3, 1, 0 } };
 const Juego g_veintiuno = { "VEINTIUNA", "TWENTY-ONE", bj_ini, bj_paso, bj_toca, 0, 0,
     "ACERCATE A 21 SIN PASARTE. DIEZ MANOS CON FICHAS DE MENTIRA. LA RADIO PIDE HASTA 17.",
-    "GET CLOSE TO 21 WITHOUT GOING OVER. TEN HANDS WITH PLAY CHIPS. THE RADIO DRAWS TO 17." };
+    "GET CLOSE TO 21 WITHOUT GOING OVER. TEN HANDS WITH PLAY CHIPS. THE RADIO DRAWS TO 17.", 0, veintiuno_z, 1, 0, 0 };

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: juegos de accion (1): bloques, serpiente, Flappy Icom, ladrillos, pong e invasores */
 #include "juego.h"
+#include "cancion.h"
 #include <string.h>
 static uint32_t acum, nivel;
 static int absi(int v) { return v < 0 ? -v : v; }
@@ -16,12 +17,6 @@ static const uint16_t PIEZA[7][4] = {                    /* 4 x 4, de arriba aba
     { 0x0F00, 0x2222, 0x00F0, 0x4444 }, { 0x6600, 0x6600, 0x6600, 0x6600 }, { 0x4E00, 0x4640, 0x0E40, 0x4C40 }, { 0x6C00, 0x4620, 0x06C0, 0x8C40 },
     { 0xC600, 0x2640, 0x0C60, 0x4C80 }, { 0x8E00, 0x6440, 0x0E20, 0x44C0 }, { 0x2E00, 0x4460, 0x0E80, 0xC440 } };
 static const uint32_t COL[8] = { 0xFF101418u, CIAN, AMAR, MORADO, VERDE, ROJO, AZUL, NARAN };
-/* Grieg, En la gruta del rey de la montana (1875) */
-static const Son_Nota GRUTA[] = {
-    { 247, 180 }, { 277, 180 }, { 294, 180 }, { 330, 180 }, { 370, 180 }, { 294, 180 }, { 370, 360 }, { 349, 180 }, { 277, 180 }, { 349, 360 }, { 330, 180 }, { 262, 180 }, { 330, 360 },
-    { 247, 180 }, { 277, 180 }, { 294, 180 }, { 330, 180 }, { 370, 180 }, { 294, 180 }, { 370, 180 }, { 494, 180 }, { 440, 180 }, { 370, 180 }, { 294, 180 }, { 370, 180 }, { 440, 720 },
-    { 370, 180 }, { 415, 180 }, { 466, 180 }, { 494, 180 }, { 554, 180 }, { 466, 180 }, { 554, 360 }, { 587, 180 }, { 466, 180 }, { 587, 360 }, { 554, 180 }, { 466, 180 }, { 554, 360 },
-    { 370, 180 }, { 415, 180 }, { 466, 180 }, { 494, 180 }, { 554, 180 }, { 466, 180 }, { 554, 360 }, { 587, 180 }, { 466, 180 }, { 587, 360 }, { 554, 720 }, { 0, 0 } };
 
 static void cuadro(int x, int y, uint32_t c, int hay)
 {
@@ -40,25 +35,49 @@ static int cabe(int x, int y, int g)
         }
     return 1;
 }
+static int fant;                                         /* donde caeria: se ve la sombra */
+static uint32_t espera_n, luz_ms, luz;                   /* recolocaciones con la pieza en el suelo; filas que brillan, un bit cada una */
 static void pinta(int on)
 {
-    for (int i = 0; i < 16; i++)
-        if ((PIEZA[pt][pg] >> (15 - i) & 1) && py + i / 4 >= 0)
-            cuadro(px + i % 4, py + i / 4, COL[on ? pt + 1 : 0], on);
+    if (on)
+        for (fant = py; cabe(px, fant + 1, pg);)
+            fant++;
+    for (int k = 0; k < 2; k++)                          /* la sombra y, encima, la pieza */
+        for (int i = 0; i < 16; i++)
+            if (PIEZA[pt][pg] >> (15 - i) & 1) {
+                const int x = px + i % 4, y = (k ? py : fant) + i / 4;
+                if (y < 0) continue;
+                cuadro(x, y, COL[on && k ? pt + 1 : 0], on && k);
+                if (on && !k) J_marco(BX + x * BL + 1, BY + y * BL + 1, BL - 3, BL - 3, 0xFF788088u);
+            }
 }
-static void mueve(int x, int y, int g)
+static int mueve(int x, int y, int g)
 {
     if (!cabe(x, y, g))
-        return;
+        return 0;
+    const int suelo = !cabe(px, py + 1, pg);
     pinta(0);
     px = x; py = y; pg = g;
     pinta(1);
+    if (suelo && espera_n < 12u) { espera_n++; acum = 0; }      /* en el suelo aun se puede colocar, un poco */
+    return 1;
+}
+static int saca(void)                                    /* de una bolsa con las siete: ninguna tarda demasiado */
+{
+    static uint8_t b[7];
+    static uint32_t n;
+    if (!n) {
+        for (int i = 0; i < 7; i++) b[i] = (uint8_t)i;
+        for (uint32_t i = 6; i; i--) { const uint32_t k = J_rnd(i + 1u); const uint8_t t = b[i]; b[i] = b[k]; b[k] = t; }
+        n = 7;
+    }
+    return b[--n];
 }
 static void otra(void)
 {
     pt = sig;
-    sig = (int)J_rnd(7);
-    pg = 0; px = 3; py = 0;
+    sig = saca();
+    pg = 0; px = 3; py = 0; espera_n = 0; acum = 0;
     J_rect(330, 40, 60, 40, NEGRO);
     for (int i = 0; i < 16; i++)
         if (PIEZA[sig][0] >> (15 - i) & 1)
@@ -68,8 +87,10 @@ static void otra(void)
     J_rect(330, 140, 60, 16, NEGRO);
     J_num(330, 140, (int32_t)nivel + 1, 2, BLANCO);
     if (!cabe(px, py, pg)) {
-        pinta(1);
+        fant = py;
+        for (int i = 0; i < 16; i++) if (PIEZA[pt][0] >> (15 - i) & 1) cuadro(px + i % 4, py + i / 4, COL[pt + 1], 1);
         J_fin(0, T("SE LLENO", "GAME OVER"));
+        Can_Fin();
         return;
     }
     pinta(1);
@@ -79,38 +100,51 @@ static void fija(void)
     for (int i = 0; i < 16; i++)
         if ((PIEZA[pt][pg] >> (15 - i) & 1) && py + i / 4 >= 0)
             pozo[py + i / 4][px + i % 4] = (uint8_t)(pt + 1);
-    uint32_t n = 0;
-    for (int y = 19; y >= 0; y--) {
+    luz = 0;
+    for (int y = 0; y < 20; y++) {
         int k = 0;
         while (k < 10 && pozo[y][k])
             k++;
         if (k < 10)
             continue;
-        n++;
-        memmove(pozo[1], pozo[0], (size_t)y * 10u);
-        memset(pozo[0], 0, 10);
-        y++;
+        luz |= 1u << y;
+        for (k = 0; k < 10; k++) cuadro(k, y, BLANCO, 0);
     }
-    if (n) {
-        static const uint16_t P[5] = { 0, 100, 300, 500, 800 };
-        J_suma((int32_t)(P[n] * (nivel + 1u)));
-        lineas += n;
-        nivel = lineas / 10u;
-        for (int y = 0; y < 20; y++)
-            for (int x = 0; x < 10; x++)
-                cuadro(x, y, COL[pozo[y][x]], pozo[y][x]);
-        if (n == 4) bien(); else beep(660 + 110 * n, 120);
-        Son_Musica(GRUTA, 100u + 12u * (nivel > 12u ? 12u : nivel));
-    } else {
-        beep(110, 40);
-    }
+    if (luz) { luz_ms = J_ms; return; }                  /* brillan un momento; sigue en bl_paso */
+    beep(110, 40);
     otra();
 }
+static void quita_filas(void)
+{
+    static const uint16_t P[5] = { 0, 100, 300, 500, 800 };
+    uint32_t n = 0;
+    for (int y = 0; y < 20; y++)
+        if (luz >> y & 1u) {
+            memmove(pozo[1], pozo[0], (size_t)y * 10u);
+            memset(pozo[0], 0, 10);
+            n++;
+        }
+    luz = 0;
+    if (n > 4u) n = 4;
+    J_suma((int32_t)(P[n] * (nivel + 1u)));
+    lineas += n;
+    const uint32_t antes = nivel;
+    nivel = lineas / 10u;
+    for (int y = 0; y < 20; y++)
+        for (int x = 0; x < 10; x++)
+            cuadro(x, y, COL[pozo[y][x]], pozo[y][x]);
+    if (nivel != antes) Can_Nivel(nivel, nivel == 3u || nivel == 5u ? 2 : 1);
+    else if (n == 4) bien(); else beep(660 + 110 * n, 120);
+    otra();
+}
+static int bl_dx, bl_dy, bl_mov, bl_ac;                  /* el dedo dentro del pozo; lo que lleva el dial */
+static uint32_t bl_dial_ms;
 static void bl_ini(void)
 {
     memset(pozo, 0, sizeof pozo);
-    lineas = nivel = acum = rep_b = 0;
-    sig = (int)J_rnd(7);
+    lineas = nivel = acum = rep_b = luz = 0;
+    bl_mov = 2; bl_ac = 0;
+    sig = saca();
     J_limpia(NEGRO);
     J_marco(BX - 2, BY - 2, 10 * BL + 3, 20 * BL + 3, GRIS);
     for (int y = 0; y < 20; y++)
@@ -123,60 +157,99 @@ static void bl_ini(void)
     J_boton(90, 176, 82, 92, ">", 0);
     J_boton(308, 176, 82, 92, T("GIRA", "TURN"), 0);
     J_boton(394, 176, 82, 92, T("CAE", "DROP"), 0);
-    Son_Musica(GRUTA, 100);
+    Can_Nivel(0, 0);
     otra();
+}
+static void bl_gira(void)                                /* junto a la pared, se aparta; en el suelo, sube uno */
+{
+    static const int8_t D[6][2] = { { 0, 0 }, { -1, 0 }, { 1, 0 }, { -2, 0 }, { 2, 0 }, { 0, -1 } };
+    for (int k = 0; k < 6; k++)
+        if (mueve(px + D[k][0], py + D[k][1], (pg + 1) & 3)) { beep(440, 20); return; }
+}
+static void bl_baja(void) { if (mueve(px, py + 1, pg)) { acum = 0; J_suma(1); } }
+static void bl_cae(void)
+{
+    pinta(0);
+    J_suma(2 * (fant - py));
+    py = fant;
+    pinta(1);
+    fija();
+}
+static void bl_mando(int m)
+{
+    if (luz) return;
+    if (m == M_IZQ) mueve(px - 1, py, pg);
+    else if (m == M_DCHA) mueve(px + 1, py, pg);
+    else if (m == M_ABA) bl_baja();
+    else if (m == M_FUERTE) bl_cae();
+    else bl_gira();
 }
 static void bl_toca(int x, int y, int ev)
 {
-    if (ev == EV_SUBE) { rep_b = 0; return; }
-    if (ev != EV_BAJA)
+    if (ev == EV_SUBE) {
+        rep_b = 0;
+        if (!bl_mov && !luz) bl_gira();                  /* un toque sin arrastrar: gira */
+        bl_mov = 2;
         return;
+    }
+    if (ev == EV_MUEVE) {                                /* arrastrar dentro del pozo: la pieza sigue al dedo */
+        if (bl_mov > 1 || luz) return;
+        for (; x - bl_dx >= 14; bl_dx += 14) { bl_mov = 1; mueve(px + 1, py, pg); }
+        for (; bl_dx - x >= 14; bl_dx -= 14) { bl_mov = 1; mueve(px - 1, py, pg); }
+        for (; y - bl_dy >= 14; bl_dy += 14) { bl_mov = 1; bl_baja(); }
+        return;
+    }
     rep_b = 0;
+    bl_mov = 2;
+    if (luz) return;
     if (y >= 170 && x < 174) {
         rep_b = x < 88 ? 1 : 2;
-        rep_ms = J_ms + 250u;
+        rep_ms = J_ms + 220u;
         mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
     } else if (y >= 170 && x >= 392) {
-        pinta(0);
-        while (cabe(px, py + 1, pg)) { py++; J_suma(1); }
-        pinta(1);
-        acum = 0;
-        fija();
-    } else {                                             /* en cualquier otro sitio, gira; junto a la pared, se aparta */
-        const int g = (pg + 1) & 3;
-        for (int k = 0; k < 5; k++) {
-            static const int8_t D[5] = { 0, -1, 1, -2, 2 };
-            if (cabe(px + D[k], py, g)) { mueve(px + D[k], py, g); beep(440, 20); break; }
-        }
+        bl_cae();
+    } else if (y >= 170 && x > 304) {
+        bl_gira();
+    } else {
+        bl_mov = 0; bl_dx = x; bl_dy = y;
     }
 }
-static void bl_dial(int d) { for (; d && !J_acabado(); d += d > 0 ? -1 : 1) mueve(px + (d > 0 ? 1 : -1), py, pg); }
+static void bl_dial(int d)
+{
+    if (J_ms - bl_dial_ms > 400u) bl_ac = 0;
+    bl_dial_ms = J_ms;
+    bl_ac += d;
+    for (; absi(bl_ac) >= 2 && !luz; bl_ac -= bl_ac > 0 ? 2 : -2) mueve(px + (bl_ac > 0 ? 1 : -1), py, pg);
+}
 static void bl_paso(uint32_t dt)
 {
+    if (luz) {
+        if (J_ms - luz_ms > 160u) quita_filas();
+        return;
+    }
     if (rep_b && (int32_t)(J_ms - rep_ms) >= 0) {
-        rep_ms = J_ms + 70u;
+        rep_ms = J_ms + 60u;
         mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
     }
     const uint32_t v = nivel > 13u ? 90u : 700u - 47u * nivel;
+    const int cae = cabe(px, py + 1, pg);
     acum += dt;
-    if (acum < v)
+    if (acum < (cae ? v : 450u))
         return;
-    acum = 0;
-    if (cabe(px, py + 1, pg))
-        mueve(px, py + 1, pg);
-    else
-        fija();
+    if (cae) { const uint32_t e = espera_n; mueve(px, py + 1, pg); espera_n = e; acum = 0; }
+    else fija();
 }
 const Juego g_bloques = { "BLOQUES", "BLOCKS", bl_ini, bl_paso, bl_toca, bl_dial, 0,
-    "BOTONES O DIAL: A LOS LADOS. TOCA EL POZO O GIRA PARA DARLE LA VUELTA. LLENA FILAS ENTERAS.",
-    "BUTTONS OR DIAL: SIDEWAYS. TOUCH THE WELL OR TURN TO ROTATE. FILL WHOLE ROWS." };
+    "ARRASTRA LA PIEZA EN EL POZO; UN TOQUE LA GIRA. O USA LOS BOTONES. LLENA FILAS ENTERAS.",
+    "DRAG THE PIECE IN THE WELL; A TAP TURNS IT. OR USE THE BUTTONS. FILL WHOLE ROWS.", bl_mando, 0, 0,
+    "DIAL, MENU, FUNCTION: A LOS LADOS. M.SCOPE: GIRAR. MULTI: BAJAR; APRETARLO: CAER", "DIAL, MENU, FUNCTION: SIDES. M.SCOPE: TURN. MULTI: DOWN; PUSH IT: DROP" };
 
 /* ---- SERPIENTE ---- */
 #define SW 30
 #define SH 15
 static uint8_t sx[SW * SH], sy[SW * SH], hay[SH][SW];
 static uint32_t s_n, s_c;                                /* largo y donde esta la cabeza, en un anillo */
-static int sdx, sdy, ndx, ndy, cx, cy, dial_ac;
+static int sdx, sdy, ndx, ndy, udx, udy, cx, cy, dial_ac;      /* ndx, ndy: el giro que viene; udx, udy: el de despues */
 static void celda(int x, int y, uint32_t c) { J_rect(x * 16, 28 + y * 16, 15, 15, c); }
 static void comida(void)
 {
@@ -187,7 +260,7 @@ static void se_ini(void)
 {
     J_limpia(0xFF0C1810u);
     memset(hay, 0, sizeof hay);
-    s_n = 4; s_c = 3; sdx = ndx = 1; sdy = ndy = 0; acum = 0; dial_ac = 0;
+    s_n = 4; s_c = 3; sdx = ndx = 1; sdy = ndy = udx = udy = 0; acum = 0; dial_ac = 0;
     for (int i = 0; i < 4; i++) {
         sx[i] = (uint8_t)(5 + i); sy[i] = 7;
         hay[7][5 + i] = 1;
@@ -195,7 +268,12 @@ static void se_ini(void)
     }
     comida();
 }
-static void rumbo(int x, int y) { if (x != -sdx || y != -sdy) { ndx = x; ndy = y; } }
+static void rumbo(int x, int y)
+{
+    if (ndx == sdx && ndy == sdy) { if (x != -sdx || y != -sdy) { ndx = x; ndy = y; } }
+    else if (x != -ndx || y != -ndy) { udx = x; udy = y; }      /* dos giros seguidos: no se pierde el segundo */
+}
+static void se_mando(int m) { if (m < M_OK) rumbo(m == M_IZQ ? -1 : m == M_DCHA ? 1 : 0, m == M_ARR ? -1 : m == M_ABA ? 1 : 0); }
 static void se_toca(int x, int y, int ev)
 {
     if (ev != EV_BAJA)
@@ -220,6 +298,8 @@ static void se_paso(uint32_t dt)
         return;
     acum = 0;
     sdx = ndx; sdy = ndy;
+    if ((udx || udy) && (udx != -sdx || udy != -sdy)) { ndx = udx; ndy = udy; }
+    udx = udy = 0;
     const int x = sx[s_c] + sdx, y = sy[s_c] + sdy;
     const uint32_t cola = (s_c + SW * SH - s_n + 1u) % (SW * SH);
     const int come = x == cx && y == cy;
@@ -246,7 +326,8 @@ static void se_paso(uint32_t dt)
 }
 const Juego g_serpiente = { "SERPIENTE", "SNAKE", se_ini, se_paso, se_toca, se_dial, 0,
     "TOCA AL LADO HACIA DONDE QUIERES GIRAR, O USA EL DIAL. COME Y NO CHOQUES.",
-    "TOUCH THE SIDE YOU WANT TO TURN TO, OR USE THE DIAL. EAT AND DO NOT CRASH." };
+    "TOUCH THE SIDE YOU WANT TO TURN TO, OR USE THE DIAL. EAT AND DO NOT CRASH.", se_mando, 0, 0,
+    "MENU, FUNCTION, TWIN PBT: LADOS. FLECHAS, MULTI: ARRIBA Y ABAJO. DIAL: TORCER", "MENU, FUNCTION, TWIN PBT: SIDES. ARROWS, MULTI: UP AND DOWN. DIAL: TURN" };
 
 /* ---- FLAPPY ICOM: un lince entre torres de antena ---- */
 static int fy, fv, f_x[3], f_h[3], f_ok[3], f_vista;
@@ -277,6 +358,7 @@ static void salta(void)
 }
 static void fl_toca(int x, int y, int ev) { (void)x; (void)y; if (ev == EV_BAJA) salta(); }
 static void fl_dial(int d) { static int a; a += absi(d); if (a >= 4) { a = 0; salta(); } }
+static void fl_mando(int m) { (void)m; salta(); }
 static void fl_paso(uint32_t dt)
 {
     if (f_ini)
@@ -325,7 +407,8 @@ static void fl_paso(uint32_t dt)
 }
 const Juego g_flappy = { "FLAPPY ICOM", "FLAPPY ICOM", fl_ini, fl_paso, fl_toca, fl_dial, 0,
     "UN TOQUE EN LA PANTALLA, O UN GIRO DEL DIAL, Y EL LINCE SUBE. PASA ENTRE LAS TORRES.",
-    "TOUCH THE SCREEN, OR FLICK THE DIAL, AND THE LYNX GOES UP. FLY BETWEEN THE TOWERS." };
+    "TOUCH THE SCREEN, OR FLICK THE DIAL, AND THE LYNX GOES UP. FLY BETWEEN THE TOWERS.", fl_mando, 0, 0,
+    "M.SCOPE, MENU, FUNCTION, LAS FLECHAS O CUALQUIER MANDO: SUBIR", "M.SCOPE, MENU, FUNCTION, THE ARROWS OR ANY KNOB: UP" };
 
 /* ---- LADRILLOS ---- */
 static uint16_t muro[6];
@@ -333,7 +416,7 @@ static int bx, by, bvx, bvy, pala, pala_v, vidas, pegada, quedan;
 #define PW 70
 static void vidas_(void)
 {
-    J_rect(4, 262, 60, 8, NEGRO);
+    J_rect(4, 262, 70, 8, NEGRO);
     for (int i = 0; i < vidas; i++)
         J_rect(4 + 14 * i, 264, 10, 4, NARAN);
 }
@@ -365,7 +448,12 @@ static void la_toca(int x, int y, int ev)
     if (ev == EV_BAJA && pegada) { pegada = 0; beep(500, 40); }
     pala = lim(x - PW / 2, 0, 480 - PW);
 }
-static void la_dial(int d) { pala = lim(pala + 6 * d, 0, 480 - PW); if (pegada && absi(d) > 2) pegada = 0; }
+static void la_dial(int d) { pala = lim(pala + 5 * d, 0, 480 - PW); }
+static void la_mando(int m)
+{
+    if (m < M_ARR) pala = lim(pala + (m == M_IZQ ? -36 : 36), 0, 480 - PW);
+    else if (m >= M_OK && pegada) { pegada = 0; beep(500, 40); }
+}
 static void pala_dibuja(int y)
 {
     if (pala == pala_v)
@@ -399,6 +487,8 @@ static void la_paso(uint32_t dt)
                 beep((uint32_t)(900 - 80 * f), 30);
                 if (!--quedan) {
                     nivel++;
+                    if (vidas < 5) vidas++;              /* cada muro, una vida mas */
+                    vidas_();
                     bien();
                     J_rect(ox - 5, oy - 5, 11, 11, NEGRO);
                     muro_nuevo();
@@ -435,8 +525,9 @@ static void la_paso(uint32_t dt)
     J_disco(x, y, 4, AMAR);
 }
 const Juego g_ladrillos = { "LADRILLOS", "BRICKS", la_ini, la_paso, la_toca, la_dial, 0,
-    "LLEVA LA PALA CON EL DEDO O CON EL DIAL. TOCA PARA SACAR. CADA MURO VA MAS RAPIDO.",
-    "MOVE THE PADDLE WITH YOUR FINGER OR THE DIAL. TOUCH TO SERVE. EACH WALL IS FASTER." };
+    "LLEVA LA PALA CON EL DEDO O CON EL DIAL. TOCA PARA SACAR. CADA MURO DA UNA VIDA Y VA MAS RAPIDO.",
+    "MOVE THE PADDLE WITH YOUR FINGER OR THE DIAL. TOUCH TO SERVE. EACH WALL GIVES A LIFE AND IS FASTER.", la_mando, 0, 0,
+    "DIAL, TWIN PBT, MENU, FUNCTION: LA PALA. M.SCOPE O APRETAR MULTI: SACAR", "DIAL, TWIN PBT, MENU, FUNCTION: PADDLE. M.SCOPE OR PUSH MULTI: SERVE" };
 
 /* ---- PONG contra la radio ---- */
 static int yo, ella, yo_v, ella_v, pa, pb;
@@ -459,7 +550,8 @@ static void po_ini(void)
     po_saque(1);
 }
 static void po_toca(int x, int y, int ev) { (void)x; (void)ev; yo = lim(y - PH / 2, Y0, 272 - PH); }
-static void po_dial(int d) { yo = lim(yo + 7 * d, Y0, 272 - PH); }
+static void po_dial(int d) { yo = lim(yo + 5 * d, Y0, 272 - PH); }
+static void po_mando(int m) { if (m < M_OK) yo = lim(yo + (m == M_ARR || m == M_IZQ ? -26 : 26), Y0, 272 - PH); }
 static void palo(int x, int *v, int n, uint32_t c)
 {
     if (*v == n)
@@ -508,7 +600,8 @@ static void po_paso(uint32_t dt)
 }
 const Juego g_pong = { "PONG", "PONG", po_ini, po_paso, po_toca, po_dial, 0,
     "TU PALA ES LA VERDE: DEDO O DIAL. GANA QUIEN LLEGA A NUEVE.",
-    "YOUR PADDLE IS THE GREEN ONE: FINGER OR DIAL. FIRST TO NINE WINS." };
+    "YOUR PADDLE IS THE GREEN ONE: FINGER OR DIAL. FIRST TO NINE WINS.", po_mando, 0, 0,
+    "DIAL, MULTI, TWIN PBT, FLECHAS: LA PALA", "DIAL, MULTI, TWIN PBT, ARROWS: PADDLE" };
 
 /* ---- INVASORES ---- */
 static const uint16_t BICHO[3][8] = { { 0x1818, 0x3C3C, 0x7E7E, 0xDBDB, 0xFFFF, 0x2424, 0x5A5A, 0xA5A5 }, { 0x2424, 0x2424, 0x7E7E, 0xDBDB, 0xFFFF, 0xFFFF, 0xA5A5, 0x2424 },
@@ -538,7 +631,8 @@ static void in_ini(void)
     disp_ms = bom_ms = J_ms;
 }
 static void in_toca(int x, int y, int ev) { (void)y; (void)ev; nave = lim(x - 14, 0, 452); }
-static void in_dial(int d) { nave = lim(nave + 6 * d, 0, 452); }
+static void in_dial(int d) { nave = lim(nave + 5 * d, 0, 452); }
+static void in_mando(int m) { if (m < M_ARR) nave = lim(nave + (m == M_IZQ ? -28 : 28), 0, 452); else if (m >= M_OK) disp_ms = J_ms - 1000u; }
 static void in_paso(uint32_t dt)
 {
     if (nave != nave_v) { nave_(NEGRO); nave_v = nave; nave_(VERDE); }
@@ -565,7 +659,7 @@ static void in_paso(uint32_t dt)
                 J_suma(10 * (4 - f));
                 pum();
                 ty_ = 0;
-                if (!--quedan) { nivel++; bien(); for (int i = 0; i < 5; i++) if (bom[i].on) J_rect(bom[i].x, bom[i].y, 3, 8, NEGRO); in_ola(); return; }
+                if (!--quedan) { nivel++; if (vidas < 5) vidas++; vidas_(); bien(); for (int i = 0; i < 5; i++) if (bom[i].on) J_rect(bom[i].x, bom[i].y, 3, 8, NEGRO); in_ola(); return; }
             }
             if (ty_ < Y0) ty_ = 0;
         }
@@ -603,4 +697,5 @@ static void in_paso(uint32_t dt)
 }
 const Juego g_invasores = { "INVASORES", "INVADERS", in_ini, in_paso, in_toca, in_dial, 0,
     "MUEVE LA NAVE CON EL DEDO O EL DIAL. DISPARA SOLA. QUE NO LLEGUEN ABAJO.",
-    "MOVE THE SHIP WITH YOUR FINGER OR THE DIAL. IT FIRES BY ITSELF. DO NOT LET THEM LAND." };
+    "MOVE THE SHIP WITH YOUR FINGER OR THE DIAL. IT FIRES BY ITSELF. DO NOT LET THEM LAND.", in_mando, 0, 0,
+    "DIAL, TWIN PBT, MENU, FUNCTION: LA NAVE. M.SCOPE: DISPARAR YA", "DIAL, TWIN PBT, MENU, FUNCTION: SHIP. M.SCOPE: FIRE NOW" };

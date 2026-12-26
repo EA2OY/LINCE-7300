@@ -26,10 +26,13 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - En las notas de cada versión: antes de grabar hay que volver a la oficial (la versión debe poner `1.43`, sin `CFW`), o se borra la copia oficial.
 - Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
-- La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`). Cambia el cargador: hay que grabar `mod.dat`.
+- 26-12-2026: publicada la `v0.5-beta`. Las grabaciones que ponga cada uno en su SD no van nunca a Git ni al instalador.
+- La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`) y JUEGOS con teclas y mandos (`parches/sdk-marco.patch`). Cambia el cargador: hay que grabar `mod.dat`.
+
+- 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro), solo en el emulador.
 
 ## Pendiente
-1. Oír en la radio real el sonido de MORSE y JUEGOS (el emulador no lo puede confirmar).
+1. En la radio real: oír el sonido de MORSE y JUEGOS, ver si la sensibilidad del dial (`DIAL 3`) está bien y si la SD da abasto con los WAV de Bloques.
 2. Medir la transmisión de cada modo con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.

@@ -8,6 +8,12 @@
 enum { SON_SQ, SON_SENO, SON_RUIDO };
 typedef struct { uint16_t hz, ms; } Son_Nota;            /* hz 0: silencio; ms 0: fin */
 extern volatile uint32_t son_on, son_vol;                /* son_on: lo pide la app. vol 0-4 */
+#ifdef SON_RICO                                          /* JUEGOS: acompanamiento, pausa y musica grabada */
+extern volatile uint32_t son_espera;                     /* ms de silencio antes de la siguiente Son_Musica */
+extern volatile uint32_t son_quieto;                     /* 1: la musica se para donde esta */
+void Son_Acomp(const char *ac, uint32_t corchea, int32_t ini);   /* un acorde cada 4 corcheas: letra minuscula menor, mayuscula mayor (B: si bemol, H: si). corchea en ms; ini: corcheas de anacrusa */
+int32_t Son_Grabado(void);                               /* la pone la app: la siguiente muestra de su WAV, o 0 */
+#endif
 void Son_Hilo(void);                                     /* hilo: crea el WAV la primera vez */
 void Son_Tick(uint32_t ms);                              /* ui.tick */
 int  Son_Suena(void);                                    /* 1: la radio esta reproduciendo */

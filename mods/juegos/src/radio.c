@@ -76,9 +76,10 @@ static void ah_toca(int x, int y, int ev)
 }
 static void ah_paso(uint32_t dt) { (void)dt; if (ah_ms && (int32_t)(J_ms - ah_ms) >= 0) { ah_ms = 0; ah_otra(); } }
 static void ah_ini2(void) { ah_ms = 0; ah_ini(); }
+static const Zona ahorcado_z[1] = { { 6, 146, 49, 38, 52, 41, 9, 3, 26 } };
 const Juego g_ahorcado = { "AHORCADO", "HANGMAN", ah_ini2, ah_paso, ah_toca, 0, 0,
     "PALABRAS DE RADIO. CADA FALLO SE LLEVA UN TROZO DE LA TORRE: AL SEPTIMO, SE CAE.",
-    "RADIO WORDS. EACH MISS TAKES A PIECE OF THE TOWER: THE SEVENTH BRINGS IT DOWN." };
+    "RADIO WORDS. EACH MISS TAKES A PIECE OF THE TOWER: THE SEVENTH BRINGS IT DOWN.", 0, ahorcado_z, 1, 0, 0 };
 
 /* ---- preguntas con cuatro respuestas: paises y codigo Q ---- */
 typedef struct { const char *p, *es, *en; } Par;
@@ -150,16 +151,19 @@ static void qz_paso(uint32_t dt)
 }
 static void pa_ini(void) { qz_empieza(PAIS, sizeof PAIS / sizeof *PAIS); }
 static void cq_ini(void) { qz_empieza(CODQ, sizeof CODQ / sizeof *CODQ); }
+static const Zona pais_z[1] = { { 6, 140, 232, 60, 236, 66, 2, 2, 0 } };
 const Juego g_pais = { "PREFIJOS", "PREFIXES", pa_ini, qz_paso, qz_toca, 0, 0,
     "DE QUE PAIS ES CADA PREFIJO? CUANTO ANTES RESPONDAS, MAS PUNTOS. TRES FALLOS Y SE ACABA.",
-    "WHICH COUNTRY IS EACH PREFIX? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER." };
+    "WHICH COUNTRY IS EACH PREFIX? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER.", 0, pais_z, 1, 0, 0 };
+static const Zona codq_z[1] = { { 6, 140, 232, 60, 236, 66, 2, 2, 0 } };
 const Juego g_codq = { "CODIGO Q", "Q CODE", cq_ini, qz_paso, qz_toca, 0, 0,
     "QUE SIGNIFICA CADA CLAVE? CUANTO ANTES RESPONDAS, MAS PUNTOS. TRES FALLOS Y SE ACABA.",
-    "WHAT DOES EACH CODE MEAN? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER." };
+    "WHAT DOES EACH CODE MEAN? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER.", 0, codq_z, 1, 0, 0 };
 
 /* ---- CAZA DEL ZORRO: la antena gira con el dial y el medidor dice por donde anda la baliza ---- */
 static int zx, zy, yx, yy, za, za_v, z_n, z_s, z_hu;     /* zorro, quien busca (1/16 de punto), antena */
 static uint32_t z_ms, z_t;
+static int z_anda;                                       /* ms que quedan de andar hacia donde apunta la antena */
 static struct { int16_t x, y; } z_h[40];
 #define ZW 330
 static void z_mapa(void)
@@ -181,7 +185,8 @@ static int z_senal(void)                                 /* 0-100 */
     int g = d < 64 ? 100 - d * 100 / 70 : d > 116 ? 18 : 8;                  /* un lobulo delante y un poco detras, como una yagi */
     return lim(g * 100 / (60 + d1 / 3), 2, 100);
 }
-static void z_ini(void) { z_n = 0; yx = 165 * 16; yy = 150 * 16; za = 192; z_s = -1; z_ms = J_ms; J_limpia(NEGRO); J_txt(340, 34, T("SENAL", "SIGNAL"), 1, GRIS); J_txt(340, 214, T("TIEMPO", "TIME"), 1, GRIS); z_otro(); }
+static void z_ini(void) { z_n = 0; yx = 165 * 16; yy = 150 * 16; za = 192; z_s = -1; z_anda = 0; z_ms = J_ms; J_limpia(NEGRO); J_txt(340, 34, T("SENAL", "SIGNAL"), 1, GRIS); J_txt(340, 214, T("TIEMPO", "TIME"), 1, GRIS); z_otro(); }
+static void z_mando(int m) { if (m < M_ARR) za = (za + (m == M_IZQ ? -8 : 8)) & 255; else z_anda = m == M_ABA ? 0 : lim(z_anda + (m == M_FUERTE ? 900 : 350), 0, 1500); }
 static void z_dial(int d) { za = (za + 3 * d) & 255; }
 static void z_flecha(uint32_t c, uint32_t c2)
 {
@@ -204,6 +209,9 @@ static void z_paso(uint32_t dt)
     if (J_dedo && J_x < ZW) {
         const int dx = J_x - yx / 16, dy = J_y - yy / 16, l = absi(dx) + absi(dy);
         if (l > 5) { nx = lim(yx + dx * k * 2 / 3 / l * 1, 8 * 16, (ZW - 8) * 16); ny = lim(yy + dy * k * 2 / 3 / l, 32 * 16, 263 * 16); }
+    } else if (z_anda > 0) {
+        z_anda -= k;
+        nx = lim(yx + J_cos(za) * k / 384, 8 * 16, (ZW - 8) * 16); ny = lim(yy + J_sen(za) * k / 384, 32 * 16, 263 * 16);
     } else if (J_dedo) za = (za + (J_x < 405 ? -k / 12 : k / 12)) & 255;
     if (nx != vx || ny != vy || za != za_v) {
         if (za_v >= 0) z_flecha(HIERBA, HIERBA);
@@ -231,7 +239,8 @@ static void z_paso(uint32_t dt)
 }
 const Juego g_zorro = { "EL ZORRO", "FOX HUNT", z_ini, z_paso, 0, z_dial, 0,
     "HAY UNA BALIZA ESCONDIDA. GIRA LA ANTENA CON EL DIAL, MIRA LA SENAL Y ANDA HACIA ELLA CON EL DEDO.",
-    "A BEACON IS HIDDEN. TURN THE ANTENNA WITH THE DIAL, WATCH THE SIGNAL AND WALK TO IT WITH YOUR FINGER." };
+    "A BEACON IS HIDDEN. TURN THE ANTENNA WITH THE DIAL, WATCH THE SIGNAL AND WALK TO IT WITH YOUR FINGER.", z_mando, 0, 0, 
+    "DIAL, TWIN PBT: ANTENA. M.SCOPE, FLECHA ARRIBA, MULTI: ANDAR ADONDE APUNTA", "DIAL, TWIN PBT: ANTENNA. M.SCOPE, UP ARROW, MULTI: WALK WHERE IT POINTS" };
 
 /* ---- SINTONIZA: a batido cero antes de que acabe el tiempo ---- */
 static int st_f, st_s, st_v, st_n, st_t, st_bien, st_vf;
@@ -249,6 +258,7 @@ static void st_ini(void)
     st_otra();
 }
 static void st_dial(int d) { st_f = lim(st_f + (absi(d) > 6 ? 2 * d : d), 4, 475); }
+static void st_mando(int m) { if (m < M_OK) st_f = lim(st_f + (m == M_IZQ || m == M_ARR ? -3 : 3), 4, 475); }
 static void st_paso(uint32_t dt)
 {
     st_ac += dt;
@@ -283,4 +293,5 @@ static void st_paso(uint32_t dt)
 }
 const Juego g_sintoniza = { "SINTONIZA", "TUNE IT", st_ini, st_paso, 0, st_dial, 0,
     "LLEVA LA RAYA A LA SENAL CON EL DIAL Y AGUANTA HASTA LLENAR LA BARRA. LUEGO SE MUEVEN Y SON MAS DEBILES.",
-    "BRING THE LINE TO THE SIGNAL WITH THE DIAL AND HOLD TO FILL THE BAR. LATER THEY DRIFT AND GET WEAKER." };
+    "BRING THE LINE TO THE SIGNAL WITH THE DIAL AND HOLD TO FILL THE BAR. LATER THEY DRIFT AND GET WEAKER.", st_mando, 0, 0, 
+    "DIAL: AJUSTE FINO. MULTI, TWIN PBT, MENU, FUNCTION: A SALTOS", "DIAL: FINE TUNING. MULTI, TWIN PBT, MENU, FUNCTION: IN STEPS" };

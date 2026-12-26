@@ -63,7 +63,7 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
   Wordle con indicativos y un quiz con preguntas del examen de radioaficionado.
   **Flappy Icom**: un lince (o una antena) que vuela entre torres, con un toque o con el dial.
   Clon del **Duck Hunt** con el dedo, con dibujos propios.
-  Del Tetris del dueño (`tetris-qwen4.zip`, en JavaScript) valen las reglas, pasadas a C; la música no se puede usar (la radio no la saca y no es nuestra).
+  Del Tetris del dueño (`tetris-qwen4.zip`, en JavaScript) valen las reglas, pasadas a C. La música del original no se reparte (no es nuestra): cada cual pone la suya en la SD (`docs/USO.md`, JUEGOS).
 - [x] **Sonido para los juegos y el morse** (0.5; hecho por el segundo camino, falta oírlo en la radio). El cargador no saca audio propio por el altavoz. Dos caminos por probar, siempre
   sin transmitir: el tono lateral y los pitidos de la radio, y que la radio reproduzca un WAV de la SD como hace con las grabaciones de QSO.
 - [ ] **32. Juegos de radio** (hechos: prefijos, *pile-up*, código Q, caza del zorro y sintonizar; **faltan** concurso simulado, zona CQ y adivinar el modo): adivinar el país por el prefijo (con la tabla `CTY.BIN` de FT8), *pile-up* de morse para cazar indicativos, concurso

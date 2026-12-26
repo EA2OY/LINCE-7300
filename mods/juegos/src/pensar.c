@@ -82,10 +82,13 @@ static void mi_toca(int x, int y, int ev)
     }
     if (!mi_pisa(y, x)) beep(500, 25);
 }
+static void mi_mando(int m) { (void)m; const int a = mi_modo; if (J_cx > 402) return; mi_modo = 1; mi_toca(J_cx, J_cy, EV_BAJA); if (!J_acabado()) { mi_modo = a; mi_lado(); } }
 static void mi_paso(uint32_t dt) { (void)dt; if (mi_quedan < MW * MH - MN) J_pon(seg() + 1); }
+static const Zona minas_z[2] = { { 2, 40, 24, 24, 25, 25, MW, MH, 0 }, { 406, 40, 72, 60, 0, 66, 1, 2, 0 } };
 const Juego g_minas = { "BUSCAMINAS", "MINES", mi_ini, mi_paso, mi_toca, 0, 0,
     "EL NUMERO DICE CUANTAS MINAS HAY ALREDEDOR. CON MARCA PONES BANDERAS. EL RECORD ES EL MENOR TIEMPO.",
-    "THE NUMBER TELLS HOW MANY MINES ARE AROUND. FLAG THE MINES. BEST TIME IS THE RECORD." };
+    "THE NUMBER TELLS HOW MANY MINES ARE AROUND. FLAG THE MINES. BEST TIME IS THE RECORD.", mi_mando, minas_z, 2, 
+    "DIAL, TECLAS Y FLECHAS: MOVER EL MARCO. M.SCOPE: ABRIR. APRETAR MULTI: BANDERA", "DIAL, KEYS AND ARROWS: MOVE THE FRAME. M.SCOPE: OPEN. PUSH MULTI: FLAG" };
 
 /* ---- 2048 ---- */
 static uint8_t d8[4][4];
@@ -138,9 +141,11 @@ static void d8_toca(int x, int y, int ev)
     if (d_on && (absi(dx) > 30 || absi(dy) > 30)) { d_on = 0; d8_mueve(absi(dx) > absi(dy) ? dx > 0 : dy > 0 ? 3 : 2); }
     if (ev == EV_SUBE) d_on = 0;
 }
+static void d8_mando(int m) { if (m < M_OK) d8_mueve(m); }
 const Juego g_2048 = { "2048", "2048", d8_ini, 0, d8_toca, 0, 0,
     "ARRASTRA EL DEDO O USA LOS BOTONES. DOS IGUALES SE JUNTAN. LLEGA A 2048.",
-    "DRAG YOUR FINGER OR USE THE BUTTONS. TWO EQUAL TILES MERGE. REACH 2048." };
+    "DRAG YOUR FINGER OR USE THE BUTTONS. TWO EQUAL TILES MERGE. REACH 2048.", d8_mando, 0, 0, 
+    "MENU, FUNCTION: A LOS LADOS. FLECHAS: ARRIBA Y ABAJO", "MENU, FUNCTION: SIDES. ARROWS: UP AND DOWN" };
 
 /* ---- SUDOKU: se parte de uno resuelto, se baraja y se quitan cifras mientras la solucion sea unica ---- */
 static uint8_t su[81], su_s[81], su_f[81];               /* lo escrito, la solucion y lo que viene dado */
@@ -235,9 +240,30 @@ static void su_toca(int x, int y, int ev)
     su_dibuja();
     if (!memcmp(su, su_s, 81)) J_fin(1, T("RESUELTO", "SOLVED"));
 }
-const Juego g_sudoku = { "SUDOKU", "SUDOKU", su_ini, su_paso, su_toca, 0, su_piensa,
+static int su_n = 1, su_ac;                              /* la cifra elegida con el dial */
+static void su_tecla(int n, int on) { const char t[2] = { (char)('0' + n), 0 }; J_boton(262 + 72 * ((n - 1) % 3), 30 + 58 * ((n - 1) / 3), 68, 54, t, on); }
+static void su_dial(int d)
+{
+    su_ac += d;
+    if (absi(su_ac) < 3) return;
+    su_tecla(su_n, 0);
+    su_n = (su_n + 8 + su_ac / 3 % 9) % 9 + 1;
+    su_ac = 0;
+    su_tecla(su_n, 1);
+}
+static void su_mando(int m)
+{
+    if (!su_listo) return;
+    if (m == M_OK) { su_tecla(su_n, 1); su_toca(262 + 72 * ((su_n - 1) % 3) + 30, 30 + 58 * ((su_n - 1) / 3) + 20, EV_BAJA); return; }
+    if (m == M_FUERTE) { su_toca(300, 230, EV_BAJA); return; }
+    if (su_c < 0) su_c = 40;
+    else su_c = m == M_IZQ ? su_c / 9 * 9 + (su_c + 8) % 9 : m == M_DCHA ? su_c / 9 * 9 + (su_c + 1) % 9 : (su_c + (m == M_ARR ? 72 : 9)) % 81;
+    su_dibuja();
+}
+const Juego g_sudoku = { "SUDOKU", "SUDOKU", su_ini, su_paso, su_toca, su_dial, su_piensa,
     "TOCA UNA CASILLA Y LUEGO LA CIFRA. SI FALLAS SALE EN ROJO Y SUMA 20 SEGUNDOS. RECORD: MENOS TIEMPO.",
-    "TOUCH A CELL, THEN THE DIGIT. MISTAKES SHOW IN RED AND ADD 20 SECONDS. BEST TIME WINS." };
+    "TOUCH A CELL, THEN THE DIGIT. MISTAKES SHOW IN RED AND ADD 20 SECONDS. BEST TIME WINS.", su_mando, 0, 0, 
+    "TECLAS Y FLECHAS: CASILLA. DIAL: CIFRA. M.SCOPE: PONERLA. APRETAR MULTI: BORRAR", "KEYS AND ARROWS: THE CELL. DIAL: THE DIGIT. M.SCOPE: WRITE IT. PUSH MULTI: CLEAR" };
 
 /* ---- SOKOBAN: niveles propios, comprobados en tests/prueba_sokoban.py ---- */
 /* # pared, . sitio, $ caja, * caja en su sitio, @ quien empuja */
@@ -336,9 +362,11 @@ static void sk_toca(int x, int y, int ev)
     const int k = 22, px = 6 + (SK_W - sk_w) * k / 2 + sk_x * k + 11, py = 28 + (SK_H - sk_h) * k / 2 + sk_y * k + 11, dx = x - px, dy = y - py;
     if (absi(dx) > absi(dy)) sk_anda(dx > 0 ? 1 : -1, 0); else sk_anda(0, dy > 0 ? 1 : -1);
 }
+static void sk_mando(int m) { if (m < M_ARR) sk_anda(m == M_IZQ ? -1 : 1, 0); else if (m < M_OK) sk_anda(0, m == M_ARR ? -1 : 1); else if (m == M_FUERTE) sk_toca(440, 100, EV_BAJA); }
 const Juego g_sokoban = { "SOKOBAN", "SOKOBAN", sk_ini, 0, sk_toca, 0, 0,
     "TOCA AL LADO HACIA DONDE IR. EMPUJA LAS CAJAS A LOS PUNTOS ROJOS: NO SE PUEDE TIRAR DE ELLAS.",
-    "TOUCH THE WAY TO GO. PUSH THE BOXES ONTO THE RED DOTS: YOU CANNOT PULL THEM." };
+    "TOUCH THE WAY TO GO. PUSH THE BOXES ONTO THE RED DOTS: YOU CANNOT PULL THEM.", sk_mando, 0, 0, 
+    "MENU, FUNCTION: A LOS LADOS. FLECHAS: ARRIBA Y ABAJO. APRETAR MULTI: DESHACER", "MENU, FUNCTION: SIDES. ARROWS: UP AND DOWN. PUSH MULTI: UNDO" };
 
 /* ---- QUINCE ---- */
 static uint8_t qn[16];
@@ -376,9 +404,17 @@ static void qn_toca(int x, int y, int ev)
     for (int i = 0; i < 15; i++) if (qn[i] != i + 1) return;
     J_fin(1, T("EN ORDEN", "IN ORDER"));
 }
+static void qn_mando(int m)                              /* la ficha del lado se mueve hacia donde se dice */
+{
+    int h = 0;
+    while (qn[h]) h++;
+    const int s = m == M_IZQ ? (h % 4 < 3 ? h + 1 : -1) : m == M_DCHA ? (h % 4 ? h - 1 : -1) : m == M_ARR ? h + 4 : m == M_ABA ? h - 4 : -1;
+    if (s >= 0 && s < 16) qn_toca(122 + 60 * (s % 4) + 20, 30 + 60 * (s / 4) + 20, EV_BAJA);
+}
 const Juego g_quince = { "QUINCE", "FIFTEEN", qn_ini, 0, qn_toca, 0, 0,
     "PON LOS NUMEROS EN ORDEN. TOCA UNA FICHA EN LA FILA O COLUMNA DEL HUECO. RECORD: MENOS MOVIMIENTOS.",
-    "PUT THE NUMBERS IN ORDER. TOUCH A TILE IN THE ROW OR COLUMN OF THE GAP. FEWEST MOVES WINS." };
+    "PUT THE NUMBERS IN ORDER. TOUCH A TILE IN THE ROW OR COLUMN OF THE GAP. FEWEST MOVES WINS.", qn_mando, 0, 0, 
+    "MENU, FUNCTION Y FLECHAS: MOVER LA FICHA QUE ESTA JUNTO AL HUECO", "MENU, FUNCTION AND ARROWS: SLIDE THE TILE NEXT TO THE GAP" };
 
 /* ---- CODIGO SECRETO ---- */
 static uint8_t ms_s[4], ms_p[4];
@@ -419,9 +455,10 @@ static void ms_toca(int x, int y, int ev)
         if (++ms_f > 9) { ms_f = 9; memcpy(ms_p, ms_s, 4); ms_fila(); J_fin(0, T("ERA ESE", "THAT WAS IT")); }
     }
 }
+static const Zona master_z[2] = { { 254, 34, 54, 54, 66, 60, 3, 2, 0 }, { 254, 160, 104, 48, 112, 0, 2, 1, 0 } };
 const Juego g_master = { "COLORES", "COLOUR CODE", ms_ini, 0, ms_toca, 0, 0,
     "ADIVINA CUATRO COLORES EN DIEZ INTENTOS. SE PUEDEN REPETIR. RECORD: MENOS INTENTOS.",
-    "GUESS FOUR COLOURS IN TEN TRIES. THEY MAY REPEAT. FEWEST TRIES WINS." };
+    "GUESS FOUR COLOURS IN TEN TRIES. THEY MAY REPEAT. FEWEST TRIES WINS.", 0, master_z, 2, 0, 0 };
 
 /* ---- SIMON ---- */
 static uint8_t si[64];
@@ -462,9 +499,10 @@ static void si_paso(uint32_t dt)
     si_est = 1;
     si_ms = J_ms + (si_n > 12 ? 220u : 460u - 20u * (uint32_t)si_n);
 }
+static const Zona simon_z[1] = { { 90, 30, 147, 114, 153, 120, 2, 2, 0 } };
 const Juego g_simon = { "SIMON", "SIMON", si_ini, si_paso, si_toca, 0, 0,
     "MIRA Y ESCUCHA, Y REPITE EN EL MISMO ORDEN. CADA VEZ HAY UNA MAS.",
-    "WATCH, LISTEN AND REPEAT IN THE SAME ORDER. ONE MORE EACH TIME." };
+    "WATCH, LISTEN AND REPEAT IN THE SAME ORDER. ONE MORE EACH TIME.", 0, simon_z, 1, 0, 0 };
 
 /* ---- PAREJAS: simbolos de radio ---- */
 static uint8_t pj[24], pj_v[24];
@@ -514,6 +552,7 @@ static void pj_toca(int x, int y, int ev)
     if (++pj_ok > 11) J_fin(1, T("TODAS", "ALL FOUND"));
 }
 static void pj_paso(uint32_t dt) { (void)dt; if (pj_b >= 0 && (int32_t)(J_ms - pj_ms) > 0) pj_tapa(); }
+static const Zona parejas_z[1] = { { 6, 30, 74, 56, 78, 60, 6, 4, 0 } };
 const Juego g_parejas = { "PAREJAS", "PAIRS", pj_ini, pj_paso, pj_toca, 0, 0,
     "DESTAPA DOS CARTAS IGUALES. SON COSAS DE RADIO. RECORD: MENOS INTENTOS.",
-    "TURN OVER TWO EQUAL CARDS. THEY ARE RADIO THINGS. FEWEST TRIES WINS." };
+    "TURN OVER TWO EQUAL CARDS. THEY ARE RADIO THINGS. FEWEST TRIES WINS.", 0, parejas_z, 1, 0, 0 };

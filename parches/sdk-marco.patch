@@ -1,0 +1,66 @@
+diff --git a/sdk/abi/exports.txt b/sdk/abi/exports.txt
+index f68ca4c..70447e1 100644
+--- a/sdk/abi/exports.txt
++++ b/sdk/abi/exports.txt
+@@ -116,3 +116,4 @@
+ 111 ic_sound_start
+ 112 ic_sound_stop
+ 113 ic_sound_state
++114 ic_gfx_copy
+diff --git a/sdk/include/ic705_ui.h b/sdk/include/ic705_ui.h
+index 15832aa..19a2d0f 100644
+--- a/sdk/include/ic705_ui.h
++++ b/sdk/include/ic705_ui.h
+@@ -54,6 +54,10 @@ uint32_t ic_gfx_text_width(const char *s, int scale);
+ /* make what is in the area darker (behind a dialog): alpha 0..255 of black */
+ void ic_gfx_dim(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t alpha);
+ 
++/* EA2OY: the pixels of an area as they are, one byte each (a cursor that puts back what it covered): put 0 = read into b,
++ * 1 = write from b. 0 = the plain layer, or outside */
++int ic_gfx_copy(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint8_t *b, int put);
++
+ /* ---- text in the radio's own font ----
+  * The firmware draws it with its own fonts; the SDK blends it into the
+  * colour layer. Queued: drawn at the display's next frame (a few to a few
+diff --git a/sdk/src/gfx.c b/sdk/src/gfx.c
+index bfd699b..8852b50 100644
+--- a/sdk/src/gfx.c
++++ b/sdk/src/gfx.c
+@@ -99,6 +99,24 @@ void ic_gfx_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t argb)
+     flush((int)y, (int)(y + h));
+ }
+ 
++/* EA2OY: the pixels of an area as they are (colour form: one byte each): put 0 = into b, 1 = from b. 0 = not in colour, or outside */
++int ic_gfx_copy(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint8_t *b, int put)
++{
++    if (!begin() || !colour || x > W || w > W - x || y > lines || h > lines - y)
++        return 0;
++    for (uint32_t j = 0; j < h; j++) {
++        uint8_t *row = fb + (y + j) * stride + x;
++        for (uint32_t i = 0; i < w; i++, b++)
++            if (put)
++                row[i] = *b;
++            else
++                *b = row[i];
++    }
++    if (put)
++        flush((int)y, (int)(y + h));
++    return 1;
++}
++
+ /* the colour of line j of h in a top..bottom gradient, in up to 16 steps */
+ static uint32_t grad(uint32_t top, uint32_t bottom, uint32_t j, uint32_t h)
+ {
+diff --git a/tools/ic705mod/harness.py b/tools/ic705mod/harness.py
+index c112769..45171f3 100644
+--- a/tools/ic705mod/harness.py
++++ b/tools/ic705mod/harness.py
+@@ -64,7 +64,7 @@ PERMISSION_FUNCTIONS = {
+                 "ic_overlay_print", "ic_overlay_paint", "ic_screen_copy", "ic_screen_fill", "ic_screen_print", "ic_screen_use",
+                 # colour and the radio's parts (sdk/include/ic705_ui.h)
+                 "ic_gfx_colors", "ic_gfx_fill", "ic_gfx_vgrad", "ic_gfx_rrect", "ic_gfx_frame", "ic_gfx_line",
+-                "ic_gfx_tri", "ic_gfx_circle", "ic_gfx_text", "ic_gfx_text_width", "ic_gfx_dim",
++                "ic_gfx_tri", "ic_gfx_circle", "ic_gfx_text", "ic_gfx_text_width", "ic_gfx_dim", "ic_gfx_copy",
+                 "ic_ui_panel", "ic_ui_title", "ic_ui_button", "ic_ui_list_row", "ic_ui_scrollbar",
+                 "ic_ui_side_buttons", "ic_ui_dialog", "ic_ui_dialog_hit",
+                 "ic_text", "ic_text_sjis", "ic_text_pending", "ic_ui_band_notice"},

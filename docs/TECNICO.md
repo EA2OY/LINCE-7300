@@ -91,7 +91,14 @@ El cargador no deja sacar audio propio por el altavoz. `parches/sdk-sonido.patch
 **JUEGOS** (`mods/juegos`): cada juego es una estructura `Juego` (empezar, paso, dedo, dial, pensar) en `juego.h`. Se dibuja solo lo que cambia, en `ui.tick`, que llega unas
 2.300 veces por segundo en el emulador; los juegos avanzan cada 16 ms. Las jugadas largas se piensan en el hilo de la app, con una copia del tablero y un número de jugada: si se cambia de partida, la vieja
 no vale. `tests/prueba_ajedrez.c` cuenta las jugadas legales desde posiciones conocidas (197.281, 97.862 y 674.624: correctas). `herramientas/sokoban_niveles.py` hizo los 20
-niveles y comprueba que todos tienen solución. La música es de Grieg (1875), de dominio público. Un récord se guarda por su sitio en la lista: los juegos nuevos, al final de su grupo.
+niveles y comprueba que todos tienen solución. Un récord se guarda por su sitio en la lista: los juegos nuevos, al final de su grupo.
+
+- **Teclas y mandos:** `main.c` los convierte en seis órdenes (izquierda, derecha, arriba, abajo, acción, fuerte) y las pasa a `mando()`. Los códigos de las teclas llegan por `key.filter`, solo al
+  apretar: no se sabe si siguen apretadas. El dial se divide entre 16, 8, 4, 2 o 1. Cuántos pasos da el de verdad por vuelta no está medido.
+- **El marco:** los juegos de tablero dan una lista de zonas (`Zona`) y `main.c` lo mueve a la más cercana. Guarda los puntos que tapa y los devuelve; para leer la pantalla,
+  `parches/sdk-marco.patch` añade `ic_gfx_copy` al cargador.
+- **Música de Bloques** (`cancion.c`): el hilo lee el WAV de la SD, lo pasa a 8 kHz mono y deja hasta un segundo por delante en un anillo de 8.192 muestras; el gancho del altavoz lo va cogiendo.
+  `w_falta` cuenta las muestras que no llegaron a tiempo: 0 en el emulador, que no tarda lo mismo que una tarjeta real. Las de fábrica llevan melodía, bajo y acordes.
 
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
@@ -182,7 +189,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch` y `parches/sdk-sonido.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch` y `parches/sdk-marco.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -246,6 +253,8 @@ Primero, una vez: desde `base/ic705-emulator`,
   comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
 - `herramientas/probar_morse.py`: descifra lo que va al altavoz, lo compara con lo que la app dice que manda, y contesta bien y mal.
 - `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
+- `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
+- `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_todas.py`: las nueve apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.

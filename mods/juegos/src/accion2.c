@@ -67,6 +67,7 @@ static void as_ini(void)
     nave(rumbo_, VERDE);
 }
 static void as_toca(int x, int y, int ev) { (void)ev; if (absi(x - 240) + absi(y - 148) > 12) rumbo_ = J_ang(x - 240, y - 148); }
+static void as_mando(int m) { rumbo_ = (m < M_ARR ? rumbo_ + (m == M_IZQ ? -16 : 16) : m == M_FUERTE ? rumbo_ + 128 : rumbo_) & 255; }
 static void as_dial(int d) { rumbo_ = (rumbo_ + 4 * d) & 255; }
 static void as_paso(uint32_t dt)
 {
@@ -135,11 +136,13 @@ static void as_paso(uint32_t dt)
 }
 const Juego g_asteroides = { "ASTEROIDES", "ASTEROIDS", as_ini, as_paso, as_toca, as_dial, 0,
     "LA NAVE APUNTA A DONDE TOCAS, O GIRA CON EL DIAL. DISPARA SOLA. QUE NO TE DEN.",
-    "THE SHIP AIMS WHERE YOU TOUCH, OR TURN THE DIAL. IT FIRES BY ITSELF. DO NOT GET HIT." };
+    "THE SHIP AIMS WHERE YOU TOUCH, OR TURN THE DIAL. IT FIRES BY ITSELF. DO NOT GET HIT.", as_mando, 0, 0,
+    "DIAL, TWIN PBT, MENU, FUNCTION: GIRAR. APRETAR MULTI: MEDIA VUELTA", "DIAL, TWIN PBT, MENU, FUNCTION: TURN. PUSH MULTI: TURN AROUND" };
 
 /* ---- ALUNIZAJE ---- */
 static int lx, ly, lvx, lvy, gas, suelo[25], base_, lvi_x, lvi_y;
 static uint32_t mot;
+static int lu_q[3];                                      /* ms de motor que quedan de cada golpe de tecla o mando: izquierda, derecha, abajo */
 static const uint16_t MODULO[12] = { 0x07E0, 0x0FF0, 0x1998, 0x1998, 0x1FF8, 0x0FF0, 0x3FFC, 0x7FFE, 0x7C3E, 0x4812, 0x9009, 0xF00F };
 static void terreno(void)
 {
@@ -154,12 +157,20 @@ static void terreno(void)
     }
     J_rect(base_ * 20, 272 - suelo[base_], 40, 4, VERDE);
 }
-static void lu_otra(void) { lx = (int)J_rnd(400) * 256 + 40 * 256; ly = 34 * 256; lvx = (int)J_rnd(1400) - 700; lvy = 0; gas = 1000 - 40 * (int)(nivel > 10u ? 10u : nivel); lvi_x = lx / 256; lvi_y = ly / 256; terreno(); mot = 9; }
+static void lu_otra(void) { lx = (int)J_rnd(400) * 256 + 40 * 256; ly = 34 * 256; lvx = (int)J_rnd(1400) - 700; lvy = 0; memset(lu_q, 0, sizeof lu_q); gas = 1000 - 40 * (int)(nivel > 10u ? 10u : nivel); lvi_x = lx / 256; lvi_y = ly / 256; terreno(); mot = 9; }
 static void lu_ini(void) { nivel = 0; lu_otra(); }
+static void lu_mando(int m)
+{
+    const int i = m < M_ARR ? m : 2;
+    if (m == M_ABA) { lu_q[2] = 0; return; }
+    lu_q[i] = lim(lu_q[i] + (m == M_FUERTE ? 500 : 180), 0, 900);
+}
+static void lu_dial(int d) { const int i = d > 0; lu_q[!i] = 0; lu_q[i] = lim(lu_q[i] + 30 * absi(d), 0, 500); }
 static void lu_paso(uint32_t dt)
 {
     uint32_t m = 0;                                      /* 1 izquierda, 2 derecha, 4 abajo */
     if (J_dedo && gas > 0) m = J_x < 140 ? 1u : J_x > 340 ? 2u : 4u;
+    for (int i = 0; i < 3; i++) if (lu_q[i] > 0) { lu_q[i] -= (int)dt; if (gas > 0) m |= 1u << i; }
     lvy += (int)dt * 2;                                  /* 1/256 de punto por segundo y milisegundo */
     if (m & 1u) lvx -= (int)dt * 4;
     if (m & 2u) lvx += (int)dt * 4;
@@ -203,9 +214,10 @@ static void lu_paso(uint32_t dt)
     pum();
     J_fin(0, x >= base_ * 20 - 2 && x + 16 <= base_ * 20 + 42 ? T("MUY RAPIDO", "TOO FAST") : T("FUERA DE LA BASE", "MISSED THE PAD"));
 }
-const Juego g_luna = { "ALUNIZAJE", "MOON LANDER", lu_ini, lu_paso, 0, 0, 0,
+const Juego g_luna = { "ALUNIZAJE", "MOON LANDER", lu_ini, lu_paso, 0, lu_dial, 0,
     "MANTEN EL DEDO: EN EL CENTRO FRENA, A LOS LADOS EMPUJA. POSATE EN LO VERDE, CON LOS DOS NUMEROS EN VERDE.",
-    "HOLD: CENTRE BRAKES, SIDES PUSH. LAND ON THE GREEN PAD WITH BOTH NUMBERS GREEN." };
+    "HOLD: CENTRE BRAKES, SIDES PUSH. LAND ON THE GREEN PAD WITH BOTH NUMBERS GREEN.", lu_mando, 0, 0,
+    "M.SCOPE, FLECHA ARRIBA, MULTI: FRENAR. DIAL, TWIN PBT: A LOS LADOS", "M.SCOPE, UP ARROW, MULTI: BRAKE. DIAL, TWIN PBT: SIDES" };
 
 /* ---- PATOS ---- */
 static struct { int x, y, vx, vy, st; } pat[2];          /* st: 0 no hay, 1 vuela, 2 cae, 3 se escapa */
@@ -213,6 +225,13 @@ static int tiros, vx_[2], vy_[2], fallos;
 static uint32_t pata, pausa;
 static const uint16_t PATO[2][12] = { { 0x0000, 0x0070, 0x00F8, 0x30DF, 0x7CF8, 0x7EF0, 0x3FF0, 0x1FF8, 0x3FF8, 0x7FF0, 0x0FC0, 0x0000 },
                                       { 0x0000, 0x0070, 0x00F8, 0x00DF, 0x00F8, 0x3FF0, 0x7FF0, 0x3FF8, 0x3FF8, 0x3CF0, 0x7800, 0x7000 } };
+static const uint16_t PERRO[3][5][16] = {                /* pelo, orejas, hocico, negro y lengua; dibujo propio */
+    { { 0x0FF0, 0x1FF8, 0x1FF8, 0x1BD8, 0x15A8, 0x1FF8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x0FF0, 0x1C38, 0x3C3C, 0x3C3C }, { 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0810, 0x0810, 0x0C30, 0x0660, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0420, 0x0A50, 0x0000, 0x0180, 0x0180, 0x07E0, 0x0420, 0x0240, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x03C0, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } },
+    { { 0x0000, 0x0FF0, 0x1FF8, 0x1FF8, 0x1BD8, 0x15A8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x0FF0, 0x1C38, 0x3C3C, 0x3C3C }, { 0x0000, 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0FF0, 0x0810, 0x0C30, 0x07E0, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0420, 0x0A50, 0x0180, 0x0180, 0x0000, 0x07E0, 0x0240, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } },
+    { { 0x0FF0, 0x1FF8, 0x1FF8, 0x13C8, 0x13C8, 0x1FF8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x6FF6, 0x7C3E, 0x3C3C, 0x1C38 }, { 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0FF0, 0x0BD0, 0x0C30, 0x07E0, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0C30, 0x0C30, 0x0000, 0x0180, 0x0180, 0x0000, 0x0420, 0x03C0, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } } };
+static int mx_, my_, mira_on, acierto;                   /* la mira de los mandos; acierto: patos dados en esta tanda */
+static uint32_t pe_ms, pe_v;                             /* el perro: desde cuando, y como esta dibujado */
+static int pe_y, pe_q;                                   /* fila de arriba; 0 no hay, 1 se rie, 2 contento, 3 los dos patos */
 static void campo(int x, int y, int w, int h)
 {
     if (y < 220) J_rect(x, y, w, h < 220 - y ? h : 220 - y, CIELO);
@@ -235,8 +254,49 @@ static void balas(void)
     J_num(160, 254, fallos, 1, BLANCO);
     J_txt(172, 254, "/ 10", 1, BLANCO);
 }
+static void mira(int on)
+{
+    static const int8_t R[4][4] = { { -14, -1, 10, 3 }, { 5, -1, 10, 3 }, { -1, -14, 3, 10 }, { -1, 5, 3, 10 } };
+    for (int i = 0; i < 4; i++) {
+        const int x = mx_ + R[i][0], y = my_ + R[i][1];
+        if (on) J_rect(x, y, R[i][2], R[i][3], ROJO); else campo(x < 0 ? 0 : x, y < Y0 ? Y0 : y, R[i][2], R[i][3]);
+    }
+}
+/* asoma por la hierba, se rie de quien falla (o ensena lo cazado) y se esconde */
+static void perro(void)
+{
+    static const uint32_t C[5] = { 0xFFB87838u, 0xFF703C18u, 0xFFF0D8B0u, NEGRO, ROSA };
+    const int t = (int)(J_ms - pe_ms), y = t < 350 ? 220 - 64 * t / 350 : t < 1650 ? 156 : 156 + 64 * (t - 1650) / 250, f = pe_q > 1 ? 2 : t / 110 & 1;
+    const uint32_t v = (uint32_t)(y << 2 | f);
+    if (t > 1900) {
+        campo(154, 156, 172, 64);
+        pe_q = 0;
+        return;
+    }
+    if (v == pe_v) return;
+    pe_v = v;
+    if (y > pe_y) campo(154, pe_y, 172, y - pe_y);
+    pe_y = y;
+    const int filas = lim((220 - y + 3) / 4, 0, 16);
+    campo(pe_q > 1 ? 154 : 208, y, pe_q > 1 ? 172 : 64, 220 - y);
+    for (int k = 0; k < 5; k++) J_dibujo(208, y, PERRO[f][k], filas, 4, C[k]);
+    if (pe_q > 1) for (int i = 0; i < pe_q - 1; i++) {
+        uint16_t g[12];                                  /* un pato en cada mano */
+        for (int j = 0; j < 12; j++) { g[j] = 0; for (int b = 0; b < 16; b++) if (PATO[0][j] >> b & 1) g[j] |= (uint16_t)(i ? 1u << b : 0x8000u >> b); }
+        J_dibujo(i ? 276 : 156, y + 18, g, lim((202 - y + 2) / 3, 0, 12), 3, i ? MARRON : 0xFF204828u);
+    }
+    J_rect(154, 220, 172, 4, HIERBA);
+}
+static void sale_perro(int q)
+{
+    static const Son_Nota JA[] = { { 0, 350 }, { 620, 70 }, { 520, 60 }, { 0, 40 }, { 590, 70 }, { 495, 60 }, { 0, 40 }, { 560, 70 }, { 470, 60 }, { 0, 40 }, { 530, 70 }, { 445, 60 }, { 0, 40 }, { 500, 70 }, { 420, 60 }, { 0, 40 }, { 470, 80 }, { 390, 160 }, { 0, 0 } },
+        TOMA[] = { { 0, 200 }, { 523, 90 }, { 659, 90 }, { 784, 90 }, { 1047, 220 }, { 0, 0 } };
+    pe_q = q; pe_ms = J_ms; pe_v = ~0u; pe_y = 220;
+    Son_Notas(q == 1 ? JA : TOMA, SON_SQ);
+}
 static void suelta_(void)
 {
+    acierto = 0;
     const int n = nivel > 4u ? 2 : 1;
     for (int i = 0; i < 2; i++) {
         pat[i].st = i < n;
@@ -252,10 +312,10 @@ static void suelta_(void)
     balas();
     beep(300, 60);
 }
-static void pa_ini(void) { J_limpia(CIELO); campo(0, 200, 480, 72); nivel = 0; fallos = 0; suelta_(); pausa = 0; }
-static void pa_toca(int x, int y, int ev)
+static void pa_ini(void) { J_limpia(CIELO); campo(0, 200, 480, 72); nivel = 0; fallos = 0; pe_q = 0; mira_on = 0; mx_ = 240; my_ = 120; suelta_(); pausa = 0; }
+static void pa_dispara(int x, int y)
 {
-    if (ev != EV_BAJA || pausa || !tiros)
+    if (pausa || !tiros)
         return;
     tiros--;
     balas();
@@ -264,15 +324,36 @@ static void pa_toca(int x, int y, int ev)
         const int dx = x - pat[i].x / 256 - 24, dy = y - pat[i].y / 256 - 18;
         if (pat[i].st == 1 && absi(dx) < 30 && absi(dy) < 26) {
             pat[i].st = 2;
+            acierto++;
             J_suma(100 + 20 * (int)nivel);
             pum();
             break;
         }
     }
 }
+static void pa_toca(int x, int y, int ev)
+{
+    if (ev != EV_BAJA) return;
+    if (mira_on) { mira(0); mira_on = 0; }
+    pa_dispara(x, y);
+}
+static void pa_apunta(int dx, int dy)
+{
+    if (mira_on) mira(0);
+    mira_on = 1;
+    mx_ = lim(mx_ + dx, 15, 464); my_ = lim(my_ + dy, 39, 200);
+    if (!pe_q) mira(1);
+}
+static void pa_dial(int d) { pa_apunta(7 * d, 0); }
+static void pa_mando(int m)
+{
+    if (m >= M_OK) { if (mira_on) pa_dispara(mx_, my_); else pa_apunta(0, 0); return; }
+    pa_apunta(m == M_IZQ ? -18 : m == M_DCHA ? 18 : 0, m == M_ARR ? -14 : m == M_ABA ? 14 : 0);
+}
 static void pa_paso(uint32_t dt)
 {
     if (pausa) {
+        if (pe_q) perro();
         if ((int32_t)(J_ms - pausa) < 0) return;
         pausa = 0;
         nivel++;
@@ -301,7 +382,7 @@ static void pa_paso(uint32_t dt)
         x = pat[i].x / 256; y = pat[i].y / 256;
         campo(vx_[i], vy_[i] < Y0 ? Y0 : vy_[i], 48, 37);
         if (y < -10 || y > 205) {
-            if (pat[i].st == 3) { fallos++; mal_(); } else beep(200, 80);
+            if (pat[i].st == 3) fallos++; else beep(200, 80);
             pat[i].st = 0;
             balas();
             continue;
@@ -310,12 +391,17 @@ static void pa_paso(uint32_t dt)
         espejo(x, y, PATO[pat[i].st == 2 ? 1 : J_ms / 130u & 1u], pat[i].vx > 0, pat[i].st == 2 ? ROJO : i ? MARRON : 0xFF204828u);
         quedan++;
     }
+    if (mira_on) mira(1);
+    if (!quedan && !acierto && fallos < 10) sale_perro(1);
+    else if (!quedan && acierto) sale_perro(1 + acierto);
+    if (!quedan && mira_on) mira(0);
     if (fallos >= 10) { J_fin(0, T("SE ESCAPARON 10", "10 GOT AWAY")); return; }
-    if (!quedan) pausa = J_ms + 900u;
+    if (!quedan) pausa = J_ms + 2000u;
 }
-const Juego g_patos = { "PATOS", "DUCKS", pa_ini, pa_paso, pa_toca, 0, 0,
+const Juego g_patos = { "PATOS", "DUCKS", pa_ini, pa_paso, pa_toca, pa_dial, 0,
     "TOCA LOS PATOS ANTES DE QUE SE VAYAN. MIRA LOS CARTUCHOS: HAY POCOS. SI ESCAPAN DIEZ, SE ACABA.",
-    "TOUCH THE DUCKS BEFORE THEY LEAVE. WATCH YOUR SHELLS: THERE ARE FEW. TEN MISSED ENDS THE GAME." };
+    "TOUCH THE DUCKS BEFORE THEY LEAVE. WATCH YOUR SHELLS: THERE ARE FEW. TEN MISSED ENDS THE GAME.", pa_mando, 0, 0,
+    "DIAL: MIRA A LOS LADOS. MULTI: ARRIBA Y ABAJO. M.SCOPE O APRETAR MULTI: FUEGO", "DIAL: AIM SIDEWAYS. MULTI: UP AND DOWN. M.SCOPE OR PUSH MULTI: FIRE" };
 
 /* ---- RANA: cruza la carretera y el rio ---- */
 #define RF 20
@@ -400,6 +486,8 @@ static void ra_toca(int x, int y, int ev)
     if (absi(dx) > absi(dy) + 20) ra_salta(dx > 0 ? 1 : -1, 0);
     else ra_salta(0, dy > 0 ? 1 : -1);
 }
+static void ra_mando(int m) { if (m >= M_OK) ra_salta(0, -1); else ra_salta(m == M_IZQ ? -1 : m == M_DCHA ? 1 : 0, m == M_ARR ? -1 : m == M_ABA ? 1 : 0); }
+static void ra_dial(int d) { static int a; a += d; if (absi(a) >= 5) { ra_salta(a > 0 ? 1 : -1, 0); a = 0; } }
 static void ra_paso(uint32_t dt)
 {
     acum += dt;
@@ -421,15 +509,17 @@ static void ra_paso(uint32_t dt)
         rana_(VERDE);
     }
 }
-const Juego g_rana = { "RANA", "FROG", ra_ini, ra_paso, ra_toca, 0, 0,
+const Juego g_rana = { "RANA", "FROG", ra_ini, ra_paso, ra_toca, ra_dial, 0,
     "TOCA DELANTE, DETRAS O A LOS LADOS DE LA RANA PARA QUE SALTE. ESQUIVA COCHES Y SUBE A LOS TRONCOS.",
-    "TOUCH AHEAD, BEHIND OR BESIDE THE FROG TO JUMP. DODGE THE CARS AND RIDE THE LOGS." };
+    "TOUCH AHEAD, BEHIND OR BESIDE THE FROG TO JUMP. DODGE THE CARS AND RIDE THE LOGS.", ra_mando, 0, 0,
+    "FLECHAS, MULTI: ADELANTE Y ATRAS. MENU, FUNCTION, DIAL: LADOS. M.SCOPE: SALTAR", "ARROWS, MULTI: AHEAD AND BACK. MENU, FUNCTION, DIAL: SIDES. M.SCOPE: JUMP" };
 
 /* ---- LABERINTO 3D ---- */
 #define LM 21
 static uint8_t map[LM][LM];                              /* 0 paso, 1-3 pared, 4 la antena (salida) */
 static int p_x, p_y, p_a, lado, l_vista;                 /* 1/256 de casilla; angulo 0..1023 */
 static uint32_t l_t0, l_cambia, l_pasos;
+static int l_anda, l_gira;                               /* lo que falta de andar y de girar por las teclas y los mandos */
 static int sen4(int a) { const int b = a >> 2, f = a & 3; return (J_sen(b) * (4 - f) + J_sen(b + 1) * f) / 4; }
 static int cos4(int a) { return sen4(a + 256); }
 static void excava(void)
@@ -498,7 +588,7 @@ static void vista(void)
     }
     if (l_vista) mapa_();
 }
-static void nuevo_lab(void) { lado = 9 + 2 * (int)(nivel > 6u ? 6u : nivel); excava(); p_x = p_y = 384; p_a = map[1][2] ? 256 : 0; l_vista = 1; l_cambia = 1; l_t0 = J_ms; }
+static void nuevo_lab(void) { lado = 9 + 2 * (int)(nivel > 6u ? 6u : nivel); excava(); p_x = p_y = 384; p_a = map[1][2] ? 256 : 0; l_vista = 1; l_cambia = 1; l_t0 = J_ms; l_anda = l_gira = 0; }
 static void lb_ini(void) { nivel = 0; l_pasos = 0; nuevo_lab(); }
 static void anda(int v)
 {
@@ -516,6 +606,12 @@ static void anda(int v)
     if (!map[ay >> 8][p_x >> 8]) p_y = ny;
     l_cambia = 1;
 }
+static void lb_mando(int m)
+{
+    if (m < M_ARR) l_gira = lim(l_gira + (m == M_IZQ ? -128 : 128), -512, 512);
+    else if (m == M_FUERTE) { l_vista ^= 1; l_cambia = 1; }
+    else l_anda = lim(l_anda + (m == M_ABA ? -200 : 256), -400, 768);
+}
 static void lb_dial(int d) { p_a = (p_a + 14 * d) & 1023; l_cambia = 1; }
 static void lb_toca(int x, int y, int ev) { if (ev == EV_BAJA && x > 380 && y < 112) { l_vista ^= 1; l_cambia = 1; J_dedo = 0; } }
 static void lb_paso(uint32_t dt)
@@ -530,12 +626,20 @@ static void lb_paso(uint32_t dt)
         else anda(J_y > 200 ? -k / 2 : k * 3 / 5);
         if (J_x >= 130 && J_x <= 350 && J_ms - l_pasos > 330u) { l_pasos = J_ms; beep(70, 25); }
     }
+    if (l_gira) { const int g = lim(l_gira, -k * 2, k * 2); l_gira -= g; p_a = (p_a + g) & 1023; l_cambia = 1; }
+    if (l_anda) {
+        const int a = lim(l_anda, -k / 2, k * 3 / 5);
+        l_anda -= a;
+        anda(a);
+        if (J_ms - l_pasos > 330u) { l_pasos = J_ms; beep(70, 25); }
+    }
     if (J_ms - l_t0 > (90u + 30u * nivel) * 1000u) { J_fin(0, T("SIN TIEMPO", "TIME OUT")); return; }
     if (l_cambia) { l_cambia = 0; vista(); }
 }
 const Juego g_lab3d = { "LABERINTO 3D", "3D MAZE", lb_ini, lb_paso, lb_toca, lb_dial, 0,
     "DIAL O LADOS: GIRAR. CENTRO: ANDAR; ABAJO, ATRAS. BUSCA LA PUERTA ROJA. TOCA EL MAPA PARA QUITARLO.",
-    "DIAL OR SIDES: TURN. CENTRE: WALK; BOTTOM: BACK. FIND THE RED DOOR. TOUCH THE MAP TO HIDE IT." };
+    "DIAL OR SIDES: TURN. CENTRE: WALK; BOTTOM: BACK. FIND THE RED DOOR. TOUCH THE MAP TO HIDE IT.", lb_mando, 0, 0,
+    "DIAL, MENU, FUNCTION: GIRAR. M.SCOPE, FLECHAS, MULTI: ANDAR. APRETAR MULTI: MAPA", "DIAL, MENU, FUNCTION: TURN. M.SCOPE, ARROWS, MULTI: WALK. PUSH MULTI: MAP" };
 
 /* ---- COMECOCOS ---- */
 #define CW 23
@@ -589,6 +693,7 @@ static void co_toca(int x, int y, int ev)
     if (absi(dx) > absi(dy)) { qdx = dx > 0 ? 1 : -1; qdy = 0; } else { qdy = dy > 0 ? 1 : -1; qdx = 0; }
 }
 static void co_dial(int d) { static int a; a += d; if (absi(a) < 4) return; const int s = a > 0 ? 1 : -1, x = bi[0].dx, y = bi[0].dy; a = 0; if (x || y) { qdx = -y * s; qdy = x * s; } }
+static void co_mando(int m) { if (m < M_OK) { qdx = m == M_IZQ ? -1 : m == M_DCHA ? 1 : 0; qdy = m == M_ARR ? -1 : m == M_ABA ? 1 : 0; } }
 static void decide(int i)
 {
     static const int8_t D[4][2] = { { 0, -1 }, { -1, 0 }, { 0, 1 }, { 1, 0 } };
@@ -678,4 +783,5 @@ static void co_paso(uint32_t dt)
 }
 const Juego g_coco = { "COMECOCOS", "DOT MUNCHER", co_ini, co_paso, co_toca, co_dial, 0,
     "TOCA HACIA DONDE QUIERES IR, O GIRA EL DIAL EN LAS ESQUINAS. LAS PASTILLAS GRANDES ASUSTAN A LOS BICHOS.",
-    "TOUCH THE WAY YOU WANT TO GO, OR TURN THE DIAL AT CORNERS. BIG DOTS SCARE THE GHOSTS." };
+    "TOUCH THE WAY YOU WANT TO GO, OR TURN THE DIAL AT CORNERS. BIG DOTS SCARE THE GHOSTS.", co_mando, 0, 0,
+    "MENU, FUNCTION, TWIN PBT: LADOS. FLECHAS, MULTI: ARRIBA Y ABAJO. DIAL: TORCER", "MENU, FUNCTION, TWIN PBT: SIDES. ARROWS, MULTI: UP AND DOWN. DIAL: TURN" };

@@ -28,7 +28,7 @@ modes = ["any"]
 
 [resources]
 code_bytes = 98304
-ram_bytes = 45056
+ram_bytes = 49152
 
 [permissions]
 list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound"]

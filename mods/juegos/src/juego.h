@@ -5,9 +5,12 @@
 #include "ic705.h"
 #include "ic705_ui.h"
 #include "../../comun/datos.h"
+#define SON_RICO
 #include "../../comun/sonido.h"
 #define Y0 24                                            /* el juego: de aqui a 271; encima, la barra */
 enum { EV_BAJA, EV_MUEVE, EV_SUBE };
+enum { M_IZQ, M_DCHA, M_ARR, M_ABA, M_OK, M_FUERTE };    /* lo que se manda con teclas y mandos: ver main.c */
+typedef struct { int16_t x, y, w, h, dx, dy; uint8_t nx, ny, n; } Zona;       /* sitios que se tocan, en filas y columnas; n: cuantos hay (0: todos) */
 typedef struct {
     const char *es, *en;
     void (*ini)(void);                                   /* partida nueva: dibuja todo */
@@ -16,11 +19,16 @@ typedef struct {
     void (*dial)(int d);                                 /* pasos del mando de sintonia */
     void (*piensa)(void);                                /* en el hilo, tras J_pide; trabaja con una copia */
     const char *ay_es, *ay_en;                           /* como se juega, una linea de 39 letras */
+    void (*mando)(int m);                                /* sin zonas: todas las M_; con zonas, solo M_FUERTE */
+    const Zona *z;                                       /* donde se puede poner el marco para elegir sin tocar la pantalla */
+    int nz;
+    const char *ma_es, *ma_en;                           /* los mandos, en una linea; 0: los de elegir con el marco */
 } Juego;
 extern uint32_t J_ms;                                    /* reloj de la app */
 extern int J_dedo, J_x, J_y;                             /* el dedo, ahora */
 void J_pide(void);                                       /* que el hilo llame a piensa */
 int  J_lista(void);                                      /* ya ha pensado: usar la jugada y poner J_piensa a 0 */
+extern int J_cx, J_cy;                                    /* el centro del marco */
 void J_otra(void);                                       /* partida nueva, cuando el hilo este quieto */
 int  J_corta(void);                                      /* dentro de piensa, a menudo: 1 si hay que dejarlo */
 extern volatile uint32_t J_piensa;

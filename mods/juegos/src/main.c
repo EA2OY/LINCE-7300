@@ -2,6 +2,7 @@
  * EA2OY - JUEGOS: la lista, el marcador, los records y lo que usan todos los juegos. No transmite.
  * Todo se dibuja en ui.tick; el hilo solo piensa las jugadas largas y escribe en la SD. */
 #include "juego.h"
+#include "cancion.h"
 #include <string.h>
 
 typedef struct { const char *es, *en; const Juego *g[13]; } Grupo;
@@ -12,6 +13,8 @@ static const Grupo grupos[4] = {
     { "RADIO", "RADIO", { &g_ahorcado, &g_pais, &g_codq, &g_zorro, &g_sintoniza, 0 } } };
 
 uint32_t J_ms, J_menos;
+static uint32_t reloj;                                   /* J_ms se para en la pausa; este no */
+int J_cx, J_cy;
 int J_dedo, J_x, J_y;
 int32_t J_puntos;
 volatile uint32_t J_piensa;
@@ -31,7 +34,7 @@ int J_corta(void)                                        /* en el hilo: 1 si ya 
 }
 static uint32_t semilla = 2463534242u;
 static const Juego *jg;                                  /* 0: la lista */
-static uint32_t grupo, cual, fin, fin_ms, fin_luego, ayuda;
+static uint32_t grupo, cual, acabada, fin_ms, fin_luego, ayuda;
 static int fin_gana;
 static const char *fin_txt;
 
@@ -41,7 +44,8 @@ void on_audio(const int16_t *x) { (void)x; bloques++; }
 
 /* ---- records y sonido, en la SD ---- */
 #define N_REC 64u
-static struct { char m[4]; uint32_t vol; int32_t r[N_REC]; } arch = { { 'L', 'J', '0', '1' }, 2, { 0 } };
+static struct { char m[4]; uint32_t vol; int32_t r[N_REC]; } arch = { { 'L', 'J', '0', '1' }, 2, { 0 } };      /* vol: +16 por cada punto de dial, y 0 si no se ha elegido */
+static uint32_t dial_n = 3;                              /* 1 lento a 5 rapido */
 static const char F_REC[] = "C:\\IC-705\\JUEGOS.REC";
 static volatile uint32_t guarda, guarda_idioma, listo;
 
@@ -57,8 +61,10 @@ static void carga(void)
     ic_file_close(f);
     if (n == sizeof b && !memcmp(b, arch.m, 4))
         memcpy(&arch, b, sizeof b);
-    if (arch.vol > 4u)
+    if ((arch.vol & 15u) > 4u || arch.vol >> 4 > 5u)
         arch.vol = 2;
+    if (arch.vol >> 4)
+        dial_n = arch.vol >> 4;
 }
 
 static void salva(void)
@@ -80,7 +86,8 @@ static void worker(void *a)
     (void)a;
     Dat_Carga();
     carga();
-    son_vol = arch.vol;
+    Can_Carga();
+    son_vol = arch.vol & 15u;
     listo = 1;
     ic_log("juegos.listos");
     for (;;) {
@@ -96,6 +103,7 @@ static void worker(void *a)
         }
         if (j_on)
             Son_Hilo();
+        Can_Hilo();
         const Juego *const g = jg;
         if (J_piensa && p_hecho != p_vez && g && g->piensa) {
             p_mia = p_vez;
@@ -218,18 +226,18 @@ static void barra(void)
 }
 void J_suma(int32_t n) { J_puntos += n; }
 void J_pon(int32_t n) { J_puntos = n; }
-int J_acabado(void) { return (int)fin; }
+int J_acabado(void) { return (int)acabada; }
 void J_fin(int gana, const char *t)
 {
-    if (fin)
+    if (acabada)
         return;
-    fin = 1;
+    acabada = 1;
     fin_gana = gana;
     fin_txt = t;
     fin_ms = J_ms;
     fin_luego = 1;
     olvida();
-    Son_Musica(0, 100);
+    Can_Calla();
     if (gana) bien(); else mal_();
 }
 
@@ -245,11 +253,12 @@ static void cartel(void)
     J_centro(104, 272, 108, fin_txt, 3, fin_gana ? VERDE : NARAN);
     if (nuevo)
         J_centro(104, 272, 138, T("RECORD NUEVO", "NEW RECORD"), 2, AMAR);
-    J_centro(104, 272, 164, T("TOCA PARA OTRA", "TOUCH TO PLAY AGAIN"), 2, BLANCO);
+    J_centro(104, 272, 164, T("TOCA O M.SCOPE: OTRA", "TOUCH OR M.SCOPE: AGAIN"), 2, BLANCO);
     puntos();
 }
 
 /* ---- la lista ---- */
+static void boton_dial(void) { char b[8] = "DIAL "; J_cifras(b + 5, (int32_t)dial_n); J_boton(326, 234, 92, 34, b, 0); }
 static void lista(void)
 {
     ic_gfx_fill(0, 0, 480, 272, NEGRO);
@@ -268,7 +277,9 @@ static void lista(void)
         }
     }
     J_boton(4, 234, 150, 34, idioma ? "ENGLISH" : "CASTELLANO", 0);
-    ic_gfx_text(170, 246, T("NO TRANSMITE", "NEVER TRANSMITS"), 2, GRIS);
+    ic_gfx_text(166, 240, T("NO TRANSMITE", "NEVER TRANSMITS"), 1, GRIS);
+    ic_gfx_text(166, 254, T("DIAL Y M.SCOPE: ELEGIR", "DIAL AND M.SCOPE: CHOOSE"), 1, GRIS);
+    boton_dial();
     altavoz(424);
 }
 
@@ -278,7 +289,7 @@ static void empieza(void)
 {
     olvida();
     Son_Calla();
-    fin = fin_luego = 0;
+    acabada = fin_luego = 0;
     J_puntos = 0;
     J_menos = 0;
     J_dedo = 0;
@@ -303,7 +314,14 @@ static void empieza(void)
             J_centro(0, 480, y, l, 2, BLANCO);
             a += k + (a[k] == ' ' || a[k] == '\n');
         }
-        J_centro(0, 480, 236, T("TOCA PARA EMPEZAR", "TOUCH TO START"), 2, VERDE);
+        const char *m = T(jg->ma_es, jg->ma_en);
+        if (!m)
+            m = T("DIAL, MENU, FUNCTION, FLECHAS: MOVER EL MARCO. M.SCOPE: TOCAR", "DIAL, MENU, FUNCTION, ARROWS: MOVE THE FRAME. M.SCOPE: TOUCH");
+        J_centro(0, 480, 194, m, 1, CIAN);
+        J_centro(0, 480, 206, T("XFC: PAUSA. EXIT: A LA LISTA", "XFC: PAUSE. EXIT: TO THE LIST"), 1, CIAN);
+        J_centro(0, 480, 240, T("TOCA O M.SCOPE PARA EMPEZAR", "TOUCH OR M.SCOPE TO START"), 2, VERDE);
+        if (jg == &g_bloques)
+            Can_Inicio();
         return;
     }
     jg->ini();
@@ -311,7 +329,12 @@ static void empieza(void)
 
 /* ---- el dedo se apunta en on_touch y se atiende en on_tick ---- */
 static struct { int16_t x, y; uint8_t ev; } q[16];
-static uint32_t qw, qr, dedo, salir;
+#define IC_KEY_XFC 0x42u                                 /* las del 7300 que el SDK no nombra */
+#define IC_KEY_UP 0x4Au
+#define IC_KEY_DOWN 0x4Bu
+static uint32_t qw, qr, dedo, salir, pausa;
+static uint8_t tq[8];                                    /* teclas apretadas, en espera */
+static volatile uint32_t tw, tr_;
 static void apunta(int x, int y, uint32_t ev)
 {
     if (ev == EV_MUEVE && qw != qr && q[(qw - 1u) % 16u].ev == EV_MUEVE)
@@ -346,8 +369,14 @@ uint32_t on_key(uint32_t k)
     static uint32_t prev;
     if (!j_on)
         return k;
-    if (k && k != prev && k == IC_KEY_EXIT)
-        salir = 1;
+    if (k && k != prev) {
+        if (k == IC_KEY_EXIT)
+            salir = 1;
+        else if (tw - tr_ < 8u) {
+            tq[tw % 8u] = (uint8_t)k;
+            tw++;
+        }
+    }
     prev = k;
     return 0;
 }
@@ -356,14 +385,15 @@ static void a_lista(void)
 {
     jg = 0;
     olvida();
-    son_on = 0;
+    son_on = pausa = son_quieto = 0;
+    Can_Calla();
     Son_Calla();
     repinta = 1;
 }
 static void volumen(int x)
 {
     son_vol = (son_vol + 1u) % 5u;
-    arch.vol = son_vol;
+    arch.vol = son_vol | dial_n << 4;
     guarda = 1;
     altavoz(x);
     beep(880, 80);
@@ -382,6 +412,7 @@ static void dedo_lista(int x, int y)
     } else if (y >= 232) {
         if (x < 158) { idioma ^= 1u; guarda_idioma = 1; repinta = 1; }
         if (x >= 420) volumen(424);
+        else if (x >= 322) { dial_n = dial_n % 5u + 1u; arch.vol = son_vol | dial_n << 4; guarda = 1; boton_dial(); }
     } else if (y >= 42) {
         const uint32_t i = (uint32_t)(y - 42) / 47u * 3u + (uint32_t)(x - 4 < 0 ? 0 : x - 4) / 158u;
         for (uint32_t k = 0; k <= i; k++)
@@ -393,6 +424,170 @@ static void dedo_lista(int x, int y)
         son_on = 1;
         repinta = 1;
     }
+}
+
+/* ---- el marco: elegir sin tocar la pantalla. Se guarda lo que tapa, y si el juego redibuja debajo se vuelve a guardar ---- */
+static Zona lz[6];
+static uint8_t m_bajo[4][1000], m_col;
+static int m_on, m_i = -1, m_x, m_y, m_w, m_h;           /* m_on: esta dibujado; m_i: cual */
+static uint32_t zonas(const Zona **z)
+{
+    if (jg) { *z = jg->z; return jg->z ? (uint32_t)jg->nz : 0u; }
+    uint32_t n = 0;
+    while (grupos[grupo].g[n])
+        n++;
+    lz[0] = (Zona){ 4, 42, 154, 43, 158, 47, 3, 4, (uint8_t)n };
+    lz[1] = (Zona){ 4, 2, 90, 34, 94, 0, 4, 1, 0 };
+    lz[2] = (Zona){ 382, 2, 94, 34, 0, 0, 1, 1, 0 };
+    lz[3] = (Zona){ 4, 234, 150, 34, 0, 0, 1, 1, 0 };
+    lz[4] = (Zona){ 326, 234, 92, 34, 0, 0, 1, 1, 0 };
+    lz[5] = (Zona){ 424, 240, 50, 22, 0, 0, 1, 1, 0 };
+    *z = lz;
+    return 6;
+}
+static int m_sitio(int i, int *x, int *y, int *w, int *h)      /* el sitio numero i; 0: no hay tantos */
+{
+    const Zona *z;
+    for (uint32_t k = 0, n = zonas(&z); k < n; k++, z++) {
+        const int c = z->n ? z->n : z->nx * z->ny;
+        if (i < c) { *x = z->x + i % z->nx * z->dx; *y = z->y + i / z->nx * z->dy; *w = z->w; *h = z->h; return 1; }
+        i -= c;
+    }
+    return 0;
+}
+static void m_lado(int k, int *x, int *y, int *w, int *h)
+{
+    *x = k == 3 ? m_x + m_w - 2 : m_x; *y = k == 1 ? m_y + m_h - 2 : m_y;
+    *w = k < 2 ? m_w : 2; *h = k < 2 ? 2 : m_h;
+}
+static void m_pinta(int nuevo)                           /* nuevo: ha cambiado de sitio */
+{
+    static uint8_t b[1000];
+    for (int k = 0; k < 4; k++) {
+        int x, y, w, h, c = 0;
+        m_lado(k, &x, &y, &w, &h);
+        if (w * h > 1000 || !ic_gfx_copy((uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h, b, 0))
+            return;
+        for (int i = 0; i < w * h; i++)
+            if (nuevo || b[i] != m_col) { m_bajo[k][i] = b[i]; b[i] = m_col; c = 1; }
+        if (c) ic_gfx_copy((uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h, b, 1);
+    }
+    m_on = 1;
+}
+static void m_quita(void)
+{
+    static uint8_t b[1000];
+    if (!m_on)
+        return;
+    m_on = 0;
+    for (int k = 3; k >= 0; k--) {
+        int x, y, w, h;
+        m_lado(k, &x, &y, &w, &h);
+        if (w * h > 1000 || !ic_gfx_copy((uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h, b, 0))
+            return;
+        for (int i = 0; i < w * h; i++)
+            if (b[i] == m_col) b[i] = m_bajo[k][i];
+        ic_gfx_copy((uint32_t)x, (uint32_t)y, (uint32_t)w, (uint32_t)h, b, 1);
+    }
+}
+static void m_pon(int i)
+{
+    int x, y, w, h;
+    if (!m_sitio(i, &x, &y, &w, &h))
+        return;
+    m_quita();
+    if (!m_col) {                                        /* que numero tiene el color del marco: se pinta un punto y se mira */
+        uint8_t a, c;
+        if (!ic_gfx_copy(479, 271, 1, 1, &a, 0)) return;
+        ic_gfx_fill(479, 271, 1, 1, 0xFFFF40FFu);
+        ic_gfx_copy(479, 271, 1, 1, &c, 0);
+        ic_gfx_copy(479, 271, 1, 1, &a, 1);
+        m_col = c;
+    }
+    m_i = i; m_x = x; m_y = y; m_w = w; m_h = h;
+    J_cx = x + w / 2; J_cy = y + h / 2;
+    m_pinta(1);
+}
+static void m_mueve(int m)                               /* al mas cercano en esa direccion */
+{
+    int x, y, w, h, mejor = -1, val = 1 << 20;
+    if (m_i < 0 || !m_on) { m_pon(m_i < 0 ? jg ? 0 : (int)cual : m_i); if (!m_on) m_pon(0); return; }
+    for (int i = 0; m_sitio(i, &x, &y, &w, &h); i++) {
+        const int dx = x + w / 2 - J_cx, dy = y + h / 2 - J_cy, a = m == M_IZQ ? -dx : m == M_DCHA ? dx : m == M_ARR ? -dy : dy, l = m < M_ARR ? dy : dx, b = l < 0 ? -l : l;
+        if (a > 5 && a + 3 * b < val) { val = a + 3 * b; mejor = i; }
+    }
+    if (mejor >= 0) m_pon(mejor);
+}
+static void m_corre(int d)                               /* con el dial: al siguiente o al anterior */
+{
+    int x, y, w, h, n = 0;
+    if (m_i < 0 || !m_on) { m_mueve(M_DCHA); return; }
+    while (m_sitio(n, &x, &y, &w, &h)) n++;
+    if (n) m_pon(((m_i + d) % n + n) % n);
+}
+
+static void pausa_(int on)
+{
+    pausa = son_quieto = (uint32_t)on;
+    if (on) { ic_gfx_fill(0, 0, 174, 22, 0xFF604010u); J_centro(0, 174, 4, T("PAUSA", "PAUSED"), 2, BLANCO); }
+    else barra();
+}
+static void atiende(int x, int y, int ev);
+static void manda(int m)                                 /* teclas y mandos, ya traducidos */
+{
+    if (!jg || (jg->z && !ayuda && !acabada)) {
+        if (m < M_OK) { m_mueve(m); return; }
+        if (m == M_FUERTE && jg && jg->mando) { if (m_on) jg->mando(m); return; }
+        if (!m_on) { m_mueve(M_DCHA); return; }
+        const int x = J_cx, y = J_cy;
+        atiende(x, y, EV_BAJA);
+        if (jg && !ayuda && !acabada && !otra && !repinta) atiende(x, y, EV_SUBE);
+        J_dedo = 0;
+        return;
+    }
+    if (ayuda || acabada) {
+        if (m >= M_OK) { atiende(240, 150, EV_BAJA); J_dedo = 0; }
+        return;
+    }
+    if (jg->mando)
+        jg->mando(m);
+}
+static void tecla(uint32_t k)
+{
+    static const uint8_t K[8][2] = { { IC_KEY_MENU, M_IZQ }, { IC_KEY_FUNCTION, M_DCHA }, { IC_KEY_UP, M_ARR }, { IC_KEY_DOWN, M_ABA }, { IC_KEY_MSCOPE, M_OK },
+                                     { IC_KEY_MULTI, M_FUERTE }, { IC_KEY_PBT, M_FUERTE }, { 0, 0 } };
+    if (k == IC_KEY_XFC || pausa) {
+        if (jg && !ayuda && !acabada) pausa_(!pausa);
+        return;
+    }
+    for (int i = 0; K[i][0]; i++)
+        if (K[i][0] == k) { manda(K[i][1]); return; }
+}
+/* dial: a lo suyo en cada juego. MULTI: arriba y abajo. TWIN PBT: a los lados, para la mano izquierda */
+static void mandos(void)
+{
+    static int ac;
+    const int m = ic_dial_delta(IC_DIAL_MULTI), p = ic_dial_delta(IC_DIAL_PBT), div = 32 >> dial_n;
+    ac += ic_dial_delta(IC_DIAL_MAIN);
+    const int d = ac / div;
+    ac %= div;
+    if (pausa)
+        return;
+    for (int i = 0; i < 3 && !repinta && !otra; i++) {
+        if (m > i || -m > i) manda(m > 0 ? M_ABA : M_ARR);
+        if (p > i || -p > i) manda(p > 0 ? M_DCHA : M_IZQ);
+    }
+    if (!d || repinta || otra)
+        return;
+    if (jg && !jg->z) {
+        if (jg->dial && !ayuda && !acabada) jg->dial(d);
+        return;
+    }
+    static int md;                                       /* el marco: de dos en dos, que no se escape */
+    if (jg && (ayuda || acabada)) return;
+    md += d;
+    if (md / 2) m_corre(md / 2 > 4 ? 4 : md / 2 < -4 ? -4 : md / 2);
+    md %= 2;
 }
 
 static void atiende(int x, int y, int ev)
@@ -407,9 +602,15 @@ static void atiende(int x, int y, int ev)
     }
     if (ev == EV_BAJA && y < 24 && x >= 310) {
         J_dedo = 0;
+        if (pausa) pausa_(0);
         if (x >= 422) a_lista();
         else if (x >= 368) volumen(370);
         else { ayuda = 0; J_otra(); }
+        return;
+    }
+    if (pausa || (ev == EV_BAJA && y < 24 && !ayuda && !acabada)) {
+        if (ev == EV_BAJA) pausa_(!pausa);
+        J_dedo = 0;
         return;
     }
     if (ayuda) {
@@ -420,7 +621,7 @@ static void atiende(int x, int y, int ev)
         }
         return;
     }
-    if (fin) {
+    if (acabada) {
         if (ev == EV_BAJA && !fin_luego && J_ms - fin_ms > 900u)
             J_otra();
         return;
@@ -447,13 +648,18 @@ void on_tick(void)
     resto &= 3u;
     if (seco > 200u)                                     /* sin audio: el del hilo */
         dt = dh;
-    J_ms += dt;
+    const uint32_t quieto = pausa || ic_launcher_open();
+    son_quieto = quieto;
+    reloj += dt;
+    if (!quieto)
+        J_ms += dt;
     if (dt > 100u)
         dt = 100u;
     semilla += dt * 2654435761u;
     if (!semilla)
         semilla = 1;
-    Son_Tick(J_ms);
+    Son_Tick(reloj);
+    Can_Tick();
     if (!listo || !ui_ok || ic_launcher_open())
         return;
     if (ic_launcher_epoch() != epoch) {
@@ -472,6 +678,7 @@ void on_tick(void)
         repinta = 1;
         salir = 0;
         qr = qw;
+        tr_ = tw;
         return;
     }
     if (salir) {
@@ -488,13 +695,15 @@ void on_tick(void)
         if (!shown)
             ic_input_grab(1);
         otra = 0;
+        m_on = 0; m_i = -1;
         if (jg) { if (ayuda) empieza(); else J_otra(); } else lista();
         if (!shown) {
             ic_overlay_window(0, 272);
             ic_overlay_show(1);
             shown = 1;
         }
-        (void)ic_dial_delta(IC_DIAL_MAIN);
+        (void)ic_dial_delta(IC_DIAL_MAIN); (void)ic_dial_delta(IC_DIAL_MULTI); (void)ic_dial_delta(IC_DIAL_PBT);
+        tr_ = tw;
         return;
     }
     if (otra && jg) {
@@ -503,21 +712,32 @@ void on_tick(void)
             return;
         }
         otra = 0;
+        m_on = 0;
+        if (pausa) pausa_(0);
         empieza();
         return;
     }
     for (uint32_t n = 0; qr != qw && n < 4u && !repinta && !otra && j_on; n++) {
         const uint32_t i = qr++ % 16u;
+        m_quita();
         atiende(q[i].x, q[i].y, q[i].ev);
     }
-    if (repinta || otra || !jg || !j_on)
+    for (; tr_ != tw && !repinta && !otra && j_on; tr_++)
+        tecla(tq[tr_ % 8u]);
+    if (!repinta && !otra && j_on)
+        mandos();
+    if (repinta || otra || !j_on)
         return;
-    const int d = ic_dial_delta(IC_DIAL_MAIN);
-    if (!ayuda && !fin) {
-        if (d && jg->dial)
-            jg->dial(d);
+    static uint32_t marco_ms;
+    if (m_on && reloj - marco_ms > 40u) {
+        marco_ms = reloj;
+        if (acabada && !fin_luego) m_on = 0; else m_pinta(0);
+    }
+    if (!jg)
+        return;
+    if (!ayuda && !acabada && !pausa) {
         p_ac += dt;                                      /* ui.tick llega miles de veces por segundo: con 16 ms basta */
-        if (!fin && jg->paso && p_ac >= 16u) {
+        if (!acabada && jg->paso && p_ac >= 16u) {
             jg->paso(p_ac > 100u ? 100u : p_ac);
             p_ac = 0;
         }
@@ -528,14 +748,14 @@ void on_tick(void)
         fin_luego = 0;
         cartel();
     }
-    if (J_ms - aviso_ms > 500u) {                        /* por que no suena */
-        aviso_ms = J_ms;
+    if (reloj - aviso_ms > 500u) {                        /* por que no suena */
+        aviso_ms = reloj;
         const char *const a = son_vol ? Son_Aviso() : "";
         if (dicho[0] != a[0] || (a[0] && dicho[1] != a[13])) {
             dicho[0] = a[0];
             dicho[1] = a[0] ? a[13] : 0;
             ic_gfx_fill(0, 22, 480, 2, a[0] ? NARAN : 0xFF101418u);
-            if (a[0] && ayuda) { J_rect(0, 214, 480, 16, NEGRO); J_centro(0, 480, 216, a, 2, NARAN); }
+            if (a[0] && ayuda) { J_rect(0, 218, 480, 16, NEGRO); J_centro(0, 480, 219, a, 2, NARAN); }
         }
     }
 }

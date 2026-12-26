@@ -45,6 +45,54 @@ void Son_Notas(const Son_Nota *n, uint32_t forma)
 }
 void Son_Musica(const Son_Nota *n, uint32_t pct) { mus_pct = pct ? pct : 100u; if (n != mus) { mus = n; mus_nueva = 1; } }
 
+#ifdef SON_RICO
+volatile uint32_t son_espera, son_quieto;
+static const uint16_t SON_H7[12] = { 2093, 2217, 2349, 2489, 2637, 2794, 2960, 3136, 3322, 3520, 3729, 3951 };
+static const char *volatile ac_s;
+static volatile uint32_t ac_t;
+static volatile int32_t ac_ini;
+void Son_Acomp(const char *ac, uint32_t corchea, int32_t ini) { ac_s = 0; ac_t = corchea * 8u; ac_ini = ini; ac_s = ac; }
+static uint32_t ac_tono(char c, int *menor)              /* 0..11; 12: no suena */
+{
+    static const uint8_t S[8] = { 9, 10, 0, 2, 4, 5, 7, 11 };
+    *menor = c >= 'a';
+    if (*menor) c = (char)(c - 32);
+    return c >= 'A' && c <= 'H' ? S[c - 'A'] : 12u;
+}
+/* bajo y acorde alternados, como un acordeon; mt: muestras desde el principio de la melodia */
+static int32_t acompana(uint32_t mt)
+{
+    static uint32_t antes = 99999u, fa, fb, fc, ia, ib, ic, az = 0x2345678u;
+    const char *const s = ac_s;
+    const uint32_t t = ac_t;
+    if (!s || !t || !s[0])
+        return 0;
+    const int32_t k = (int32_t)(mt / t) - ac_ini;
+    if (k < 0)
+        return 0;
+    const uint32_t r = mt % t;
+    if ((uint32_t)k != antes) {
+        antes = (uint32_t)k;
+        int menor;
+        const uint32_t n = (uint32_t)strlen(s), a = ac_tono(s[(uint32_t)k / 4u % n], &menor);
+        ia = ib = ic = 0;
+        if (a < 12u) {
+            if (!(k & 1)) ia = paso_hz((uint32_t)SON_H7[k & 2 ? (a + 7u) % 12u : a] >> 4);
+            else { ib = paso_hz((uint32_t)SON_H7[(a + (menor ? 3u : 4u)) % 12u] >> 3); ic = paso_hz((uint32_t)SON_H7[(a + 7u) % 12u] >> 3); }
+        }
+    }
+    const int32_t e = (int32_t)((t - r) * 256u / t);
+    int32_t v = 0;
+    if (ia) { fa += ia; v += (int32_t)(fa >> 31 ? fa >> 16 ^ 0xFFFFu : fa >> 16) * 3000 / 16384 - 3000; }      /* triangulo */
+    if (ib) {
+        fb += ib; fc += ic;
+        v += (fb >> 31 ? 900 : -900) + (fc >> 31 ? 900 : -900);
+        if (r < 160u) { az = az >> 1 ^ (-(az & 1u) & 0xD0000001u); v += az & 1u ? 700 : -700; }
+    }
+    return v * e / 256;
+}
+#endif
+
 /* ---- morse ---- */
 static const char *const COD[43] = {                     /* de '0' a 'Z' */
     "-----", ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..", "----.", 0, 0, 0, "-...-", 0, "..--..", 0,
@@ -130,10 +178,18 @@ void on_play(int16_t *s)
 {
     static uint32_t f1, i1, q1, f2, i2, q2, mi, az = 0x1234567u, sil;
     static const int16_t V[5] = { 0, 40, 100, 180, 256 };
+#ifdef SON_RICO
+    static uint32_t mq, espera, f3;
+#endif
     const int32_t vol = V[son_vol > 4u ? 4u : son_vol];
     if (mus_nueva) {
         mus_nueva = 0;
         mi = q2 = 0;
+#ifdef SON_RICO
+        i2 = sil = mq = 0;
+        q2 = espera = son_espera * 8u;
+        son_espera = 0;
+#endif
     }
     if ((int32_t)(c_corta - c_r) > 0) {
         c_r = c_corta;
@@ -162,18 +218,41 @@ void on_play(int16_t *s)
             }
         }
         const Son_Nota *const m = mus;
+#ifdef SON_RICO
+        if (son_quieto) {
+            s[k] = (int16_t)(v * vol / 256);
+            continue;
+        }
+        v += Son_Grabado();
+#endif
         if (m) {
             if (!q2) {
-                if (!m[mi].ms)
+                if (!m[mi].ms) {
                     mi = 0;
+#ifdef SON_RICO
+                    mq = 0;
+#endif
+                }
                 i2 = paso_hz(m[mi].hz);
                 q2 = sil = m[mi].ms * 800u / mus_pct;
                 mi++;
             }
             q2--;
             f2 += i2;
+#ifdef SON_RICO
+            if (espera) {
+                espera--;
+            } else {
+                mq += mus_pct;
+                v += acompana(mq / 100u);
+            }
+            f3 += i2 + i2 / 256u;                        /* dos voces casi iguales, que se van apagando: menos pito */
+            if (i2 && q2 > sil / 10u)
+                v += (((f2 >> 30) == 0u ? 3300 : -1100) + ((f3 >> 31) ? 900 : -900)) * (int32_t)(96u + 160u * (q2 >> 2) / (sil / 4u + 1u)) / 256;
+#else
             if (i2 && q2 > sil / 8u)                     /* un poco picado: que se distingan dos notas iguales */
                 v += (f2 >> 30) == 0u ? 3600 : -1200;
+#endif
         }
         for (uint32_t j = 0; j < SON_VOCES; j++)
             if (mo[j].va) {

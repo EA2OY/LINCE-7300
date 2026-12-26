@@ -61,6 +61,7 @@ int ic_overlay_open(uint32_t t, uint32_t h) { if (t + h > 272) MAL("capa"); retu
 void ic_gfx_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t c) { (void)c; if (x > 480 || y > 272 || w > 480 || h > 272 || x + w > 480 || y + h > 272) MAL("relleno %u %u %u %u", x, y, w, h); }
 uint32_t ic_gfx_text_width(const char *s, int k) { return (uint32_t)(strlen(s) * 6 * (unsigned)k); }
 uint32_t ic_gfx_text(uint32_t x, uint32_t y, const char *s, int k, uint32_t c) { (void)c; if (x + ic_gfx_text_width(s, k) - (uint32_t)k > 480 || y + 7u * (uint32_t)k > 272) MAL("texto fuera: x %u y %u '%s'", x, y, s); for (const char *p = s; *p; p++) if ((uint8_t)*p < 32 || (uint8_t)*p > 126) MAL("caracter %d", *p); return x; }
+int ic_gfx_copy(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint8_t *b, int put) { static uint8_t px[272][480]; if (x + w > 480 || y + h > 272) { MAL("copia %u %u %u %u", x, y, w, h); return 0; } for (uint32_t j = 0; j < h; j++) if (put) memcpy(&px[y + j][x], b + j * w, w); else memcpy(b + j * w, &px[y + j][x], w); return 1; }
 void ic_gfx_tri(int a, int b, int c, int d, int e, int g, uint32_t h) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)g; (void)h; }
 #ifdef CON_SONIDO                                        /* JUEGOS y MORSE: el sonido, el dial y el resto del dibujo */
 void on_play(int16_t *s); static uint32_t snd, snd_vox, snd_n, snd_no;
@@ -121,6 +122,9 @@ void ic_sleep_ms(uint32_t ms) {
     { const uint32_t p = (uint32_t)(uintptr_t)fb; if (!rnd(4)) on_flip(&p); }
     on_touch();
 #ifdef CON_TECLAS
+#ifdef CON_SONIDO
+    { static const uint8_t K[10] = { 5, 6, 7, 0x4A, 0x4B, 0x10, 0x11, 0x42, 8, 0x45 }; const uint32_t q = rnd(20); if (q < 10) on_key(K[q == 7 && rnd(4) ? 2 : q]); }      /* teclas de jugar: ver mods/juegos/src/main.c */
+#endif
     on_key(rnd(60 * calma) ? 0 : IC_KEY_EXIT); if (!rnd(800 * calma)) grab = 0;
 #endif
     for (uint32_t i = 0; i < 3; i++, frames++) { on_tick(); if (rnd(2)) rotulos = 0; }

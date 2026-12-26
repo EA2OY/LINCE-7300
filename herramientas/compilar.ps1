@@ -58,6 +58,7 @@ if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\core\profiles\7300-1.43.t
 if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\core\profiles\7300-1.43.toml" -Pattern "^\[sound\]")) {
     Paso "Sonido por el altavoz para JUEGOS y MORSE"
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-sonido.patch"; Comprobar "no se pudo aplicar el parche del sonido"
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-marco.patch"; Comprobar "no se pudo aplicar el parche del marco"
 }
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"

@@ -45,7 +45,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/img/juegos.png" alt="Seis de los juegos: bloques, comecocos, ajedrez, laberinto en 3D, invasores y sintoniza" width="100%"><br><b>JUEGOS</b><br>32 juegos para la pantalla táctil y el dial, con sonido.</td>
+<td width="50%" valign="top"><img src="docs/img/juegos.png" alt="Seis de los juegos: bloques, comecocos, ajedrez, laberinto en 3D, invasores y sintoniza" width="100%"><br><b>JUEGOS</b><br>32 juegos para la pantalla táctil, las teclas y los mandos de la radio, con sonido.</td>
 <td width="50%" valign="top"><img src="docs/img/morse.png" alt="El entrenador de morse contestando un indicativo" width="100%"><br><b>MORSE</b><br>De las primeras letras al <i>pile-up</i>. Si aciertas, sube la velocidad.</td>
 </tr>
 </table>

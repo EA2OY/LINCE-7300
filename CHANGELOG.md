@@ -10,6 +10,10 @@ Lo nuevo se ha probado en el PC y en la radio emulada. El resto viene de la 0.4,
   - Mesa: ajedrez, damas, reversi, 4 en raya, tres en raya, hundir la flota y veintiuna. Contra la radio, con tres niveles en casi todos.
   - Pensar: Buscaminas, 2048, sudoku, Sokoban, quince, Colores, Simon y Parejas.
   - Radio: ahorcado con palabras de radio, prefijos, código Q, caza del zorro y sintonizar a contrarreloj.
+  - **Se juega también con las teclas y los mandos de la radio**, sin tocar la pantalla: dial, `MULTI`, TWIN PBT, `MENU`, `FUNCTION`, `M.SCOPE` y las flechas. Hay pausa
+    (`XFC`) y cinco puntos de sensibilidad para el dial.
+  - Bloques trae Kalinka y Troika, y dos melodías propias. En la SD se pueden poner canciones propias, en WAV o en RTTTL.
+  - En Patos hay un perro que se ríe de quien falla.
 - **Sonido propio por el altavoz, sin transmitir.** Con el VOX puesto no suena, para que la radio no se ponga a emitir por el micrófono.
 - **Ni MORSE ni JUEGOS pueden transmitir:** no llevan el permiso del cargador para hacerlo.
 - **El cargador cambia:** hay que grabar el `mod.dat` nuevo, volviendo antes a la versión oficial.

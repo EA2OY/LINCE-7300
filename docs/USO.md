@@ -311,8 +311,7 @@ Los indicativos se inventan al azar. Los récords van en `MORSE.REC`.
 
 ![Seis de los juegos](img/juegos.png)
 
-Todos en una app: elige arriba el grupo y toca el juego. Antes de empezar, cada uno explica cómo se juega. Muchos se manejan también con el **mando de sintonía**, que no
-mueve la frecuencia mientras juegas.
+Todos en una app: elige arriba el grupo y toca el juego. Antes de empezar, cada uno explica cómo se juega, con el dedo y con los mandos.
 
 - **ACCION:** Bloques, Serpiente, Flappy Icom, Ladrillos, Pong, Invasores, Asteroides, Alunizaje, Patos, Rana, Laberinto 3D y Comecocos.
 - **MESA**, contra la radio: ajedrez (con todas las reglas; la dama corona sola), damas españolas, reversi, 4 en raya, tres en raya, hundir la flota y veintiuna.
@@ -322,3 +321,34 @@ mueve la frecuencia mientras juegas.
 
 `NUEVA` empieza otra vez, el altavoz cambia el volumen y `SALIR`, o la tecla EXIT, vuelve a la lista. Los récords van en `JUEGOS.REC`: en Buscaminas, sudoku, quince, Colores y
 Parejas gana el número más bajo. Ningún juego transmite, y tampoco suenan con el VOX puesto.
+
+### Con las teclas y los mandos
+Todo se puede jugar con el dedo, y todo, hasta elegir en la lista, sin tocar la pantalla. Mientras juegas, ni las teclas ni los mandos cambian nada en la radio.
+
+| Mano | Tecla o mando | Qué hace |
+|---|---|---|
+| Izquierda | `MENU` y `FUNCTION` | Izquierda y derecha |
+| Izquierda | `M.SCOPE` | La acción: elegir, girar la pieza, disparar, saltar |
+| Izquierda | TWIN PBT (el de dentro) | Izquierda y derecha, girando. Apretarlo es como apretar `MULTI` |
+| Derecha | Mando de sintonía | Lo principal de cada juego: mover la pieza, la pala, la nave, la mira, la antena |
+| Derecha | `MULTI` | Arriba y abajo, girando. Apretarlo: caída en Bloques, bandera en Buscaminas, deshacer en Sokoban |
+| Derecha | `▲` y `▼` | Arriba y abajo |
+| Derecha | `XFC` | Pausa. También, tocando el nombre del juego |
+
+- **En la lista y en los juegos de tablero** sale un marco rosa: muévelo con el dial o las flechas y pulsa `M.SCOPE`.
+- **`DIAL 1` a `DIAL 5`**, en la lista: lo rápido que responde el mando de sintonía. Si se te escapa, bájalo.
+- **No mantengas pulsada `QUICK`:** abre la lista de apps. El mando de volumen sigue siendo el volumen.
+
+### Tu música en Bloques
+De fábrica suenan Kalinka, Troika y dos melodías de LINCE. Para poner las tuyas, copia en la carpeta `IC-7300` de la SD las que quieras; la que falte será la de fábrica.
+
+| Archivo | Cuándo suena |
+|---|---|
+| `BLOQUES1.WAV` a `BLOQUES4.WAV` | En los niveles, por turnos |
+| `BLOQINI.WAV` | Antes de empezar |
+| `BLOQFASE.WAV` | Al pasar de nivel |
+| `BLOQBAIL.WAV` | A las 30 y a las 50 líneas |
+| `BLOQFIN.WAV` | Al acabar |
+
+WAV sin comprimir, de 8 o 16 bits. Lo mejor es mono a 8000 Hz: es lo que da el camino al altavoz, y un archivo más grande no suena mejor. MP3 no vale. También se pueden
+escribir en `BLOQUES.TXT`, una por línea, en RTTTL, con los nombres `NIVEL1` a `NIVEL4`, `FASE` y `FIN`.
