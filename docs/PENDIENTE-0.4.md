@@ -87,8 +87,8 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
   - **Órdenes CI-V nuevas, que la radio no tiene.** La primera: lanzar una de sus memorias de CW (hoy hay que mandar el texto con la orden `17`). La tabla de órdenes ya está
     localizada (`docs/TECNICO.md`, "Las órdenes CI-V por dentro"). Falta probar a añadir una y encontrar la función que lanza la memoria. Las normas de siempre: sin indicativo no se transmite.
 - [x] **37. Interfaces de manejo a elegir,** al estilo de equipos como el Yaesu FTX-1, el Kenwood TS-990 o el Yaesu FTDX-101MP (idea de EA2OY). Hecha: app PANELES, con tres estilos, varias pantallas en cada uno, ventanas y rejilla de funciones. Cómo son los de verdad: `PANELES-DISENO.md`.
-- [x] **39. Analizador de antena** (idea de EA2OY, con NanoVNA-H4 Breeze como guía): app ANTENA, programada y probada en el emulador. Falta en la radio: primero `MEDIDORES`, que solo lee; luego, medir con carga artificial. Estudio: `ANALIZADOR-ESTUDIO.md`.
-  Solo en el emulador. Falta en la radio: el espectro de verdad, la soltura y los medidores al transmitir. Lo que la radio no deja hacer (segundo receptor) no se pone de adorno.
+- [x] **39. Analizador de antena** (idea de EA2OY, con NanoVNA-H4 Breeze como guía): app ANTENA, publicada en la 0.6. Falta en la radio: primero `MEDIDORES`, que solo lee; luego, medir con carga artificial. Estudio: `ANALIZADOR-ESTUDIO.md`.
+  Publicada en la 0.6, que funciona en la radio de EA2OY. Falta que confirme en detalle: el espectro de verdad, la soltura y los medidores al transmitir. Lo que la radio no deja hacer (segundo receptor) no se pone de adorno.
   Se podrían añadir más estilos. Lanzar memorias de voz o de CW desde el panel transmite: queda para cuando se decida el punto 35.
 - [x] **38. Ayuda completa en cada app** y textos con las reglas de ASD-STE100 (idea de EA2OY).
 - [x] **36. Pantalla grande y texto verde**, a elegir (idea de un amigo de EA2OY).

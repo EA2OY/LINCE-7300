@@ -154,7 +154,7 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 - **Los mandos de la radio:** la app no se queda con las teclas ni con el dial. Solo captura la pantalla mientras hay un dedo puesto.
 - **La letra** es Aileron (CC0), en mapas de bits con `herramientas/letra_panel.py`.
 - **Las escalas** (S, potencia, ROE, ALC, compresión, corriente, tensión) salen de los puntos que da Icom en su guía CI-V, unidos con rectas.
-- **Sin probar en una radio:** el espectro de verdad (el emulador no lo da; se probó con datos inventados), si la app va suelta con él, y los medidores al transmitir.
+- **Sin confirmar en detalle en una radio** (la 0.6 funciona en la de EA2OY): el espectro de verdad (el emulador no lo da; se probó con datos inventados), si la app va suelta con él, y los medidores al transmitir.
 
 ## ANTENA
 `mods/antena`. `medir.c` es lo único que transmite; `cuentas.c`, los números; `vistas.c`, las pantallas; `main.c`, el dedo y los archivos. Dibuja con el `lienzo.c` de PANELES, con acentos (`ACENTOS`).

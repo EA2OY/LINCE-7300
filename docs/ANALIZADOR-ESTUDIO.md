@@ -1,5 +1,5 @@
 # Analizador de antena: estudio (26-12-2026)
-Idea de EA2OY. **Ya está programado: es la app ANTENA** (`mods/antena`; cómo funciona, en `TECNICO.md`). Probada solo en el emulador. En la radio, los pasos 1 y 3 de abajo son de su dueño.
+Idea de EA2OY. **Ya está programado: es la app ANTENA** (`mods/antena`; cómo funciona, en `TECNICO.md`). Publicada en la 0.6, que funciona en la radio de EA2OY. Faltan los datos de los pasos 1 y 3 de abajo, que hace su dueño.
 
 ## Qué trae la radio de serie
 `MENU`, `SWR`. Manual de Icom, páginas 13-2 a 13-4:

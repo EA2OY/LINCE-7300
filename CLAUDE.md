@@ -30,9 +30,11 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - 26-12-2026: publicada la `v0.5-beta`. Las grabaciones que ponga cada uno en su SD no van nunca a Git ni al instalador.
 - La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`) y JUEGOS con teclas y mandos (`parches/sdk-marco.patch`). Cambia el cargador: hay que grabar `mod.dat`.
 
-- 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro), solo en el emulador.
+- 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro) va en la 0.6.
 - **26-12-2026: la 0.6 funciona en la radio de EA2OY, y el gesto de `POWER` para volver a la oficial, también.** No ha dicho si ha medido una antena con ANTENA. Publicada la `v0.6-beta`.
 - Se puede grabar encima de LINCE. Volver antes a la oficial solo sirve para conservar su copia dentro de la radio: recomendarlo, no exigirlo.
+- 26-12-2026: al ir a grabar la 0.6, la radio se quedó en `Mounting SD Card`. La SD estaba bien y en el emulador no se repite. Luego grabó sin problema; causa sin saber.
+- La radio de EA2OY lleva una compilación suya, no la del ZIP publicado: las apps de una no abren con el `mod.dat` de la otra.
 - Nuevo en la 0.6: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
 - También en la 0.6: PANELES (manejar la radio al estilo de otros equipos: tres estilos, ventanas y rejilla `FUNC`; cómo son los de verdad, en `docs/PANELES-DISENO.md`), con `ic_civ` e `ic_scope` en el cargador (`parches/sdk-mando.patch`): hay que grabar `mod.dat`.
 - También en la 0.6: ANTENA (analizador; **transmite para medir**), con `ic_meter` en el cargador (`parches/sdk-medidor.patch`). Autorizada por EA2OY.
