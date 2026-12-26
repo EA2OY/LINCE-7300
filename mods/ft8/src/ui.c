@@ -480,7 +480,7 @@ static void txt(int x, int y, const char *s, int size, uint32_t argb, int align)
         return;                                 /* a pass that adds the countries: nothing else */
     uint32_t i = nt++;
     if (s && *s && i >= pass * TQ && i < (pass + 1u) * TQ)
-        ic_text(x, y, s, size, argb, align);
+        ic_text(x, y, s, size, size == 14 ? Col(argb) : argb, align);      /* 18: the buttons' names */
 }
 
 /* a button with its name (18) and an optional value under it (14) */
@@ -768,7 +768,7 @@ static void draw_menu_pages(void)
     txt(240, 2, page == 3 ? "MENU" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : page == 5 ? T("AYUDA", "HELP") : "IDIOMA / LANGUAGE", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (page == 3) {
         const char *const t[6] = { T("BANDA", "BAND"), T("INDICATIVO", "CALLSIGN"), T("AYUDA", "HELP"), T("LOCATOR", "GRID"), "IDIOMA / LANGUAGE", T("AJUSTES", "SETTINGS") };
-        const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("CASTELLANO", "ENGLISH"), 0 };
+        const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("Y COLORES", "AND COLORS"), 0 };
         for (uint32_t i = 0; i < 6u; i++)
             cbutton(8u + 236u * (i & 1u), 26u + 64u * (i / 2u), 228, 58, IC_BTN_DARK, IC_STATE_NORMAL, t[i], v[i]);
         cbutton(168, BTN_Y, 144, 43, IC_BTN_DARK, ver ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("VER", "SHOW"), ver_nombre());
@@ -793,6 +793,10 @@ static void draw_menu_pages(void)
         for (uint32_t i = 0; shapes() && h[i]; i++)     /* the radio's font takes 31 letters at most */
             ic_gfx_text(8, 28u + 17u * i, h[i], 2, IC_COL_TEXT);
     } else {
+        if (!ft8_lang_ask) {
+            cbutton(20, 166, 210, 52, IC_BTN_DARK, !mi_verde ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("COLOR NORMAL", "NORMAL COLOR"), 0);
+            cbutton(250, 166, 210, 52, IC_BTN_DARK, mi_verde ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("TEXTO VERDE", "GREEN TEXT"), 0);
+        }
         cbutton(20, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && !idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "CASTELLANO", 0);
         cbutton(250, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "ENGLISH", 0);
     }
@@ -814,6 +818,9 @@ static void menu_touch(uint32_t x, uint32_t y)
                 close_panel();
             else
                 page = 3;
+        } else if (y >= 170u && y < 218u && !ft8_lang_ask) {
+            mi_verde = x >= 240u;
+            ft8_cfg_lang(idioma);                        /* saved with the language */
         } else if (y >= BTN_Y && x < 148u && !ft8_lang_ask) {
             page = 3;
         }

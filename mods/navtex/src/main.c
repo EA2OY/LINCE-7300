@@ -19,9 +19,8 @@
 #define BLOCK   120u                /* 10 ms */
 #define COLS    38u
 #define LINES   64u                 /* historial; potencia de dos */
-#define ROWS    5u
-#define TOP     152u
-#define ROW_Y   155u
+#define ROWS   vis_filas            /* 5, o 13 con la pantalla grande */
+#define ROW_Y  vis_y
 #define ROW_H   17u
 #define CARD    1024u
 
@@ -640,7 +639,7 @@ static void worker(void *arg)
 
 /* ---- pantalla ---- */
 enum { D_FRAME = 1u, D_ROWS = 2u, D_BOTTOM = 4u, D_ALL = 7u };
-static uint32_t started, touching, ui_ok, shown, dirty = D_ALL, epoch, seen_gen, seen_back, ticks;
+static uint32_t started, touching, ui_ok, shown, dirty = D_ALL, epoch, seen_gen, seen_back, ticks, rows_due;
 
 static uint32_t max_back(void)
 {
@@ -653,21 +652,27 @@ static uint32_t bottom_seen;          /* 0: repintarlo todo; asi los botones no 
 static void frame(void)
 {
     bottom_seen = 0;
-    ic_gfx_fill(0, TOP, 480, 120, IC_COL_BG);
-    ic_gfx_fill(0, TOP, 480, 1, IC_COL_FRAME);
+    Vis_Marco();
+    if (shown)                                           /* al cambiar de tamano */
+        Vis_Ensena();
+    rows_due = 0xFFFFu;
 }
 
 static void rows(void)
 {
     const uint32_t n = line_n, b = back;
     const uint32_t first = n > ROWS + b ? n - ROWS - b : 0u;
-    for (uint32_t i = 0; i < ROWS; i++) {
+    for (uint32_t i = 0, k = 0; i < ROWS && k < 5u; i++) {              /* cinco por vez */
+        if (!(rows_due >> i & 1u))
+            continue;
+        rows_due &= ~(1u << i);
+        k++;
         ic_gfx_fill(0, ROW_Y + ROW_H * i, 480, ROW_H, IC_COL_BG);
         if (first + i < n) {
             char t[COLS + 1u];
             memcpy(t, lines[(first + i) % LINES], COLS);
             t[COLS] = 0;
-            ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, lcol[(first + i) % LINES]);
+            ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, Col(lcol[(first + i) % LINES]));
         }
     }
 }
@@ -715,7 +720,7 @@ escribe:
         return;
     strcpy(status_seen, b);
     ic_gfx_fill(0, BAR_Y, 344, BAR_H, IC_COL_BG);
-    ic_gfx_text(4, BAR_Y + 7u, b, 2, nv_locked || nv_canal ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+    ic_gfx_text(4, BAR_Y + 7u, b, 2, Col(nv_locked || nv_canal ? IC_COL_TEXT : IC_COL_TEXT_SUB));
 }
 
 /* ---- el menu ---- */
@@ -731,7 +736,7 @@ static const char *const ay_en[] = {
     "ORANGE: RESCUE. YELLOW: GALE OR DANGER.", "REPEATED MESSAGES ARE SHOWN ONCE.",
     "DSC: CALLS FROM SHIPS AND COASTS, ALSO", "DISTRESS. MOST OF THEM ARE TESTS.",
     "SAVED IN NAVTEX.TXT AND DSC.TXT.", "FOR LISTENING ONLY: IT DOES NOT REPLACE", "THE SAFETY EQUIPMENT OF A SHIP.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 0 };
+const Men_App men_app = { { ay_es, ay_en }, 0, 1 };
 uint32_t Men_Bandas(const Men_Banda **b)          /* el dial es la frecuencia de la emisora menos el tono central */
 {
     static Men_Banda t[9] = { { "NAVTEX 518", 518000, MEN_USB }, { "NAVTEX 490", 490000, MEN_USB }, { "NAVTEX 4209", 4209500, MEN_USB },
@@ -790,6 +795,7 @@ void on_tick(void)
         seen_gen = text_gen;
         seen_back = back;
         dirty |= D_ROWS;
+        rows_due = 0xFFFFu;
     }
     if (++ticks >= 30u) {
         ticks = 0;
@@ -797,19 +803,27 @@ void on_tick(void)
     }
     if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
         return;
+    if (Vis_Cambia(0)) {
+        if (back > max_back())
+            back = max_back();
+        dirty = D_ALL;
+    }
     if (dirty & D_FRAME) {
         frame();
         dirty = D_ROWS | D_BOTTOM;
+    } else if (Vis_Cabeza()) {
+        return;
     } else if (dirty & D_ROWS) {
         rows();
-        dirty &= ~D_ROWS;
+        rows_due &= (1u << ROWS) - 1u;
+        if (!rows_due)
+            dirty &= ~D_ROWS;
     } else if (dirty & D_BOTTOM) {
         bottom();
         dirty &= ~D_BOTTOM;
     }
     if (!shown && !dirty) {
-        ic_overlay_window(TOP, 120);
-        ic_overlay_show(1);
+        Vis_Ensena();
         shown = 1;
     }
 }
@@ -822,6 +836,7 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
+    Vis_Dedo(t && nv_on && !nv_hidden && shown && !ic_launcher_open());
     if (Men_Abierto()) {
         const int k = press && shown && !ic_launcher_open() ? Men_Toca(x, y) : MEN_NADA;
         if (k == MEN_EXTRA)
@@ -833,6 +848,8 @@ void on_touch(void)
         return;
     }
     if (!press || !nv_on || nv_hidden || ic_launcher_open() || ic_ui_mode_list_open())
+        return;
+    if (Vis_Toca(y))
         return;
     const uint32_t m = max_back();
     switch (Bar_Toca(x, y)) {
@@ -852,7 +869,7 @@ void on_flip(const uint32_t *next)
     const uint16_t *fb = (const uint16_t *)*next;
     const uint16_t bg = ic_screen_background(fb);
     uint32_t busy = 0;
-    for (uint32_t y = TOP + 4u; y < 272u && !busy; y += 24u)
+    for (uint32_t y = VIS_LIBRE; y < 272u && !busy; y += 24u)
         busy = (uint32_t)ic_screen_row_drawn(fb, y, bg);
     nv_hidden = busy;
 }

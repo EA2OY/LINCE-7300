@@ -10,6 +10,7 @@ typedef struct { const char *n; uint32_t hz; uint8_t modo; } Men_Banda;
 typedef struct {
     const char *const *ayuda[2];                         /* lineas de 39 letras como mucho, 11 lineas; acaba en 0. [0] castellano */
     uint32_t pide;                                       /* 0 nada, 1 indicativo, 2 indicativo y locator */
+    uint32_t vista;                                      /* 1: tiene pantalla grande y colores a elegir */
 } Men_App;
 /* lo pone cada app */
 extern const Men_App men_app;
@@ -38,6 +39,17 @@ int  Men_Abierto(void);                                  /* menu o teclado */
 int  Men_Pantalla(uint32_t on, uint32_t *shown, uint32_t *repinta);      /* ui.tick: 1 = la pantalla es suya */
 int  Men_Toca(uint32_t x, uint32_t y);                   /* touch.event, al apoyar el dedo */
 void Men_Exit(void);                                     /* tecla EXIT */
+
+/* la zona de la app: la mitad de abajo (5 filas) o, si se elige, toda la pantalla (13), con la frecuencia en una linea */
+#define VIS_MAX 13u
+#define VIS_LIBRE 156u                                   /* de aqui abajo, la pantalla principal de la radio esta vacia */
+extern volatile uint32_t vis_top, vis_y, vis_filas;
+int  Vis_Cambia(uint32_t normal);                        /* ui.tick: 1 = hay que pintarlo todo. normal: ahora no, la grande (se emite) */
+void Vis_Marco(void);                                    /* el fondo */
+void Vis_Ensena(void);
+int  Vis_Cabeza(void);                                   /* ui.tick: la linea de la frecuencia; 1 = ha pintado */
+void Vis_Dedo(uint32_t abajo);                           /* touch.event, siempre: lo tapado de la radio no se toca */
+int  Vis_Toca(uint32_t y);                               /* un toque en esa linea: vuelve a la normal */
 
 /* la fila de abajo, en el mismo sitio en todas las apps: MODO, estado (lo escribe la app), TX, arriba, abajo y MENU */
 #define BAR_Y   244u

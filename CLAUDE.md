@@ -36,4 +36,5 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 2. Medir la transmisión de cada modo con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
-5. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.
+5. App CI-V para aparatos externos: viable, sin hacer (`docs/TECNICO.md`). Preguntar qué aparato.
+6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.

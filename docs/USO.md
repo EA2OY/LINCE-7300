@@ -23,9 +23,12 @@ se guardan en `LINCE.SET`.
 |---|---|
 | `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
-| `IDIOMA` | Castellano o inglés |
+| `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
 | `AYUDA` | Lo básico de esa app en una pantalla |
 | `CERRAR APP` | La cierra |
+
+**Pantalla grande:** 13 líneas en vez de 5, con la frecuencia en pequeño arriba. El dial funciona igual. Para volver a la normal, toca esa línea de arriba.
+Al transmitir sale sola la normal, para que veas los medidores. En FT8 no hace falta: toca la lista. SSTV y fax tienen su botón `VER`.
 
 Las frecuencias son las habituales. Comprueba que puedes usarlas y que están libres antes de transmitir.
 

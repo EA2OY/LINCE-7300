@@ -39,7 +39,7 @@ if caso == "menu":
     r.toca(60, 258); r.ms(900); r.foto("6_modos"); r.toca(400, 45); r.ms(900); debe(r.var("tx_mode") == 2, "PSK31"); r.foto("7_psk31")
     r.toca(450, 258); r.ms(700); r.toca(100, 60); r.ms(800); r.foto("8_bandas"); r.toca(240, 98); r.ms(1200); r.foto("9_en_20m")
     debe("menu.banda=00000000" in r.log(), "la radio acepta la banda")
-    s = r.fs().read_file("IC-7300/LINCE.SET"); debe(s == b"lang=" + L + b"\r\nmycall=EA2OY\r\nmygrid=\r\nname=\r\nqth=\r\nnr=1\r\n", repr(s))
+    s = r.fs().read_file("IC-7300/LINCE.SET"); debe(s == b"lang=" + L + b"\r\nmycall=EA2OY\r\nmygrid=\r\nname=\r\nqth=\r\nnr=1\r\nbig=0\r\ngreen=0\r\n", repr(s))
     s = r.fs().read_file("IC-7300/TEXTOS.TXT").decode(); debe(s.count("\r\n") == 13 and ("ANSWER=" if EN else "RESPONDE=") in s, "deja los textos en la SD, en su idioma")
     s = r.fs().read_file("IC-7300/TEXTO.SET"); debe(b"mode=PSK31" in s, "recuerda el modo")
 elif caso == "cw":

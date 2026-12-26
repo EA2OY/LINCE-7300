@@ -127,9 +127,9 @@ static void bal_view(void)
     }
     *p = 0;
     l[39] = 0;
-    ic_gfx_text(4, ROW_Y + 1u, l, 2, q < 90u && bal_db[q / BAL_N][q % BAL_N] > BAL_NO ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+    ic_gfx_text(4, ROW_Y + 1u, l, 2, Col(q < 90u && bal_db[q / BAL_N][q % BAL_N] > BAL_NO ? IC_COL_TEXT : IC_COL_TEXT_SUB));
     for (uint32_t i = 0; i < BAL_B; i++) {
-        ic_gfx_text(4, CY + CH * i + 2u, mhz[i], 1, i == b ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+        ic_gfx_text(4, CY + CH * i + 2u, mhz[i], 1, Col(i == b ? IC_COL_TEXT : IC_COL_TEXT_SUB));
         for (uint32_t k = 0; k < BAL_N; k++) {
             const int32_t v = bal_db[i][k];
             const uint32_t x = CX + CW_ * k, y = CY + CH * i, col = v == BAL_NADA ? 0xFF1A1A1Au : v == BAL_NO ? IC_COL_FRAME : v >= 0 ? IC_COL_ORANGE : v >= -9 ? 0xFFFFC020u : 0xFF20B060u;

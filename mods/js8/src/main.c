@@ -19,9 +19,8 @@
 
 #define COLS   38u
 #define TCOLS  34u                  /* las cuatro primeras, para el SNR */
-#define ROWS   5u
-#define TOP    152u
-#define ROW_Y  155u
+#define ROWS   vis_filas            /* 5, o 13 con la pantalla grande */
+#define ROW_Y  vis_y
 #define ROW_H  17u
 #define MSGS   24u
 #define LARGO  320u
@@ -566,7 +565,7 @@ static void emision(void)
 /* ---- pantalla ---- */
 void on_launch(void);
 static uint32_t started, touching, ui_ok, shown, epoch, seen_gen, seen_back, ticks, row_i, bottom_due, frame_due = 1;
-static uint8_t fila_msg[ROWS];                                       /* 1 + mensaje de cada fila; 0: ninguna */
+static uint8_t fila_msg[VIS_MAX];                                       /* 1 + mensaje de cada fila; 0: ninguna */
 
 /* el trozo de s que va en una fila: letras; *sig: donde empieza la siguiente */
 static uint32_t corte(const char *s, uint32_t *sig)
@@ -639,13 +638,13 @@ static void fila(uint32_t r)
         for (k = 0; k < l && s[k]; k++)
             b[k] = limpia(s[k]);
         b[k] = 0;
-        ic_gfx_text(52, y + 1u, b, 2, m->propio ? IC_COL_SELECT : m->para_mi ? IC_COL_WARN : m->abierto ? IC_COL_TEXT_SUB : IC_COL_TEXT);
+        ic_gfx_text(52, y + 1u, b, 2, Col(m->propio ? IC_COL_SELECT : m->para_mi ? IC_COL_WARN : m->abierto ? IC_COL_TEXT_SUB : IC_COL_TEXT));
         if (primera) {
             if (m->propio)
                 strcpy(b, "TX");
             else
                 *putsnr(b, m->snr) = 0;
-            ic_gfx_text(4, y + 1u, b, 2, IC_COL_TEXT_SUB);
+            ic_gfx_text(4, y + 1u, b, 2, Col(IC_COL_TEXT_SUB));
         }
         fila_msg[r] = (uint8_t)(1u + i % MSGS);
         return;
@@ -724,7 +723,7 @@ static const char *const ay_en[] = {
     "TX: KEYBOARD, TYPE AND PRESS SEND.", "A LONG MESSAGE TAKES SEVERAL SLOTS.",
     "TEXTS: CQ, HB, SNR, 73 AND YOUR OWN.", "ONLY STATIONS AT YOUR SPEED ARE HEARD.", "MOST PEOPLE USE NORMAL 15S.",
     "HEARD LIST AND INBOX: IN MENU. AUTO:", "ANSWERS BY ITSELF WHAT YOU ARE ASKED.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 2 };
+const Men_App men_app = { { ay_es, ay_en }, 2, 1 };
 
 static const Men_Banda bandas[] = { { "160 M", 1842000, MEN_USB }, { "80 M", 3578000, MEN_USB }, { "40 M", 7078000, MEN_USB }, { "30 M", 10130000, MEN_USB },
     { "20 M", 14078000, MEN_USB }, { "17 M", 18104000, MEN_USB }, { "15 M", 21078000, MEN_USB }, { "12 M", 24922000, MEN_USB }, { "10 M", 28078000, MEN_USB }, { "6 M", 50318000, MEN_USB } };
@@ -939,19 +938,24 @@ void on_tick(void)
     }
     if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
         return;
+    if (Vis_Cambia(emite())) {
+        if (back > max_back())
+            back = max_back();
+        frame_due = 1;
+    }
     if (frame_due || mode_seen != js_modo) {
         frame_due = 0;
         mode_seen = js_modo;
-        ic_gfx_fill(0, TOP, 480, 120, IC_COL_BG);
-        ic_gfx_fill(0, TOP, 480, 1, IC_COL_FRAME);
-        rows_due = 0xFFu;
+        Vis_Marco();
+        rows_due = 0xFFFFu;
         bottom_seen = 0;
         bottom();
-        ic_overlay_window(TOP, 120);
-        ic_overlay_show(1);
+        Vis_Ensena();
         shown = 1;
         return;
     }
+    if (Vis_Cabeza())
+        return;
     if (++ticks >= 30u) {
         ticks = 0;
         bottom_due = 1;
@@ -968,7 +972,7 @@ void on_tick(void)
         if (back > max_back())
             back = max_back();
         seen_back = back;
-        rows_due = 0xFFu;
+        rows_due = 0xFFFFu;
     }
     for (uint32_t k = 0; k < ROWS; k++) {     /* una fila por vez, por turno */
         row_i = (row_i + 1u) % ROWS;
@@ -986,6 +990,7 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
+    Vis_Dedo(t && js_on && !js_hidden && shown && !ic_launcher_open());
     if (press)
         Oid_Toque();
     if (Men_Abierto()) {
@@ -994,6 +999,8 @@ void on_touch(void)
         return;
     }
     if (!press || !js_on || js_hidden || !shown || ic_launcher_open() || ic_ui_mode_list_open())
+        return;
+    if (Vis_Toca(y))
         return;
     const uint32_t m = max_back();
     switch (Bar_Toca(x, y)) {
@@ -1038,7 +1045,7 @@ void on_flip(const uint32_t *next)
     const uint16_t *fb = (const uint16_t *)*next;
     const uint16_t bg = ic_screen_background(fb);
     uint32_t busy = 0;
-    for (uint32_t y = TOP + 4u; y < 272u && !busy; y += 24u)
+    for (uint32_t y = VIS_LIBRE; y < 272u && !busy; y += 24u)
         busy = (uint32_t)ic_screen_row_drawn(fb, y, bg);
     js_hidden = busy;
 }

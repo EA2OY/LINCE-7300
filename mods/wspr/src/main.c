@@ -20,10 +20,9 @@
 #define BLOCK   120u
 #define SPOTS   32u                 /* historial; potencia de dos */
 #define NEW     24u                 /* por turno */
-#define ROWS    5u
+#define ROWS   vis_filas            /* 5, o 13 con la pantalla grande */
 #define COLS    38u
-#define TOP     152u
-#define ROW_Y   155u
+#define ROW_Y  vis_y
 #define ROW_H   17u
 #define TONE_N  4096u               /* 10,9 s por medida */
 
@@ -409,7 +408,7 @@ static void spot_row(uint32_t i)
     }
     b[COLS] = 0;
     *p = 0;
-    ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, b, 2, IC_COL_TEXT);
+    ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, b, 2, Col(IC_COL_TEXT));
 }
 
 static void cal_view(void)
@@ -417,41 +416,41 @@ static void cal_view(void)
     char b[64], *p = b;
     ic_gfx_fill(0, ROW_Y, 480, BAR_Y - 1u - ROW_Y, IC_COL_BG);
     if (!cal_ref) {
-        ic_gfx_text(4, ROW_Y + 6u, T("ELIGE UNA EMISORA PATRON EN MENU, BANDA", "CHOOSE A TIME STATION IN MENU, BAND"), 2, IC_COL_TEXT);
-        ic_gfx_text(4, ROW_Y + 30u, "RWM: MOSCU / MOSCOW   WWV: USA", 2, IC_COL_TEXT_SUB);
-        ic_gfx_text(4, ROW_Y + 54u, T("O PON USB 1 kHz POR DEBAJO DE OTRA", "OR TUNE 1 kHz BELOW ANY OTHER, USB"), 2, IC_COL_TEXT_SUB);
+        ic_gfx_text(4, ROW_Y + 6u, T("ELIGE UNA EMISORA PATRON EN MENU, BANDA", "CHOOSE A TIME STATION IN MENU, BAND"), 2, Col(IC_COL_TEXT));
+        ic_gfx_text(4, ROW_Y + 30u, "RWM: MOSCU / MOSCOW   WWV: USA", 2, Col(IC_COL_TEXT_SUB));
+        ic_gfx_text(4, ROW_Y + 54u, T("O PON USB 1 kHz POR DEBAJO DE OTRA", "OR TUNE 1 kHz BELOW ANY OTHER, USB"), 2, Col(IC_COL_TEXT_SUB));
         return;
     }
     p = put(p, T("PATRON ", "STANDARD "));
     p = putn(p, (int32_t)(cal_ref / 1000u));
     p = put(p, " kHz");
     *p = 0;
-    ic_gfx_text(4, ROW_Y + 2u, b, 2, IC_COL_TEXT_SUB);
+    ic_gfx_text(4, ROW_Y + 2u, b, 2, Col(IC_COL_TEXT_SUB));
     if (!cal_n) {
-        ic_gfx_text(4, ROW_Y + 28u, T("MIDIENDO...", "MEASURING..."), 2, IC_COL_TEXT_SUB);
+        ic_gfx_text(4, ROW_Y + 28u, T("MIDIENDO...", "MEASURING..."), 2, Col(IC_COL_TEXT_SUB));
         return;
     }
     if (!cal_ok) {
-        ic_gfx_text(4, ROW_Y + 28u, T("NO SE OYE LA PORTADORA", "CARRIER NOT HEARD"), 2, IC_COL_WARN);
+        ic_gfx_text(4, ROW_Y + 28u, T("NO SE OYE LA PORTADORA", "CARRIER NOT HEARD"), 2, Col(IC_COL_WARN));
         return;
     }
     const uint32_t e = (uint32_t)(cal_mhz < 0 ? -cal_mhz : cal_mhz) + 5u, q = (uint32_t)(cal_ppb < 0 ? -cal_ppb : cal_ppb) + 5u;
     p = put(b, cal_mhz < 0 ? "-" : "+");
     p = putn(p, (int32_t)(e / 1000u)); *p++ = '.'; p = put2(p, e / 10u % 100u); p = put(p, " Hz");
     *p = 0;
-    ic_gfx_text(4, ROW_Y + 19u, b, 4, IC_COL_TEXT);
+    ic_gfx_text(4, ROW_Y + 19u, b, 4, Col(IC_COL_TEXT));
     p = put(b, cal_ppb < 0 ? "-" : "+");
     p = putn(p, (int32_t)(q / 1000u)); *p++ = '.'; p = put2(p, q / 10u % 100u); p = put(p, " ppm");
     *p = 0;
-    ic_gfx_text(320, ROW_Y + 19u, b, 2, IC_COL_TEXT_SUB);
+    ic_gfx_text(320, ROW_Y + 19u, b, 2, Col(IC_COL_TEXT_SUB));
     p = putn(b, cal_db); p = put(p, " dB");
     *p = 0;
-    ic_gfx_text(320, ROW_Y + 36u, b, 2, IC_COL_TEXT_SUB);
+    ic_gfx_text(320, ROW_Y + 36u, b, 2, Col(IC_COL_TEXT_SUB));
     ic_gfx_text(4, ROW_Y + 53u, e < 30u ? T("LA RADIO ESTA AJUSTADA", "THE RADIO IS ON FREQUENCY") : cal_mhz > 0 ? T("LA RADIO MARCA DE MAS. SE CORRIGE EN", "THE RADIO READS HIGH. ADJUST IT IN")
                 : T("LA RADIO MARCA DE MENOS. SE CORRIGE EN", "THE RADIO READS LOW. ADJUST IT IN"), 2,
-                IC_COL_TEXT);
+                Col(IC_COL_TEXT));
     if (e >= 30u)
-        ic_gfx_text(4, ROW_Y + 71u, "SET > FUNCTION > REF ADJUST", 2, IC_COL_TEXT_SUB);
+        ic_gfx_text(4, ROW_Y + 71u, "SET > FUNCTION > REF ADJUST", 2, Col(IC_COL_TEXT_SUB));
 }
 
 /* ---- pagina de transmision ---- */
@@ -478,14 +477,14 @@ static void pagina(void)
     ic_gfx_fill(0, ROW_Y, 480, BAR_Y - 1u - ROW_Y, IC_COL_BG);
     p = put(b, mi_call[0] ? mi_call : T("SIN INDICATIVO", "NO CALLSIGN")); *p++ = ' ';
     p = put(p, mi_grid[0] ? mi_grid : T("SIN LOCATOR", "NO GRID")); *p = 0;
-    ic_gfx_text(4, ROW_Y + 4u, b, 2, Dat_Indicativo(mi_call) && Dat_Locator(mi_grid) ? IC_COL_TEXT : IC_COL_WARN);
+    ic_gfx_text(4, ROW_Y + 4u, b, 2, Col(Dat_Indicativo(mi_call) && Dat_Locator(mi_grid) ? IC_COL_TEXT : IC_COL_WARN));
     ic_ui_button(364, ROW_Y, 112, PAG_H - 2u, IC_BTN_DARK, IC_STATE_NORMAL, T("CAMBIAR", "CHANGE"), 0);
     p = put(b, T("ANUNCIA ", "ANNOUNCES ")); p = putn(p, tx_dbm); p = put(p, " dBm = "); p = vatios(p, tx_dbm); *p = 0;
-    ic_gfx_text(4, ROW_Y + PAG_H + 4u, b, 2, IC_COL_TEXT);
+    ic_gfx_text(4, ROW_Y + PAG_H + 4u, b, 2, Col(IC_COL_TEXT));
     p = put(b, T("EMITE EL ", "TRANSMITS ")); p = putn(p, tx_pct); p = put(p, T("% DEL TIEMPO", "% OF THE TIME")); *p = 0;
-    ic_gfx_text(4, ROW_Y + 2u * PAG_H + 4u, b, 2, IC_COL_TEXT);
+    ic_gfx_text(4, ROW_Y + 2u * PAG_H + 4u, b, 2, Col(IC_COL_TEXT));
     p = put(b, T("TONO ", "TONE ")); p = putn(p, tx_hz); p = put(p, " Hz"); *p = 0;
-    ic_gfx_text(4, ROW_Y + 3u * PAG_H + 4u, b, 2, IC_COL_TEXT);
+    ic_gfx_text(4, ROW_Y + 3u * PAG_H + 4u, b, 2, Col(IC_COL_TEXT));
     for (uint32_t i = 1; i < 4u; i++) {
         ic_ui_button(364, ROW_Y + i * PAG_H, 54, PAG_H - 2u, IC_BTN_DARK, IC_STATE_NORMAL, "-", 0);
         ic_ui_button(422, ROW_Y + i * PAG_H, 54, PAG_H - 2u, IC_BTN_DARK, IC_STATE_NORMAL, "+", 0);
@@ -521,7 +520,7 @@ static const char *const ay_en[] = {
     "CLOCK MUST BE RIGHT WITHIN 1 SECOND.", "TX: BEACON PAGE. START TURNS IT ON;", "IT BEGINS AT THE NEXT EVEN MINUTE.",
     "5 W OR LESS IS PLENTY: LOWER POWER.", "LEFT BUTTON: CALIBRATE THE FREQUENCY OR", "BEACONS: WHICH BANDS ARE OPEN NOW.", 0 };
 static const char *nombres[3] = { "WSPR", "CALIBRAR", "BALIZAS" };
-const Men_App men_app = { { ay_es, ay_en }, 2 };
+const Men_App men_app = { { ay_es, ay_en }, 2, 1 };
 uint32_t Men_Bandas(const Men_Banda **b)
 {
     *b = ws_cal == 2u ? b_bal : ws_cal ? b_cal : b_wspr;
@@ -732,19 +731,24 @@ void on_tick(void)
     }
     if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
         return;
+    if (Vis_Cambia(ws_cal || ws_pag || voz_estado == VOZ_EMITE)) {
+        if (back > max_back())
+            back = max_back();
+        frame_due = 1;
+    }
     if (frame_due || cal_seen != (ws_cal | ws_pag << 2)) {
         frame_due = 0;
         cal_seen = ws_cal | ws_pag << 2;
-        ic_gfx_fill(0, TOP, 480, 120, IC_COL_BG);
-        ic_gfx_fill(0, TOP, 480, 1, IC_COL_FRAME);
-        rows_due = 0xFFu;
+        Vis_Marco();
+        rows_due = 0xFFFFu;
         bottom_seen = 0;
         bottom();
-        ic_overlay_window(TOP, 120);
-        ic_overlay_show(1);
+        Vis_Ensena();
         shown = 1;
         return;
     }
+    if (Vis_Cabeza())
+        return;
     if (++ticks >= 30u) {
         ticks = 0;
         bottom_due = 1;
@@ -752,7 +756,7 @@ void on_tick(void)
     if (gen != seen_gen || back != seen_back) {
         seen_gen = gen;
         seen_back = back;
-        rows_due = 0xFFu;
+        rows_due = 0xFFFFu;
     }
     if (bottom_due) {
         bottom_due = 0;
@@ -782,12 +786,15 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
+    Vis_Dedo(t && ws_on && !ws_hidden && shown && !ic_launcher_open());
     if (Men_Abierto()) {
         if (press && shown && !ic_launcher_open())
             del_menu(Men_Toca(x, y));
         return;
     }
     if (!press || !ws_on || ws_hidden || ic_launcher_open() || ic_ui_mode_list_open())
+        return;
+    if (Vis_Toca(y))
         return;
     const int q = Bar_Toca(x, y);
     const uint32_t m = max_back();
@@ -838,7 +845,7 @@ void on_flip(const uint32_t *next)
     const uint16_t *fb = (const uint16_t *)*next;
     const uint16_t bg = ic_screen_background(fb);
     uint32_t busy = 0;
-    for (uint32_t y = TOP + 4u; y < 272u && !busy; y += 24u)
+    for (uint32_t y = VIS_LIBRE; y < 272u && !busy; y += 24u)
         busy = (uint32_t)ic_screen_row_drawn(fb, y, bg);
     ws_hidden = busy;
 }

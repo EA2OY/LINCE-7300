@@ -80,6 +80,9 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
   - Tipo Super Mario: el de Nintendo no se puede repartir. [SuperTux](https://www.supertux.org/) es libre pero grande (C++): valen sus dibujos, con un motor propio pequeño.
   - Juegos de Arduboy: cientos, muy pequeños y muchos libres; probablemente lo más fácil de traer.
 
+- [ ] **35. App CI-V** para manejar aparatos externos (la pide un amigo de EA2OY): es viable (`docs/TECNICO.md`). Falta saber qué aparato, para ver qué órdenes entiende.
+- [x] **36. Pantalla grande y texto verde**, a elegir (idea de un amigo de EA2OY).
+
 ## Más adelante, si sobra sitio y tiempo
 - [ ] Comprobar la hora con emisoras patrón, sin tocar el reloj de la radio.
 - [ ] Hellschreiber y MFSK16.

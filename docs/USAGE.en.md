@@ -17,8 +17,11 @@ without a callsign.
 |---|---|
 | `BAND` | Sets the radio to the usual frequency and mode. **The frequency only changes when you touch a band** |
 | `CALLSIGN`, `GRID` | Your details |
-| `IDIOMA / LANGUAGE` | Spanish or English |
+| `IDIOMA / LANGUAGE` | Language, big screen and green text |
 | `HELP` | The basics of that app on one screen |
+
+**Big screen:** 13 lines instead of 5, with the frequency in small digits at the top. The dial works as usual. Touch that top line to go back.
+The normal screen returns by itself while transmitting, so you can see the meters. In FT8, just touch the list.
 
 Check that you may use a frequency, and that it is clear, before you transmit.
 

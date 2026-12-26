@@ -21,12 +21,11 @@
 #define BLOCK   120u                /* 10 ms */
 #define COLS    38u
 #define LINES   64u                 /* historial; potencia de dos */
-#define ROWS    5u
+#define ROWS   vis_filas            /* 5, o 13 con la pantalla grande */
 #define CWCOLS  34u
-#define TOP     152u
-#define ROW_Y   155u
+#define ROW_Y  vis_y
 #define ROW_H   16u
-#define CW_H    15u
+#define CW_H    (vis_top ? 15u : 36u)
 #define CARD    1024u
 #define OLV0    (TTY_MODES + 1u)     /* 0: CW; 1-3: RTTY, PSK31, PSK63; de ahi en adelante, Olivia */
 #define MODES   (OLV0 + OLV_MODES)
@@ -528,6 +527,21 @@ static Fila fila(uint32_t c)
 }
 static int32_t centro(void) { return tx_mode ? (int32_t)cfg_center : (int32_t)ic_cw_pitch_hz(); }
 
+/* lo ultimo que ha dicho; con la pantalla grande, el renglon 0 es lo anterior al 1 y se corta siempre en el mismo sitio */
+static void cw_trozo(const Fila *v, uint32_t cual, char b[CWCOLS + 1u])
+{
+    const uint32_t n = v->n;
+    uint32_t k = n < CWCOLS ? n : CWCOLS, desde = n - k;
+    if (!vis_top) {
+        const uint32_t bajo = n > CWCOLS ? (n - 1u) / CWCOLS * CWCOLS : 0u;
+        desde = cual ? bajo : bajo - (bajo ? CWCOLS : 0u);
+        k = cual ? n - bajo : bajo ? CWCOLS : 0u;
+    }
+    for (uint32_t i = 0; i < k; i++)
+        b[i] = v->text[(desde + i) % CWM_TEXT];
+    b[k] = 0;
+}
+
 /* una estacion por fila: tono y velocidad en pequeno, y lo ultimo que ha dicho */
 static void cw_row(uint32_t c)
 {
@@ -537,20 +551,21 @@ static void cw_row(uint32_t c)
     ic_gfx_fill(0, y, 480, CW_H, IC_COL_BG);
     if (!n && !v->active)
         return;
-    uint32_t k = n < CWCOLS ? n : CWCOLS;
-    for (uint32_t i = 0; i < k; i++)
-        b[i] = v->text[(n - k + i) % CWM_TEXT];
-    b[k] = 0;
-    ic_gfx_text(68, y, b, 2, v->active ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+    if (!vis_top) {                                      /* pantalla grande: dos renglones por estacion */
+        cw_trozo(v, 0, b);
+        ic_gfx_text(68, y, b, 2, Col(v->active ? IC_COL_TEXT : IC_COL_TEXT_SUB));
+    }
+    cw_trozo(v, 1, b);
+    ic_gfx_text(68, vis_top ? y : y + 17u, b, 2, Col(v->active ? IC_COL_TEXT : IC_COL_TEXT_SUB));
     char *p = putn(b, v->hz);
     p = put(p, "Hz");
     *p = 0;
     const int32_t lejos = v->hz - centro();
-    ic_gfx_text(2, y + 3u, b, 1, lejos > -20 && lejos < 20 ? 0xFF00C050u : IC_COL_TEXT_SUB);      /* verde: en su sitio */
+    ic_gfx_text(2, y + 3u, b, 1, Col(lejos > -20 && lejos < 20 ? 0xFF00C050u : IC_COL_TEXT_SUB));      /* verde: en su sitio */
     p = putn(b, v->wpm);
     *p = 0;
     if (v->wpm)
-        ic_gfx_text(46, y + 3u, b, 1, IC_COL_TEXT_SUB);
+        ic_gfx_text(46, y + 3u, b, 1, Col(IC_COL_TEXT_SUB));
 }
 
 static int cw_changed(uint32_t c)
@@ -573,7 +588,7 @@ static void text_row(uint32_t i)
         char t[COLS + 1u];
         memcpy(t, lines[(first + i) % LINES], COLS);
         t[COLS] = 0;
-        ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, IC_COL_TEXT);
+        ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, Col(IC_COL_TEXT));
     }
 }
 
@@ -647,7 +662,7 @@ static const char *const ay_en[] = {
     "TX: OPENS THE KEYBOARD. TYPE AND PRESS", "SEND. STOP: ENDS THE TRANSMISSION.",
     "RTTY, PSK AND OLIVIA: RADIO IN USB.", "PSK: IF ALC MOVES, LOWER THE POWER.",
     "CW: RADIO IN CW WITH BK-IN ON.", "TOUCH A CALLSIGN: TEXTS FOR IT.", "TOUCH THE HZ: LIST OF STATIONS.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 1 };
+const Men_App men_app = { { ay_es, ay_en }, 1, 1 };
 
 static const Men_Banda b_cw[] = { { "80 M", 3560000, MEN_CW }, { "40 M", 7030000, MEN_CW }, { "30 M", 10116000, MEN_CW }, { "20 M", 14060000, MEN_CW },
     { "17 M", 18086000, MEN_CW }, { "15 M", 21060000, MEN_CW }, { "12 M", 24906000, MEN_CW }, { "10 M", 28060000, MEN_CW } },
@@ -930,19 +945,24 @@ void on_tick(void)
     }
     if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
         return;
+    if (Vis_Cambia(emite())) {
+        if (back > max_back())
+            back = max_back();
+        frame_due = 1;
+    }
     if (frame_due || mode_seen != (tx_mode | ver_lista() << 8)) {
         frame_due = 0;
         mode_seen = tx_mode | ver_lista() << 8;
-        ic_gfx_fill(0, TOP, 480, 120, IC_COL_BG);
-        ic_gfx_fill(0, TOP, 480, 1, IC_COL_FRAME);
-        rows_due = 0xFFu;
+        Vis_Marco();
+        rows_due = 0xFFFFu;
         bottom_seen = 0;
         bottom();
-        ic_overlay_window(TOP, 120);
-        ic_overlay_show(1);
+        Vis_Ensena();
         shown = 1;
         return;
     }
+    if (Vis_Cabeza())
+        return;
     if (++ticks >= 30u) {
         ticks = 0;
         bottom_due = 1;
@@ -958,7 +978,7 @@ void on_tick(void)
         if (text_gen != seen_gen || back != seen_back) {
             seen_gen = text_gen;
             seen_back = back;
-            rows_due = 0xFFu;
+            rows_due = 0xFFFFu;
         }
     } else {
         for (uint32_t c = 0; c < CWM_CH; c++)
@@ -1061,7 +1081,7 @@ static int toca_texto(uint32_t x, uint32_t y)
     if (c >= CWM_CH)
         return 0;
     const Fila f = fila(c), *const v = &f;
-    const uint32_t n = v->n, k = n < CWCOLS ? n : CWCOLS;
+    const uint32_t n = v->n;
     if (!n && !v->active)
         return 0;
     if (x < 66u) {
@@ -1073,9 +1093,7 @@ static int toca_texto(uint32_t x, uint32_t y)
         lista = 0;
         return 0;
     }
-    for (uint32_t i = 0; i < k; i++)
-        b[i] = v->text[(n - k + i) % CWM_TEXT];
-    b[k] = 0;
+    cw_trozo(v, vis_top || (y - ROW_Y) % CW_H >= 17u, b);
     return Con_Toca(b, x < 68u ? 0u : (x - 68u) / 12u);
 }
 
@@ -1085,12 +1103,15 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
+    Vis_Dedo(t && tx_on && !tx_hidden && shown && !ic_launcher_open());
     if (Men_Abierto()) {
         if (press && shown && !ic_launcher_open())
             del_menu(Men_Toca(x, y));
         return;
     }
     if (!press || !tx_on || tx_hidden || ic_launcher_open() || ic_ui_mode_list_open())
+        return;
+    if (Vis_Toca(y))
         return;
     const uint32_t m = max_back();
     switch (Bar_Toca(x, y)) {
@@ -1138,7 +1159,7 @@ void on_flip(const uint32_t *next)
     const uint16_t *fb = (const uint16_t *)*next;
     const uint16_t bg = ic_screen_background(fb);
     uint32_t busy = 0;
-    for (uint32_t y = TOP + 4u; y < 272u && !busy; y += 24u)
+    for (uint32_t y = VIS_LIBRE; y < 272u && !busy; y += 24u)
         busy = (uint32_t)ic_screen_row_drawn(fb, y, bg);
     tx_hidden = busy;
 }

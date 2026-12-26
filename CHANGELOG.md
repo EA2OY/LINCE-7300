@@ -1,5 +1,10 @@
 # Cambios
 
+## Sin publicar
+- **Pantalla grande, a elegir,** en CW/RTTY/PSK/Olivia, JS8, JTTY, NAVTEX/DSC y WSPR: 13 líneas en vez de 5, con la frecuencia en pequeño arriba.
+  Al transmitir vuelve sola la normal, para ver los medidores. FT8 ya la tenía, al tocar la lista.
+- **Texto verde sobre negro, a elegir,** en esas apps y en FT8. Los dos ajustes están en `MENU > IDIOMA / LANGUAGE`.
+
 ## 0.5 beta (26-12-2026)
 Lo nuevo se ha probado en el PC y en la radio emulada. El resto viene de la 0.4, que ya funciona en una IC-7300 real.
 

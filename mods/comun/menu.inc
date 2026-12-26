@@ -97,7 +97,7 @@ static int casilla(uint32_t i, const char **t, const char **v)
         *t = T("LOCATOR", "GRID");
         *v = mi_grid[0] ? mi_grid : "-";
         return 1;
-    case 4: *t = "IDIOMA / LANGUAGE"; *v = T("CASTELLANO", "ENGLISH"); return 1;
+    case 4: *t = "IDIOMA / LANGUAGE"; *v = men_app.vista ? T("Y PANTALLA", "AND SCREEN") : T("CASTELLANO", "ENGLISH"); return 1;
     default: return (*t = Men_Extra(0)) != 0;
     }
 }
@@ -148,7 +148,14 @@ static int dibuja(uint32_t repinta)
         ic_gfx_text(8, 28u + 17u * i, men_app.ayuda[idioma & 1u][i], 2, IC_COL_TEXT);
         return 0;
     }
-    if (p == MP_IDIOMA) {
+    if (p == MP_IDIOMA && men_app.vista && !m_elegir) {
+        boton(20, 32, 210, 54, !idioma, "CASTELLANO", 0);
+        boton(250, 32, 210, 54, idioma, "ENGLISH", 0);
+        boton(20, 94, 210, 54, !mi_grande, T("PANTALLA NORMAL", "NORMAL SCREEN"), 0);
+        boton(250, 94, 210, 54, mi_grande, T("PANTALLA GRANDE", "BIG SCREEN"), 0);
+        boton(20, 156, 210, 54, !mi_verde, T("COLOR NORMAL", "NORMAL COLOR"), 0);
+        boton(250, 156, 210, 54, mi_verde, T("TEXTO VERDE", "GREEN TEXT"), 0);
+    } else if (p == MP_IDIOMA) {
         boton(20, 80, 210, 80, !m_elegir && !idioma, "CASTELLANO", 0);
         boton(250, 80, 210, 80, !m_elegir && idioma, "ENGLISH", 0);
     }
@@ -241,8 +248,14 @@ int Men_Toca(uint32_t x, uint32_t y)
     }
     if (p >= MP_PROPIA)
         return men_propia ? men_propia->toca(p, x, y) : MEN_NADA;
+    if (p == MP_IDIOMA && men_app.vista && !m_elegir && y >= 90u && y < 214u) {
+        if (y < 152u) mi_grande = x >= 240u; else mi_verde = x >= 240u;
+        m_guarda = 1;
+        Men_Repinta();
+        return MEN_NADA;
+    }
     if (p == MP_IDIOMA) {
-        if (y >= 70u && y < 170u) {
+        if (y >= (men_app.vista && !m_elegir ? 28u : 70u) && y < 170u) {
             idioma = x >= 240u;
             m_elegir = 0;
             m_guarda = 1;
@@ -312,6 +325,83 @@ void Men_Exit(void)
         Men_Cierra();
 }
 
+/* ---- la zona de la app ---- */
+volatile uint32_t vis_top = 152, vis_y = 155, vis_filas = 5;
+static uint32_t vis_hz, vis_min;
+
+int Vis_Cambia(uint32_t normal)
+{
+    const uint32_t g = mi_grande && !normal;
+    if (g == !vis_top)
+        return 0;
+    vis_top = g ? 0u : 152u;
+    vis_y = g ? 20u : 155u;
+    vis_filas = g ? VIS_MAX : 5u;
+    return 1;
+}
+
+void Vis_Marco(void)
+{
+    ic_gfx_fill(0, vis_top, 480, 272u - vis_top, IC_COL_BG);
+    ic_gfx_fill(0, vis_top ? vis_top : 18u, 480, 1, IC_COL_FRAME);
+    vis_hz = 0;
+}
+
+void Vis_Ensena(void)
+{
+    ic_overlay_window(vis_top, 272u - vis_top);
+    ic_overlay_show(1);
+}
+
+int Vis_Cabeza(void)
+{
+    struct ic_clock t;
+    char b[16], *p;
+    if (vis_top)
+        return 0;
+    const uint32_t hz = ic_frequency_hz();
+    ic_clock(&t);
+    if (hz == vis_hz && t.min == vis_min)
+        return 0;
+    vis_hz = hz;
+    vis_min = t.min;
+    khz(b, hz / 1000u * 1000u);
+    p = b + strlen(b) - 1u;                              /* "14074." y las tres ultimas cifras */
+    *p++ = (char)('0' + hz / 100u % 10u);
+    *p++ = (char)('0' + hz / 10u % 10u);
+    strcpy(p, " kHz");
+    ic_gfx_fill(0, 0, 480, 18, IC_COL_BG);
+    ic_gfx_text(4, 1, b, 2, Col(IC_COL_TEXT));
+    p = b;
+    *p++ = (char)('0' + t.hour / 10u); *p++ = (char)('0' + t.hour % 10u); *p++ = ':';
+    *p++ = (char)('0' + t.min / 10u); *p++ = (char)('0' + t.min % 10u); *p = 0;
+    ic_gfx_text(416, 1, b, 2, Col(IC_COL_TEXT_SUB));
+    return 1;
+}
+
+/* solo mientras el dedo esta puesto: asi el dial y las teclas siguen siendo de la radio */
+void Vis_Dedo(uint32_t abajo)
+{
+    static uint32_t mio;
+    if (abajo && !vis_top && !Men_Abierto()) {
+        ic_input_grab(1);
+        mio = 1;
+    } else if (mio && !abajo) {
+        mio = 0;
+        if (!Men_Abierto() && !m_on)
+            ic_input_grab(0);
+    }
+}
+
+int Vis_Toca(uint32_t y)
+{
+    if (vis_top || y >= 19u)
+        return 0;
+    mi_grande = 0;
+    m_guarda = 1;
+    return 1;
+}
+
 /* ---- la fila de abajo ---- */
 void Bar_Dibuja(const char *modo, const char *tx, uint32_t sale, int up, int down)
 {
@@ -335,7 +425,7 @@ void Bar_Dibuja(const char *modo, const char *tx, uint32_t sale, int up, int dow
 void Bar_Estado(const char *t, uint32_t color)
 {
     ic_gfx_fill(BAR_EX, BAR_Y, BAR_EW, BAR_H, IC_COL_BG);
-    ic_gfx_text(BAR_EX, BAR_Y + 7u, t, 2, color);
+    ic_gfx_text(BAR_EX, BAR_Y + 7u, t, 2, Col(color));
 }
 
 int Bar_Toca(uint32_t x, uint32_t y)

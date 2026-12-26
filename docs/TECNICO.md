@@ -100,6 +100,19 @@ niveles y comprueba que todos tienen solución. Un récord se guarda por su siti
 - **Música de Bloques** (`cancion.c`): el hilo lee el WAV de la SD, lo pasa a 8 kHz mono y deja hasta un segundo por delante en un anillo de 8.192 muestras; el gancho del altavoz lo va cogiendo.
   `w_falta` cuenta las muestras que no llegaron a tiempo: 0 en el emulador, que no tarda lo mismo que una tarjeta real. Las de fábrica llevan melodía, bajo y acordes.
 
+## Pantalla grande
+`Vis_*`, en `comun/menu.inc`. La app tapa la pantalla de la radio, pero solo retiene la entrada mientras hay un dedo puesto: así el dial y las teclas
+siguen siendo de la radio, y los toques no llegan a lo que está tapado. Se guarda en `LINCE.SET` (`big`, `green`). El amarillo y el naranja no cambian con el texto verde.
+
+## CI-V desde una app: viable, sin hacer (26-12-2026)
+Mirado en el programa 1.43 y probado en el emulador, no en una radio.
+- El bus que sigue los ajustes de velocidad, dirección y *transceive* es SCIF0 (`0xE8007000`); por eso se toma por el conector `REMOTE`. El otro, SCIF1 (`0xE8007800`), sería el del USB.
+- **Enviar:** la radio manda sus respuestas desde `0x20396AD4 + 0x66` (hasta `FD`) con el aviso en `+0xCA` y el bit 6 de `0x20390039`. Puesta ahí una trama propia,
+  salió entera (`FE FE E1 94 03 FD`), también tres seguidas. El propio programa espera a que el bus esté libre y comprueba el eco.
+- **Recibir:** lo dirigido a la radio queda en `0x20396AD4 + 1`. Pero ella lo toma por una orden suya y contesta `FA`. Hace falta un enganche nuevo que lo aparte antes.
+- **Falta:** funciones y permiso nuevos en el cargador, no mandar mientras la radio responde a un programa del PC, y probarlo con un aparato de verdad.
+- Solo CI-V. Un aparato con otro protocolo no se puede manejar así. Muchos amplificadores y acopladores ya siguen a la radio solos con `CI-V Transceive`, sin app.
+
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
 empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
@@ -255,6 +268,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
 - `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
+- `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.
 - `herramientas/probar_todas.py`: las nueve apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Una IC-7300 emulada con una sola de nuestras apps en la SD, para las pruebas de cada app."""
-import subprocess, sys, time
+import os, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import probar_navtex as p
@@ -40,7 +40,7 @@ class Aire:
 class Radio:
     def __init__(self, app, marca, dest, out="work/out", archivos=(), ruido=60, todas=False, idioma=True):
         """app: archivo .ICM; marca: una variable global que solo tiene esa app; archivos: (ruta en la SD, bytes)"""
-        self.t0, self.out, self.dest = time.time(), p.RAIZ / out, p.RAIZ / "work/prueba" / dest
+        self.t0, self.out, self.dest = time.time(), p.RAIZ / out, p.RAIZ / "work/prueba" / (dest + ("_grande" if os.environ.get("GRANDE") else ""))
         self.dest.mkdir(parents=True, exist_ok=True)
         (self.dest / "sd.img").unlink(missing_ok=True)
         m = self.m = run7300.machine((self.out / "flash_a.bin").read_bytes())
@@ -54,9 +54,9 @@ class Radio:
                 if f.name not in (app, "LIST.TXT"):
                     fs.write_file(f"IC-7300/MODS/{f.name}", f.read_bytes())
         if idioma and not any("LINCE.SET" in n for n, _ in archivos):     # si no, lo primero que sale es la pregunta del idioma
-            fs.write_file("IC-7300/LINCE.SET", b"lang=es\r\n")
-        for n, b in archivos:
-            fs.write_file(n, b)
+            archivos = [*archivos, ("IC-7300/LINCE.SET", b"lang=es\r\n")]
+        for n, b in archivos:                   # GRANDE=1: con la pantalla grande y el texto verde, para mirar las fotos
+            fs.write_file(n, b + (b"big=1\r\ngreen=1\r\n" if "LINCE.SET" in n and os.environ.get("GRANDE") else b""))
         self.R = simbolos(self.out / "obj/resident.elf")
         self.M = next(s for s in map(simbolos, (self.out / "obj").rglob("*.elf")) if marca in s)
         self.visto = [0, ""]
