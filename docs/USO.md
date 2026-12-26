@@ -5,7 +5,7 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS.
+La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS y PANELES.
 
 ![Lista de apps](img/lista.png)
 
@@ -24,7 +24,7 @@ se guardan en `LINCE.SET`.
 | `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
 | `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
-| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE y en JUEGOS |
+| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE, JUEGOS y PANELES |
 | `CERRAR APP` | La cierra |
 
 ![Ayuda, por temas](img/ayuda.png)
@@ -311,6 +311,67 @@ radio reproduce y que la app cambia por sus tonos. **No suena con el VOX puesto:
 - **AJUSTES:** velocidad al empezar, pausas más largas entre letras, tono, volumen e idioma.
 
 Los indicativos se inventan al azar. Los récords van en `MORSE.REC`.
+
+## PANELES
+
+![Los tres estilos de PANELES, una ventana y la rejilla FUNC](img/paneles.png)
+
+Cambia la cara de la radio. Hay tres estilos, inspirados en equipos de otras marcas:
+
+- **Y:** los dos VFO, uno al lado del otro.
+- **K:** medidor de aguja y cascada.
+- **X:** dos medidores y la frecuencia grande.
+
+Se elige en `AJUSTES`, dentro de `MENU` (K) o de `FUNC` (Y y X). Ahí también está `VFO A LA VEZ`: con uno solo, la frecuencia sale más grande (Y y K) o el filtro ocupa más (X). Con `SPLIT` salen los dos.
+Los dibujos son propios. La app cambia ajustes de la radio, pero no transmite: hablas con el micro o el manipulador, como siempre.
+
+**El dial, los mandos y las teclas de la radio funcionan igual.** En la pantalla:
+
+| Toca | Para |
+|---|---|
+| Una cifra de la frecuencia | Arriba sube, abajo baja. Si mantienes el dedo, sigue |
+| Los Hz (Y y X) | Escribir la frecuencia |
+| La frecuencia pequeña | Cambiar entre VFO A y B |
+| El espectro | Ir a esa señal |
+| El medidor | En el K, ver todos. En el Y y el X, el de la derecha elige la segunda escala y el de la izquierda los enseña todos |
+| El modo | Cambiar modo, `DATA` y filtro |
+| ATT, IPO, AGC, notch... (X, e Y con un VFO) | Elegir en una ventana. NB y DNR se ponen y se quitan con un toque |
+| Los botones de la derecha (K) | Cambiar el valor con cada toque |
+| El dibujo del filtro (Y y X) | Moverlo (`SHIFT`), estrecharlo (`WIDTH`), quitar un pitido (`NOTCH`) o mover un solo borde (`INNER`) |
+| `SPAN`, `SPEED` | Ancho y velocidad del espectro. `STOP` lo congela |
+| `3D` (Y y X) o `CASCADA` (K) | Cambiar cómo se ve el espectro |
+| `MULTI` (Y y X) | Enseñar el sonido: su onda y sus tonos. Toca cada dibujo para cambiar su escala |
+| `PANTALLA` (Y) | Dos VFO a los lados, dos en alto o uno solo |
+| `EXPAND` (X), `EXTEND` (K, con `MORE`) | El espectro, más grande |
+| `MORE` (K) | Cambiar las teclas de abajo: espectro, o bandas, modo, split, barrido y memorias |
+
+Las ventanas se cierran al elegir. Para cerrarlas sin cambiar nada, toca fuera o pulsa `EXIT`.
+
+**`FUNC` (Y y X)** enseña todas las funciones con su valor, en tres páginas. Las que están puestas llevan marco. Si tocas un nivel, sale una ventana con `-`, `+` y una barra que se arrastra. Ese nivel se queda en la casilla naranja, para volver a él con un toque.
+
+En `MENU` (K) y en `FUNC` (Y y X) también se abren estas hojas:
+
+| Menú | Qué hay |
+|---|---|
+| `RECEPCION` | PBT, notch y su ancho, IP+, tiempo del AGC, forma del filtro, *twin peak*, monitor, y un dibujo de lo que deja pasar el filtro |
+| `TRANSMISION` | Compresor, ancho, monitor, VOX, acoplador, potencia y micro |
+| `CW` | BK-IN y su retardo, velocidad y tono |
+| `FM Y TONOS` | Tono para repetidores, TSQL y squelch |
+| `SPLIT Y RIT` | Split a +1, +5 o -5 kHz, RIT y XIT, y dónde recibes y transmites |
+| `MEMORIAS` | Las 99 y los bordes P1 y P2: ir, copiar al VFO y guardar. Si está ocupada, pide otro toque |
+| `BARRIDO` | Entre P1 y P2, alrededor de donde estás, o por las memorias |
+| `TECLEAR` | Escribir la frecuencia, `7.074` o `7074`, y el paso del dial |
+| `ESPECTRO` | Ancho, nivel, velocidad, detalle, centro y bordes |
+| `MEDIDORES` | Señal, potencia, ROE, ALC, compresión, corriente, tensión y aviso de saturación |
+| `ECUALIZADOR` | Graves, agudos y cortes al oír, y graves y agudos al hablar |
+| `NIVELES` | Volumen, ganancia RF, squelch, potencia, micro, NB, NR y velocidad de CW |
+| `AJUSTES` | Estilo, uno o dos VFO, idioma, bloqueo, paso del dial, decir la frecuencia en voz alta y brillo |
+
+- **Mientras transmites,** los botones no cambian nada. Las barras de nivel sí.
+- **Lo que no está aquí,** en la pantalla de la radio: temperatura, memorias de voz y de CW, mensajes de RTTY y menú `SET`. `MENU`, `FUNCTION`, `QUICK`, `M.SCOPE` o
+  `MULTI` la enseñan; para volver, toca `PANEL`, arriba.
+- Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. El estilo y lo que enseña se guardan en `PANELES.SET`.
+- La IC-7300 tiene un solo receptor. No hay segundo receptor ni otras funciones de esos equipos que la radio no pueda hacer.
 
 ## JUEGOS
 

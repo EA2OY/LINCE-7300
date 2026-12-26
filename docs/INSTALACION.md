@@ -137,6 +137,7 @@ IC-7300\
       JUEGOS.ICM
       MORSE.ICM
       NAVTEX.ICM
+      PANELES.ICM
       TEXTO.ICM
       WSPR.ICM
 ```

@@ -60,6 +60,10 @@ if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\core\profiles\7300-1.43.t
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-sonido.patch"; Comprobar "no se pudo aplicar el parche del sonido"
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-marco.patch"; Comprobar "no se pudo aplicar el parche del marco"
 }
+if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pattern "ic_civ")) {
+    Paso "Mandos y espectro para PANELES"
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-mando.patch"; Comprobar "no se pudo aplicar el parche de los mandos"
+}
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"
     if (-not $Zip) {
@@ -87,7 +91,7 @@ Paso "Compilando (unos minutos)"
 $env:PATH = "$raiz\base\arm\bin;$env:PATH"
 $env:IC_EMULATOR = "$raiz\base\ic705-emulator"
 Set-Location "base\ic_cfw_apps"
-& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\juegos --split --sd --out ..\..\work\out
+& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\juegos --mod ..\..\mods\paneles --split --sd --out ..\..\work\out
 $fallo = $LASTEXITCODE
 Set-Location $raiz
 if ($fallo -ne 0) { Parar "la compilacion ha fallado; el motivo esta en las lineas de arriba" }

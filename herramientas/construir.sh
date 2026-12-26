@@ -10,5 +10,7 @@ grep -q "max_ms_at" core/profiles/7300-1.43.toml || git apply "$P/parches/sdk-vo
 grep -q "^\[sound\]" core/profiles/7300-1.43.toml || git apply "$P/parches/sdk-sonido.patch" || exit 1
 # leer y escribir los puntos de la pantalla: el marco de elegir de JUEGOS
 grep -q "ic_gfx_copy" sdk/abi/exports.txt || git apply "$P/parches/sdk-marco.patch" || exit 1
+# manejar la radio con sus ordenes CI-V y leer el espectro (PANELES)
+grep -q "ic_civ" sdk/abi/exports.txt || git apply "$P/parches/sdk-mando.patch" || exit 1
 PATH="$P/base/arm/bin:$PATH" IC_EMULATOR="$(cygpath -m "$P/base/ic705-emulator")" ../venv/Scripts/python -m tools.ic705mod build \
   --dat ../../firmware/7300_143.dat "${a[@]}" --split --sd --out "../../$o"

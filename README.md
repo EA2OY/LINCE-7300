@@ -50,6 +50,12 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 </tr>
 </table>
 
+<table>
+<tr>
+<td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANELES</b> <i>(en la próxima versión)</i><br>Maneja la radio con la cara de otros equipos. Tres estilos a elegir. Imagen dibujada en el PC, con señales de ejemplo.</td>
+</tr>
+</table>
+
 <details>
 <summary><b>Más pantallas</b></summary>
 
@@ -106,6 +112,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🆕 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
+| 🆕 **PANELES** *(en la próxima versión)* | La radio con la cara de otros equipos, en tres estilos: medidores, espectro, memorias, filtros y niveles | No |
 | 🆕 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
 
 Además:
@@ -272,6 +279,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🆕 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
+| 🆕 **PANELS** (`PANELES`) *(next version)* | The radio with the face of other rigs, in three styles: meters, scope, memories, filters and levels | No |
 | 🆕 **GAMES** (`JUEGOS`) | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.

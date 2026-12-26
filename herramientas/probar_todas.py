@@ -5,7 +5,7 @@ Comprueba que cada una arranca con su memoria despues de cerrarse la anterior. C
 import re, sys
 from radio_app import Radio
 OUT = sys.argv[1] if len(sys.argv) > 1 else "work/out"
-APPS = [("ft8", "ft8.voice_ready"), ("texto", "texto.ready"), ("js8", "js8.ready"), ("imagen", "imagen.ready"), ("wspr", "wspr.ready"), ("jtty", "jtty.ready"), ("navtex", "navtex.on"), ("morse", "morse.on"), ("juegos", "juegos.on")]      # como salen en la lista
+APPS = [("ft8", "ft8.voice_ready"), ("texto", "texto.ready"), ("js8", "js8.ready"), ("imagen", "imagen.ready"), ("wspr", "wspr.ready"), ("jtty", "jtty.ready"), ("navtex", "navtex.on"), ("morse", "morse.on"), ("juegos", "juegos.on"), ("paneles", "paneles.on")]      # como salen en la lista
 r = Radio("FT8.ICM", "ic__log", "todas", OUT, todas=True)
 r.pon_hora(8, 30)
 mal, primera = [], True

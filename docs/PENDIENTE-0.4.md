@@ -80,14 +80,16 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
   - Tipo Super Mario: el de Nintendo no se puede repartir. [SuperTux](https://www.supertux.org/) es libre pero grande (C++): valen sus dibujos, con un motor propio pequeño.
   - Juegos de Arduboy: cientos, muy pequeños y muchos libres; probablemente lo más fácil de traer.
 
-- [ ] **35. App CI-V** para manejar aparatos externos (la pide un amigo de EA2OY): es viable (`docs/TECNICO.md`). El amigo quiere dos cosas:
+- [ ] **35. App CI-V** para manejar aparatos externos (la pide un amigo de EA2OY): es viable (`docs/TECNICO.md`). El amigo quiere dos cosas.
+  **En espera:** no se programa nada hasta tener su escrito (qué conmutador, cuántas antenas, qué placa y su programa, qué órdenes entiende, y si va por `REMOTE` o por USB).
   - **Conmutador de antenas:** la app manda por CI-V la antena elegida y un Arduino o ESP32 conmuta. Botones de antena y una antena fija por banda. Solo hace falta enviar, que ya
     funciona en el emulador. Por decidir: cuántas antenas, la orden que entiende el Arduino y no conmutar nunca mientras se transmite. Incluir un programa de ejemplo para el Arduino.
-  - **Lanzar las memorias de CW de la radio con una orden CI-V de fuera** (hoy la radio no la tiene: hay que mandar el texto). Hace falta recibir por el puerto, sin hacer. Primer
-    paso: ver si una app puede lanzar esas memorias. Las normas de siempre: sin indicativo no se transmite.
-- [ ] **37. Interfaces de manejo a elegir,** al estilo de equipos como el Yaesu FTX-1 o el Kenwood TS-990 (la pide EA2OY). Tienen que ser funcionales y dar la impresión de estar
-  delante de ese equipo, con dibujos propios y sin sus logos. Primer paso: ver qué funciones de la 7300 se pueden leer y cambiar desde una app (filtros, AGC, previo, potencia,
-  medidores, espectro). Lo que la radio no deje tocar no se pone de adorno.
+  - **Órdenes CI-V nuevas, que la radio no tiene.** La primera: lanzar una de sus memorias de CW (hoy hay que mandar el texto con la orden `17`). La tabla de órdenes ya está
+    localizada (`docs/TECNICO.md`, "Las órdenes CI-V por dentro"). Falta probar a añadir una y encontrar la función que lanza la memoria. Las normas de siempre: sin indicativo no se transmite.
+- [x] **37. Interfaces de manejo a elegir,** al estilo de equipos como el Yaesu FTX-1, el Kenwood TS-990 o el Yaesu FTDX-101MP (idea de EA2OY). Hecha: app PANELES, con tres estilos, varias pantallas en cada uno, ventanas y rejilla de funciones. Cómo son los de verdad: `PANELES-DISENO.md`.
+- [ ] **39. Analizador de antena** (idea de EA2OY, con NanoVNA-H4 Breeze como guía). Transmite: primero, sonda que solo lee. Estudio: `ANALIZADOR-ESTUDIO.md`.
+  Solo en el emulador. Falta en la radio: el espectro de verdad, la soltura y los medidores al transmitir. Lo que la radio no deja hacer (segundo receptor) no se pone de adorno.
+  Se podrían añadir más estilos. Lanzar memorias de voz o de CW desde el panel transmite: queda para cuando se decida el punto 35.
 - [x] **38. Ayuda completa en cada app** y textos con las reglas de ASD-STE100 (idea de EA2OY).
 - [x] **36. Pantalla grande y texto verde**, a elegir (idea de un amigo de EA2OY).
 

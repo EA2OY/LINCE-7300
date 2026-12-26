@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos` | Las nueve apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos`, `paneles` | Las diez apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -125,6 +125,37 @@ Mirado en el programa 1.43 y probado en el emulador, no en una radio.
 - **Falta:** funciones y permiso nuevos en el cargador, no mandar mientras la radio responde a un programa del PC, y probarlo con un aparato de verdad.
 - Solo CI-V. Un aparato con otro protocolo no se puede manejar así. Muchos amplificadores y acopladores ya siguen a la radio solos con `CI-V Transceive`, sin app.
 
+## Las órdenes CI-V por dentro (26-12-2026)
+Mirado en el programa 1.43 y probado en el emulador, no en una radio.
+- **Quien las ejecuta:** `0x2000B03C`. Lee la orden en `0x20396CBC` (`[0]` quién la manda, `[1]` orden, `[2]` suborden y datos, hasta `FD`) y su largo en `0x20390033` (los bytes de orden,
+  suborden y datos, más 3). Contesta en `0x20396D20` (destino, radio, orden, datos, `FD`; `FB` hecho, `FA` no) y pone a 1 `0x20390034`.
+- **Quien la llama:** `0x2000B258`. Copia lo que llega por `REMOTE` (`0x20396AD4`) o por USB (`0x20396BC8`), pone en `0x20390036` de dónde viene (0 o 2) y copia la respuesta al puerto.
+- **La tabla:** `0x2018AA4C`, 8 bytes por orden, de `00` a `2A`: `[0]` primera ficha, `[4]` lista de subórdenes acabada en `FD`. Las fichas, en `0x2018ABA4`, 16 bytes: permisos y largos,
+  función que cambia, función que lee y comprobación previa.
+- **Probado:** 50 lecturas (frecuencia, modo, niveles, medidores, previo, AGC, NB, NR, notch, filtros) y cuatro cambios (squelch, previo, atenuador y potencia), leídos después.
+- **Órdenes nuevas:** los números sin usar tienen un 0 en la tabla, así que hay sitio. Sin probar.
+- **Espectro:** el barrido en uso son 475 bytes en `0x203DEFB1`; el contador de barridos, `0x203FA170`; la pantalla de la radio lo pinta en `0x20056388`. `0x20055AE8` hace la copia que
+  sale por USB, en `0x203FA1A0`: los 475 puntos, fuera de margen (`+1DB`), modo (`+1DC`), y centro, ancho y bordes en Hz (`+1E0` a `+1EC`). El emulador no da datos de espectro.
+
+- **`ic_civ()` e `ic_scope()`** (`parches/sdk-mando.patch`, permiso `radio.control`): una app da una orden CI-V y la hace la propia radio, con sus comprobaciones. No pasa por ningún puerto,
+  y espera si hay una orden de fuera en marcha. **Se niega a todo lo que transmite** (PTT, CW, memorias de voz, sintonizar el acoplador), a apagar la radio, a borrar o editar memorias y al
+  menú `SET`, menos el control de tono (puntos 1 a 20). Una memoria solo se escribe como lo hace la radio: el VFO en el canal elegido (`09`). `ic_gfx_color()` da el número de un color.
+- **El emulador devuelve a la radio sus propios avisos CI-V** (*transceive*): al poner DATA, el aviso vuelve y lo quita. Las pruebas lo apagan con `1A 05 00 71 00`.
+
+## PANELES
+`mods/paneles`. `radio.c` habla con la radio desde `ui.tick`: una pregunta cada 8 ms como mucho, dos de cada tres para los medidores. Lo que solo usa una hoja se pregunta con esa hoja abierta.
+Las órdenes esperan en una cola de 8 y salen de una en una; tras cada una se vuelve a leer el valor de verdad. El hilo dibuja: `estilo_y.c`, `estilo_k.c` y `estilo_x.c` son listas de zonas, cada una con
+una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`), y se copia entera a la pantalla para que no parpadee. `comun.c` son las hojas, iguales en los tres estilos. `ventanas.c` son las ventanas pequeñas y la rejilla `FUNC`. `piezas.c` es lo que comparten los estilos: medidores en arco, espectro en relieve, filtro y sonido.
+- **El sonido** llega a 48 kHz por `audio.rx`, en una interrupción: solo se guarda, a 12 kHz. La FFT (512 puntos, con enteros) y el dibujo van en el hilo que pinta. Al transmitir no llega.
+- **Pantallas de cada estilo:** `Est_de()` elige la lista de zonas según `X_vista`: Y tiene tres (a los lados, en alto, uno solo); K y X, dos (normal y espectro grande).
+- **Ventanas:** antes de abrirse se guarda lo que tapan (`bajo`) y al cerrar se devuelve. Con una abierta, el relieve sigue moviéndose debajo; las cascadas y el sonido esperan, porque se mueven con lo que hay en la pantalla. Tocar fuera la cierra y, si es el espectro, no mueve el dial.
+- **`PANELES.SET`:** `PN1`, el estilo (`0` Y, `1` K, `2` X) y `X_vista` en dos octetos, con siete y seis bits.
+- **Otro estilo:** una lista de zonas nueva y su `Estilo` con los colores; las hojas salen solas. Todo un estilo tiene que caber en 250 colores: al cambiar se empieza la tabla de cero.
+- **Los mandos de la radio:** la app no se queda con las teclas ni con el dial. Solo captura la pantalla mientras hay un dedo puesto.
+- **La letra** es Aileron (CC0), en mapas de bits con `herramientas/letra_panel.py`.
+- **Las escalas** (S, potencia, ROE, ALC, compresión, corriente, tensión) salen de los puntos que da Icom en su guía CI-V, unidos con rectas.
+- **Sin probar en una radio:** el espectro de verdad (el emulador no lo da; se probó con datos inventados), si la app va suelta con él, y los medidores al transmitir.
+
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
 empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
@@ -214,7 +245,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch` y `parches/sdk-marco.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch` y `parches/sdk-mando.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -278,6 +309,8 @@ Primero, una vez: desde `base/ic705-emulator`,
   comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
 - `herramientas/probar_morse.py`: descifra lo que va al altavoz, lo compara con lo que la app dice que manda, y contesta bien y mal.
 - `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
+- `herramientas/probar_paneles.py y|k|x 1..9 [carpeta] [en]`: PANELES, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
+  `REMOTE`. `tests/ver_paneles.c`, en el PC: dibuja todas las pantallas y, con `-DREVISA`, avisa de textos que no caben, se pisan o quedan tapados, y cuenta los colores (hoja 99).
 - `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.

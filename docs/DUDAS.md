@@ -1,7 +1,7 @@
 # Dudas frecuentes
 
 ## Sobre LINCE
-**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y nueve apps en la tarjeta. La
+**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y diez apps en la tarjeta. La
 radio sigue haciendo todo lo de siempre.
 
 **¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la

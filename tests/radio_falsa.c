@@ -25,7 +25,7 @@ static struct { char name[96]; uint8_t *d; uint32_t len, pos; int used, mode; } 
 static struct { uint8_t *p; uint32_t n; } al[16]; static uint32_t al_n;
 #define MAL(...) do { if (errores++ < 12) { printf("MAL: " __VA_ARGS__); puts(""); } } while (0)
 uint32_t ic_thread_start(void (*g)(void *), void *a, uint32_t s) { (void)a; (void)s; fn = g; return 1; }
-void *ic_alloc(uint32_t k) { uint8_t *p = malloc(k + 64); memset(p, 0, k); memset(p + k, 0xA5, 64); al[al_n].p = p; al[al_n++].n = k; return p; }
+void *ic_alloc(uint32_t k) { uint8_t *p = malloc(k + 128); memset(p, 0xA5, k + 128); p += 64; memset(p, 0, k); al[al_n].p = p; al[al_n++].n = k; return p; }
 void ic_log(const char *s) { (void)s; } void ic_log_u32(const char *s, uint32_t v) { (void)s; (void)v; }
 int ic_settings_load(void) { return 0; } int ic_settings_save(void) { return 1; }
 int ic_setting_set(const char *k, const char *t) { if (!k || !t || strlen(t) > 31) MAL("ajuste"); return 1; }
@@ -72,6 +72,26 @@ static void altavoz(uint32_t ms) { static uint32_t d; if (!rnd(3000 * calma)) sn
 void ic_gfx_circle(int x, int y, int r, uint32_t c, int l) { (void)c; (void)l; if (r < 0 || x - r < 0 || y - r < 0 || x + r > 480 || y + r > 272) MAL("disco %d %d %d", x, y, r); }
 void ic_gfx_line(int a, int b, int c, int d, uint32_t e) { (void)e; if (a < 0 || b < 0 || c < 0 || d < 0 || a > 479 || c > 479 || b > 271 || d > 271) MAL("linea %d %d %d %d", a, b, c, d); }
 void ic_gfx_rrect(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t r, uint32_t c, uint32_t d, uint32_t e) { (void)r; (void)c; (void)d; (void)e; if (x + w > 480 || y + h > 272) MAL("caja %u %u %u %u", x, y, w, h); }
+#endif
+#ifdef CON_CIV                                           /* PANELES: una radio que contesta bien, mal, tarde o basura */
+void on_flip(const uint32_t *n_) { (void)n_; } uint32_t ic_alloc_left(void) { return 1000000; }
+static uint32_t civ_n, civ_cambia; extern int32_t P[]; extern volatile uint32_t hoja;
+uint32_t ic_gfx_color(uint32_t c) { static uint32_t p[256], u = 3; for (uint32_t i = 3; i < u; i++) if (p[i] == c) return i; if (launcher && rnd(2)) return 0; if (u < 256) { p[u] = c; return u++; } return 3 + rnd(253); }
+int ic_scope(struct ic_scope *q) { static uint32_t sq; if (!rnd(9)) return 0; if (!rnd(6)) sq++; q->seq = sq; q->low = (int32_t)dial - (int32_t)rnd(600000); q->high = rnd(50) ? q->low + 5000 + (int32_t)rnd(1000000) : q->low - (int32_t)rnd(9); for (int i = 0; i < 475; i++) q->level[i] = (uint8_t)rnd(rnd(99) ? 161 : 256); return 1; }
+int ic_civ(const uint8_t *q, uint32_t k, uint8_t *o, uint32_t m) {
+    static const uint8_t L[] = { 0x14, 0x15, 0x16, 0x1A, 0x1B, 0x1C, 0x21, 0x27 }; civ_n++;
+    if (!k || k > 32) MAL("orden de %u", k);
+    if (q[0] == 0x17 || q[0] == 0x18 || q[0] == 0x28 || q[0] == 0x0B || (q[0] == 0x1C && k > 2 && (q[1] != 1 || q[2] > 1)) || (q[0] == 0x1A && k > 4 && q[1] != 3 && q[1] != 4 && q[1] != 5)) MAL("orden prohibida %02x %02x", q[0], q[1]);
+    if (q[0] == 0x1A && q[1] == 5 && (q[2] || !q[3] || q[3] > 0x20)) MAL("menu %02x%02x", q[2], q[3]);
+    if (q[0] == 5) { uint32_t h = 0; for (int i = 5; i; i--) h = h * 100 + (q[i] >> 4) * 10u + (q[i] & 15u); if (h < 30000 || h > 74800000) MAL("frecuencia %u", h); dial = h; }
+    if (q[0] == 0x14 && k == 4 && (q[2] > 2 || (q[2] == 2 && q[3] > 0x55))) MAL("nivel %02x%02x", q[2], q[3]);
+    if (!rnd(12)) return IC_CIV_E_BUSY; if (!rnd(25)) return IC_CIV_E_RADIO;
+    uint32_t lee = !memchr(L, q[0], 8) ? k == 1 : q[0] == 0x27 ? k <= 2u + (q[1] >= 0x14 && q[1] != 0x1B && q[1] != 0x1C) : q[0] == 0x1A && (q[1] == 5 || q[1] == 0 || q[1] == 1) ? k <= 4 : k <= 2;
+    if (q[0] == 0x25 || q[0] == 0x26) lee = k == 2;
+    if (!lee) { civ_cambia++; return 0; } if (!o) return 0;
+    const uint32_t r = rnd(9) ? k + 1 + rnd(8) + (q[0] == 0x1A && !q[1] ? 38 : 0) : rnd(60); for (uint32_t i = 0; i < r && i < m; i++) o[i] = i < k ? q[i] : rnd(7) ? (uint8_t)(rnd(10) << 4 | rnd(10)) : (uint8_t)rnd(256);
+    return (int)(r < m ? r : m); }
+void ic_gfx_rrect(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t r, uint32_t c, uint32_t d, uint32_t e) { (void)r; (void)c; (void)d; (void)e; if (x + w > 480 || y + h > 272) MAL("boton %u %u", x, y); }
 #endif
 int ic_text_pending(void) { return (int)rotulos; }
 void ic_ui_button(uint32_t x, uint32_t y, uint32_t w, uint32_t h, int b, int s, const char *a, const char *c) { (void)b; (void)s; if (a) rotulos = 1; if (c && strlen(c) * 11 > w + 8) MAL("valor '%s' en %u", c, w); if (x + w > 480 || y + h > 272) MAL("boton fuera"); if (a && strlen(a) * 11 > w + 8) MAL("rotulo '%s' en %u", a, w); }
@@ -146,6 +166,9 @@ int main(int c, char **a) {
     if (rnd(2)) for (int c2 = 0; c2 < 8; c2++) { vruta[25] = (char)('1' + c2); strcpy(f[c2].name, vruta); f[c2].used = 1; f[c2].d = malloc(8 << 20); f[c2].len = 60; memcpy(f[c2].d, mia, 60); tabla[c2] = 0; }
     const uint32_t habia = !tabla[0];
     if (atoi(a[1]) % 3) { static const char D[] = "relleno=1\r\nmycall=EA2OY\r\nmygrid=IN91\r\nlang=en\r\n"; const int i = 40; strcpy(f[i].name, atoi(a[1]) % 3 == 1 ? "C:\\IC-705\\LINCE.SET" : "C:\\IC-705\\FT8.SET"); f[i].used = 1; f[i].d = malloc(8 << 20); f[i].len = sizeof D - 1; memcpy(f[i].d, D, sizeof D); }
+#ifdef CON_CIV
+    { const int i = 41; strcpy(f[i].name, "C:\\IC-705\\PANELES.SET"); f[i].used = 1; f[i].d = malloc(8 << 20); f[i].len = atoi(a[1]) % 5 ? 6 : 5; const uint8_t v[6] = { 'P', 'N', '1', (uint8_t)('0' + atoi(a[1]) % 3), (uint8_t)(128 | atoi(a[1]) * 37 % 128), (uint8_t)(128 | atoi(a[1]) * 29 % 64) }; memcpy(f[i].d, v, 6); }      /* los tres estilos, y sus vistas */
+#endif
 #ifdef CON_FOTOS
     for (int k = 0; k < 4; k++) { static const int W[4] = { 640, 100, 1000, 33 }, H[4] = { 480, -300, 90, 47 }; const int i = 20 + k, by = k == 1 ? 4 : 3; const uint32_t st = (uint32_t)(W[k] * by + 3) & ~3u, al2 = (uint32_t)abs(H[k]); sprintf(f[i].name, "C:\\IC-705\\SSTVTX%d.BMP", 2 * k + 1); f[i].used = 1; f[i].d = malloc(8 << 20); f[i].len = 54 + st * al2 - (k == 3 ? 40 : 0);
         for (uint32_t q = 0; q < f[i].len; q++) f[i].d[q] = (uint8_t)rnd(256); uint8_t *h = f[i].d; memset(h, 0, 54); h[0] = 'B'; h[1] = 'M'; h[10] = 54; h[14] = 40; memcpy(h + 2, &f[i].len, 4); memcpy(h + 18, &W[k], 4); memcpy(h + 22, &H[k], 4); h[26] = 1; h[28] = (uint8_t)(by * 8); }
@@ -154,12 +177,15 @@ int main(int c, char **a) {
     for (uint32_t c2 = 0; c2 < 8; c2++) if (vlargo(c2) != (habia ? 60u : 0u) || (habia && memcmp(f[find(vruta)].d, mia, 60))) MAL("la memoria de voz T%u no queda como estaba: %u bytes", c2 + 1, vlargo(c2));
     if (find("C:\\IC-705\\FT8VTX.INF") >= 0) MAL("queda la marca");      /* una copia sin marca, si la SD fallo al borrarla, no estorba */
     if (txs) MAL("se queda transmitiendo");
-    for (uint32_t i = 0; i < al_n; i++) for (int k = 0; k < 64; k++) if (al[i].p[al[i].n + (uint32_t)k] != 0xA5) { MAL("se sale de su memoria: bloque %u", i); break; }
+    for (uint32_t i = 0; i < al_n; i++) for (int k = 0; k < 64; k++) if (al[i].p[al[i].n + (uint32_t)k] != 0xA5 || al[i].p[-1 - k] != 0xA5) { MAL("se sale de su memoria: bloque %u", i); break; }
     if (abiertos) MAL("%u archivos sin cerrar", abiertos);
     uint32_t bmp = 0, rotos = 0, bytes = 0;
     for (int i = 0; i < 64; i++) if (f[i].used) { bytes += f[i].len; if (strstr(f[i].name, ".BMP")) { uint32_t s; memcpy(&s, f[i].d + 2, 4); bmp++; if (f[i].len < 54 || s != f[i].len) rotos++; } }
 #ifdef CON_JS8
     { extern volatile uint32_t js_tramas, js_lost, js_on, js_modo, js_hidden, js_decode_ms, men_pag; const int i = find("C:\\IC-705\\JS8.TXT"); printf("on %u modo %u oculta %u menu %u ultimo %u; tramas %u, turnos perdidos %u; JS8.TXT, el final: %.400s\n", js_on, js_modo, js_hidden, men_pag, js_decode_ms, js_tramas, js_lost, i < 0 ? "no hay" : (char *)f[i].d + (f[i].len > 400 ? f[i].len - 400 : 0)); }
+#endif
+#ifdef CON_CIV
+    printf("%u preguntas, %u cambios; ", civ_n, civ_cambia);
 #endif
 #ifdef CON_SONIDO
     if (snd) MAL("se queda sonando"); printf("sonido: %u veces, %u negadas por el VOX; ", snd_n, snd_no);

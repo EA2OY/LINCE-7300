@@ -3,7 +3,7 @@
 *[Esta guía en español](USO.md) (more detailed)*
 
 Hold `QUICK` and touch an app to open it. Do it again to close it, or use `CLOSE APP` in its menu. The apps use the lower part of the
-screen, so turn the spectrum scope off and close the radio's menus. The list has three pages. First: FT8, CW/RTTY/PSK/Olivia, JS8 and SSTV. Second: WSPR, JTTY, NAVTEX and MORSE. Third: JUEGOS (games). Files go to the `IC-7300` folder of the SD card.
+screen, so turn the spectrum scope off and close the radio's menus. The list has three pages. First: FT8, CW/RTTY/PSK/Olivia, JS8 and SSTV. Second: WSPR, JTTY, NAVTEX and MORSE. Third: JUEGOS and PANELES (games). Files go to the `IC-7300` folder of the SD card.
 
 ## First time
 The first app you open asks for the language. Your callsign is asked for when you want to transmit. If `MY CALL` is set on the radio it is
@@ -18,7 +18,7 @@ without a callsign.
 | `BAND` | Sets the radio to the usual frequency and mode. **The frequency only changes when you touch a band** |
 | `CALLSIGN`, `GRID` | Your details |
 | `IDIOMA / LANGUAGE` | Language, big screen and green text |
-| `HELP` | How to use that app, by topics. Also in MORSE and JUEGOS |
+| `HELP` | How to use that app, by topics. Also in MORSE, JUEGOS and PANELES |
 
 **Big screen:** 13 lines instead of 5, with the frequency in small digits at the top. The dial works as usual. Touch that top line to go back.
 The normal screen returns by itself while transmitting, so you can see the meters. In FT8, just touch the list.
@@ -42,6 +42,7 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **WSPR and calibration** | The list comes every two minutes. `TX`, check the data, `START`: it begins at the next even minute. The announced power does not change the radio's. `BAND HOPPING`, in `MENU`, chooses bands to listen on and, separately, to transmit on (none by default): your antenna must suit all of them. `BEACONS` listens to the 18 NCDXF/IARU beacons and shows which bands are open. `CALIBRATE` measures your frequency error with a time station and corrects nothing | `WSPR.TXT` |
 | **NAVTEX and DSC** | Choose 518, 490 or 4209.5 kHz in `BAND`, or a DSC frequency for digital calls from ships. `MENU` chooses message types and stations; safety messages always show. Receive only: it does not replace a ship's safety equipment | `NAVTEX.TXT`, `DSC.TXT` |
 | **MORSE** | Trainer, through the speaker; it never transmits. `LETTERS` starts from zero with two letters and adds two more after 18 right out of 20. `GROUPS OF 5`, `WORDS` and `CALLSIGNS`: type what you hear and press `OK`; right goes 1 wpm up, wrong goes 2 down; `AGAIN`, or `OK` with nothing typed, repeats it for half the points. `PILE-UP`: three stations at once for three minutes; type a piece and only those with it answer. Silent while VOX is on, so that the microphone cannot key the radio | `MORSE.REC`, `LINCESON.WAV` |
+| **PANELES** (panels) | Changes the face of the radio. Three styles: **Y**, the two VFOs side by side; **K**, needle meter and waterfall; **X**, two meters and a large frequency. `3D` shows the scope in relief, and `MULTI` shows the audio: its wave and its tones. In `SETTINGS` you can show one VFO only. The radio's dial, knobs and keys work as usual. Touch a digit (top half up, bottom half down), the Hz (keypad, Y and X), the scope, the small frequency (A/B) or the meter. Many keys open a window over the scope: touch an option, or touch outside to close it. `DISP` (Y) changes between two VFOs side by side, two up and down, and one. `EXPAND` (X) and `EXTEND` (K, with `MORE`) make the scope larger. `FUNC` (Y and X) shows all the functions with their values, in three pages; a level opens a window with `-`, `+` and a bar. `MENU` (K) and `FUNC` also open: receive (PBT, notch, AGC time), transmit, CW, FM tones, split and RIT, memories, scan, keypad, scope, meters, equalizer, levels and settings. While you transmit, only the level bars work. The app never transmits. `MENU`, `FUNCTION`, `QUICK`, `M.SCOPE` or `MULTI` show the radio's own screen; touch `PANEL` to return | `PANELES.SET` |
 | **JUEGOS** (games) | 32 games in four groups: action, board, puzzle and radio. Each one explains itself first. Play by touch, or with the radio's own controls, which change nothing on the radio meanwhile: main dial, `MULTI` (up/down; push it to drop, flag or undo), TWIN PBT and `MENU`/`FUNCTION` (left/right), `▲` `▼`, `M.SCOPE` (action), `QUICK`, a short press (drop, flag or undo), `XFC` (pause). `DIAL 1`-`5` in the list sets how fast the dial responds. Blocks has two modes, picked on its cover: `CONTINUOUS` keeps the well when the level goes up, `NORMAL` empties it. Your own music for Blocks: `BLOQUES1.WAV` to `BLOQUES4.WAV` (levels), `BLOQINI`, `BLOQFASE`, `BLOQBAIL` and `BLOQFIN.WAV`; uncompressed, 8 or 16 bits, best mono at 8000 Hz. `NEW` restarts, `QUIT` or EXIT goes back to the list, the speaker button sets the volume. Never transmits; silent while VOX is on | `JUEGOS.REC`, `LINCESON.WAV`, `BLOQ*.WAV`, `BLOQUES.TXT` |
 
 ## Texts, contact data and log

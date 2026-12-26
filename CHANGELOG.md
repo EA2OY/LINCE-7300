@@ -1,10 +1,13 @@
 # Cambios
 
 ## Sin publicar
+- **PANELES, app nueva:** maneja la radio con la cara de otros equipos. Tres estilos a elegir, con medidores de aguja, espectro en relieve o cascada, y el sonido en pantalla: su onda y sus tonos. Las teclas abren ventanas sobre el espectro, y `FUNC` enseña todas las funciones con su valor. El estilo Y tiene tres pantallas: dos VFO a los lados, dos en alto o uno solo.
+  Bandas, modos, filtros, PBT, notch, niveles, split, RIT, memorias, barrido, tonos de FM, ecualizador, espectro y siete medidores. El dial y los mandos siguen igual. No transmite.
+- **El cargador cambia:** permite a una app usar las órdenes CI-V de la propia radio, menos las que transmiten. Hay que grabar el `mod.dat` nuevo, volviendo antes a la versión oficial.
 - **Pantalla grande, a elegir,** en CW/RTTY/PSK/Olivia, JS8, JTTY, NAVTEX/DSC y WSPR: 13 líneas en vez de 5, con la frecuencia en pequeño arriba.
   Al transmitir vuelve sola la normal, para ver los medidores. FT8 ya la tenía, al tocar la lista.
 - **Texto verde sobre negro, a elegir,** en esas apps y en FT8. Los dos ajustes están en `MENU > IDIOMA / LANGUAGE`.
-- **Ayuda completa en las nueve apps,** en español y en inglés: un índice de temas, y en cada uno cómo se usa y qué significan los avisos.
+- **Ayuda completa en todas las apps,** en español y en inglés: un índice de temas, y en cada uno cómo se usa y qué significan los avisos.
 - **Bloques:** portada nueva; se elige `CONTINUO` (el pozo sigue igual al subir de nivel) o `NORMAL` (se vacía); y `QUICK` deja caer la pieza.
 - Las explicaciones de los 32 juegos, reescritas: más cortas y con los mandos aparte.
 

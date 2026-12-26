@@ -58,6 +58,7 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Formato FSKID de SSTV, comprobado con MMSSTV y slowrx; el código es propio | Makoto Mori, JE3HHT; Oona Räisänen, OH2EIQ | Solo el formato |
 | Horarios de fax de fábrica | [NOAA/NWS](https://www.weather.gov/media/marine/rfax.pdf) | Dominio público |
 | Melodías de Bloques: Kalinka (Ivan Larionov, 1860) y Troika (danza popular rusa); los arreglos y las demás son de EA2OY | — | Dominio público; arreglos, GPLv3 |
+| Letra Aileron, en PANELES | Sora Sagano | CC0 |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
 

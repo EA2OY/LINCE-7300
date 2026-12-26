@@ -21,7 +21,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
 ## Estado (26-12-2026)
-- Nueve apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE y JUEGOS. No transmiten NAVTEX, DSC, el fax, MORSE ni JUEGOS.
+- Diez apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS y PANELES. No transmiten NAVTEX, DSC, el fax, MORSE, JUEGOS ni PANELES.
 - **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
 - Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: antes de grabar hay que volver a la oficial (la versión debe poner `1.43`, sin `CFW`), o se borra la copia oficial.
@@ -32,11 +32,13 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 
 - 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro), solo en el emulador.
 - Sin publicar, solo en el emulador: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
+- También sin publicar: PANELES (manejar la radio al estilo de otros equipos: tres estilos, ventanas y rejilla `FUNC`; cómo son los de verdad, en `docs/PANELES-DISENO.md`), con `ic_civ` e `ic_scope` en el cargador (`parches/sdk-mando.patch`): hay que grabar `mod.dat`.
 
 ## Pendiente
-1. En la radio real: oír el sonido de MORSE y JUEGOS, ver si la sensibilidad del dial (`DIAL 3`) está bien y si la SD da abasto con los WAV de Bloques.
+1. En la radio real: oír el sonido de MORSE y JUEGOS, ver si la sensibilidad del dial (`DIAL 3`) está bien y si la SD da abasto con los WAV de Bloques. En PANELES: el espectro de verdad, si va suelta y los medidores al transmitir.
 2. Medir la transmisión de cada modo con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
-5. App CI-V para aparatos externos: conmutador de antenas con Arduino y memorias de CW desde fuera (`docs/PENDIENTE-0.4.md`, punto 35). Viable, sin hacer.
-6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34. Interfaces al estilo de otros equipos: punto 37.
+5. App CI-V para aparatos externos: conmutador de antenas con Arduino y memorias de CW desde fuera (`docs/PENDIENTE-0.4.md`, punto 35). Viable. **En espera del escrito del amigo: no programar nada antes.**
+6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.
+7. Analizador de antena (`docs/ANALIZADOR-ESTUDIO.md`). **No programar nada que transmita** hasta que el dueño dé el visto bueno; lo primero, la sonda que solo lee.
