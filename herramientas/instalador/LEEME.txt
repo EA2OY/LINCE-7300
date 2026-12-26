@@ -24,4 +24,5 @@ Código fuente de esta versión:
    https://github.com/EA2OY/LINCE-7300/tree/@COMMIT@
    Cargador y SDK: https://github.com/JJ1BBY/ic_cfw_apps/tree/@CARGADOR@
    (con parches/sdk-voz-larga.patch de LINCE)
-Licencias: GPL-3.0-only las apps, GPL-2.0-only el instalador, MIT el cargador. Textos en LICENCIAS.
+Licencias: GPL-3.0-only las apps, GPL-2.0-only el instalador, MIT el cargador. El receptor
+DSC viene de código LGPL-2.1 o posterior. Textos en LICENCIAS.
