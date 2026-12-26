@@ -35,7 +35,10 @@ apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir(
 
 # nada de Icom: ningun trozo de 16 bytes (que no sea relleno) esta en su firmware
 imagenes = [stock, pa, *(da.part_image(n) for n in F.PARTS)]
-comun = lambda t: all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef"    # numeros seguidos y cifras: de nadie
+def cuenta(t, k):                               # 1, 2, 3... en 32 bits, empiece donde empiece
+    n = int.from_bytes(t[k:k + 4], "little")
+    return 0 < n < 65536 and t == struct.pack("<6I", *range(n - 1, n + 5))[4 - k:20 - k]
+comun = lambda t: all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef" or any(cuenta(t, k) for k in range(4))    # numeros seguidos y cifras: de nadie
 trozos = set()
 for im in imagenes:
     for d in range(0, len(im) - 15, 4):
