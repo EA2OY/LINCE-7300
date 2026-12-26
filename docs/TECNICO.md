@@ -167,7 +167,7 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 - **Para** con ROE por encima del corte en dos puntos seguidos, sin directa, con el medidor de potencia demasiado alto, con la temperatura a medio medidor, con la pantalla, una tecla, el PTT, la lista de apps o al cerrarse.
 - **`ANTENA.TMP`:** cómo estaba la radio. Se escribe y se lee de vuelta antes de tocar nada, y se borra al devolverlo todo. Si sigue ahí al abrir la app, la devuelve.
 - **Archivos:** `ANTENA.SET` (ajustes), `ANTENA1.CSV` a `ANTENA8.CSV` y `ANTSONDA.CSV` (lo leído en `MEDIDORES`).
-- **Sin probar en una radio:** nada de esto ha transmitido aún. Falta ver si las direcciones de los medidores dan lo esperado, cuánto tarda la directa en asentarse, y qué potencia sale de verdad con 5 y 10 W.
+- **Sin confirmar en una radio:** ver si las direcciones de los medidores dan lo esperado, cuánto tarda la directa en asentarse, y qué potencia sale de verdad con 5 y 10 W.
 
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
@@ -250,7 +250,7 @@ como `MFSK` con `SUBMODE`.
 - La frecuencia solo cambia si se toca una banda (`ic_radio_mode` y `ic_radio_tune`).
 - CW se transmite con el manipulador de la propia radio, en trozos de hasta 128 letras. RTTY va como AFSK en USB, por la memoria de voz.
 - Todo se prueba en el emulador antes de grabar nada en la radio, y graba el usuario.
-- Un firmware modificado se graba siempre desde el lado original, para no borrar la copia de fábrica.
+- Un firmware modificado conviene grabarlo desde el lado original, para no borrar la copia de fábrica. Encima de LINCE también funciona (comprobado en una radio real).
 
 ## Compilar
 ```powershell

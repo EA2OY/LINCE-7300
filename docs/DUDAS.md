@@ -7,8 +7,7 @@ radio sigue haciendo todo lo de siempre.
 **¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la
 mcHF; LINCE son apps para la IC-7300 y aprovecha parte de sus decodificadores.
 
-**¿Puede ANTENA estropear la radio?** Está hecha para que no: 10 W, tonos de menos de un segundo y descanso entre ellos, y para sola si algo no va bien. Pero transmite, y
-solo se ha probado en la radio emulada. Haz la primera medida con carga artificial. El manual explica los pasos.
+**¿Puede ANTENA estropear la radio?** Está hecha para que no: 10 W, tonos de menos de un segundo y descanso entre ellos, y para sola si algo no va bien. Pero transmite. Haz la primera medida con carga artificial. El manual explica los pasos.
 
 **¿ANTENA sustituye a un NanoVNA?** No. Mide la ROE, y con ella saca el mínimo, el ancho y cuánto alargar o acortar. La fase no la sabe.
 
@@ -21,8 +20,8 @@ escuchas una grabación. Con el VOX puesto se quedan calladas, para que el micr�
 **¿Sirve para la IC-7300 MK2?** No. Es otra radio por dentro. No lo intentes.
 
 **¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y de momento solo se ha instalado en una radio real, donde las apps funcionan. Lo
-que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial queda dentro y la radio puede volver a ella. Para eso hay que
-[grabar siempre desde la oficial](INSTALACION.md#poner-una-versión-nueva).
+que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial queda dentro y la radio puede volver a ella. Para eso conviene
+[grabar desde la oficial](INSTALACION.md#poner-una-versión-nueva).
 
 **¿Pierdo la garantía?** Es un firmware no oficial: cuenta con que Icom no se haga cargo.
 

@@ -24,16 +24,18 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Once apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, PANELES y ANTENA. No transmiten NAVTEX, DSC, el fax, MORSE, JUEGOS ni PANELES.
 - **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
 - Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
-- En las notas de cada versión: antes de grabar hay que volver a la oficial (la versión debe poner `1.43`, sin `CFW`), o se borra la copia oficial.
+- En las notas de cada versión: decir que, si se graba encima de LINCE, se pierde la copia oficial de dentro.
 - Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
 - 26-12-2026: publicada la `v0.5-beta`. Las grabaciones que ponga cada uno en su SD no van nunca a Git ni al instalador.
 - La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`) y JUEGOS con teclas y mandos (`parches/sdk-marco.patch`). Cambia el cargador: hay que grabar `mod.dat`.
 
 - 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro), solo en el emulador.
-- Sin publicar, solo en el emulador: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
-- También sin publicar: PANELES (manejar la radio al estilo de otros equipos: tres estilos, ventanas y rejilla `FUNC`; cómo son los de verdad, en `docs/PANELES-DISENO.md`), con `ic_civ` e `ic_scope` en el cargador (`parches/sdk-mando.patch`): hay que grabar `mod.dat`.
-- También sin publicar: ANTENA (analizador; **transmite para medir**), con `ic_meter` en el cargador (`parches/sdk-medidor.patch`). Autorizada por EA2OY. Solo en el emulador: la primera emisión es de su dueño, con carga artificial.
+- **26-12-2026: la 0.6 funciona en la radio de EA2OY, y el gesto de `POWER` para volver a la oficial, también.** No ha dicho si ha medido una antena con ANTENA. Publicada la `v0.6-beta`.
+- Se puede grabar encima de LINCE. Volver antes a la oficial solo sirve para conservar su copia dentro de la radio: recomendarlo, no exigirlo.
+- Nuevo en la 0.6: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
+- También en la 0.6: PANELES (manejar la radio al estilo de otros equipos: tres estilos, ventanas y rejilla `FUNC`; cómo son los de verdad, en `docs/PANELES-DISENO.md`), con `ic_civ` e `ic_scope` en el cargador (`parches/sdk-mando.patch`): hay que grabar `mod.dat`.
+- También en la 0.6: ANTENA (analizador; **transmite para medir**), con `ic_meter` en el cargador (`parches/sdk-medidor.patch`). Autorizada por EA2OY.
 
 ## Pendiente
 1. En la radio real: oír el sonido de MORSE y JUEGOS, ver si la sensibilidad del dial (`DIAL 3`) está bien y si la SD da abasto con los WAV de Bloques. En PANELES: el espectro de verdad, si va suelta y los medidores al transmitir.

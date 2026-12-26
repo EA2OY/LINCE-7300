@@ -1,7 +1,7 @@
 # Instalar LINCE 7300, paso a paso
 
 Para la **IC-7300 original**, no la MK2. Lee el tutorial entero antes de empezar.
-**La 0.4 está probada en una IC-7300 real, la de EA2OY: las apps funcionan.** Lo nuevo de la 0.5 (MORSE, JUEGOS y su sonido) solo se ha probado, de momento, en una emulada. Grabar un firmware no oficial
+**La 0.6 funciona en una IC-7300 real, la de EA2OY.** Grabar un firmware no oficial
 puede averiar la radio o hacerte perder la garantía.
 
 > **Lo instalas por tu cuenta y riesgo, sin garantía.** Ni EA2OY ni los autores de los proyectos en que se basa responden de averías,
@@ -17,8 +17,8 @@ Hay dos cosas distintas:
 
 `mod.dat` y `MODS` tienen que salir de la misma compilación o del mismo instalador.
 
-> **La regla más importante: graba siempre con el firmware oficial en marcha.** La radio escribe la mitad que no está usando. Si grabas con LINCE en
-> marcha, borras tu copia oficial y ya no podrás volver a ella con `POWER`. Mira la versión antes de grabar: si pone `CFW`, no sigas.
+> **Mejor graba con el firmware oficial en marcha.** La radio escribe la mitad que no está usando. Si grabas con LINCE en marcha también funciona,
+> pero pierdes la copia oficial de dentro: `POWER` te llevará a la versión anterior de LINCE. Mira la versión antes de grabar: si pone `CFW`, LINCE está en marcha.
 
 ## Descargas
 
@@ -99,7 +99,7 @@ vuelve a lanzarlo.
 | Pone | Qué hacer |
 |---|---|
 | **1.43**, sin nada más | Es la oficial. Sigue en el paso 4 |
-| **CFW 1.43…** | Ya tienes LINCE en marcha. No grabes: ve a [Poner una versión nueva](#poner-una-versión-nueva) |
+| **CFW 1.43…** | Ya tienes LINCE en marcha. Ve a [Poner una versión nueva](#poner-una-versión-nueva) |
 | **Menos de 1.43** | Instala antes la oficial 1.43, como se explica debajo |
 | **Más de 1.43** | Para aquí. LINCE es solo para la 1.43 y no se ha comprobado que la radio deje bajar de versión |
 
@@ -176,14 +176,18 @@ Está comprobado en el emulador.
 1. Apaga la radio, con la SD puesta.
 2. Enciende y **no sueltes `POWER`** hasta unos 3 segundos después de que salga la pantalla. No esperes más de 30 segundos.
 3. La radio se reinicia sola en la oficial. Compruébalo: la versión pone **1.43**, sin `CFW`.
-4. **Si no hay SD no se reinicia sola:** haz lo mismo, suelta, espera 10 segundos, quita la alimentación y vuelve a encender.
+4. **Si sale una versión anterior de LINCE** en vez de la oficial, es que grabaste con LINCE en marcha. Graba `7300_143` desde `Firmware Update`.
+5. **Si no hay SD no se reinicia sola:** haz lo mismo, suelta, espera 10 segundos, quita la alimentación y vuelve a encender.
 
 Para volver a LINCE hay que grabar `mod.dat` otra vez, desde la oficial: `POWER` solo sirve para ir de LINCE a la oficial.
 
 Si solo quieres dejar de usar las apps no hace falta nada de esto: saca la SD o borra la carpeta `MODS`.
 
 ## Poner una versión nueva
-Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grabar. **No lo hagas con LINCE en marcha:** borrarías tu copia oficial.
+Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grabar.
+
+- **Conservando la copia oficial (recomendado):** haz todos los pasos.
+- **Más rápido:** sáltate el paso 3 y graba con LINCE en marcha. Funciona, pero la copia oficial se pierde. Para volver a tenerla, graba `7300_143` y después `mod`.
 
 1. Prepara los archivos con el instalador nuevo, o con `git pull` y compilando otra vez.
 2. Guarda tus ajustes (`Save Setting`).
@@ -198,6 +202,7 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | En FT8 no salen los países | Copia `CTY.BIN` a la carpeta `IC-7300\FT8` |
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
+| Se queda en `Mounting SD Card` | Apaga y quita la alimentación 10 segundos. Mete la SD hasta el clic, enciende y espera a que el mensaje se quite antes de abrir menús. Si sigue, prueba con otra SD formateada en la radio |
 | La app no se ve | Quita el espectro y cierra los menús |
 | La radio hace cosas raras | Vuelve al oficial. Tus ajustes están en la SD (`Load Setting`) |
 | No arranca | Quita la alimentación, espera 10 segundos y prueba el gesto de `POWER`. Si tampoco, mira [¿Y si no arranca?](DUDAS.md#antes-de-instalar) |

@@ -4,7 +4,7 @@
 
 # LINCE 7300 · apps para la Icom IC-7300
 
-**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX y DSC dentro de tu IC-7300. Y un entrenador de morse y 32 juegos. Sin ordenador y sin tocar un tornillo.**
+**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX y DSC dentro de tu IC-7300. Y un analizador de antena, paneles al estilo de otros equipos, un entrenador de morse y 32 juegos. Sin ordenador y sin tocar un tornillo.**
 
 Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
 
@@ -22,11 +22,11 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **La 0.4 está probada en una IC-7300 real, la de EA2OY: las apps funcionan.** Lo nuevo de la 0.5 (MORSE, JUEGOS y su sonido) solo se ha probado, de momento, en una emulada.
+> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
-La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da nueve apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da once apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
 
@@ -52,10 +52,10 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 
 <table>
 <tr>
-<td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANELES</b> <i>(en la próxima versión)</i><br>Maneja la radio con la cara de otros equipos. Tres estilos a elegir. Imagen dibujada en el PC, con señales de ejemplo.</td>
+<td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANELES</b><br>Maneja la radio con la cara de otros equipos. Tres estilos a elegir. Imagen dibujada en el PC, con señales de ejemplo.</td>
 </tr>
 <tr>
-<td valign="top"><img src="docs/img/antena.png" alt="ANTENA: la curva de una banda, todas las bandas, el ajuste y los datos" width="100%"><br><b>ANTENA</b> <i>(en la próxima versión)</i><br>Analizador de antena con los medidores de la radio. Imagen dibujada en el PC, con medidas de ejemplo.</td>
+<td valign="top"><img src="docs/img/antena.png" alt="ANTENA: la curva de una banda, todas las bandas, el ajuste y los datos" width="100%"><br><b>ANTENA</b><br>Analizador de antena con los medidores de la radio. Imagen dibujada en el PC, con medidas de ejemplo.</td>
 </tr>
 </table>
 
@@ -114,14 +114,15 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | 📡 **WSPR y calibrar** | WSPR en varias bandas, balizas NCDXF y el error de frecuencia de tu radio | WSPR, al azar y solo en las bandas que marques |
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
-| 🆕 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
-| 🆕 **PANELES** *(en la próxima versión)* | La radio con la cara de otros equipos, en tres estilos: medidores, espectro, memorias, filtros y niveles | No |
-| 🆕 **ANTENA** *(en la próxima versión)* | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
-| 🆕 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
+| 🎧 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
+| 🆕 **PANELES** | La radio con la cara de otros equipos, en tres estilos: medidores, espectro, memorias, filtros y niveles | No |
+| 🆕 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
+| 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
 
 Además:
 
-- 🌍 **En español o en inglés,** con el mismo menú y una ayuda corta en cada app.
+- 🌍 **En español o en inglés,** con el mismo menú y una ayuda completa en cada app.
+- 🔎 **Pantalla grande y texto verde,** a elegir, en las apps de texto.
 - 🎚️ **Un botón para cada banda:** pone la frecuencia y el modo, y solo cuando lo tocas.
 - 🕐 **Se pone en hora sola.** FT8, FT4, FT2 y JS8 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
 - 👆 **Contestar con un toque:** toca un indicativo y salen los textos ya rellenos: llamada, informe, concurso, despedida. Se pueden cambiar.
@@ -189,9 +190,9 @@ Resultado: carpeta `work\SD`
 Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las copias de seguridad, la primera transmisión y qué hacer si algo va mal.
 
 > [!WARNING]
-> **¿Ya tienes LINCE y quieres poner una versión nueva?** Vuelve antes al firmware oficial. Si grabas con LINCE en marcha, borras tu copia oficial. [Cómo hacerlo](docs/INSTALACION.md#poner-una-versión-nueva).
+> **¿Ya tienes LINCE y quieres poner una versión nueva?** Se puede grabar encima, sin más. Pero la radio escribe la mitad que no está usando, y así pierdes el firmware oficial que guarda dentro. Para conservarlo, vuelve antes a él. [Cómo hacerlo](docs/INSTALACION.md#poner-una-versión-nueva).
 
-**¿Quieres volver atrás?** La radio guarda dos firmwares y el oficial se queda en el otro lado. Enciende manteniendo `POWER` y vuelve a él. Funciona en el emulador.
+**¿Quieres volver atrás?** La radio guarda dos firmwares y el oficial se queda en el otro lado. Enciende manteniendo `POWER` y vuelve a él. Probado en una radio real.
 
 ## ⚖️ Descargo de responsabilidad
 
@@ -225,7 +226,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.5.** La 0.4 se probó en una **IC-7300 real** (26-12-2026, la de EA2OY): se instala, arranca y las apps funcionan. Lo nuevo de la 0.5, de momento, solo en el PC y en la radio emulada.
+**Beta 0.6.** Instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`.
 
 En el PC y en la radio emulada:
 
@@ -236,7 +237,9 @@ En el PC y en la radio emulada:
 - Transmisiones enteras de hasta 290 segundos, con las grabaciones de voz intactas al terminar.
 - Instalar, un corte de luz a mitad de la grabación y volver al firmware oficial.
 
-**Falta en la radio real:** oír el sonido de MORSE y JUEGOS, y medir la transmisión de cada modo (audio, potencia y temperatura). [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
+- ANTENA, con una radio simulada y 16 averías: cable suelto, ROE alta, calor, lecturas que fallan...
+
+**Falta en la radio real:** medir la transmisión de cada modo (audio, potencia y temperatura) y comparar ANTENA con otro medidor. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
 
 ## ☕ Apoyo voluntario
 
@@ -268,10 +271,10 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 ## 🌍 English
 
-**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX and DSC inside the original Icom IC-7300, plus a morse trainer and 32 games, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX and DSC inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a morse trainer and 32 games, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.4 was tested on a real IC-7300, and the apps work.** What is new in 0.5 (MORSE, GAMES and their sound) has only run on an emulated one so far. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |
@@ -282,10 +285,10 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | 📡 **WSPR and calibration** | WSPR with band hopping, NCDXF beacons, and your radio's frequency error | WSPR, only on the bands you choose |
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
-| 🆕 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
-| 🆕 **PANELS** (`PANELES`) *(next version)* | The radio with the face of other rigs, in three styles: meters, scope, memories, filters and levels | No |
-| 🆕 **ANTENNA** (`ANTENA`) *(next version)* | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
-| 🆕 **GAMES** (`JUEGOS`) | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
+| 🎧 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
+| 🆕 **PANELS** (`PANELES`) | The radio with the face of other rigs, in three styles: meters, scope, memories, filters and levels | No |
+| 🆕 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
+| 🎮 **GAMES** (`JUEGOS`) | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
 
@@ -301,9 +304,9 @@ FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**
 4. On the radio: `MENU > SET > SD Card > Firmware Update`, pick `mod.dat`, and do not touch anything until it restarts.
 5. Hold `QUICK` to open the app list.
 
-**Updating from an earlier LINCE?** Go back to the official firmware first (see below) and check that `MENU > SET > Others > Information > Version` shows plain `1.43`, not `CFW 1.43`. The radio writes the half it is not running, so flashing while LINCE is running erases your official copy.
+**Updating from an earlier LINCE?** You can flash over it. But the radio writes the half it is not running, so you lose the official firmware stored inside. To keep it, go back to the official firmware first (see below) and check that `MENU > SET > Others > Information > Version` shows plain `1.43`, not `CFW 1.43`.
 
-To go back, switch on while holding `POWER` until about 3 seconds after the screen appears, with the SD card in. The official firmware stays in the radio's other half.
+To go back, switch on while holding `POWER` until about 3 seconds after the screen appears, with the SD card in. This works if the official firmware is still in the radio's other half. If not, flash Icom's `7300_143.dat` from the same menu.
 
 > [!IMPORTANT]
 > **Disclaimer: you flash LINCE at your own risk.** It is a free hobby project with **no warranty of any kind**. Unofficial firmware can brick or damage your radio, or void its warranty. To the extent permitted by law, neither EA2OY, nor contributors, nor the authors of the projects it builds on are liable for damage, repairs, loss of data or warranty, or for interference or penalties arising from its use. **If you cannot accept that risk, do not install it.** [Full text](AVISOS.md#disclaimer).
