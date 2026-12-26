@@ -13,6 +13,7 @@ def wav():
     n = 4800000
     return b"RIFF" + (n + 36).to_bytes(4, "little") + b"WAVEfmt " + bytes([16, 0, 0, 0, 1, 0, 1, 0, 0x40, 0x1F, 0, 0, 0x80, 0x3E, 0, 0, 2, 0, 16, 0]) + b"data" + n.to_bytes(4, "little") + bytes(n)
 arch = [("IC-7300/LINCESON.WAV", wav()), ("IC-7300/LINCE.SET", b"lang=es\r\n")]
+if parte == "marco": arch.append(("IC-7300/JUEGOS.REC", b"LJ01" + (2 | 256).to_bytes(4, "little") + bytes(256)))
 if MUS: arch += [("IC-7300/" + f.name, f.read_bytes()) for f in sorted(Path(MUS).glob("BLOQ*.WAV"))]
 r = Radio("JUEGOS.ICM", "J_puntos", f"mandos_{parte}", OUT, archivos=tuple(arch))
 mal = []; FREC = int(re.search(r"\[radio\][^\[]*?(0x[0-9A-Fa-f]{8})", re.sub(r"#.*", "", open(Path(__file__).resolve().parents[1] / "base/ic_cfw_apps/core/profiles/7300-1.43.toml", encoding="utf-8").read())).group(1), 16)
@@ -39,6 +40,13 @@ if parte == "bloques":
     if MUS: debe(v("w_hay") == 255, "los ocho WAV de la tarjeta")
     r.toca(60, 60); r.ms(2500); r.foto("ayuda"); k = len(son)
     if MUS: debe(max(map(abs, son[-400:] or [0])) > 1500, "suena la introduccion")
+    r.ms(400); r.foto("portada2"); debe(v("J_normal") == 0, "MODO: CONTINUO de fabrica"); r.toca(190, 180); r.ms(200); debe(v("J_normal") == 1 and v("ayuda") == 1, "MODO: NORMAL, sin empezar"); r.foto("normal"); b = b""
+    for _ in range(20):                                  # el hilo esta preparando el sonido: tarda un par de segundos
+        r.ms(500)
+        try: b = r.fs().read_file("IC-7300/JUEGOS.REC"); break
+        except FileNotFoundError: pass
+    debe(b[:4] == b"LJ01" and b[5] & 1, "el modo queda en la SD")
+    r.toca(340, 180); r.ms(300); debe(v("en_ayuda") == 1 and v("ay_tema") == 2, "AYUDA abre el tema de Bloques"); r.foto("ayuda_bloques"); r.toca(60, 246); r.ms(400); debe(v("en_ayuda") == 0 and v("ayuda") == 1, "y vuelve a la portada")
     tecla(MSC, 300); r.ms(300); x = v("px"); g = v("pg")
     dial(16); debe(v("px") == x + 2, f"el dial a la derecha: {x} -> {v('px')}")
     dial(-16); debe(v("px") == x, "el dial a la izquierda")
@@ -46,6 +54,12 @@ if parte == "bloques":
     pbt(1); debe(v("px") == x + 1, "TWIN PBT a la derecha"); tecla(MSC); debe(v("pg") == (g + 1) % 4, "M.SCOPE gira"); r.foto("pieza")
     y = v("py"); multi(2, 60); debe(v("py") >= y + 2, "MULTI baja")
     a = r.var("J_puntos"); tecla(PMULTI, 300); debe(v("py") <= 2 and r.var("J_puntos") > a, "apretar MULTI: cae")
+    r.ms(200); a = r.var("J_puntos"); r.foto("antes_quick"); tecla(QUICK, 300); debe(v("py") <= 2 and r.var("J_puntos") > a + 10, "QUICK: cae"); r.foto("quick")
+    P = r.M["pozo"]                                      # NORMAL: diez filas y el pozo se vacia
+    for modo in (1, 0):
+        r.m.uc.mem_write(r.M["J_normal"], bytes([modo, 0, 0, 0])); r.m.uc.mem_write(r.M["lineas"], bytes([9, 0, 0, 0]));
+        r.m.uc.mem_write(P, bytes(170) + bytes([1] * 9 + [0]) + bytes([1] * 10) + bytes([1] * 5 + [0] * 5)); tecla(QUICK, 60); r.ms(500)
+        k = sum(1 for q in r.mem("pozo", 200) if q); debe(v("lineas") == 10 and (k <= 4 if modo else k > 10), f"al subir de nivel, {'NORMAL lo vacia' if modo else 'CONTINUO lo deja'}: quedan {k}")
     tecla(XFC); y = v("py"); r.foto("pausa"); n0 = len(son); r.ms(1500); debe(v("py") == y and max(map(abs, son[-300:])) < 50, "XFC: pausa, y calla")
     tecla(XFC); r.ms(1500); debe(v("py") != y, "XFC: sigue")
     for i in range(9): dial([-24, 24, -40, 40, 8, -8, 16, -16, 0][i], 60); tecla(PPBT, 100)
@@ -91,7 +105,7 @@ elif parte == "flechas":
     abre(3, 4); a = v("st_f"); dial(20); debe(v("st_f") == a + 5, "SINTONIZA: dial"); sale()
     sale(); r.ms(500); f = r.u32(FREC); dial(40, 500); g = r.u32(FREC); print("dial +40 fuera de la app:", f, "->", g); debe(g > f, "el sentido del dial es el de la frecuencia, y al salir vuelve a ser de la radio")
 else:
-    r.foto("lista0"); tecla(FUNC); r.foto("lista1"); debe(v("m_on") == 1, "marco en la lista"); dial(8); debe(v("m_i") == 1, "el dial lo mueve"); tecla(ABA); debe(v("m_i") == 4, "flecha abajo"); r.foto("lista2")
+    r.foto("lista0"); debe(v("J_normal") == 1, "el modo NORMAL de la SD se recuerda"); tecla(FUNC); r.foto("lista1"); debe(v("m_on") == 1, "marco en la lista"); dial(8); debe(v("m_i") == 1, "el dial lo mueve"); tecla(ABA); debe(v("m_i") == 4, "flecha abajo"); r.foto("lista2")
     tecla(MSC, 300); debe(r.var("jg") != 0, "M.SCOPE abre"); r.foto("abre"); sale()
     r.toca(372, 250); debe(v("dial_n") == 4, "sensibilidad del dial"); r.foto("dial"); [r.toca(372, 250, 80, 120) for _ in range(4)]; debe(v("dial_n") == 3, "da la vuelta")
     abre(1, 0); a = r.mem("juego", 128); tecla(FUNC); r.foto("ajedrez0")

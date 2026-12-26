@@ -724,19 +724,8 @@ escribe:
 }
 
 /* ---- el menu ---- */
-static const char *const ay_es[] = {
-    "NAVTEX: AVISOS A LOS BARCOS. 518 kHz EN", "INGLES; 490, EN EL IDIOMA DEL PAIS.",
-    "CADA ESTACION EMITE DIEZ MINUTOS CADA", "CUATRO HORAS. DE NOCHE SE OYEN MAS.",
-    "NARANJA: SALVAMENTO. AMARILLO: TEMPORAL", "O PELIGRO. LO REPETIDO NO SE REPITE.",
-    "DSC: LLAMADAS DE BARCOS Y COSTERAS, Y", "DE SOCORRO. CASI TODAS SON PRUEBAS.",
-    "SE GUARDAN EN NAVTEX.TXT Y DSC.TXT.", "SOLO PARA ESCUCHAR: NO SUSTITUYE AL", "EQUIPO DE SEGURIDAD DE UN BARCO.", 0 };
-static const char *const ay_en[] = {
-    "NAVTEX: SAFETY MESSAGES FOR SHIPS. 518", "kHz IN ENGLISH; 490, LOCAL LANGUAGE.",
-    "EACH STATION SENDS FOR TEN MINUTES", "EVERY FOUR HOURS. BEST AT NIGHT.",
-    "ORANGE: RESCUE. YELLOW: GALE OR DANGER.", "REPEATED MESSAGES ARE SHOWN ONCE.",
-    "DSC: CALLS FROM SHIPS AND COASTS, ALSO", "DISTRESS. MOST OF THEM ARE TESTS.",
-    "SAVED IN NAVTEX.TXT AND DSC.TXT.", "FOR LISTENING ONLY: IT DOES NOT REPLACE", "THE SAFETY EQUIPMENT OF A SHIP.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 0, 1 };
+#include "ayuda_txt.h"
+const Men_App men_app = { 0, 1 };
 uint32_t Men_Bandas(const Men_Banda **b)          /* el dial es la frecuencia de la emisora menos el tono central */
 {
     static Men_Banda t[9] = { { "NAVTEX 518", 518000, MEN_USB }, { "NAVTEX 490", 490000, MEN_USB }, { "NAVTEX 4209", 4209500, MEN_USB },

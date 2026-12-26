@@ -35,7 +35,7 @@ sources = ["third_party/ft8_lib/fft/kiss_fft.c", "third_party/ft8_lib/fft/kiss_f
 include = ["third_party/ft8_lib"]
 
 [resources]
-code_bytes = 65536
+code_bytes = 81920
 ram_bytes = 20480
 
 [permissions]

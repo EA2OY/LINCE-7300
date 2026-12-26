@@ -18,6 +18,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Cada cambio se prueba en el emulador. En la radio graba siempre su dueño.
 - La hora se ajusta con varias estaciones, nunca con una sola, y sin tocar el reloj de la radio.
 - Los documentos se actualizan con cada cambio.
+- Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
 ## Estado (26-12-2026)
 - Nueve apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE y JUEGOS. No transmiten NAVTEX, DSC, el fax, MORSE ni JUEGOS.
@@ -30,11 +31,12 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`) y JUEGOS con teclas y mandos (`parches/sdk-marco.patch`). Cambia el cargador: hay que grabar `mod.dat`.
 
 - 26-12-2026: la primera compilación de la 0.5 arrancó en la radio de EA2OY y JUEGOS guardó allí un récord (`JUEGOS.REC`). Lo de después (mandos, WAV y perro), solo en el emulador.
+- Sin publicar, solo en el emulador: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
 
 ## Pendiente
 1. En la radio real: oír el sonido de MORSE y JUEGOS, ver si la sensibilidad del dial (`DIAL 3`) está bien y si la SD da abasto con los WAV de Bloques.
 2. Medir la transmisión de cada modo con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
-5. App CI-V para aparatos externos: viable, sin hacer (`docs/TECNICO.md`). Preguntar qué aparato.
-6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.
+5. App CI-V para aparatos externos: conmutador de antenas con Arduino y memorias de CW desde fuera (`docs/PENDIENTE-0.4.md`, punto 35). Viable, sin hacer.
+6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34. Interfaces al estilo de otros equipos: punto 37.

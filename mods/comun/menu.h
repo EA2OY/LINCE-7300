@@ -5,10 +5,10 @@
 #include <stdint.h>
 #include "datos.h"
 #include "teclado.h"
+#include "ayuda.h"
 enum { MEN_LSB = 0, MEN_USB = 1, MEN_CW = 3 };           /* los numeros de CI-V */
 typedef struct { const char *n; uint32_t hz; uint8_t modo; } Men_Banda;
 typedef struct {
-    const char *const *ayuda[2];                         /* lineas de 39 letras como mucho, 11 lineas; acaba en 0. [0] castellano */
     uint32_t pide;                                       /* 0 nada, 1 indicativo, 2 indicativo y locator */
     uint32_t vista;                                      /* 1: tiene pantalla grande y colores a elegir */
 } Men_App;

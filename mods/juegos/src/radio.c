@@ -78,8 +78,8 @@ static void ah_paso(uint32_t dt) { (void)dt; if (ah_ms && (int32_t)(J_ms - ah_ms
 static void ah_ini2(void) { ah_ms = 0; ah_ini(); }
 static const Zona ahorcado_z[1] = { { 6, 146, 49, 38, 52, 41, 9, 3, 26 } };
 const Juego g_ahorcado = { "AHORCADO", "HANGMAN", ah_ini2, ah_paso, ah_toca, 0, 0,
-    "PALABRAS DE RADIO. CADA FALLO SE LLEVA UN TROZO DE LA TORRE: AL SEPTIMO, SE CAE.",
-    "RADIO WORDS. EACH MISS TAKES A PIECE OF THE TOWER: THE SEVENTH BRINGS IT DOWN.", 0, ahorcado_z, 1, 0, 0 };
+    "Adivina la palabra de radio, letra a letra.\nCada fallo quita un trozo de la torre.\nCon siete fallos, la torre cae.",
+    "Guess the radio word, letter by letter.\nEach miss removes a piece of the tower.\nSeven misses bring it down.", 0, ahorcado_z, 1, 0, 0 };
 
 /* ---- preguntas con cuatro respuestas: paises y codigo Q ---- */
 typedef struct { const char *p, *es, *en; } Par;
@@ -153,12 +153,12 @@ static void pa_ini(void) { qz_empieza(PAIS, sizeof PAIS / sizeof *PAIS); }
 static void cq_ini(void) { qz_empieza(CODQ, sizeof CODQ / sizeof *CODQ); }
 static const Zona pais_z[1] = { { 6, 140, 232, 60, 236, 66, 2, 2, 0 } };
 const Juego g_pais = { "PREFIJOS", "PREFIXES", pa_ini, qz_paso, qz_toca, 0, 0,
-    "DE QUE PAIS ES CADA PREFIJO? CUANTO ANTES RESPONDAS, MAS PUNTOS. TRES FALLOS Y SE ACABA.",
-    "WHICH COUNTRY IS EACH PREFIX? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER.", 0, pais_z, 1, 0, 0 };
+    "Elige el país de cada prefijo.\nSi contestas antes, ganas más puntos.\nCon tres fallos se acaba.",
+    "Choose the country of each prefix.\nA faster answer gives more points.\nThree misses end the game.", 0, pais_z, 1, 0, 0 };
 static const Zona codq_z[1] = { { 6, 140, 232, 60, 236, 66, 2, 2, 0 } };
 const Juego g_codq = { "CODIGO Q", "Q CODE", cq_ini, qz_paso, qz_toca, 0, 0,
-    "QUE SIGNIFICA CADA CLAVE? CUANTO ANTES RESPONDAS, MAS PUNTOS. TRES FALLOS Y SE ACABA.",
-    "WHAT DOES EACH CODE MEAN? ANSWER FAST FOR MORE POINTS. THREE MISSES AND IT IS OVER.", 0, codq_z, 1, 0, 0 };
+    "Elige lo que significa cada código.\nSi contestas antes, ganas más puntos.\nCon tres fallos se acaba.",
+    "Choose the meaning of each code.\nA faster answer gives more points.\nThree misses end the game.", 0, codq_z, 1, 0, 0 };
 
 /* ---- CAZA DEL ZORRO: la antena gira con el dial y el medidor dice por donde anda la baliza ---- */
 static int zx, zy, yx, yy, za, za_v, z_n, z_s, z_hu;     /* zorro, quien busca (1/16 de punto), antena */
@@ -238,9 +238,9 @@ static void z_paso(uint32_t dt)
     if (!z_t) { J_disco(zx / 16, zy / 16, 7, NARAN); J_fin(0, T("SE ESCAPO", "IT GOT AWAY")); }
 }
 const Juego g_zorro = { "EL ZORRO", "FOX HUNT", z_ini, z_paso, 0, z_dial, 0,
-    "HAY UNA BALIZA ESCONDIDA. GIRA LA ANTENA CON EL DIAL, MIRA LA SENAL Y ANDA HACIA ELLA CON EL DEDO.",
-    "A BEACON IS HIDDEN. TURN THE ANTENNA WITH THE DIAL, WATCH THE SIGNAL AND WALK TO IT WITH YOUR FINGER.", z_mando, 0, 0, 
-    "DIAL, TWIN PBT: ANTENA. M.SCOPE, FLECHA ARRIBA, MULTI: ANDAR ADONDE APUNTA", "DIAL, TWIN PBT: ANTENNA. M.SCOPE, UP ARROW, MULTI: WALK WHERE IT POINTS" };
+    "Busca la baliza escondida.\nGira la antena con el dial y mira la señal.\nMantén el dedo donde quieres andar.",
+    "Find the hidden beacon.\nTurn the antenna with the dial and watch the signal.\nHold your finger where you want to walk.", z_mando, 0, 0,
+    "`DIAL`, `TWIN PBT`: antena.\n`M.SCOPE`, flecha arriba o `MULTI`: andar hacia donde apunta.", "`DIAL`, `TWIN PBT`: antenna.\n`M.SCOPE`, up arrow or `MULTI`: walk where it points." };
 
 /* ---- SINTONIZA: a batido cero antes de que acabe el tiempo ---- */
 static int st_f, st_s, st_v, st_n, st_t, st_bien, st_vf;
@@ -292,6 +292,6 @@ static void st_paso(uint32_t dt)
     if (st_t <= 0) J_fin(0, T("SIN TIEMPO", "TIME OUT"));
 }
 const Juego g_sintoniza = { "SINTONIZA", "TUNE IT", st_ini, st_paso, 0, st_dial, 0,
-    "LLEVA LA RAYA A LA SENAL CON EL DIAL Y AGUANTA HASTA LLENAR LA BARRA. LUEGO SE MUEVEN Y SON MAS DEBILES.",
-    "BRING THE LINE TO THE SIGNAL WITH THE DIAL AND HOLD TO FILL THE BAR. LATER THEY DRIFT AND GET WEAKER.", st_mando, 0, 0, 
-    "DIAL: AJUSTE FINO. MULTI, TWIN PBT, MENU, FUNCTION: A SALTOS", "DIAL: FINE TUNING. MULTI, TWIN PBT, MENU, FUNCTION: IN STEPS" };
+    "Lleva la raya a la señal con el dial.\nNo la muevas hasta que se llene la barra.\nDespués las señales se mueven y son más débiles.",
+    "Move the line to the signal with the dial.\nKeep it there until the bar is full.\nLater the signals drift and get weaker.", st_mando, 0, 0,
+    "`DIAL`: ajuste fino.\n`MULTI`, `TWIN PBT`, `MENU`, `FUNCTION`: a saltos.", "`DIAL`: fine tuning.\n`MULTI`, `TWIN PBT`, `MENU`, `FUNCTION`: in steps." };

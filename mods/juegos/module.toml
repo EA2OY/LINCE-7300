@@ -27,7 +27,7 @@ order = 90
 modes = ["any"]
 
 [resources]
-code_bytes = 98304
+code_bytes = 122880
 ram_bytes = 49152
 
 [permissions]

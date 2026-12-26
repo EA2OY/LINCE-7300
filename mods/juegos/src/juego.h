@@ -22,10 +22,16 @@ typedef struct {
     void (*mando)(int m);                                /* sin zonas: todas las M_; con zonas, solo M_FUERTE */
     const Zona *z;                                       /* donde se puede poner el marco para elegir sin tocar la pantalla */
     int nz;
-    const char *ma_es, *ma_en;                           /* los mandos, en una linea; 0: los de elegir con el marco */
+    const char *ma_es, *ma_en;                           /* los mandos; 0: los de elegir con el marco */
+    void (*portada)(int nueva);                          /* en vez de como se juega: 1, entera; 0, el trozo que se mueve, cada 50 ms */
+    int  (*port_toca)(int x, int y);                     /* 1: ese toque no empieza la partida. x < 0: una tecla de moverse */
 } Juego;
 extern uint32_t J_ms;                                    /* reloj de la app */
 extern int J_dedo, J_x, J_y;                             /* el dedo, ahora */
+void J_ayuda(uint32_t tema);                             /* abre la ayuda de la app; al volver, este juego */
+extern uint32_t J_normal;                                /* BLOQUES: vaciar el pozo al subir de nivel */
+void J_guarda(void);                                     /* los ajustes y los records */
+int32_t J_record(void);
 void J_pide(void);                                       /* que el hilo llame a piensa */
 int  J_lista(void);                                      /* ya ha pensado: usar la jugada y poner J_piensa a 0 */
 extern int J_cx, J_cy;                                    /* el centro del marco */

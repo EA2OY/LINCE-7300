@@ -130,6 +130,7 @@ static void quita_filas(void)
     lineas += n;
     const uint32_t antes = nivel;
     nivel = lineas / 10u;
+    if (nivel != antes && J_normal) memset(pozo, 0, sizeof pozo);
     for (int y = 0; y < 20; y++)
         for (int x = 0; x < 10; x++)
             cuadro(x, y, COL[pozo[y][x]], pozo[y][x]);
@@ -239,10 +240,12 @@ static void bl_paso(uint32_t dt)
     if (cae) { const uint32_t e = espera_n; mueve(px, py + 1, pg); espera_n = e; acum = 0; }
     else fija();
 }
+void port_dibuja(int todo);                                /* portada.c */
+int port_toque(int x, int y);
 const Juego g_bloques = { "BLOQUES", "BLOCKS", bl_ini, bl_paso, bl_toca, bl_dial, 0,
-    "ARRASTRA LA PIEZA EN EL POZO; UN TOQUE LA GIRA. O USA LOS BOTONES. LLENA FILAS ENTERAS.",
-    "DRAG THE PIECE IN THE WELL; A TAP TURNS IT. OR USE THE BUTTONS. FILL WHOLE ROWS.", bl_mando, 0, 0,
-    "DIAL, MENU, FUNCTION: A LOS LADOS. M.SCOPE: GIRAR. MULTI: BAJAR; APRETARLO: CAER", "DIAL, MENU, FUNCTION: SIDES. M.SCOPE: TURN. MULTI: DOWN; PUSH IT: DROP" };
+    "Arrastra la pieza. Un toque la gira.\nLlena filas enteras.",
+    "Drag the piece. A tap turns it.\nFill whole rows.", bl_mando, 0, 0,
+    "`DIAL`, `MENU`, `FUNCTION`: a los lados.\n`M.SCOPE`: girar. `MULTI`: bajar.\n`QUICK`: caer.", "`DIAL`, `MENU`, `FUNCTION`: sideways.\n`M.SCOPE`: turn. `MULTI`: down.\n`QUICK`: drop.", port_dibuja, port_toque };
 
 /* ---- SERPIENTE ---- */
 #define SW 30
@@ -325,9 +328,9 @@ static void se_paso(uint32_t dt)
     }
 }
 const Juego g_serpiente = { "SERPIENTE", "SNAKE", se_ini, se_paso, se_toca, se_dial, 0,
-    "TOCA AL LADO HACIA DONDE QUIERES GIRAR, O USA EL DIAL. COME Y NO CHOQUES.",
-    "TOUCH THE SIDE YOU WANT TO TURN TO, OR USE THE DIAL. EAT AND DO NOT CRASH.", se_mando, 0, 0,
-    "MENU, FUNCTION, TWIN PBT: LADOS. FLECHAS, MULTI: ARRIBA Y ABAJO. DIAL: TORCER", "MENU, FUNCTION, TWIN PBT: SIDES. ARROWS, MULTI: UP AND DOWN. DIAL: TURN" };
+    "Toca al lado de la cabeza para girar.\nCome los puntos rojos.\nNo toques las paredes ni tu cola.",
+    "Touch beside the head to turn.\nEat the red dots.\nDo not touch the walls or your tail.", se_mando, 0, 0,
+    "`DIAL`: girar.\n`MENU`, `FUNCTION`: izquierda y derecha.\nFlechas o `MULTI`: arriba y abajo.", "`DIAL`: turn.\n`MENU`, `FUNCTION`: left and right.\nArrows or `MULTI`: up and down." };
 
 /* ---- FLAPPY ICOM: un lince entre torres de antena ---- */
 static int fy, fv, f_x[3], f_h[3], f_ok[3], f_vista;
@@ -406,9 +409,9 @@ static void fl_paso(uint32_t dt)
     J_rect(118, y + 12, 4, 2, NEGRO);
 }
 const Juego g_flappy = { "FLAPPY ICOM", "FLAPPY ICOM", fl_ini, fl_paso, fl_toca, fl_dial, 0,
-    "UN TOQUE EN LA PANTALLA, O UN GIRO DEL DIAL, Y EL LINCE SUBE. PASA ENTRE LAS TORRES.",
-    "TOUCH THE SCREEN, OR FLICK THE DIAL, AND THE LYNX GOES UP. FLY BETWEEN THE TOWERS.", fl_mando, 0, 0,
-    "M.SCOPE, MENU, FUNCTION, LAS FLECHAS O CUALQUIER MANDO: SUBIR", "M.SCOPE, MENU, FUNCTION, THE ARROWS OR ANY KNOB: UP" };
+    "Toca la pantalla para subir.\nPasa entre las torres.",
+    "Touch the screen to go up.\nFly between the towers.", fl_mando, 0, 0,
+    "`DIAL`, `M.SCOPE` o `QUICK`: subir.", "`DIAL`, `M.SCOPE` or `QUICK`: go up." };
 
 /* ---- LADRILLOS ---- */
 static uint16_t muro[6];
@@ -525,9 +528,9 @@ static void la_paso(uint32_t dt)
     J_disco(x, y, 4, AMAR);
 }
 const Juego g_ladrillos = { "LADRILLOS", "BRICKS", la_ini, la_paso, la_toca, la_dial, 0,
-    "LLEVA LA PALA CON EL DEDO O CON EL DIAL. TOCA PARA SACAR. CADA MURO DA UNA VIDA Y VA MAS RAPIDO.",
-    "MOVE THE PADDLE WITH YOUR FINGER OR THE DIAL. TOUCH TO SERVE. EACH WALL GIVES A LIFE AND IS FASTER.", la_mando, 0, 0,
-    "DIAL, TWIN PBT, MENU, FUNCTION: LA PALA. M.SCOPE O APRETAR MULTI: SACAR", "DIAL, TWIN PBT, MENU, FUNCTION: PADDLE. M.SCOPE OR PUSH MULTI: SERVE" };
+    "Mueve la pala con el dedo.\nToca para sacar la bola.\nRompe todos los ladrillos.",
+    "Move the paddle with your finger.\nTouch to serve the ball.\nBreak all the bricks.", la_mando, 0, 0,
+    "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: pala.\n`M.SCOPE` o `QUICK`: sacar.", "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: paddle.\n`M.SCOPE` or `QUICK`: serve." };
 
 /* ---- PONG contra la radio ---- */
 static int yo, ella, yo_v, ella_v, pa, pb;
@@ -599,9 +602,9 @@ static void po_paso(uint32_t dt)
     J_disco(lim(bx / 256, 4, 475), lim(by / 256, Y0 + 4, 267), 4, BLANCO);
 }
 const Juego g_pong = { "PONG", "PONG", po_ini, po_paso, po_toca, po_dial, 0,
-    "TU PALA ES LA VERDE: DEDO O DIAL. GANA QUIEN LLEGA A NUEVE.",
-    "YOUR PADDLE IS THE GREEN ONE: FINGER OR DIAL. FIRST TO NINE WINS.", po_mando, 0, 0,
-    "DIAL, MULTI, TWIN PBT, FLECHAS: LA PALA", "DIAL, MULTI, TWIN PBT, ARROWS: PADDLE" };
+    "Mueve tu pala con el dedo. Es la verde.\nLa radio lleva la otra.\nGana quien llega antes a 9.",
+    "Move your paddle with your finger.\nYours is green. The radio has the other.\nThe first to reach 9 wins.", po_mando, 0, 0,
+    "`DIAL`, `MULTI` o flechas: la pala.", "`DIAL`, `MULTI` or arrows: paddle." };
 
 /* ---- INVASORES ---- */
 static const uint16_t BICHO[3][8] = { { 0x1818, 0x3C3C, 0x7E7E, 0xDBDB, 0xFFFF, 0x2424, 0x5A5A, 0xA5A5 }, { 0x2424, 0x2424, 0x7E7E, 0xDBDB, 0xFFFF, 0xFFFF, 0xA5A5, 0x2424 },
@@ -696,6 +699,6 @@ static void in_paso(uint32_t dt)
         }
 }
 const Juego g_invasores = { "INVASORES", "INVADERS", in_ini, in_paso, in_toca, in_dial, 0,
-    "MUEVE LA NAVE CON EL DEDO O EL DIAL. DISPARA SOLA. QUE NO LLEGUEN ABAJO.",
-    "MOVE THE SHIP WITH YOUR FINGER OR THE DIAL. IT FIRES BY ITSELF. DO NOT LET THEM LAND.", in_mando, 0, 0,
-    "DIAL, TWIN PBT, MENU, FUNCTION: LA NAVE. M.SCOPE: DISPARAR YA", "DIAL, TWIN PBT, MENU, FUNCTION: SHIP. M.SCOPE: FIRE NOW" };
+    "Mueve la nave con el dedo.\nLa nave dispara sola.\nNo dejes que lleguen abajo.",
+    "Move the ship with your finger.\nThe ship fires by itself.\nDo not let them land.", in_mando, 0, 0,
+    "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: nave.\n`M.SCOPE` o `QUICK`: disparar ya.", "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: ship.\n`M.SCOPE` or `QUICK`: fire now." };

@@ -3,6 +3,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "ayuda.inc"
 
 #define PIE   222u
 #define PIE_H 46u
@@ -35,6 +36,8 @@ void Men_Abre(uint32_t pag)
         Tec_Abre(T("TU LOCATOR, CUATRO LETRAS (IN91)", "YOUR GRID, FOUR CHARACTERS (IN91)"), kb, 4, "OK", 0);
     } else {
         Tec_Cierra();
+        if (pag == MP_AYUDA)
+            Ay_Abre();
     }
     m_error = 0;
     men_pag = pag;
@@ -66,6 +69,8 @@ static void boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t puest
 {
     ic_ui_button(x, y, w, h, IC_BTN_DARK, puesto ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, t, v);
 }
+
+void Ay_Boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *t) { boton(x, y, w, h, 0, t, 0); }
 
 static char *khz(char *p, uint32_t hz)
 {
@@ -144,9 +149,11 @@ static int dibuja(uint32_t repinta)
         boton(8u + 157u * (i % 3u), 28u + 38u * (i / 3u), 150, 34, i == Men_ModoActual(), nom[i], 0);
         return 0;
     }
-    if (p == MP_AYUDA && i < 11u && men_app.ayuda[idioma & 1u][i]) {
-        ic_gfx_text(8, 28u + 17u * i, men_app.ayuda[idioma & 1u][i], 2, IC_COL_TEXT);
-        return 0;
+    if (p == MP_AYUDA) {
+        if (!Ay_Dibuja(i, 1, 1))
+            return 0;
+        m_paso = 99u;
+        return 1;
     }
     if (p == MP_IDIOMA && men_app.vista && !m_elegir) {
         boton(20, 32, 210, 54, !idioma, "CASTELLANO", 0);
@@ -248,6 +255,11 @@ int Men_Toca(uint32_t x, uint32_t y)
     }
     if (p >= MP_PROPIA)
         return men_propia ? men_propia->toca(p, x, y) : MEN_NADA;
+    if (p == MP_AYUDA) {
+        const int r = Ay_Toca(x, y);
+        if (r == AY_SALE) Men_Abre(MP_MENU); else if (r == AY_PINTA) Men_Repinta();
+        return MEN_NADA;
+    }
     if (p == MP_IDIOMA && men_app.vista && !m_elegir && y >= 90u && y < 214u) {
         if (y < 152u) mi_grande = x >= 240u; else mi_verde = x >= 240u;
         m_guarda = 1;
@@ -317,6 +329,10 @@ void Men_Exit(void)
     const uint32_t p = men_pag;
     if (p >= MP_PROPIA && men_propia) {
         men_propia->atras(p);
+        return;
+    }
+    if (p == MP_AYUDA && Ay_Atras() == AY_PINTA) {
+        Men_Repinta();
         return;
     }
     if (p == MP_BANDAS || p == MP_AYUDA || (p == MP_IDIOMA && !m_elegir))

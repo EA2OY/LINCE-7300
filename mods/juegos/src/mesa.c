@@ -209,8 +209,8 @@ static void da_toca(int x, int y, int ev)
 static void da_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; da_aplica(&da_mejor); } }
 static const Zona damas_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_damas = { "DAMAS", "DRAUGHTS", da_ini, da_paso, da_toca, 0, da_piensa,
-    "REGLAS ESPANOLAS: ES OBLIGATORIO COMER, Y LO MAS QUE SE PUEDA. LA DAMA CORRE TODA LA DIAGONAL.",
-    "SPANISH RULES: YOU MUST CAPTURE, AND AS MANY AS POSSIBLE. KINGS FLY ALONG THE DIAGONAL.", 0, damas_z, 2, 0, 0 };
+    "Reglas españolas.\nEs obligatorio comer, y comer lo máximo.\nLa dama se mueve por toda la diagonal.",
+    "Spanish rules.\nYou must capture, and capture the most.\nA king moves along the whole diagonal.", 0, damas_z, 2, 0, 0 };
 
 /* ---- REVERSI: 1 quien juega (blancas), 2 la radio ---- */
 static uint8_t rv[64], rv_ia[64];
@@ -353,8 +353,8 @@ static void rv_paso(uint32_t dt)
 }
 static const Zona reversi_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_reversi = { "REVERSI", "REVERSI", rv_ini, rv_paso, rv_toca, 0, rv_piensa,
-    "ENCIERRA FICHAS NEGRAS ENTRE DOS BLANCAS PARA DARLES LA VUELTA. LAS ESQUINAS VALEN MUCHO.",
-    "TRAP BLACK DISCS BETWEEN TWO WHITES TO FLIP THEM. CORNERS ARE WORTH A LOT.", 0, reversi_z, 2, 0, 0 };
+    "Pon una ficha blanca y encierra fichas negras.\nLas encerradas pasan a ser tuyas.\nLas esquinas no se pierden.",
+    "Place a white disc and trap black discs.\nThe trapped discs become yours.\nYou cannot lose a corner.", 0, reversi_z, 2, 0, 0 };
 
 /* ---- CONECTA 4: 7 x 6 ---- */
 static uint8_t c4[6][7], c4_ia[6][7];                    /* fila 0 abajo */
@@ -462,8 +462,8 @@ static void c4_toca(int x, int y, int ev) { if (ev == EV_BAJA && !t_nivel(x, y, 
 static void c4_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; if (c4_mejor >= 0) c4_echa(c4_mejor); } }
 static const Zona conecta_z[2] = { { 6, 54, 34, 204, 34, 0, 7, 1, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_conecta = { "4 EN RAYA", "4 IN A ROW", c4_ini, c4_paso, c4_toca, 0, c4_piensa,
-    "TOCA UNA COLUMNA Y LA FICHA CAE. GANA QUIEN PONE CUATRO SEGUIDAS.",
-    "TOUCH A COLUMN TO DROP A DISC. FOUR IN A ROW WINS.", 0, conecta_z, 2, 0, 0 };
+    "Toca una columna y la ficha cae.\nPon cuatro seguidas.",
+    "Touch a column to drop a disc.\nPut four in a row.", 0, conecta_z, 2, 0, 0 };
 
 /* ---- TRES EN RAYA ---- */
 static uint8_t tr[9];
@@ -538,8 +538,8 @@ static void tr_paso(uint32_t dt)
 static void tr_ini2(void) { tr_otra = 0; tr_ini(); }
 static const Zona raya_z[2] = { { 10, 30, 80, 80, 80, 80, 3, 3, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_raya = { "TRES EN RAYA", "TIC-TAC-TOE", tr_ini2, tr_paso, tr_toca, 0, 0,
-    "TRES SEGUIDAS GANAN. CUANTAS VICTORIAS SACAS ANTES DE PERDER UNA?",
-    "THREE IN A ROW WINS. HOW MANY WINS BEFORE YOU LOSE ONE?", 0, raya_z, 2, 0, 0 };
+    "Pon tres seguidas.\nCada victoria suma un punto.\nSi pierdes una partida, se acaba.",
+    "Put three in a row.\nEach win is one point.\nOne defeat ends the game.", 0, raya_z, 2, 0, 0 };
 
 /* ---- HUNDIR LA FLOTA: 10 x 10 ---- */
 static uint8_t mar[2][10][10];                           /* 0 agua, 1-5 barco; +16 disparado. 0: la de la radio */
@@ -631,8 +631,8 @@ static void fl_paso_(uint32_t dt)
 }
 static const Zona flota_z[2] = { { 6, 44, 21, 21, 22, 22, 10, 10, 0 }, { 254, 44, 219, 219, 0, 0, 1, 1, 0 } };
 const Juego g_flota = { "HUNDIR FLOTA", "BATTLESHIPS", fl_ini_, fl_paso_, fl_toca_, 0, 0,
-    "DISPARA EN EL MAR DE LA IZQUIERDA. SI DAS, REPITES. LOS BARCOS NO SE TOCAN: 5, 4, 3, 3 Y 2.",
-    "SHOOT AT THE LEFT SEA. A HIT GIVES ANOTHER SHOT. SHIPS NEVER TOUCH: 5, 4, 3, 3 AND 2.", 0, flota_z, 2, 0, 0 };
+    "Dispara en el mar de la izquierda.\nSi das a un barco, tiras otra vez.\nHay barcos de 5, 4, 3, 3 y 2. No se tocan.",
+    "Shoot at the sea on the left.\nA hit gives you another shot.\nThe ships are 5, 4, 3, 3 and 2 long.\nThey do not touch.", 0, flota_z, 2, 0, 0 };
 
 /* ---- VEINTIUNA: fichas de mentira, diez manos ---- */
 static uint8_t baraja[52];
@@ -728,5 +728,5 @@ static void bj_paso(uint32_t dt)
 }
 static const Zona veintiuno_z[1] = { { 6, 220, 152, 46, 158, 0, 3, 1, 0 } };
 const Juego g_veintiuno = { "VEINTIUNA", "TWENTY-ONE", bj_ini, bj_paso, bj_toca, 0, 0,
-    "ACERCATE A 21 SIN PASARTE. DIEZ MANOS CON FICHAS DE MENTIRA. LA RADIO PIDE HASTA 17.",
-    "GET CLOSE TO 21 WITHOUT GOING OVER. TEN HANDS WITH PLAY CHIPS. THE RADIO DRAWS TO 17.", 0, veintiuno_z, 1, 0, 0 };
+    "Suma 21 o acércate sin pasarte.\nSon diez manos.\nLa radio pide carta hasta 17.",
+    "Reach 21, or get close without going over.\nThere are ten hands.\nThe radio draws to 17.", 0, veintiuno_z, 1, 0, 0 };

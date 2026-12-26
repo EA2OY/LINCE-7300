@@ -508,19 +508,9 @@ static void activa(void)
 }
 
 /* ---- el menu ---- */
-static const char *const ay_es[] = {
-    "RECIBE BALIZAS WSPR: QUIEN SE OYE, CON", "QUE FUERZA Y A QUE DISTANCIA.",
-    "MENU, BANDA: CAMBIA LA FRECUENCIA.", "OYE EN MINUTOS PARES, Y DOS MINUTOS",
-    "DESPUES SALE LA LISTA. EL RELOJ DE LA", "RADIO TIENE QUE IR EN HORA (1 S).",
-    "TX: PAGINA DE LA BALIZA. ACTIVAR LA", "PONE EN MARCHA; EMPIEZA EN MINUTO PAR.",
-    "BASTAN 5 W O MENOS: BAJA LA POTENCIA.", "BOTON IZQUIERDO: CALIBRAR LA FRECUENCIA", "O BALIZAS: QUE BANDAS ESTAN ABIERTAS.", 0 };
-static const char *const ay_en[] = {
-    "RECEIVES WSPR BEACONS: WHO IS HEARD,", "HOW STRONG AND HOW FAR AWAY.",
-    "MENU, BAND: CHANGES THE FREQUENCY.", "LISTENS FROM EVEN MINUTES. THE LIST", "COMES TWO MINUTES LATER. THE RADIO",
-    "CLOCK MUST BE RIGHT WITHIN 1 SECOND.", "TX: BEACON PAGE. START TURNS IT ON;", "IT BEGINS AT THE NEXT EVEN MINUTE.",
-    "5 W OR LESS IS PLENTY: LOWER POWER.", "LEFT BUTTON: CALIBRATE THE FREQUENCY OR", "BEACONS: WHICH BANDS ARE OPEN NOW.", 0 };
+#include "ayuda_txt.h"
 static const char *nombres[3] = { "WSPR", "CALIBRAR", "BALIZAS" };
-const Men_App men_app = { { ay_es, ay_en }, 2, 1 };
+const Men_App men_app = { 2, 1 };
 uint32_t Men_Bandas(const Men_Banda **b)
 {
     *b = ws_cal == 2u ? b_bal : ws_cal ? b_cal : b_wspr;

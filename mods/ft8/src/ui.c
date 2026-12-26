@@ -729,32 +729,9 @@ static void draw_keyboard_colour(void)
 }
 
 /* ---- the menu, in the same places as in our other apps (comun/menu.inc) ---- */
-static const char *const help_es[] = {
-    "SE OYE SOLO: LA LISTA SALE AL ACABAR",
-    "CADA TURNO. TOCALA PARA ABRIRLA ENTERA.",
-    "MENU, BANDA: CAMBIA LA FRECUENCIA.",
-    "BOTON FT8: PASA A FT4 Y A FT2.",
-    "LLAMAR: TOCA DOS VECES LA LINEA DE",
-    "CUALQUIER ESTACION.",
-    "CQ: LLAMA, CONTESTA Y ACABA EL SOLO.",
-    "PARAR TX: CORTA EN EL ACTO.",
-    "GRIS: YA TRABAJADA. AMARILLO: PAIS NUEVO",
-    "SI SALE PON HORA, AJUSTA EL RELOJ.",
-    "POTENCIA: SIN MOVER APENAS EL ALC.",
-    0 };
-static const char *const help_en[] = {
-    "RECEPTION IS AUTOMATIC: THE LIST COMES",
-    "AFTER EACH SLOT. TOUCH IT TO OPEN IT.",
-    "MENU, BAND: CHANGES THE FREQUENCY.",
-    "FT8 BUTTON: GOES TO FT4 AND FT2.",
-    "TO CALL: TOUCH THE LINE OF ANY STATION",
-    "TWICE.",
-    "CQ: CALLS, ANSWERS AND ENDS BY ITSELF.",
-    "STOP TX: STOPS AT ONCE.",
-    "GREY: WORKED. YELLOW: A NEW COUNTRY.",
-    "SET CLOCK: THE RADIO'S CLOCK IS WRONG.",
-    "POWER: ALC SHOULD HARDLY MOVE.",
-    0 };
+#include "../../comun/ayuda.h"
+#include "ayuda_txt.h"
+void Ay_Boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *t) { cbutton(x, y, w, h, IC_BTN_DARK, IC_STATE_NORMAL, t, 0); }
 
 #define BAND_MAX 15u
 
@@ -765,7 +742,7 @@ static void draw_menu_pages(void)
         ic_ui_panel();
         ic_ui_title(0, 0);
     }
-    txt(240, 2, page == 3 ? "MENU" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : page == 5 ? T("AYUDA", "HELP") : "IDIOMA / LANGUAGE", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    txt(240, 2, page == 3 ? "MENU" : page == 5 ? "" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : "IDIOMA / LANGUAGE", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (page == 3) {
         const char *const t[6] = { T("BANDA", "BAND"), T("INDICATIVO", "CALLSIGN"), T("AYUDA", "HELP"), T("LOCATOR", "GRID"), "IDIOMA / LANGUAGE", T("AJUSTES", "SETTINGS") };
         const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("Y COLORES", "AND COLORS"), 0 };
@@ -789,9 +766,9 @@ static void draw_menu_pages(void)
         if (band_err)
             txt(170, (int)BTN_Y + 14, band_err == -2 ? T("ESTA TRANSMITIENDO", "TRANSMITTING NOW") : T("LA RADIO NO LO ADMITE", "REFUSED BY THE RADIO"), 14, IC_COL_WARN, IC_TEXT_LEFT);
     } else if (page == 5) {
-        const char *const *h = idioma ? help_en : help_es;
-        for (uint32_t i = 0; shapes() && h[i]; i++)     /* the radio's font takes 31 letters at most */
-            ic_gfx_text(8, 28u + 17u * i, h[i], 2, IC_COL_TEXT);
+        if (shapes())
+            ic_gfx_text(8, 6, T("AYUDA", "HELP"), 2, IC_COL_TEXT_SUB);
+        for (uint32_t i = 0; !Ay_Dibuja(i, shapes(), 1); i++) {}
     } else {
         if (!ft8_lang_ask) {
             cbutton(20, 166, 210, 52, IC_BTN_DARK, !mi_verde ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("COLOR NORMAL", "NORMAL COLOR"), 0);
@@ -800,7 +777,7 @@ static void draw_menu_pages(void)
         cbutton(20, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && !idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "CASTELLANO", 0);
         cbutton(250, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "ENGLISH", 0);
     }
-    if (page != 6 || !ft8_lang_ask)
+    if (page != 5 && (page != 6 || !ft8_lang_ask))
         cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
     ic_overlay_window(0, 272);
 }
@@ -810,6 +787,11 @@ void toggle_launch(void);
 
 static void menu_touch(uint32_t x, uint32_t y)
 {
+    if (page == 5) {
+        if (Ay_Toca(x, y) == AY_SALE)
+            page = 3;
+        return;
+    }
     if (page == 6) {
         if (y >= 70u && y < 170u) {
             const int first = (int)ft8_lang_ask;
@@ -846,6 +828,7 @@ static void menu_touch(uint32_t x, uint32_t y)
             page = 4;
         } else if (i == 2u) {
             page = 5;
+            Ay_Abre();
         } else if (i == 4u) {
             page = 6;
         } else if (!ft8_cfg_busy()) {
@@ -1494,6 +1477,8 @@ uint32_t on_key(uint32_t k)
         if (k == IC_KEY_EXIT) {
             if (page == 2)
                 page = KB_BACK;                     /* the keyboard: cancel */
+            else if (page == 5 && Ay_Atras() == AY_PINTA)
+                page = 5;
             else if (page == 1 || page == 4 || page == 5 || (page == 6 && !ft8_lang_ask))
                 page = 3;                           /* back to the menu, nothing saved */
             else if (page == 3)

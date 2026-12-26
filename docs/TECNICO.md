@@ -100,6 +100,18 @@ niveles y comprueba que todos tienen solución. Un récord se guarda por su siti
 - **Música de Bloques** (`cancion.c`): el hilo lee el WAV de la SD, lo pasa a 8 kHz mono y deja hasta un segundo por delante en un anillo de 8.192 muestras; el gancho del altavoz lo va cogiendo.
   `w_falta` cuenta las muestras que no llegaron a tiempo: 0 en el emulador, que no tarda lo mismo que una tarjeta real. Las de fábrica llevan melodía, bajo y acordes.
 
+## Los textos
+Los de la pantalla y los de los manuales siguen las reglas de ASD-STE100 (inglés técnico simplificado), llevadas al español y a la radio:
+- Una orden por frase, con el verbo delante: «Toca `ENVIAR`». Veinte palabras como mucho; lo comprueba `tests/test_ayuda.c`.
+- Presente y voz activa. Nada de adornos, preguntas al lector ni frases hechas.
+- Una palabra para cada cosa, siempre la misma: *tocar* la pantalla, *apretar* un mando, *transmitir*, *indicativo*, *locator*, *informe*.
+- Las palabras de radio no se traducen ni se explican de más: `ALC`, `CQ`, *pile-up*. Los botones y teclas se nombran como se ven.
+- Pasos, numerados. Si algo puede salir mal, se dice qué hacer.
+
+## La ayuda
+`comun/ayuda.h/.inc` y `src/ayuda_txt.h` de cada app; lo que es igual en varias, en `comun/ayuda_comun.h`. Hasta diez temas. El texto se parte solo en líneas y páginas.
+Los acentos y la ñ se dibujan encima de la letra de 5 x 7, que no los tiene.
+
 ## Pantalla grande
 `Vis_*`, en `comun/menu.inc`. La app tapa la pantalla de la radio, pero solo retiene la entrada mientras hay un dedo puesto: así el dial y las teclas
 siguen siendo de la radio, y los toques no llegan a lo que está tapado. Se guarda en `LINCE.SET` (`big`, `green`). El amarillo y el naranja no cambian con el texto verde.
@@ -269,6 +281,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.
+- `herramientas/probar_ayuda.py APP [carpeta] [en]`: todas las páginas de la ayuda de una app. `tests/test_ayuda.c`, en el PC: que quepan, y las frases largas.
 - `herramientas/probar_todas.py`: las nueve apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.

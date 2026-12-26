@@ -24,8 +24,10 @@ se guardan en `LINCE.SET`.
 | `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
 | `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
-| `AYUDA` | Lo básico de esa app en una pantalla |
+| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE y en JUEGOS |
 | `CERRAR APP` | La cierra |
+
+![Ayuda, por temas](img/ayuda.png)
 
 **Pantalla grande:** 13 líneas en vez de 5, con la frecuencia en pequeño arriba. El dial funciona igual. Para volver a la normal, toca esa línea de arriba.
 Al transmitir sale sola la normal, para que veas los medidores. En FT8 no hace falta: toca la lista. SSTV y fax tienen su botón `VER`.
@@ -332,15 +334,21 @@ Todo se puede jugar con el dedo, y todo, hasta elegir en la lista, sin tocar la 
 |---|---|---|
 | Izquierda | `MENU` y `FUNCTION` | Izquierda y derecha |
 | Izquierda | `M.SCOPE` | La acción: elegir, girar la pieza, disparar, saltar |
-| Izquierda | TWIN PBT (el de dentro) | Izquierda y derecha, girando. Apretarlo es como apretar `MULTI` |
+| Izquierda | `QUICK` | La acción fuerte: caída en Bloques, bandera en Buscaminas, deshacer en Sokoban |
+| Izquierda | TWIN PBT (el de dentro) | Izquierda y derecha, girando. Apretarlo es como `QUICK` |
 | Derecha | Mando de sintonía | Lo principal de cada juego: mover la pieza, la pala, la nave, la mira, la antena |
-| Derecha | `MULTI` | Arriba y abajo, girando. Apretarlo: caída en Bloques, bandera en Buscaminas, deshacer en Sokoban |
+| Derecha | `MULTI` | Arriba y abajo, girando. Apretarlo es como `QUICK` |
 | Derecha | `▲` y `▼` | Arriba y abajo |
 | Derecha | `XFC` | Pausa. También, tocando el nombre del juego |
 
 - **En la lista y en los juegos de tablero** sale un marco rosa: muévelo con el dial o las flechas y pulsa `M.SCOPE`.
 - **`DIAL 1` a `DIAL 5`**, en la lista: lo rápido que responde el mando de sintonía. Si se te escapa, bájalo.
-- **No mantengas pulsada `QUICK`:** abre la lista de apps. El mando de volumen sigue siendo el volumen.
+- **`QUICK`, con un toque corto.** Si la mantienes pulsada, se abre la lista de apps. El mando de volumen sigue siendo el volumen.
+
+### Bloques: continuo o normal
+![Portada de Bloques](img/bloques.png)
+
+Se elige en la portada, con su botón o con `MENU` y `FUNCTION`. En `CONTINUO`, el pozo sigue igual al subir de nivel. En `NORMAL`, se vacía. La app recuerda lo que elijas.
 
 ### Tu música en Bloques
 De fábrica suenan Kalinka, Troika y dos melodías de LINCE. Para poner las tuyas, copia en la carpeta `IC-7300` de la SD las que quieras; la que falte será la de fábrica.

@@ -367,8 +367,8 @@ static void paso(uint32_t dt)
 }
 static const Zona ajedrez_z[2] = { { TX, TY, TC, TC, TC, TC, 8, 8, 0 }, { 262, 100, 206, 36, 0, 42, 1, 3, 0 } };
 const Juego g_ajedrez = { "AJEDREZ", "CHESS", ini, paso, toca, 0, piensa,
-    "TOCA UNA PIEZA Y LUEGO DONDE VA: LOS CUADROS AMARILLOS SON LAS JUGADAS QUE VALEN.",
-    "TOUCH A PIECE, THEN WHERE IT GOES: YELLOW SQUARES ARE THE LEGAL MOVES.", 0, ajedrez_z, 2, 0, 0 };
+    "Toca una pieza. Las jugadas posibles salen en amarillo.\nToca la casilla de destino.",
+    "Touch a piece. The legal moves are yellow.\nTouch the square where it goes.", 0, ajedrez_z, 2, 0, 0 };
 
 #ifdef PRUEBA_AJEDREZ                                    /* tests/prueba_ajedrez.c: contar jugadas y comparar con las conocidas */
 void aj_pon(const char *fen)

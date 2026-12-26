@@ -1130,19 +1130,8 @@ static void press_tx(uint32_t i)
 }
 
 /* ---- el menu ---- */
-static const char *const ay_es[] = {
-    "RECIBE FOTOS (SSTV) Y MAPAS DEL TIEMPO", "(FAX) Y LOS GUARDA EN LA SD. GALERIA:", "PARA VERLOS. HORARIOS DE FAX: QUE TOCA.",
-    "BOTON DEL MODO: SSTV O FAX.",
-    "MENU, BANDA: CAMBIA LA FRECUENCIA.", "VER: PANTALLA ENTERA. CON EL FAX, LO",
-    "EMPIEZA A MANO Y AMPLIA EL MAPA.", "TRANSMITIR: LA ULTIMA RECIBIDA O TUS",
-    "FOTOS SSTVTX1.BMP A SSTVTX9.BMP DE LA", "CARPETA IC-7300 DE LA SD.", 0 };
-static const char *const ay_en[] = {
-    "RECEIVES PICTURES (SSTV) AND WEATHER", "MAPS (FAX), SAVED ON THE SD. GALLERY:", "TO SEE THEM. FAX SCHEDULES: WHAT IS ON.",
-    "MODE BUTTON: SSTV OR FAX.",
-    "MENU, BAND: CHANGES THE FREQUENCY.", "OPEN: FULL SCREEN. FOR FAX, START BY",
-    "HAND AND ZOOM INTO THE MAP.", "TRANSMIT: THE LAST ONE RECEIVED, OR",
-    "YOUR SSTVTX1.BMP TO SSTVTX9.BMP IN THE", "IC-7300 FOLDER OF THE SD CARD.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 1, 0 };
+#include "ayuda_txt.h"
+const Men_App men_app = { 1, 0 };
 static const Men_Banda b_sstv[] = { { "80 M", 3730000, MEN_LSB }, { "40 M", 7165000, MEN_LSB }, { "20 M", 14230000, MEN_USB }, { "15 M", 21340000, MEN_USB }, { "10 M", 28680000, MEN_USB } },
     /* el fax: la frecuencia publicada menos 1,9 kHz */
     b_fax[] = { { "DWD 3855", 3853100, MEN_USB }, { "DWD 7880", 7878100, MEN_USB }, { "DWD 13882", 13880600, MEN_USB }, { "GYA 2618", 2616600, MEN_USB },

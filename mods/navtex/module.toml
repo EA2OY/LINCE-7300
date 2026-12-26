@@ -27,7 +27,7 @@ order = 70
 modes = ["any"]
 
 [resources]
-code_bytes = 65536
+code_bytes = 81920
 ram_bytes = 20480
 
 # Solo recepcion: sin "tx"

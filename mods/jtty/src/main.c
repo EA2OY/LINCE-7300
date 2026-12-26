@@ -480,17 +480,8 @@ static void bottom(void)
 }
 
 /* ---- el menu ---- */
-static const char *const ay_es[] = {
-    "TEXTO DE TECLADO CON SENAL DEBIL.", "EL MODO NUEVO DE WSJT-X (3.2).", "RADIO EN USB. NO HACE FALTA EL RELOJ.",
-    "TOCA UN INDICATIVO PARA CONTESTAR.", "AMARILLO: ES PARA TI. AZUL: LO TUYO.", "TX: TECLADO, ESCRIBE Y PULSA ENVIAR.",
-    "HASTA 80 LETRAS: 5 CADA 2 SEGUNDOS;", "INDICATIVOS Y CONTROLES, DE UNA VEZ.", "PRIMER BOTON: VER TODO, O SOLO CQ Y YO.",
-    "14090 Y 7090 KHZ SON PROVISIONALES.", 0 };
-static const char *const ay_en[] = {
-    "KEYBOARD TEXT WITH WEAK SIGNALS.", "THE NEW WSJT-X MODE (3.2).", "RADIO IN USB. NO CLOCK IS NEEDED.",
-    "TOUCH A CALLSIGN TO ANSWER IT.", "YELLOW: IT IS FOR YOU. BLUE: YOURS.", "TX: KEYBOARD, TYPE AND PRESS SEND.",
-    "UP TO 80 LETTERS: 5 EVERY 2 SECONDS;", "CALLSIGNS AND REPORTS GO IN ONE GO.", "FIRST BUTTON: SEE ALL, OR CQ AND MINE.",
-    "14090 AND 7090 KHZ ARE PROVISIONAL.", 0 };
-const Men_App men_app = { { ay_es, ay_en }, 1, 1 };
+#include "ayuda_txt.h"
+const Men_App men_app = { 1, 1 };
 
 /* las dos de WSJT-X; de las demas aun no hay acuerdo: donde el RTTY, y cada uno se mueve */
 static const Men_Banda bandas[] = { { "80 M", 3590000, MEN_USB }, { "40 M", 7090000, MEN_USB }, { "20 M", 14090000, MEN_USB }, { "15 M", 21090000, MEN_USB }, { "10 M", 28090000, MEN_USB } };

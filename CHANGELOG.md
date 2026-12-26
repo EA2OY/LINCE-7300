@@ -4,6 +4,9 @@
 - **Pantalla grande, a elegir,** en CW/RTTY/PSK/Olivia, JS8, JTTY, NAVTEX/DSC y WSPR: 13 líneas en vez de 5, con la frecuencia en pequeño arriba.
   Al transmitir vuelve sola la normal, para ver los medidores. FT8 ya la tenía, al tocar la lista.
 - **Texto verde sobre negro, a elegir,** en esas apps y en FT8. Los dos ajustes están en `MENU > IDIOMA / LANGUAGE`.
+- **Ayuda completa en las nueve apps,** en español y en inglés: un índice de temas, y en cada uno cómo se usa y qué significan los avisos.
+- **Bloques:** portada nueva; se elige `CONTINUO` (el pozo sigue igual al subir de nivel) o `NORMAL` (se vacía); y `QUICK` deja caer la pieza.
+- Las explicaciones de los 32 juegos, reescritas: más cortas y con los mandos aparte.
 
 ## 0.5 beta (26-12-2026)
 Lo nuevo se ha probado en el PC y en la radio emulada. El resto viene de la 0.4, que ya funciona en una IC-7300 real.

@@ -3,6 +3,8 @@
  * Todo se dibuja en ui.tick; el hilo solo piensa las jugadas largas y escribe en la SD. */
 #include "juego.h"
 #include "cancion.h"
+#include "../../comun/ayuda.h"
+#include "ayuda_txt.h"
 #include <string.h>
 
 typedef struct { const char *es, *en; const Juego *g[13]; } Grupo;
@@ -12,7 +14,7 @@ static const Grupo grupos[4] = {
     { "PENSAR", "PUZZLE", { &g_minas, &g_2048, &g_sudoku, &g_sokoban, &g_quince, &g_master, &g_simon, &g_parejas, 0 } },
     { "RADIO", "RADIO", { &g_ahorcado, &g_pais, &g_codq, &g_zorro, &g_sintoniza, 0 } } };
 
-uint32_t J_ms, J_menos;
+uint32_t J_ms, J_menos, J_normal;
 static uint32_t reloj;                                   /* J_ms se para en la pausa; este no */
 int J_cx, J_cy;
 int J_dedo, J_x, J_y;
@@ -44,7 +46,7 @@ void on_audio(const int16_t *x) { (void)x; bloques++; }
 
 /* ---- records y sonido, en la SD ---- */
 #define N_REC 64u
-static struct { char m[4]; uint32_t vol; int32_t r[N_REC]; } arch = { { 'L', 'J', '0', '1' }, 2, { 0 } };      /* vol: +16 por cada punto de dial, y 0 si no se ha elegido */
+static struct { char m[4]; uint32_t vol; int32_t r[N_REC]; } arch = { { 'L', 'J', '0', '1' }, 2, { 0 } };      /* vol: +16 por cada punto de dial, y 0 si no se ha elegido; +256, J_normal */
 static uint32_t dial_n = 3;                              /* 1 lento a 5 rapido */
 static const char F_REC[] = "C:\\IC-705\\JUEGOS.REC";
 static volatile uint32_t guarda, guarda_idioma, listo;
@@ -61,10 +63,11 @@ static void carga(void)
     ic_file_close(f);
     if (n == sizeof b && !memcmp(b, arch.m, 4))
         memcpy(&arch, b, sizeof b);
-    if ((arch.vol & 15u) > 4u || arch.vol >> 4 > 5u)
+    if ((arch.vol & 15u) > 4u || (arch.vol >> 4 & 15u) > 5u || arch.vol > 511u)
         arch.vol = 2;
-    if (arch.vol >> 4)
-        dial_n = arch.vol >> 4;
+    if (arch.vol >> 4 & 15u)
+        dial_n = arch.vol >> 4 & 15u;
+    J_normal = arch.vol >> 8;
 }
 
 static void salva(void)
@@ -76,6 +79,8 @@ static void salva(void)
         ok = ic_file_close(f) == 0 && ok;
     ic_log_u32("juegos.guardado", (uint32_t)ok);
 }
+
+void J_guarda(void) { arch.vol = son_vol | dial_n << 4 | J_normal << 8; guarda = 1; }
 
 /* el sitio de cada record: por grupo y puesto en la lista. Los juegos nuevos, al final de su grupo */
 static uint32_t sitio(void) { return grupo * 16u + cual; }
@@ -117,6 +122,8 @@ static void worker(void *a)
         ms_hilo += 10u;
     }
 }
+
+int32_t J_record(void) { return arch.r[sitio()]; }
 
 /* ---- lo comun ---- */
 uint32_t J_rnd(uint32_t n)
@@ -277,12 +284,20 @@ static void lista(void)
         }
     }
     J_boton(4, 234, 150, 34, idioma ? "ENGLISH" : "CASTELLANO", 0);
-    ic_gfx_text(166, 240, T("NO TRANSMITE", "NEVER TRANSMITS"), 1, GRIS);
-    ic_gfx_text(166, 254, T("DIAL Y M.SCOPE: ELEGIR", "DIAL AND M.SCOPE: CHOOSE"), 1, GRIS);
+    J_boton(160, 234, 160, 34, T("AYUDA", "HELP"), 0);
     boton_dial();
     altavoz(424);
 }
 
+static uint32_t en_ayuda;                                /* la de la app; tras_ay: el juego que la ha abierto */
+static const Juego *tras_ay;
+void Ay_Boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *t) { J_boton((int)x, (int)y, (int)w, (int)h, t, 0); }
+static void pinta_ayuda(void)
+{
+    ic_gfx_fill(0, 0, 480, 272, NEGRO);
+    ic_gfx_text(8, 6, T("AYUDA", "HELP"), 2, GRIS);
+    for (uint32_t i = 0; !Ay_Dibuja(i, 1, 1); i++) {}
+}
 static char dicho[4];
 static uint32_t repinta = 1, epoch, shown, started, ui_ok;
 static void empieza(void)
@@ -296,32 +311,19 @@ static void empieza(void)
     dicho[0] = 0;
     barra();
     if (ayuda && jg->ay_es) {                            /* la primera vez: como se juega */
-        const char *a = T(jg->ay_es, jg->ay_en);
-        char l[40];
         J_limpia(NEGRO);
-        J_centro(0, 480, 50, T(jg->es, jg->en), 3, AMAR);
-        for (int y = 96; *a && y < 210; y += 22) {       /* en lineas, por las palabras */
-            uint32_t n = 0, k = 0;
-            for (; a[n] && a[n] != '\n' && n < 39u; n++)
-                if (a[n] == ' ')
-                    k = n;
-            if (!a[n] || a[n] == '\n')
-                k = n;
-            else if (!k)
-                k = n;
-            memcpy(l, a, k);
-            l[k] = 0;
-            J_centro(0, 480, y, l, 2, BLANCO);
-            a += k + (a[k] == ' ' || a[k] == '\n');
+        if (jg->portada) {
+            jg->portada(1);
+            Can_Inicio();
+            return;
         }
+        J_centro(0, 480, 34, T(jg->es, jg->en), 3, AMAR);
         const char *m = T(jg->ma_es, jg->ma_en);
         if (!m)
-            m = T("DIAL, MENU, FUNCTION, FLECHAS: MOVER EL MARCO. M.SCOPE: TOCAR", "DIAL, MENU, FUNCTION, ARROWS: MOVE THE FRAME. M.SCOPE: TOUCH");
-        J_centro(0, 480, 194, m, 1, CIAN);
-        J_centro(0, 480, 206, T("XFC: PAUSA. EXIT: A LA LISTA", "XFC: PAUSE. EXIT: TO THE LIST"), 1, CIAN);
-        J_centro(0, 480, 240, T("TOCA O M.SCOPE PARA EMPEZAR", "TOUCH OR M.SCOPE TO START"), 2, VERDE);
-        if (jg == &g_bloques)
-            Can_Inicio();
+            m = T("`DIAL`, `MULTI`, flechas: mover el marco.\n`M.SCOPE`: elegir.", "`DIAL`, `MULTI`, arrows: move the frame.\n`M.SCOPE`: choose.");
+        const uint32_t n = Ay_Texto(T(jg->ay_es, jg->ay_en), 0, 6, 8, 66, BLANCO);
+        Ay_Texto(m, 0, 4, 8, (int)(74u + 17u * n), 0xFFB8BCC0u);
+        J_centro(0, 480, 232, T("TOCA O M.SCOPE: EMPEZAR", "TOUCH OR M.SCOPE: START"), 2, VERDE);
         return;
     }
     jg->ini();
@@ -393,26 +395,54 @@ static void a_lista(void)
 static void volumen(int x)
 {
     son_vol = (son_vol + 1u) % 5u;
-    arch.vol = son_vol | dial_n << 4;
-    guarda = 1;
+    J_guarda();
     altavoz(x);
     beep(880, 80);
 }
 static void cierra(void)
 {
     a_lista();
+    en_ayuda = 0;
+    tras_ay = 0;
     j_on = 0;
 }
 
+void J_ayuda(uint32_t tema)
+{
+    const Juego *const g = jg;
+    a_lista();
+    Ay_Tema_(tema);
+    tras_ay = g;
+    en_ayuda = 1;
+}
+static void deja_ayuda(int r)                            /* tras un toque o EXIT */
+{
+    if (r == AY_NADA)
+        return;
+    repinta = 1;
+    if (tras_ay && (r == AY_SALE || Ay_Indice())) {      /* al juego del que se vino */
+        jg = tras_ay;
+        tras_ay = 0;
+        en_ayuda = 0;
+        ayuda = son_on = 1;
+    } else if (r == AY_SALE) {
+        en_ayuda = 0;
+    }
+}
 static void dedo_lista(int x, int y)
 {
+    if (en_ayuda) {
+        deja_ayuda(Ay_Toca((uint32_t)x, (uint32_t)y));
+        return;
+    }
     if (y < 38) {
         if (x >= 380) { cierra(); return; }
         if (x < 378) { grupo = (uint32_t)x / 95u; repinta = 1; }
     } else if (y >= 232) {
         if (x < 158) { idioma ^= 1u; guarda_idioma = 1; repinta = 1; }
+        else if (x < 322) { Ay_Abre(); en_ayuda = 1; repinta = 1; }
         if (x >= 420) volumen(424);
-        else if (x >= 322) { dial_n = dial_n % 5u + 1u; arch.vol = son_vol | dial_n << 4; guarda = 1; boton_dial(); }
+        else if (x >= 322) { dial_n = dial_n % 5u + 1u; J_guarda(); boton_dial(); }
     } else if (y >= 42) {
         const uint32_t i = (uint32_t)(y - 42) / 47u * 3u + (uint32_t)(x - 4 < 0 ? 0 : x - 4) / 158u;
         for (uint32_t k = 0; k <= i; k++)
@@ -427,13 +457,20 @@ static void dedo_lista(int x, int y)
 }
 
 /* ---- el marco: elegir sin tocar la pantalla. Se guarda lo que tapa, y si el juego redibuja debajo se vuelve a guardar ---- */
-static Zona lz[6];
+static Zona lz[7];
 static uint8_t m_bajo[4][1000], m_col;
 static int m_on, m_i = -1, m_x, m_y, m_w, m_h;           /* m_on: esta dibujado; m_i: cual */
 static uint32_t zonas(const Zona **z)
 {
     if (jg) { *z = jg->z; return jg->z ? (uint32_t)jg->nz : 0u; }
     uint32_t n = 0;
+    *z = lz;
+    if (en_ayuda) {
+        n = Ay_Indice();
+        lz[0] = (Zona){ 8, 26, 228, 34, 236, 38, 2, 5, (uint8_t)n };
+        lz[n ? 1 : 0] = (Zona){ 8, 222, 150, 46, 314, 0, n ? 1 : 2, 1, 0 };
+        return n ? 2u : 1u;
+    }
     while (grupos[grupo].g[n])
         n++;
     lz[0] = (Zona){ 4, 42, 154, 43, 158, 47, 3, 4, (uint8_t)n };
@@ -442,8 +479,8 @@ static uint32_t zonas(const Zona **z)
     lz[3] = (Zona){ 4, 234, 150, 34, 0, 0, 1, 1, 0 };
     lz[4] = (Zona){ 326, 234, 92, 34, 0, 0, 1, 1, 0 };
     lz[5] = (Zona){ 424, 240, 50, 22, 0, 0, 1, 1, 0 };
-    *z = lz;
-    return 6;
+    lz[6] = (Zona){ 160, 234, 160, 34, 0, 0, 1, 1, 0 };
+    return 7;
 }
 static int m_sitio(int i, int *x, int *y, int *w, int *h)      /* el sitio numero i; 0: no hay tantos */
 {
@@ -546,6 +583,7 @@ static void manda(int m)                                 /* teclas y mandos, ya 
         return;
     }
     if (ayuda || acabada) {
+        if (ayuda && m < M_OK && jg->port_toca) { jg->port_toca(-1, 0); return; }
         if (m >= M_OK) { atiende(240, 150, EV_BAJA); J_dedo = 0; }
         return;
     }
@@ -554,8 +592,8 @@ static void manda(int m)                                 /* teclas y mandos, ya 
 }
 static void tecla(uint32_t k)
 {
-    static const uint8_t K[8][2] = { { IC_KEY_MENU, M_IZQ }, { IC_KEY_FUNCTION, M_DCHA }, { IC_KEY_UP, M_ARR }, { IC_KEY_DOWN, M_ABA }, { IC_KEY_MSCOPE, M_OK },
-                                     { IC_KEY_MULTI, M_FUERTE }, { IC_KEY_PBT, M_FUERTE }, { 0, 0 } };
+    static const uint8_t K[9][2] = { { IC_KEY_MENU, M_IZQ }, { IC_KEY_FUNCTION, M_DCHA }, { IC_KEY_UP, M_ARR }, { IC_KEY_DOWN, M_ABA }, { IC_KEY_MSCOPE, M_OK },
+                                     { IC_KEY_MULTI, M_FUERTE }, { IC_KEY_PBT, M_FUERTE }, { IC_KEY_QUICK, M_FUERTE }, { 0, 0 } };
     if (k == IC_KEY_XFC || pausa) {
         if (jg && !ayuda && !acabada) pausa_(!pausa);
         return;
@@ -614,7 +652,7 @@ static void atiende(int x, int y, int ev)
         return;
     }
     if (ayuda) {
-        if (ev == EV_BAJA) {
+        if (ev == EV_BAJA && !(jg->port_toca && jg->port_toca(x, y))) {
             ayuda = 0;
             J_otra();
             J_dedo = 0;
@@ -685,6 +723,8 @@ void on_tick(void)
         salir = 0;
         if (jg)
             a_lista();
+        else if (en_ayuda)
+            deja_ayuda(Ay_Atras());
         else {
             cierra();
             return;
@@ -696,7 +736,7 @@ void on_tick(void)
             ic_input_grab(1);
         otra = 0;
         m_on = 0; m_i = -1;
-        if (jg) { if (ayuda) empieza(); else J_otra(); } else lista();
+        if (jg) { if (ayuda) empieza(); else J_otra(); } else if (en_ayuda) pinta_ayuda(); else lista();
         if (!shown) {
             ic_overlay_window(0, 272);
             ic_overlay_show(1);
@@ -742,6 +782,11 @@ void on_tick(void)
             p_ac = 0;
         }
     }
+    static uint32_t port_ms;
+    if (ayuda && jg->portada && reloj - port_ms >= 50u) {
+        port_ms = reloj;
+        jg->portada(0);
+    }
     if (visto != J_puntos)
         puntos();
     if (fin_luego && J_ms - fin_ms > 700u) {             /* que se vea como ha acabado */
@@ -755,7 +800,12 @@ void on_tick(void)
             dicho[0] = a[0];
             dicho[1] = a[0] ? a[13] : 0;
             ic_gfx_fill(0, 22, 480, 2, a[0] ? NARAN : 0xFF101418u);
-            if (a[0] && ayuda) { J_rect(0, 218, 480, 16, NEGRO); J_centro(0, 480, 219, a, 2, NARAN); }
+            if (ayuda) {                                 /* en la portada, donde el record */
+                const int y = jg->portada ? 98 : 254;
+                J_rect(90, y, 300, 16, NEGRO);
+                if (a[0]) J_centro(60, 360, y, a, 2, NARAN);
+                else if (jg->portada) jg->portada(1);
+            }
         }
     }
 }

@@ -135,9 +135,9 @@ static void as_paso(uint32_t dt)
     if (cerca || J_ms - parp > 120u) { parp = J_ms; nave(rumbo_, (int32_t)(J_ms - escudo_ms) > 0 ? VERDE : CIAN); }
 }
 const Juego g_asteroides = { "ASTEROIDES", "ASTEROIDS", as_ini, as_paso, as_toca, as_dial, 0,
-    "LA NAVE APUNTA A DONDE TOCAS, O GIRA CON EL DIAL. DISPARA SOLA. QUE NO TE DEN.",
-    "THE SHIP AIMS WHERE YOU TOUCH, OR TURN THE DIAL. IT FIRES BY ITSELF. DO NOT GET HIT.", as_mando, 0, 0,
-    "DIAL, TWIN PBT, MENU, FUNCTION: GIRAR. APRETAR MULTI: MEDIA VUELTA", "DIAL, TWIN PBT, MENU, FUNCTION: TURN. PUSH MULTI: TURN AROUND" };
+    "La nave apunta a donde tocas.\nDispara sola.\nNo dejes que las rocas te toquen.",
+    "The ship aims where you touch.\nIt fires by itself.\nDo not let the rocks touch you.", as_mando, 0, 0,
+    "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: girar.\n`QUICK`: media vuelta.", "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: turn.\n`QUICK`: turn around." };
 
 /* ---- ALUNIZAJE ---- */
 static int lx, ly, lvx, lvy, gas, suelo[25], base_, lvi_x, lvi_y;
@@ -215,9 +215,9 @@ static void lu_paso(uint32_t dt)
     J_fin(0, x >= base_ * 20 - 2 && x + 16 <= base_ * 20 + 42 ? T("MUY RAPIDO", "TOO FAST") : T("FUERA DE LA BASE", "MISSED THE PAD"));
 }
 const Juego g_luna = { "ALUNIZAJE", "MOON LANDER", lu_ini, lu_paso, 0, lu_dial, 0,
-    "MANTEN EL DEDO: EN EL CENTRO FRENA, A LOS LADOS EMPUJA. POSATE EN LO VERDE, CON LOS DOS NUMEROS EN VERDE.",
-    "HOLD: CENTRE BRAKES, SIDES PUSH. LAND ON THE GREEN PAD WITH BOTH NUMBERS GREEN.", lu_mando, 0, 0,
-    "M.SCOPE, FLECHA ARRIBA, MULTI: FRENAR. DIAL, TWIN PBT: A LOS LADOS", "M.SCOPE, UP ARROW, MULTI: BRAKE. DIAL, TWIN PBT: SIDES" };
+    "Mantén el dedo en el centro para frenar.\nMantén el dedo a un lado para ir a ese lado.\nPósate en lo verde con las dos cifras en verde.",
+    "Hold your finger in the center to brake.\nHold it at one side to go sideways.\nLand on the green pad with both numbers green.", lu_mando, 0, 0,
+    "`M.SCOPE`, flecha arriba o `MULTI`: frenar.\n`DIAL`, `TWIN PBT`: a los lados.", "`M.SCOPE`, up arrow or `MULTI`: brake.\n`DIAL`, `TWIN PBT`: sideways." };
 
 /* ---- PATOS ---- */
 static struct { int x, y, vx, vy, st; } pat[2];          /* st: 0 no hay, 1 vuela, 2 cae, 3 se escapa */
@@ -399,9 +399,9 @@ static void pa_paso(uint32_t dt)
     if (!quedan) pausa = J_ms + 2000u;
 }
 const Juego g_patos = { "PATOS", "DUCKS", pa_ini, pa_paso, pa_toca, pa_dial, 0,
-    "TOCA LOS PATOS ANTES DE QUE SE VAYAN. MIRA LOS CARTUCHOS: HAY POCOS. SI ESCAPAN DIEZ, SE ACABA.",
-    "TOUCH THE DUCKS BEFORE THEY LEAVE. WATCH YOUR SHELLS: THERE ARE FEW. TEN MISSED ENDS THE GAME.", pa_mando, 0, 0,
-    "DIAL: MIRA A LOS LADOS. MULTI: ARRIBA Y ABAJO. M.SCOPE O APRETAR MULTI: FUEGO", "DIAL: AIM SIDEWAYS. MULTI: UP AND DOWN. M.SCOPE OR PUSH MULTI: FIRE" };
+    "Toca los patos para darles.\nTienes pocos cartuchos en cada ronda.\nSi escapan diez patos, se acaba.",
+    "Touch the ducks to hit them.\nYou have few shells in each round.\nTen missed ducks end the game.", pa_mando, 0, 0,
+    "`DIAL`: mira a los lados.\n`MULTI`: mira arriba y abajo.\n`M.SCOPE` o `QUICK`: disparar.", "`DIAL`: aim sideways.\n`MULTI`: aim up and down.\n`M.SCOPE` or `QUICK`: fire." };
 
 /* ---- RANA: cruza la carretera y el rio ---- */
 #define RF 20
@@ -510,9 +510,9 @@ static void ra_paso(uint32_t dt)
     }
 }
 const Juego g_rana = { "RANA", "FROG", ra_ini, ra_paso, ra_toca, ra_dial, 0,
-    "TOCA DELANTE, DETRAS O A LOS LADOS DE LA RANA PARA QUE SALTE. ESQUIVA COCHES Y SUBE A LOS TRONCOS.",
-    "TOUCH AHEAD, BEHIND OR BESIDE THE FROG TO JUMP. DODGE THE CARS AND RIDE THE LOGS.", ra_mando, 0, 0,
-    "FLECHAS, MULTI: ADELANTE Y ATRAS. MENU, FUNCTION, DIAL: LADOS. M.SCOPE: SALTAR", "ARROWS, MULTI: AHEAD AND BACK. MENU, FUNCTION, DIAL: SIDES. M.SCOPE: JUMP" };
+    "Toca delante, detrás o al lado de la rana.\nLa rana salta a ese lado.\nEvita los coches. Cruza el río en los troncos.",
+    "Touch ahead of, behind or beside the frog.\nThe frog jumps that way.\nAvoid the cars. Cross the river on the logs.", ra_mando, 0, 0,
+    "Flechas o `MULTI`: adelante y atrás.\n`MENU`, `FUNCTION`, `DIAL`: a los lados.\n`M.SCOPE`: saltar.", "Arrows or `MULTI`: ahead and back.\n`MENU`, `FUNCTION`, `DIAL`: sideways.\n`M.SCOPE`: jump." };
 
 /* ---- LABERINTO 3D ---- */
 #define LM 21
@@ -637,9 +637,9 @@ static void lb_paso(uint32_t dt)
     if (l_cambia) { l_cambia = 0; vista(); }
 }
 const Juego g_lab3d = { "LABERINTO 3D", "3D MAZE", lb_ini, lb_paso, lb_toca, lb_dial, 0,
-    "DIAL O LADOS: GIRAR. CENTRO: ANDAR; ABAJO, ATRAS. BUSCA LA PUERTA ROJA. TOCA EL MAPA PARA QUITARLO.",
-    "DIAL OR SIDES: TURN. CENTRE: WALK; BOTTOM: BACK. FIND THE RED DOOR. TOUCH THE MAP TO HIDE IT.", lb_mando, 0, 0,
-    "DIAL, MENU, FUNCTION: GIRAR. M.SCOPE, FLECHAS, MULTI: ANDAR. APRETAR MULTI: MAPA", "DIAL, MENU, FUNCTION: TURN. M.SCOPE, ARROWS, MULTI: WALK. PUSH MULTI: MAP" };
+    "Busca la puerta roja.\nToca un lado para girar y el centro para andar.\nToca abajo para ir atrás.\nToca el mapa para quitarlo.",
+    "Find the red door.\nTouch a side to turn and the center to walk.\nTouch the bottom to go back.\nTouch the map to hide it.", lb_mando, 0, 0,
+    "`DIAL`, `MENU`, `FUNCTION`: girar.\n`M.SCOPE`, flechas o `MULTI`: andar.\n`QUICK`: mapa.", "`DIAL`, `MENU`, `FUNCTION`: turn.\n`M.SCOPE`, arrows or `MULTI`: walk.\n`QUICK`: map." };
 
 /* ---- COMECOCOS ---- */
 #define CW 23
@@ -782,6 +782,6 @@ static void co_paso(uint32_t dt)
         }
 }
 const Juego g_coco = { "COMECOCOS", "DOT MUNCHER", co_ini, co_paso, co_toca, co_dial, 0,
-    "TOCA HACIA DONDE QUIERES IR, O GIRA EL DIAL EN LAS ESQUINAS. LAS PASTILLAS GRANDES ASUSTAN A LOS BICHOS.",
-    "TOUCH THE WAY YOU WANT TO GO, OR TURN THE DIAL AT CORNERS. BIG DOTS SCARE THE GHOSTS.", co_mando, 0, 0,
-    "MENU, FUNCTION, TWIN PBT: LADOS. FLECHAS, MULTI: ARRIBA Y ABAJO. DIAL: TORCER", "MENU, FUNCTION, TWIN PBT: SIDES. ARROWS, MULTI: UP AND DOWN. DIAL: TURN" };
+    "Toca hacia donde quieres ir.\nCome todos los puntos.\nCon un punto grande puedes comerte a los fantasmas.",
+    "Touch the way you want to go.\nEat all the dots.\nAfter a big dot you can eat the ghosts.", co_mando, 0, 0,
+    "`MENU`, `FUNCTION`: izquierda y derecha.\nFlechas o `MULTI`: arriba y abajo.\n`DIAL`: girar en la esquina.", "`MENU`, `FUNCTION`: left and right.\nArrows or `MULTI`: up and down.\n`DIAL`: turn at the corner." };

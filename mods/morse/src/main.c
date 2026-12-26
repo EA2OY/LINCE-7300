@@ -6,6 +6,8 @@
 #include "ic705_ui.h"
 #include "../../comun/datos.h"
 #include "../../comun/sonido.h"
+#include "../../comun/ayuda.h"
+#include "ayuda_txt.h"
 
 #define NEGRO  0xFF000000u
 #define BLANCO 0xFFF0F0F0u
@@ -122,7 +124,7 @@ static void indicativo(char *o)
 }
 
 /* ---- la partida ---- */
-static uint32_t modo = INDICATIVOS, pag, repinta = 1;    /* pag: 0 menu, 1 partida, 2 resultado, 3 ajustes */
+static uint32_t modo = INDICATIVOS, pag, repinta = 1;    /* pag: 0 menu, 1 partida, 2 resultado, 3 ajustes, 4 ayuda */
 static char pide[12], esc[12], dicho[4];
 static uint32_t n_esc, est, est_ms, ppm, tope, puntos, hechos, buenos, repes, fin_ms, luz, sube;
 static uint32_t ac_n, ac_ok;                             /* letras: los ultimos aciertos, para pasar al siguiente par */
@@ -328,6 +330,7 @@ static void menu(void)
     char b[40], *p;
     ic_gfx_fill(0, 0, 480, 272, NEGRO);
     ic_gfx_text(8, 9, "MORSE", 3, AMAR);
+    boton(164, 2, 100, 32, T("AYUDA", "HELP"), 2, 0);
     boton(270, 2, 100, 32, T("AJUSTES", "SETTINGS"), 2, 0);
     boton(376, 2, 100, 32, T("CERRAR", "CLOSE"), 2, 0);
     for (uint32_t i = 0; i < MODOS; i++) {
@@ -373,6 +376,15 @@ static void cambia(uint32_t i, int d)
     ajustes();
 }
 
+void Ay_Boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *t) { boton((int)x, (int)y, (int)w, (int)h, t, 2, 0); }
+static void pinta_ayuda(void)
+{
+    pag = 4;
+    ic_gfx_fill(0, 0, 480, 272, NEGRO);
+    ic_gfx_text(8, 6, T("AYUDA", "HELP"), 2, GRIS);
+    for (uint32_t i = 0; !Ay_Dibuja(i, 1, 1); i++) {}
+}
+
 /* ---- dedo y teclas ---- */
 static struct { int16_t x, y; } q[8];
 static uint32_t qw, qr, dedo, salir;
@@ -411,7 +423,7 @@ static void pulsa(char c)
 static void toca(int x, int y)
 {
     if (pag == 0) {
-        if (y < 36) { if (x >= 374) cierra(); else if (x >= 268) { pag = 3; ajustes(); } return; }
+        if (y < 36) { if (x >= 374) cierra(); else if (x >= 268) { pag = 3; ajustes(); } else if (x >= 162) { Ay_Abre(); pinta_ayuda(); } return; }
         if (y < 40 || (uint32_t)(y - 40) / 46u >= MODOS) return;
         modo = (uint32_t)(y - 40) / 46u;
         pag = 1;
@@ -419,6 +431,9 @@ static void toca(int x, int y)
     } else if (pag == 2) {
         if (y < 190 || ahora - est_ms < 500u) return;
         if (x < 240) { pag = 1; empieza(); } else a_menu();
+    } else if (pag == 4) {
+        const int r = Ay_Toca((uint32_t)x, (uint32_t)y);
+        if (r == AY_SALE) a_menu(); else if (r == AY_PINTA) pinta_ayuda();
     } else if (pag == 3) {
         if (y < 36) { if (x >= 374) a_menu(); return; }
         if (y >= 40 && (y - 40) / 46 < 5 && (x >= 420 || (x >= 266 && x < 326))) cambia((uint32_t)(y - 40) / 46u, x >= 420 ? 1 : -1);
@@ -511,7 +526,7 @@ void on_tick(void)
     if (m_on && shown && !ic_input_grabbed())
         cierra();
     if (m_on && salir) {
-        if (pag) a_menu(); else cierra();
+        if (pag == 4u && Ay_Atras() == AY_PINTA) pinta_ayuda(); else if (pag) a_menu(); else cierra();
     }
     salir = 0;
     if (!m_on) {
@@ -524,7 +539,7 @@ void on_tick(void)
     if (repinta) {
         repinta = 0;
         if (!shown) ic_input_grab(1);
-        if (pag == 3u) ajustes(); else { pag = 0; menu(); }
+        if (pag == 3u) ajustes(); else if (pag == 4u) pinta_ayuda(); else { pag = 0; menu(); }
         if (!shown) { ic_overlay_window(0, 272); ic_overlay_show(1); shown = 1; }
         return;
     }
