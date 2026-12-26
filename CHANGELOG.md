@@ -21,7 +21,7 @@ Probada en el PC y en la radio emulada; en una IC-7300 real, todavía no. La 0.3
 - **Teclado** con cursor y signos; apaga los que el modo no puede transmitir.
 - **DSC**, las llamadas digitales de barcos y costeras, en la app NAVTEX. Solo recibe.
 - **NAVTEX:** elegir tipos de aviso y estaciones, los urgentes en color, sin repetidos y con los incompletos marcados. Corregido un fallo de la 0.3 que hacía perder el
-  principio de algunos mensajes.
+  principio de algunos mensajes, y otro que podía estropear diez segundos de texto al empezar a oír a mitad de un aviso.
 - **Balizas NCDXF/IARU** en la app WSPR: qué bandas están abiertas.
 - **WSPR, cambio de banda automático:** se marca en cuáles escuchar y en cuáles transmitir (ninguna, de fábrica). Resumen por banda con la estación más lejana.
 - **RTTY y PSK leen hasta seis estaciones a la vez.** Tocar los hercios de una señal, también en CW, la centra moviendo el dial.

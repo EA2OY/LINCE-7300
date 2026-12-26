@@ -36,7 +36,7 @@
 #define CCIR_LF         0x6Cu
 #define CCIR_CR         0x78u
 
-#define NV_HIST 128
+#define NV_HIST 256
 typedef struct {
     uint8_t code;
     char    ltr;
@@ -137,6 +137,8 @@ typedef struct {
     float ev[7][2];              /* EA2OY: how well each bit phase (and polarity) fits, always tracked */
     float hist[NV_HIST];         /* EA2OY: last soft bits, to read them again after changing phase */
     uint32_t hist_n;
+    float adv[7];                /* EA2OY: words won by each phase against the locked one */
+    float lock_ok;
     int replay;
     bool     inverted;
     int      lock_phase;
@@ -646,13 +648,23 @@ static void watch_phase(NavtexWs* W, int p)
     for (int inv = 0; inv < 2; inv++)
     {
         const uint8_t v = inv ? (uint8_t)(w ^ 0x7Fu) : w;
-        N.ev[p][inv] += (((popcount7(v) == 4u && W->ccir_lut[v] >= 0) ? 1.0f : 0.0f) - N.ev[p][inv]) * (1.0f / 16.0f);
+        const float ok = (popcount7(v) == 4u && W->ccir_lut[v] >= 0) ? 1.0f : 0.0f;
+        N.ev[p][inv] += (ok - N.ev[p][inv]) * (1.0f / 16.0f);
+        if (inv == (N.inverted ? 1 : 0))
+        {
+            if (p == N.lock_phase) { N.lock_ok = ok; }
+            N.adv[p] += ok - N.lock_ok;
+            if (N.adv[p] < 0.0f || p == N.lock_phase || !N.locked) { N.adv[p] = 0.0f; }
+        }
     }
     if (!N.locked || N.hist_n < NV_HIST) { return; }
-    const int inv = (N.ev[p][1] > N.ev[p][0] && N.inv_cfg != 0) || N.inv_cfg == 1;
-    if ((p == N.lock_phase && inv == (N.inverted ? 1 : 0)) || N.ev[p][inv] < 0.75f ||
-        N.ev[N.lock_phase][N.inverted ? 1 : 0] > 0.60f || N.ev[p][inv] < N.ev[N.lock_phase][N.inverted ? 1 : 0] + 0.30f) { return; }
+    /* one bit off, most words are still valid: the average is not enough, count who fails more */
+    const bool gana = N.adv[p] >= 4.0f && N.ev[p][N.inverted ? 1 : 0] > 0.75f;
+    const int inv = gana ? (N.inverted ? 1 : 0) : (N.ev[p][1] > N.ev[p][0] && N.inv_cfg != 0) || N.inv_cfg == 1;
+    if ((p == N.lock_phase && inv == (N.inverted ? 1 : 0)) || (!gana && (N.ev[p][inv] < 0.75f ||
+        N.ev[N.lock_phase][N.inverted ? 1 : 0] > 0.60f || N.ev[p][inv] < N.ev[N.lock_phase][N.inverted ? 1 : 0] + 0.30f))) { return; }
     N.lock_phase = p;
+    memset(N.adv, 0, sizeof(N.adv));
     N.inverted = inv != 0;
     N.bad_slots = 0;
     N.cur_word = 0;
