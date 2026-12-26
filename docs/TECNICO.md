@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos`, `paneles` | Las diez apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos`, `paneles`, `antena` | Las once apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -156,6 +156,19 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 - **Las escalas** (S, potencia, ROE, ALC, compresión, corriente, tensión) salen de los puntos que da Icom en su guía CI-V, unidos con rectas.
 - **Sin probar en una radio:** el espectro de verdad (el emulador no lo da; se probó con datos inventados), si la app va suelta con él, y los medidores al transmitir.
 
+## ANTENA
+`mods/antena`. `medir.c` es lo único que transmite; `cuentas.c`, los números; `vistas.c`, las pantallas; `main.c`, el dedo y los archivos. Dibuja con el `lienzo.c` de PANELES, con acentos (`ACENTOS`).
+- **`ic_meter`** (`parches/sdk-medidor.patch`, permiso `radio.read`): directa, reflejada y temperatura sin tratar, y el coeficiente de reflexión de 0 a 4096. Hace la cuenta de la radio: a la reflejada le quita
+  la fuga de fábrica (`directa x cal[1] / cal[0]`, calibración en `0x203DEE4E`), y la multiplica por la corrección de su grupo de bandas. Con la directa en 20 o menos contesta `0xFFFF`, "no se sabe": la radio daría ROE 1.
+- **Un punto:** dial a 1500 Hz de la frecuencia, `USB-D`, y un tono de 1500 Hz por la memoria de voz. Espera a que haya directa, 80 ms para que se asiente y 120 ms leyendo. Tope, 0,6 s; el cargador corta a los 2 s.
+  En los 1500 Hz de abajo de cada banda va en `LSB-D`, con el dial por encima: en USB el dial quedaría fuera y la radio no transmite.
+- **Antes de emitir** lee de vuelta frecuencia, modo y potencia. Si no son los pedidos, no emite.
+- **Si la radio se niega** en el primer punto de una banda (por ejemplo, 70 MHz), marca `NO` y sigue. Si ya había dejado, para.
+- **Para** con ROE por encima del corte en dos puntos seguidos, sin directa, con el medidor de potencia demasiado alto, con la temperatura a medio medidor, con la pantalla, una tecla, el PTT, la lista de apps o al cerrarse.
+- **`ANTENA.TMP`:** cómo estaba la radio. Se escribe y se lee de vuelta antes de tocar nada, y se borra al devolverlo todo. Si sigue ahí al abrir la app, la devuelve.
+- **Archivos:** `ANTENA.SET` (ajustes), `ANTENA1.CSV` a `ANTENA8.CSV` y `ANTSONDA.CSV` (lo leído en `MEDIDORES`).
+- **Sin probar en una radio:** nada de esto ha transmitido aún. Falta ver si las direcciones de los medidores dan lo esperado, cuánto tarda la directa en asentarse, y qué potencia sale de verdad con 5 y 10 W.
+
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
 empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
@@ -245,7 +258,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch` y `parches/sdk-mando.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch` y `parches/sdk-medidor.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las once apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -311,11 +324,14 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
 - `herramientas/probar_paneles.py y|k|x 1..9 [carpeta] [en]`: PANELES, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
   `REMOTE`. `tests/ver_paneles.c`, en el PC: dibuja todas las pantallas y, con `-DREVISA`, avisa de textos que no caben, se pisan o quedan tapados, y cuenta los colores (hoja 99).
+- `herramientas/probar_antena.py 1..6 [carpeta] [en]`: ANTENA, por partes. El emulador no tiene transmisor: la directa y la reflejada se inventan según la frecuencia, y se compara lo medido con lo inventado.
+- `tests/banco_antena.c`, en el PC: el motor que transmite contra una radio de mentira, con 16 averías (cable suelto, ROE alta, potencia de más, calor, lecturas que fallan, dial movido, cierre a medias...).
+  Mira en cada paso la potencia, la frecuencia, lo que dura el tono y que todo vuelva a su sitio. `tests/ver_antena.c` dibuja las pantallas y avisa de textos que no caben.
 - `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.
 - `herramientas/probar_ayuda.py APP [carpeta] [en]`: todas las páginas de la ayuda de una app. `tests/test_ayuda.c`, en el PC: que quepan, y las frases largas.
-- `herramientas/probar_todas.py`: las nueve apps en la SD, abiertas una tras otra dos veces sin apagar.
+- `herramientas/probar_todas.py`: las once apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.
 

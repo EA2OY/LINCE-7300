@@ -54,6 +54,9 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 <tr>
 <td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANELES</b> <i>(en la próxima versión)</i><br>Maneja la radio con la cara de otros equipos. Tres estilos a elegir. Imagen dibujada en el PC, con señales de ejemplo.</td>
 </tr>
+<tr>
+<td valign="top"><img src="docs/img/antena.png" alt="ANTENA: la curva de una banda, todas las bandas, el ajuste y los datos" width="100%"><br><b>ANTENA</b> <i>(en la próxima versión)</i><br>Analizador de antena con los medidores de la radio. Imagen dibujada en el PC, con medidas de ejemplo.</td>
+</tr>
 </table>
 
 <details>
@@ -113,6 +116,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🆕 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
 | 🆕 **PANELES** *(en la próxima versión)* | La radio con la cara de otros equipos, en tres estilos: medidores, espectro, memorias, filtros y niveles | No |
+| 🆕 **ANTENA** *(en la próxima versión)* | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
 | 🆕 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
 
 Además:
@@ -280,6 +284,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🆕 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
 | 🆕 **PANELS** (`PANELES`) *(next version)* | The radio with the face of other rigs, in three styles: meters, scope, memories, filters and levels | No |
+| 🆕 **ANTENNA** (`ANTENA`) *(next version)* | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
 | 🆕 **GAMES** (`JUEGOS`) | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.

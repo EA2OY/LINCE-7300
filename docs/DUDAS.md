@@ -1,11 +1,16 @@
 # Dudas frecuentes
 
 ## Sobre LINCE
-**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y diez apps en la tarjeta. La
+**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y once apps en la tarjeta. La
 radio sigue haciendo todo lo de siempre.
 
 **¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la
 mcHF; LINCE son apps para la IC-7300 y aprovecha parte de sus decodificadores.
+
+**¿Puede ANTENA estropear la radio?** Está hecha para que no: 10 W, tonos de menos de un segundo y descanso entre ellos, y para sola si algo no va bien. Pero transmite, y
+solo se ha probado en la radio emulada. Haz la primera medida con carga artificial. El manual explica los pasos.
+
+**¿ANTENA sustituye a un NanoVNA?** No. Mide la ROE, y con ella saca el mínimo, el ancho y cuánto alargar o acortar. La fase no la sabe.
 
 **¿Los juegos o el morse pueden hacer que la radio transmita?** No. Esas dos apps no tienen permiso para transmitir. El sonido sale por el altavoz como cuando
 escuchas una grabación. Con el VOX puesto se quedan calladas, para que el micrófono no recoja el altavoz: si no suenan, quita el VOX.

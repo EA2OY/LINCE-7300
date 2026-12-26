@@ -130,6 +130,7 @@ IC-7300\
       CTY.BIN
    MODS\
       LIST.TXT
+      ANTENA.ICM
       FT8.ICM
       IMAGEN.ICM
       JS8.ICM

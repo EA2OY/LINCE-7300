@@ -110,6 +110,33 @@ void L_linea(int x0, int y0, int x1, int y1, int g, uint32_t rgb)
 }
 int L_cursiva;
 int L_alto(int k) { return LETRAS[k].alto; }
+#ifdef ACENTOS                                           /* el UTF-8 del castellano: la letra sin tilde, y la tilde se pinta aparte. 1 aguda, 2 enie, 3 dieresis, 4 del reves */
+static char letra(const char **s, int *ac)
+{
+    static const char U[] = "\xA1" "a1" "\xA9" "e1" "\xAD" "i1" "\xB3" "o1" "\xBA" "u1" "\xB1" "n2" "\xBC" "u3" "\x81" "A1" "\x89" "E1" "\x8D" "I1" "\x93" "O1" "\x9A" "U1" "\x91" "N2" "\x9C" "U3";
+    const char c = *(*s)++;
+    *ac = 0;
+    if (((uint8_t)c != 0xC3u && (uint8_t)c != 0xC2u) || !**s) return c;
+    const char d = *(*s)++;
+    if ((uint8_t)c == 0xC2u) { *ac = 4; return (uint8_t)d == 0xBFu ? '?' : '!'; }
+    for (uint32_t i = 0; i + 2u < sizeof U; i += 3u) if (U[i] == d) { *ac = U[i + 2u] - '0'; return U[i + 1u]; }
+    return ' ';
+}
+static void tilde(int x, int y, int w, int k, int mayus, int ac, uint32_t rgb)
+{
+    const int g = k ? 1 : 0, yy = mayus ? y - 1 : y + (k ? 3 : 2), m = x + w / 2;      /* yy: la fila mas baja de la tilde */
+    if (ac == 1) for (int i = 0; i < 2 + g; i++) { L_punto(m - 1 + i, yy - i, rgb, 15); L_punto(m + i, yy - i, rgb, 13); }
+    else if (ac == 3) for (int i = 0; i < 2; i++) { L_punto(m - 3, yy - i, rgb, 14); L_punto(m - 2, yy - i, rgb, 14); L_punto(m + 1, yy - i, rgb, 14); L_punto(m + 2, yy - i, rgb, 14); }
+    else for (int i = -3 - g; i <= 2 + g; i++) { L_punto(m + i, yy - (i < 0 ? 1 : 0), rgb, 15); if (i == -1 || i == 0) L_punto(m + i, yy - (i < 0 ? 0 : 1), rgb, 9); }
+}
+int L_ancho(const char *s, int k)
+{
+    const Letra *l = &LETRAS[k];
+    int w = 0, ac;
+    while (*s) { const uint32_t i = (uint8_t)letra(&s, &ac) - l->primera; w += i < l->n ? l->a[i] : 6; }
+    return w;
+}
+#else
 int L_ancho(const char *s, int k)
 {
     const Letra *l = &LETRAS[k];
@@ -120,6 +147,7 @@ int L_ancho(const char *s, int k)
     }
     return w;
 }
+#endif
 int L_txt(int x, int y, const char *s, int k, uint32_t rgb)
 {
 #ifdef REVISA
@@ -127,9 +155,24 @@ int L_txt(int x, int y, const char *s, int k, uint32_t rgb)
 #endif
     static const uint8_t t[4] = { 0, 5, 11, 16 };
     const Letra *l = &LETRAS[k];
+#ifdef ACENTOS
+    for (int ac; *s;) {
+        const char le = letra(&s, &ac);
+        const uint32_t i = (uint8_t)le - l->primera;
+        if (i >= l->n) { x += 6; continue; }
+        if (ac == 4) {
+            const int w = l->a[i], f = (w + 3) / 4, h = l->alto * 3 / 4 + 1;
+            const uint8_t *b = l->b + l->p[i];
+            for (int j = 0; j < h; j++) for (int q = 0; q < w; q++) L_punto(x + w - 1 - q, y + h + 1 - j, rgb, t[b[j * f + (q >> 2)] >> (6 - 2 * (q & 3)) & 3]);
+            x += w;
+            continue;
+        }
+        if (ac) tilde(x, y, l->a[i], k, le < 'a', ac, rgb);
+#else
     for (; *s; s++) {
         const uint32_t i = (uint8_t)*s - l->primera;
         if (i >= l->n) { x += 6; continue; }
+#endif
         const int w = l->a[i], f = (w + 3) / 4;
         const uint8_t *b = l->b + l->p[i];
         for (int j = 0; j < l->alto; j++, b += f) {

@@ -1,0 +1,115 @@
+diff --git a/core/profiles/7300-1.43.toml b/core/profiles/7300-1.43.toml
+index 1013f83..89d3714 100644
+--- a/core/profiles/7300-1.43.toml
++++ b/core/profiles/7300-1.43.toml
+@@ -389,6 +389,19 @@ line = 0x203DEFB1
+ info = 0x203FA170
+ span = 0x203DEFA4
+ 
++# EA2OY: the transmit meters as the radio reads them, before its own scales (16-bit each). The SWR sum (0x20045138) takes forward and
++# reflected, a pair of factory figures per band group at cal (8 bytes each: HF, 50, 70 MHz) and its gain at gain (0x20045234 works it
++# out at power on); band: the band's code (below 0x1A HF, below 0x20 50 MHz). temp and its scale: the TEMP meter (0x20044678)
++# [V disassembly; V emulator: the radio's own sum gives the same with made-up figures].
++[meter]
++forward = 0x203DF194
++reflected = 0x203DF196
++temp = 0x203DF19C
++cal = 0x203DEE4E
++gain = 0x20390272
++band = 0x203902EF
++temp_scale = 0x20199B68
++
+ # The radio's state, read only.
+ [radio]
+ # the operating frequency in Hz, 32-bit: one of nine copies that followed every CI-V "set frequency"
+diff --git a/sdk/abi/exports.txt b/sdk/abi/exports.txt
+index 7a7f5b4..2a59cce 100644
+--- a/sdk/abi/exports.txt
++++ b/sdk/abi/exports.txt
+@@ -120,3 +120,4 @@
+ 115 ic_civ
+ 116 ic_scope
+ 117 ic_gfx_color
++118 ic_meter
+diff --git a/sdk/include/ic705.h b/sdk/include/ic705.h
+index e30e87c..b02d457 100644
+--- a/sdk/include/ic705.h
++++ b/sdk/include/ic705.h
+@@ -157,6 +157,11 @@ int ic_civ(const uint8_t *cmd, uint32_t n, uint8_t *ans, uint32_t max);
+ #define IC_SCOPE_POINTS 475
+ struct ic_scope { uint32_t seq; int32_t low, high; uint8_t level[IC_SCOPE_POINTS]; };
+ int ic_scope(struct ic_scope *s);
++/* the transmit meters, read only (permission "radio.read"): forward and reflected as the radio measures them, without a unit; rho = the
++ * size of the reflection coefficient, 0..4096 = 0..1, by the radio's own sum and factory figures, and 0xFFFF when there is too little
++ * forward power to tell (the radio's own SWR meter shows 1.0 then); temp = the TEMP meter, 0..255. 0 = this radio does not give them */
++struct ic_meter { uint16_t forward, reflected, rho, temp; };
++int ic_meter(struct ic_meter *m);
+ 
+ /* permission "ui.input": while grabbed, what a "key.filter" handler returns is
+  * what the firmware sees (return 0 to keep a key from it). Grab only while
+diff --git a/sdk/src/tx.c b/sdk/src/tx.c
+index 04907f0..b0bb465 100644
+--- a/sdk/src/tx.c
++++ b/sdk/src/tx.c
+@@ -487,6 +487,31 @@ int ic_scope(struct ic_scope *s)
+ #endif
+ }
+ 
++int ic_meter(struct ic_meter *m)
++{
++#ifdef IC_METER_FORWARD
++    const uint32_t f = *(const volatile uint16_t *)IC_METER_FORWARD, r = *(const volatile uint16_t *)IC_METER_REFLECTED;
++    const uint32_t b = *(const volatile uint8_t *)IC_METER_BAND, g = b < 0x1Au ? 0u : b < 0x20u ? 1u : 2u;
++    const uint32_t gain = *(const volatile uint16_t *)(IC_METER_GAIN + 2u * g);
++    const volatile uint16_t *const cal = (const volatile uint16_t *)(IC_METER_CAL + 8u * g), *const s = (const volatile uint16_t *)IC_METER_TEMP_SCALE;
++    const uint32_t t = *(const volatile uint16_t *)IC_METER_TEMP, leak = cal[0] ? f * cal[1] / cal[0] : 0u;
++    m->forward = (uint16_t)f;
++    m->reflected = (uint16_t)r;
++    m->rho = 0xFFFFu;
++    if (f > 20u) {
++        const uint32_t v = r > leak ? (r - leak) * gain / f : 0u;                   /* 256 = all of it comes back */
++        m->rho = (uint16_t)(v >= 256u ? 4096u : (r > leak ? (r - leak) * gain * 16u / f : 0u));
++    }
++    const uint32_t a = s[1], c = s[2], va = s[4], vc = s[5];                          /* three points: raw, meter (17293 = full) */
++    const uint32_t v = !a || c <= a ? 0u : t < a ? t * va / a : t < c ? va + (t - a) * (vc - va) / (c - a) : vc;
++    m->temp = (uint16_t)(v * 255u / 17293u);
++    return 1;
++#else
++    (void)m;
++    return 0;
++#endif
++}
++
+ /* ui.tick, ahead of the modules' handlers */
+ void ic__tx_tick(void)
+ {
+diff --git a/tools/ic705mod/harness.py b/tools/ic705mod/harness.py
+index 290b253..86ee432 100644
+--- a/tools/ic705mod/harness.py
++++ b/tools/ic705mod/harness.py
+@@ -42,7 +42,7 @@ PERMISSION_FUNCTIONS = {
+     # ic__log: the SDK's log ring (sdk/src/runtime.c), read by FT8 to copy it to the card (mods/ft8/src/evlog.c)
+     "log": {"ic_log", "ic_log_u32", "ic__log"},
+     "time.read": {"ic_tick_count", "ic_clock"},
+-    "radio.read": {"ic_frequency_hz", "ic_tx_frequency_hz", "ic_ui_mode_list_open", "ic_ui_two_bands", "ic_my_position", "ic_cw_pitch_hz", "ic_tx_state", "ic_my_call",
++    "radio.read": {"ic_meter", "ic_frequency_hz", "ic_tx_frequency_hz", "ic_ui_mode_list_open", "ic_ui_two_bands", "ic_my_position", "ic_cw_pitch_hz", "ic_tx_state", "ic_my_call",
+                    "ic_cw_busy", "ic_cw_wpm", "ic_cw_breakin"},
+     "radio.preset": {"ic_preset_active", "ic_preset_load", "ic_preset_unload"},
+     "radio.tune": {"ic_radio_tune", "ic_radio_mode"},
+@@ -207,6 +207,7 @@ PROFILE_SECTIONS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     "sound": (("start", "stop", "state", "vox"), ()),
+     "civ": (("run", "ask", "answer", "length", "flag", "port", "busy"), ()),
+     "scope": (("line", "info", "span"), ()),
++    "meter": (("forward", "reflected", "temp", "cal", "gain", "band", "temp_scale"), ()),
+     "net": (("socket", "close", "connect", "send", "recv", "setsockopt", "resolve", "address", "mode", "status"),
+             ("refuse_own",)),
+     "fs": (("create", "open", "close", "read", "write", "seek", "delete", "wait", "mode_write", "mode_read",
+@@ -1388,6 +1389,8 @@ def core_defines(profile: Profile) -> list[str]:
+         v = profile.data["civ"]
+         out += [f"-DIC_CIV_{k.upper()}={v[k]:#x}u" for k in ("run", "ask", "answer", "length", "flag", "port")]
+         out.append("-DIC_CIV_BUSY=" + ",".join(f"{x:#x}u" for x in v["busy"]))
++    if "meter" in profile.data:
++        out += [f"-DIC_METER_{k.upper()}={v:#x}u" for k, v in profile.data["meter"].items()]
+     if "scope" in profile.data:
+         out += [f"-DIC_SCOPE_{k.upper()}={v:#x}u" for k, v in profile.data["scope"].items()]
+     if "fs" in profile.data:

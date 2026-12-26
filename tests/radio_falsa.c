@@ -77,6 +77,7 @@ void ic_gfx_rrect(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t r, ui
 void on_flip(const uint32_t *n_) { (void)n_; } uint32_t ic_alloc_left(void) { return 1000000; }
 static uint32_t civ_n, civ_cambia; extern int32_t P[]; extern volatile uint32_t hoja;
 uint32_t ic_gfx_color(uint32_t c) { static uint32_t p[256], u = 3; for (uint32_t i = 3; i < u; i++) if (p[i] == c) return i; if (launcher && rnd(2)) return 0; if (u < 256) { p[u] = c; return u++; } return 3 + rnd(253); }
+int ic_meter(struct ic_meter *m) { m->forward = (uint16_t)(txs == 2 ? 100 + rnd(200) : rnd(9)); m->reflected = (uint16_t)rnd(rnd(5) ? 90 : 1024); m->rho = m->forward > 20 ? (uint16_t)rnd(rnd(9) ? 2600 : 4097) : 0xFFFF; m->temp = (uint16_t)(rnd(90000) ? rnd(60) : 200); return rnd(5000) != 0; }
 int ic_scope(struct ic_scope *q) { static uint32_t sq; if (!rnd(9)) return 0; if (!rnd(6)) sq++; q->seq = sq; q->low = (int32_t)dial - (int32_t)rnd(600000); q->high = rnd(50) ? q->low + 5000 + (int32_t)rnd(1000000) : q->low - (int32_t)rnd(9); for (int i = 0; i < 475; i++) q->level[i] = (uint8_t)rnd(rnd(99) ? 161 : 256); return 1; }
 int ic_civ(const uint8_t *q, uint32_t k, uint8_t *o, uint32_t m) {
     static const uint8_t L[] = { 0x14, 0x15, 0x16, 0x1A, 0x1B, 0x1C, 0x21, 0x27 }; civ_n++;
@@ -86,6 +87,12 @@ int ic_civ(const uint8_t *q, uint32_t k, uint8_t *o, uint32_t m) {
     if (q[0] == 5) { uint32_t h = 0; for (int i = 5; i; i--) h = h * 100 + (q[i] >> 4) * 10u + (q[i] & 15u); if (h < 30000 || h > 74800000) MAL("frecuencia %u", h); dial = h; }
     if (q[0] == 0x14 && k == 4 && (q[2] > 2 || (q[2] == 2 && q[3] > 0x55))) MAL("nivel %02x%02x", q[2], q[3]);
     if (!rnd(12)) return IC_CIV_E_BUSY; if (!rnd(25)) return IC_CIV_E_RADIO;
+#ifdef CON_ANTENA                                        /* lo que ANTENA pone tiene que poder leerlo: si no, no llega a emitir */
+    { static uint8_t v[5][3] = { { 0x01, 0x28 }, { 0, 1, 2 }, { 0 }, { 0 }, { 1 } }; static const uint8_t K[5][3] = { { 0x14, 0x0A, 2 }, { 0x26, 0, 3 }, { 0x0F, 0, 1 }, { 0x21, 2, 1 }, { 0x1C, 1, 1 } };
+      for (int i = 0; i < 5; i++) if (q[0] == K[i][0] && (i == 2 || q[1] == K[i][1])) { const uint32_t p = i == 2 ? 1 : 2; if (k > p) { memcpy(v[i], q + p, k - p); civ_cambia++; return 0; } o[0] = q[0]; if (p > 1) o[1] = q[1]; memcpy(o + p, v[i], K[i][2]); return (int)(p + K[i][2]); }
+      if (q[0] == 0x1C) { o[0] = 0x1C; o[1] = 0; o[2] = txs == 2; return 3; }
+      if (q[0] == 0x15) { o[0] = 0x15; o[1] = q[1]; o[2] = q[1] == 2 && !rnd(20) ? 1 : 0; o[3] = (uint8_t)(rnd(8) << 4 | rnd(10)); return 4; } }
+#endif
     uint32_t lee = !memchr(L, q[0], 8) ? k == 1 : q[0] == 0x27 ? k <= 2u + (q[1] >= 0x14 && q[1] != 0x1B && q[1] != 0x1C) : q[0] == 0x1A && (q[1] == 5 || q[1] == 0 || q[1] == 1) ? k <= 4 : k <= 2;
     if (q[0] == 0x25 || q[0] == 0x26) lee = k == 2;
     if (!lee) { civ_cambia++; return 0; } if (!o) return 0;

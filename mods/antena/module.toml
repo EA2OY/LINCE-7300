@@ -1,0 +1,34 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.antena"
+name = "ANTENA"
+short = "ANTENA"
+version = "0.5.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Analizador de antena con los medidores de la radio: curva de ROE por banda, todas las bandas, ajuste y comparar. Transmite golpes cortos con poca potencia, solo al confirmarlo. Baja la potencia mientras mide y luego deja la radio como estaba."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "ANTENA"
+entry = "on_launch"
+stop = "on_stop"
+order = 110
+modes = ["any"]
+
+[resources]
+code_bytes = 98304
+ram_bytes = 32768
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "radio.tune", "sd", "radio.control"]

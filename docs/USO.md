@@ -5,7 +5,7 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS y PANELES.
+La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS, PANELES y ANTENA.
 
 ![Lista de apps](img/lista.png)
 
@@ -24,7 +24,7 @@ se guardan en `LINCE.SET`.
 | `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
 | `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
-| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE, JUEGOS y PANELES |
+| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE, JUEGOS, PANELES y ANTENA |
 | `CERRAR APP` | La cierra |
 
 ![Ayuda, por temas](img/ayuda.png)
@@ -372,6 +372,40 @@ En `MENU` (K) y en `FUNC` (Y y X) también se abren estas hojas:
   `MULTI` la enseñan; para volver, toca `PANEL`, arriba.
 - Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. El estilo y lo que enseña se guardan en `PANELES.SET`.
 - La IC-7300 tiene un solo receptor. No hay segundo receptor ni otras funciones de esos equipos que la radio no pueda hacer.
+
+## ANTENA
+
+![La curva de una banda, todas las bandas, el ajuste y los datos](img/antena.png)
+
+Analizador de antena con los medidores de la radio. **Transmite para medir.** Solo lo hace si tocas `EMITIR Y MEDIR`, y antes enseña bandas, puntos, potencia y tiempo.
+Necesita tu indicativo.
+
+**La primera vez:**
+1. Conecta una carga artificial. Pon la radio en RTTY, con 10 W.
+2. Abre `OPCIONES`, `MEDIDORES`. Ahí la app no transmite: solo lee.
+3. Transmite tú unos segundos.
+4. Compara `ROE, LA APP` con `ROE, LA RADIO`. Si coinciden, ya puedes medir.
+5. Haz también con la carga la primera medida de la app.
+
+**Siempre:** quita el amplificador y mira que la antena esté conectada.
+
+| Pantalla | Para qué |
+|---|---|
+| `BANDA` | La curva de ROE. Marca el mínimo y los kHz por debajo de 2. Arrastra `A` y `B` con el dedo |
+| `TODAS` | Tres puntos por banda, y enseña el mejor. Toca una columna para ver esa banda. `NO`: la radio no transmite ahí |
+| `AJUSTE` | Cuánto alargar o acortar el hilo para llevar el mínimo donde quieras. `MEDIR` repite la lectura, en grande, 40 veces como mucho |
+| `DATOS` | Pérdidas de retorno, potencia que vuelve y pérdida por la ROE, en el mínimo, en `A` y en `B` |
+| `TARJETA` | Ocho sitios, `ANTENA1.CSV` a `ANTENA8.CSV`. `COMPARAR` pone una en gris debajo de la de ahora |
+| `OPCIONES` | Potencia (5, 10, 20 o 30 W), corte por ROE, escuchar antes, acoplador, tipo de antena, medidores y ayuda |
+
+- **Para pararla,** toca la pantalla, pulsa una tecla o usa el micro.
+- **Cómo cuida la radio:** el primer punto va con 5 W. Cada tono dura menos de un segundo, y luego descansa el doble. Con ROE de más de 3, no pasa de 10 W.
+- **Para sola** si la ROE pasa del corte dos veces seguidas, si no sale potencia, si sale de más o si la radio se calienta.
+- **Escucha antes** de cada punto. Si hay una señal de más de S9, lo salta y pone una `x`.
+- **Al acabar,** vuelven la frecuencia, el modo, la potencia, `SPLIT`, `XIT` y el acoplador. Si se va la luz a medias, abre la app otra vez y los devuelve.
+- **La cuenta de alargar o acortar** es para un hilo recto y despejado. Con bobinas o trampas no vale. Corta menos de lo que dice y mide otra vez.
+- **No mide** resistencia, reactancia, carta de Smith, filtros ni largo de cable: la radio no sabe la fase. Para eso hace falta un NanoVNA.
+- **Un cable largo** pierde potencia y hace que la ROE parezca mejor de lo que es en la antena.
 
 ## JUEGOS
 

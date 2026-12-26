@@ -1,5 +1,5 @@
-# Analizador de antena: estudio previo (26-12-2026)
-Idea de EA2OY. **No hay nada programado.** La app transmitiría, así que antes va este estudio y una prueba en la radio sin que la app emita.
+# Analizador de antena: estudio (26-12-2026)
+Idea de EA2OY. **Ya está programado: es la app ANTENA** (`mods/antena`; cómo funciona, en `TECNICO.md`). Probada solo en el emulador. En la radio, los pasos 1 y 3 de abajo son de su dueño.
 
 ## Qué trae la radio de serie
 `MENU`, `SWR`. Manual de Icom, páginas 13-2 a 13-4:
@@ -19,7 +19,7 @@ Idea de EA2OY. **No hay nada programado.** La app transmitiría, así que antes 
 | `0x20390272` | Corrección de la reflejada, una por grupo de bandas (HF, 50 y 70 MHz), hecha en fábrica |
 | `0x20045138` | Cuenta de la ROE. `0x20045044`, la de la potencia |
 
-La radio calcula `reflejada x corrección / 256 / directa`. Eso es el coeficiente de reflexión, solo su tamaño. Luego lo reduce a 255 pasos para el medidor.
+La radio calcula `(reflejada - fuga) x corrección / 256 / directa`. La fuga es una parte pequeña de la directa, medida en fábrica (`0x203DEE4E`, ocho octetos por grupo de bandas). Eso es el coeficiente de reflexión, solo su tamaño. Luego lo reduce a 255 pasos para el medidor.
 Con la directa en 20 o menos, da siempre 0: es decir, **ROE perfecta aunque no haya potencia**. La app no puede fiarse del medidor en ese caso.
 
 Cuentas hechas con esas mismas funciones y la calibración del emulador (en cada radio será algo distinta):
@@ -72,9 +72,8 @@ Un NanoVNA mide tamaño **y fase**, y tiene dos puertos. La 7300 mide solo el ta
 3. **Primera emisión,** con carga artificial y 10 W, un solo punto. Después, una banda. La antena, lo último.
 
 ## Sin aclarar
-- Cómo emitir la portadora. Lo ya probado es la memoria de voz con un tono (así salen FT8 y WSPR), en `USB-D`. Un tono solo da potencia constante.
 - Cuánto tarda la radio en dar una directa estable tras empezar. Lo dice la sonda.
-- Si la radio deja cambiar de frecuencia mientras transmite. Se da por hecho que no.
+- La temperatura va en `0x203DF19C`; su escala, en la tabla `0x20199B68`. La app para a medio medidor.
 - Si la pantalla `SWR` de serie toca algo por su cuenta además de lo que dice el manual.
 
 Fuentes: [manual de la IC-7300](https://www.manualslib.com/manual/1106166/Icom-Ic-7300.html?page=128), páginas 128 a 130 del archivo.
