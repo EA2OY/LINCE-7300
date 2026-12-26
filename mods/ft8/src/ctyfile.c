@@ -20,12 +20,12 @@
 #include "ft8_shared.h"
 #include "cty.h"
 
-#define SEEN 32                                 /* 12 before: a busy band has more stations calling CQ in turn */
+#define SEEN 96                                 /* 12 before: a busy band has more stations calling CQ in turn */
 static int handle = -1;
 static uint32_t stamp, missing;                 /* missing: slots until the file is tried again, 0 = it may be used */
-static struct seen { char call[12]; char name[sizeof ((struct ft8_decode *)0)->country]; uint8_t flag; uint32_t used; } *seen;
+static struct seen { char call[12]; char name[sizeof ((struct ft8_decode *)0)->country]; uint8_t flag; uint16_t ent; uint32_t used; } *seen;
 static struct cty *table;
-#define FLAGS 32                                /* flag pictures kept: as many as callsigns remembered */
+#define FLAGS 48                                /* flag pictures kept: as many as callsigns remembered */
 static struct flag { uint32_t n, used; uint8_t px[CTY_FLAG_BYTES]; } *flags;   /* n: the flag's number + 1, 0 = free */
 
 static int memory(void)
@@ -63,9 +63,36 @@ static int rd(void *ctx, uint32_t offset, void *buf, uint32_t len)
     return ic_file_seek(handle, offset) < 0 || ic_file_read(handle, buf, len) != (int)len;
 }
 
+static const char path[] = "C:\\IC-705\\FT8\\CTY.BIN";
+
+/* el pais de un indicativo del log. 0: no hay tabla, o no se ha podido leer */
+int ft8_cty_ent(const char *call, uint32_t *ent)
+{
+    *ent = CTY_NONE;
+    if (!memory())
+        return 0;
+    for (int j = 0; j < SEEN; j++)
+        if (seen[j].used && !strcmp(seen[j].call, call)) {
+            *ent = seen[j].ent;
+            return 1;
+        }
+    if (missing)
+        return 0;
+    handle = ic_file_open(path, 0);
+    int ok = 0;
+    if (handle >= 0) {
+        if (cty_open(table, rd, 0)) {
+            *ent = cty_lookup(table, call);
+            ok = !table->err;
+        }
+        ic_file_close(handle);
+        handle = -1;
+    }
+    return ok;
+}
+
 uint32_t ft8_cty_fill(struct ft8_slot *s, int card)
 {
-    static const char path[] = "C:\\IC-705\\FT8\\CTY.BIN";
     int tried = 0, looked = 0;
     uint32_t result = 0;
     if (!memory())
@@ -78,8 +105,9 @@ uint32_t ft8_cty_fill(struct ft8_slot *s, int card)
         if (!card) {
             d->country[0] = 0;
             d->flag = 0;
+            d->ent = 0xFFFFu;
         }
-        if (d->country[0] || !cty_cq_call(d->text, call))
+        if (d->country[0] || !Tr_Emisor(d->text, call))
             continue;
         int k = -1, old = 0;
         for (int j = 0; j < SEEN; j++) {
@@ -138,10 +166,12 @@ uint32_t ft8_cty_fill(struct ft8_slot *s, int card)
             strncpy(seen[k].name, name, sizeof seen[k].name - 1);
             seen[k].name[sizeof seen[k].name - 1] = 0;
             seen[k].flag = (uint8_t)f;
+            seen[k].ent = (uint16_t)(ent == CTY_NONE ? 0xFFFFu : ent);
         }
         seen[k].used = ++stamp;
         strcpy(d->country, seen[k].name);
         d->flag = seen[k].flag;
+        d->ent = seen[k].ent;
         if (card && d->country[0])
             result |= 1u;
     }

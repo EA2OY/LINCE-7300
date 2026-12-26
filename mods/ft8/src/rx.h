@@ -18,6 +18,13 @@ extern float rx_symbol, rx_capture;
 extern int rx_t_min, rx_t_max;
 bool rx_decode_llr(int is_ft4, float *log174, int max_iterations, ftx_message_t *message, ftx_decode_status_t *status);
 
+/* lo que ya se sabe de un mensaje (AP, como en WSJT-X): bits fijados y su valor, con el aleatorizador de FT4 aun sin poner */
+typedef struct { uint8_t bits[10], mask[10]; } rx_ap_t;
+int rx_ap_texto(rx_ap_t *ap, const char *texto, int bits, void *hash_if);       /* los primeros bits de ese mensaje, y su tipo; 0: no vale */
+bool rx_decode_ap(int is_ft4, float *log174, const rx_ap_t *ap, int max_iterations, ftx_message_t *message, ftx_decode_status_t *status);
+extern const rx_ap_t *rx_ap;                 /* rx_coh_decode prueba ademas estos, si con lo oido solo no sale */
+extern int rx_ap_n;
+
 /* antes de monitor_init: tiempos y margen de busqueda de un modo */
 void rx_ldpc(const float llr[], int max_iters, uint8_t plain[], int *ok);
 void rx_set_mode(uint32_t mode);

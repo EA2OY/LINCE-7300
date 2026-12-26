@@ -33,7 +33,7 @@ typedef struct Cwm {
     void   (*line)(uint32_t, int, int, const char *);
     float    win[NF], buf[NF], re[NF], im[NF], tw_c[NF / 2u], tw_s[NF / 2u];
     float    avg[HI + 1u], sq[HI + 1u], floor[HI + 1u];
-    uint32_t fill, blocks, total;
+    uint32_t fill, blocks, total, base, movido;         /* base, movido: bloque y muestra del ultimo cambio de frecuencia */
     float    hi[NH + 4u], hq[NH + 4u], he[NH];
     int16_t  hist[HIST];
     Chan     ch[CWM_CH];
@@ -164,6 +164,7 @@ static void release(Cwm *m, uint32_t c)
 /* Mira hz en el audio guardado: si hay telegrafia (sube y baja), donde empieza; si no, UINT32_MAX. */
 static uint32_t keyed_from(Cwm *m, float hz, uint32_t since)
 {
+    since = since < m->movido ? m->movido : since;
     uint32_t len = m->total < HIST ? m->total : HIST, n = 0, on = 0, edges = 0, first = UINT32_MAX;
     if (m->total - since < len)
         len = m->total - since;
@@ -244,7 +245,7 @@ static void decide(Cwm *m)
         if (twin || h->quiet >= QUIET || hz < 150.0f || hz > 3200.0f)
             release(m, c);
     }
-    if (m->blocks < 40u)
+    if (m->blocks - m->base < 40u)
         return;                               /* la media aun no vale */
     uint32_t bad[4] = { 0 };                  /* picos que no son telegrafia: ver el siguiente */
     for (uint32_t tries = 0, nb = 0; tries < CWM_CH; tries++) {
@@ -328,7 +329,8 @@ void Cwm_Feed(void *mem, const float *x, uint32_t n)
         for (uint32_t i = 0; i < NF; i++)
             m->re[i] = m->buf[i] * m->win[i];
         fft(m);
-        const float k = m->blocks < 45u ? 1.0f / (float)(m->blocks + 1u) : SMOOTH;
+        const uint32_t van = m->blocks - m->base;
+        const float k = van < 45u ? 1.0f / (float)(van + 1u) : SMOOTH;
         for (uint32_t b = LO; b <= HI; b++) {
             const float p = m->re[b] * m->re[b] + m->im[b] * m->im[b];
             m->avg[b] += (p - m->avg[b]) * k;
@@ -339,6 +341,18 @@ void Cwm_Feed(void *mem, const float *x, uint32_t n)
     }
     if (due)
         decide(m);
+}
+
+void Cwm_Mueve(void *mem, float hz)
+{
+    Cwm *m = (Cwm *)mem;
+    for (uint32_t c = 0; c < CWM_CH; c++) {
+        if (m->ch[c].v.active)
+            release(m, c);
+        m->ch[c].v.hz += (int32_t)hz;
+    }
+    m->base = m->blocks;
+    m->movido = m->total;
 }
 
 void Cwm_Stop(void *mem)

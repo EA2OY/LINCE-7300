@@ -54,7 +54,7 @@ def en_tx(uc, a, n, u):
 r.m.uc.hook_add(unicorn.UC_HOOK_CODE, en_tx, begin=TX_BL, end=TX_BL)
 if caso == "olivia":
     r.toca(314, 258); r.ms(600); r.foto("1_teclado"); debe(r.var("tec_abierto") == 1, "se abre el teclado")
-    r.toca(126, 250)                                                     # macro CQ
+    if "sin-indicativo" not in OPC: r.toca(126, 250); r.ms(900); r.foto("1b_textos"); r.toca(80, 50); r.ms(900)   # TEXTOS y el primero: CQ
     for x, y in ((25 + 47 * 6, 95 + 0), (25 + 47 * 2, 132), (25, 65)): r.toca(x, y, 80, 120)
     r.ms(300); r.foto("2_escrito"); texto = "CQ CQ CQ DE EA2OY EA2OY EA2OY PSE K UD1"; r.toca(430, 250)
 elif caso == "sstv":

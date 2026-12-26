@@ -5,10 +5,13 @@
 #include <stdint.h>
 #include "ic705.h"
 #include "rx.h"
+#include "trabajados.h"
+#include "hueco.h"
+#include "vigila.h"
 
-/* country: the CQ lines only, from CTY.BIN (ctyfile.c); "" = none. flag: its flag's number + 1
+/* country: of the station that sends, from CTY.BIN (ctyfile.c); "" = none. flag: its flag's number + 1
  * (ft8_flag_pixels), 0 = none */
-struct ft8_decode { uint16_t hz; int16_t snr; char text[36]; char country[23]; uint8_t flag; };
+struct ft8_decode { uint16_t hz; int16_t snr; char text[36]; char country[23]; uint8_t flag; uint16_t ent; int32_t km; };   /* ent: 0xFFFF = no se sabe; km: -1 */
 #define FT8_MAX_DECODES 24
 /* dt_ms: retraso mediano de las senales del turno (0 = en hora).
  * parity: 0 = the slots at second 0/30 (FT8) or 0/15/30/45 (FT4), 1 = the others */
@@ -34,6 +37,7 @@ int32_t ft8_time_adj_ms(void);           /* correccion del reloj de los turnos *
 uint32_t ft8_cty_fill(struct ft8_slot *s, int card);
 const uint8_t *ft8_flag_pixels(uint32_t n);      /* 16 x 11, ic_gfx_image4's form; 0 = not kept */
 const uint32_t *ft8_flag_palette(void);
+int ft8_cty_ent(const char *call, uint32_t *ent);  /* hilo: 0 = no hay tabla de paises */
 
 /* freq.c: the list of FT8 / FT4 frequencies, C:\IC-705\FT8FREQ.TXT */
 struct ft8_freq { uint32_t hz; uint8_t mode; char name[11]; };
@@ -59,6 +63,9 @@ int ft8_slot_done(void);                 /* the slot before the present one is d
 int ft8_tx_queue(const char *text, uint32_t parity);
 void ft8_tx_unqueue(void);
 void ft8_tx_slot(uint32_t parity, uint32_t mark);
+void ft8_tx_retune(void);                /* a new exchange begins: look for a free place */
+void ft8_tx_fija(int32_t hz);            /* on this very tone (Hound: the Fox's), until the next retune */
+int32_t ft8_tx_tone(void);
 void ft8_tx_heard(const struct ft8_slot *s);   /* worker: each decoded slot */
 void ft8_tx_set_mode(int mode);
 void ft8_tx_tick(void);
@@ -75,13 +82,16 @@ void ft8_qso_sent(void);
 void ft8_qso_stop(void);
 void ft8_qso_cq(int on);
 int ft8_qso_running(void);
+int ft8_qso_contacto(char his[12], uint32_t *hz);      /* 1: in a contact: with whom, and on what audio frequency he was heard */
 void ft8_qso_pick(const char *call);
-void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, uint32_t hz);
+/* rcvd: 0 = he has not called us; "" = he called us with his grid; "-07" = with a report */
+void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, uint32_t hz, const char *rcvd);
+void ft8_qso_touched(void);              /* somebody is in front of the radio: the count of automatic transmissions starts again */
+int ft8_qso_calling(void);               /* 1: calling CQ, waiting for an answer */
 void ft8_qso_status(char *out);
 void ft8_qso_poll(void);
 void ft8_qso_init(void);
 void ft8_qso_slot(const struct ft8_slot *s);
-void ft8_qso_worked_add(const char *call);
 
 /* log.c */
 struct ft8_log_entry {
@@ -91,16 +101,19 @@ struct ft8_log_entry {
 };
 int ft8_log_qso(const struct ft8_log_entry *e);
 void ft8_log_load(void);
+void ft8_log_paises(void);               /* hilo, cuando no hay prisa: los paises del log, un indicativo cada vez */
+int ft8_log_paises_ok(void);             /* 1: ya se sabe que paises estan trabajados */
 void ft8_log_utc(const struct ic_clock *local, struct ic_clock *utc);
 
 /* cfg.c: the settings that can be changed on the radio;
  * the build's values until the worker has read C:\IC-705\FT8.SET */
 struct ft8_cfg {
     char mycall[12], mygrid[5];
-    int32_t utc_offset, tx_hz, retries, max_tx, log, preset, mode, sync;
+    int32_t utc_offset, tx_hz, retries, max_tx, log, preset, mode, sync, tx_auto, cq_a, cq_turno, automatico, auto_dx, auto_max, auto_fallos, hound, ap;
 };
 extern struct ft8_cfg ft8_cfg;
-#define FT8_CFG_ITEMS 10
+#define FT8_CFG_ITEMS 19
+extern const char *const ft8_cq_a[];      /* "", "DX", "EU"... */
 void ft8_cfg_load(void);                 /* worker start */
 void ft8_cfg_poll(void);                 /* worker loop: save / default */
 void ft8_cfg_edit(void);                 /* the settings page opens: a draft */
@@ -121,6 +134,7 @@ extern volatile uint32_t ft8_lang_ask;
 int ft8_ui_open(void);
 int ft8_ui_launched(void);              /* started from the mode list */
 void ft8_ui_dirty(void);
+int ft8_ui_hold(uint32_t now);           /* worker: 1 = a line has just been selected, the list must stay for the second tap; now: samples at 8 kHz */
 void ft8_ui_new_slot(void);             /* worker: another slot is shown from now on */
 void ft8_ui_countries(void);            /* worker: countries were added to the slot shown */
 int ft8_ui_idle(void);                  /* worker: nothing is waiting to be drawn */

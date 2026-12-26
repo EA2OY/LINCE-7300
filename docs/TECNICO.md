@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `wspr` | Las seis apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr` | Las siete apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -40,6 +40,10 @@ modos, ayuda y barra de abajo), `teclado` y `voz` (transmitir). FT8 usa `datos`,
 hilo. Los rótulos los escribe la radio con retraso: antes de repintar hay que esperar a que `ic_text_pending()` sea 0, o salen
 montados. Su letra admite 31 caracteres por línea; `ic_gfx_text`, 39.
 
+`contacto` (CW, RTTY, PSK, Olivia, JS8 y JTTY) lleva los textos, los datos del corresponsal, el CQ repetido y el log. Se incluye detrás de `menu.inc` y
+sus páginas usan `men_propia`. Cada app pone `con_app`: cómo abre su teclado, cómo envía, el archivo de textos y los modos ADIF. El teclado consulta `tec_vale` para
+apagar signos: solo lo ponen CW (los del manipulador) y RTTY (Baudot). `probar_texto.py contacto` recorre todo: tocar un indicativo, textos, cursor, log y CQ repetido.
+
 ## JS8
 El formato, la tabla de corrección y el diccionario son los de JS8Call (GPL-3, commit `a7ff1be`); el código es propio, en C y sin Qt.
 
@@ -53,7 +57,25 @@ El formato, la tabla de corrección y el diccionario son los de JS8Call (GPL-3, 
 - `python -I herramientas/js8_datos.py CARPETA_DE_JS8CALL` rehace `JS8.BIN` y `src/js8_tabla.inc`.
 - La memoria va justa: 512 kB de audio (32 s, por el turno lento) y unos 450 kB del receptor, de 1 MB.
 - Cada trama es una emisión de la memoria de voz. Se pide medio segundo antes y la fuente calla hasta la muestra exacta.
-- No hay respuestas automáticas, ni reenvíos, ni buzón. JS8Call sí los tiene.
+- `src/oidas.inc`: oídas, buzón y contestación automática, con las respuestas de JS8Call (`processCommandActivity`). La contestación la prepara el hilo y la
+  manda `on_tick`; caduca a los 45 s. No contesta a grupos ni a mensajes con `[`. No hay reenvíos (`>`, `MSG TO:`): a `QUERY MSGS` se contesta `NO`.
+
+## NAVTEX, DSC, balizas, RTTY y SSTV en la 0.4
+- **NAVTEX:** el receptor podía quedarse con las dos copias del mensaje cambiadas de sitio (fallo de la 0.3). Ahora se decide con más letras y se corrige sobre la marcha.
+- **DSC:** `dsc*.c`, el mismo audio que NAVTEX (100 baudios, 170 Hz). La tabla de países la hace `herramientas/dsc_paises.py`.
+- **Cambiar la frecuencia:** `ic_radio_tune` e `ic_radio_mode` solo desde `ui.tick`, `touch.event` o `key.filter`. Desde un hilo propio no valen. El SDK no deja leer el modo de la radio.
+- **RTTY y PSK:** `teletipo.c`, seis receptores (`Tty`) y un espectro común (`Bus`). Una estación callada guarda su sitio 20 s.
+- **Centrar:** la app no sabe si la radio está en USB, LSB o CW. Mueve el dial, mira si la señal aparece donde debe y, si ha ido al revés, corrige y lo recuerda.
+- **SSTV:** el letrero no se escribe en la foto: `Pag_Capa()` lo pone encima al dibujar y al transmitir. `IMAGENES.TXT` existe porque el SDK no deja ver qué archivos hay.
+- **FSKID:** `fskid.c`, ocho lecturas desfasadas y ventana de medio bit; aguanta 40 Hz de desvío.
+
+## JTTY, RSID y lo nuevo de FT8 en la 0.4
+- **JTTY:** 4-GFSK a 31,25 baudios, tramas de 1,9 s, como mucho 16 seguidas. `jt_trama.c` (gramática, compresión y corrección) viene de OpenX6100; `jt_rx.c` es el receptor:
+  busca cada cuarto de segundo y descifra con Viterbi de lista. En el emulador ocupa cerca del 20 % del procesador. En el log va `MODE` `JTTY`, sin comprobar que ADIF lo admita ya.
+- **RSID:** `rsid.c`, 15 tonos con código Reed-Solomon. Se admiten 3 símbolos mal de 15. Solo se buscan los 13 modos de la app.
+- **Ayuda al descifrar (AP):** `rx_decode_ap()` fija los bits que se conocen y rechaza el resultado si contradice lo oído en más del 28 %. En un contacto se prueba solo a 20 Hz
+  de donde estaba la otra estación. En FT4 y FT2, solo mientras se llama o se está en contacto, por tiempo.
+- **Hound:** ft8_lib no escribe el mensaje doble de las expediciones (i3 = 0, n3 = 1): lo hace `zorro()` en `ft8.c`. Su indicativo va resumido en 10 bits, y solo se sabe si se le ha oído antes en un CQ.
 
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
@@ -75,6 +97,7 @@ Lo de la tabla, en el PC o en la radio emulada.
 | Olivia y Contestia, 9 modos | fldigi y la app leen el texto entero |
 | SSTV, 15 modos | Se reciben bien; las frecuencias coinciden con las de pySSTV donde lo tiene |
 | JS8 | Descifra las 9 grabaciones reales que JS8Call trae para sus pruebas. 14.876 mensajes al azar dan las mismas tramas, bit a bit, que sus reglas. Nada inventado en 60 turnos de ruido. No se ha cruzado con el programa en marcha |
+| JTTY | Los ejemplos de la especificación y 20.000 mensajes al azar, bien. Sus tonos son idénticos a los de OpenX6100 y cada uno lee al otro. Nada inventado en 30 minutos de ruido. No se ha cruzado con WSJT-X |
 | WSPR | Descifrado a −22 dB por el receptor de la app; los 162 símbolos, idénticos a los de un codificador ajeno (SM0YSR) en 7 indicativos |
 | Transmisión en la radio emulada | Olivia, WSPR (111 s), Martin M1 (115 s) y PD 290 (290 s), enteros; se cortan con el botón |
 | Ocho grabaciones del usuario | Quedan idénticas byte a byte tras transmitir |
@@ -99,6 +122,9 @@ Señales sintéticas; SNR en 2500 Hz. En la radio puede ser menos.
 |---|---|
 | FT8 / FT4 / FT2 | Mitad de los mensajes a −20,6 / −16,6 / −13,5 dB |
 | JS8 normal / rápido / turbo / lento | 88 % a −20 / 84 % a −18 / 84 % a −15 / 84 % a −23 dB |
+| FT8 con ayuda, a −21 dB | De 33 % a 58 % en un CQ, 73 % si es para ti y 88 % en un contacto. Sin falsos en 300 turnos de ruido, igual que FT4 y FT2 |
+| JTTY | 97 % a −13 dB, 57 % a −14 dB |
+| RSID | 95 % a −12 dB, 56 % a −14 dB |
 | WSPR | 8 de 8 a −26 dB, 6 de 8 a −28 dB |
 | CW, 20 ppm | 100 % a −3 dB, 83 % a −8 dB |
 | RTTY 45 | 94 % a −4 dB, 59 % a −6 dB |
@@ -110,8 +136,8 @@ Cambiando `diag` a `true` en `mods/ft8/module.toml` se graba `FT8DIAG.TXT`, para
 como `MFSK` con `SUBMODE`.
 
 ## Base
-- `base/ic_cfw_apps`: https://github.com/JJ1BBY/ic_cfw_apps, commit `cbc56cc0be66fbb9752c3a632b6a543b769c348a`
-- `base/ic705-emulator`: https://github.com/JJ1BBY/ic705-emulator, commit `ff152946f9012c73abf326c239dca554fd484dd1`
+- `base/ic_cfw_apps`: https://github.com/JJ1BBY/ic_cfw_apps, commit `21cd2a48fc7744d0306079cdf5e55746391ab6a8` (SDK 0.2.3)
+- `base/ic705-emulator`: https://github.com/JJ1BBY/ic705-emulator, commit `889d2ffda49edab5cf22501b840ef3d41a4db9ad`
 - `base/arm`: Arm GNU Toolchain 14.3.Rel1 · `base/venv`: Python 3.14 con los requisitos del emulador
 - Firmware de Icom **1.43** (`7300_143.dat`): cada usuario lo descarga de
   https://www.icomjapan.com/support/firmware_driver/4800/ y lo deja en `firmware/`.
@@ -135,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las seis apps. Con
+`parches/sdk-voz-larga.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las siete apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -172,7 +198,7 @@ entera (compilarla en 32 bits): toques al azar, SD que falla, cierres, y control
 
 `tests/test_emisores.py` descifra lo que transmiten las apps: Olivia y Contestia con el receptor de fldigi (`olivia_rx.cpp`) y con el
 nuestro; SSTV contra pySSTV instante a instante y con nuestro receptor; WSPR con el nuestro. `emisor simbolos` da los símbolos WSPR
-para compararlos con otro codificador. `tests/test_teletipo.py` prueba RTTY y PSK con ruido, sin señal y con lo que transmite la app. `tests/test_qso.c` prueba los contactos de FT8 sin radio: qué se contesta a cada mensaje. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas.
+para compararlos con otro codificador. `tests/test_teletipo.py` prueba RTTY y PSK con ruido, sin señal y con lo que transmite la app. `tests/test_qso.c` prueba los contactos de FT8 sin radio: qué se contesta a cada mensaje. `tests/test_trabajados.c` prueba la memoria de estaciones trabajadas, el lector del log con archivos rotos, la distancia y el buscador de hueco. `tests/test_sync.c` prueba el ajuste de la hora con estaciones mentirosas. `tests/test_fskid.c`, el indicativo en tonos de SSTV. `tests/test_rsid.c`, el RSID con ruido. `tests/test_jtty.c` (con `tests/compilar_jtty.sh`), JTTY entero.
 
 `tests/test_js8.py` (con `tests/compilar_js8.sh`) compara las tramas de JS8 con las reglas de JS8Call, mide la sensibilidad y los falsos, y lee las grabaciones de
 JS8Call si se le dan. En `radio_falsa.c`, `CON_JS8` pone el diccionario en la SD falsa.
@@ -186,15 +212,18 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/diag_audio.py` y luego `herramientas/probar_cierre.py`: instantánea con la app abierta, y cierre.
 
 - `herramientas/probar_menus.py ft8|imagen|wspr|navtex [carpeta] [en]` y `probar_texto.py menu|rtty|psk31|cw`: primer arranque, idioma, menú, bandas y modos nuevos.
+- `herramientas/probar_ft8_lista.py [carpeta] [auto|hound]`: la lista de FT8 (trabajadas, países, distancia, filtros), los ajustes y llamar a quien habla con otro; responder solo; una expedición y los vigilados.
 - `herramientas/probar_ft8.py FT8|FT4|FT2 contesta|llama`: un QSO completo contra una estación simulada que oye lo que
   la radio transmite. Comprueba mensajes, turnos, log y memoria T8. Unos 5-10 min. Opciones, en el propio archivo. La variable
   `FT8PC` debe apuntar al ejecutable que sale de `tests/compilar_ft8_rx.sh`.
-- `herramientas/probar_imagen.py sstv|fax|manual|corte`, `probar_texto.py cw|olivia`, `probar_wspr.py wspr|calibra`: cada
+- `herramientas/probar_dsc.py`, `probar_balizas.py`: DSC, filtros, balizas y cambio de banda en WSPR.
+- `herramientas/probar_imagen.py sstv|fax|manual|corte|galeria|horarios`, `probar_texto.py cw|olivia|varias|centrar|rsid`, `probar_wspr.py wspr|calibra`: cada
   app nueva, de la señal al archivo de la SD.
-- `herramientas/probar_js8.py oir|tx|rapido|menu|sin_dic`: oír a cinco estaciones con la hora mal, contestar, menús y SD sin diccionario.
+- `herramientas/probar_js8.py oir|oidas|tx|rapido|repite|menu|sin_dic`: oír a cinco estaciones con la hora mal, contestar, menús y SD sin diccionario.
+- `herramientas/probar_jtty.py oir|tx|menu`: cuatro estaciones, contestar y menús.
 - `herramientas/probar_tx.py olivia|sstv|wspr [llena] [para]`: transmite, descifra en el PC lo que la radio entrega a su DSP y
   comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
-- `herramientas/probar_todas.py`: las seis apps en la SD, abiertas una tras otra dos veces sin apagar.
+- `herramientas/probar_todas.py`: las siete apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.
 

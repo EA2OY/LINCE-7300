@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """La app JS8 en la IC-7300 emulada.
-    base/venv/Scripts/python herramientas/probar_js8.py oir|tx|rapido|menu|sin_dic [carpeta_compilacion] [en]
+    base/venv/Scripts/python herramientas/probar_js8.py oir|tx|rapido|repite|menu|sin_dic [carpeta_compilacion] [en]
 PCBIN: carpeta con js8.exe (tests/compilar_js8.sh)"""
 import os, subprocess, sys
 from pathlib import Path
@@ -9,7 +9,7 @@ import unicorn
 from unicorn.arm_const import UC_ARM_REG_R0
 a = [x for x in sys.argv[2:] if x != "en"]; caso, out, EN = sys.argv[1], (a[0] if a else "work/out"), "en" in sys.argv[2:]
 EXE = str(Path(os.environ["PCBIN"]) / "js8.exe"); RAIZ = Path(__file__).resolve().parents[1]; mal = []
-MODO = 1 if caso == "rapido" else 0; NSPS, TURNO, ESP = ((1280, 15, 500), (800, 10, 200))[MODO]
+MODO = 1 if caso in ("rapido", "repite") else 0; NSPS, TURNO, ESP = ((1280, 15, 500), (800, 10, 200))[MODO]
 
 
 def debe(c, t):
@@ -30,7 +30,7 @@ def onda(tr, hz, snr, dt):                                               # un tu
 def escribe(s):
     F = ("1234567890", "QWERTYUIOP", "ASDFGHJKL/", "ZXCVBNM.-?")
     for c in s:
-        if c == " ": r.toca(150, 215, 80, 100); continue
+        if c == " ": r.toca(70, 215, 80, 100); continue
         f = next(i for i, l in enumerate(F) if c in l); r.toca(26 + 47 * F[f].index(c), 67 + 37 * f, 80, 100)
 
 
@@ -76,8 +76,8 @@ elif caso in ("tx", "rapido", "sin_dic"):
         if k not in ini and any(b): ini[k] = (r.var("wr") - r.var("tx_ini"))
     if caso == "tx":
         turnos([("EA1ABC", "IN73", "CQ CQ CQ IN73", 1000, -5, 0)]); hasta(lambda: r.var("js_tramas"), 2 * TURNO * 1000 + 6000); r.ms(1000); r.foto("2_cq"); r.toca(200, 165); r.ms(900); r.foto("3_teclado"); debe(r.var("tec_abierto") == 1, "toca el CQ")
-        r.toca(270, 250); r.ms(300); escribe(" BUENAS TARDES DESDE ZARAGOZA"); quiere = "EA2OY: EA1ABC SNR -05 BUENAS TARDES DESDE ZARAGOZA"
-    elif caso == "rapido": r.toca(310, 258); r.ms(900); r.toca(125, 250); r.ms(400); quiere = "EA2OY: @ALLCALL CQ CQ CQ IN91 "
+        r.toca(125, 250); r.ms(900); r.foto("3b_textos"); r.toca(400, 50); r.ms(900); escribe("BUENAS TARDES DESDE ZARAGOZA"); quiere = "EA2OY: EA1ABC SNR -05 BUENAS TARDES DESDE ZARAGOZA"
+    elif caso == "rapido": r.toca(310, 258); r.ms(900); r.toca(125, 250); r.ms(900); r.toca(80, 50); r.ms(900); quiere = "EA2OY: @ALLCALL CQ CQ CQ IN91 "
     else: debe(r.var("js_dic") == 0, "sin diccionario"); r.foto("2_aviso"); r.toca(310, 258); r.ms(900); escribe("HOLA"); r.toca(430, 250); r.ms(1500); debe(r.var("tx_no") == 2 and not r.var("tx_n"), "lo que no puede escribir, lo dice"); r.foto("3_no"); r.toca(310, 258); r.ms(900); escribe("EA1ABC EN 40"); quiere = "EA2OY: EA1ABC EN 40"
     r.m.uc.hook_add(unicorn.UC_HOOK_CODE, oye, begin=0x2005FA30, end=0x2005FA30)
     r.foto("4_escrito"); r.toca(430, 250); debe(hasta(lambda: r.var("tx_n"), 20000, 100), "prepara las tramas"); n = r.var("tx_n"); r.ms(500); r.foto("5_espera")
@@ -91,6 +91,26 @@ elif caso in ("tx", "rapido", "sin_dic"):
     if caso == "sin_dic":
         r.toca(310, 258); r.ms(900); escribe("EA1ABC"); r.toca(430, 250); hasta(lambda: r.var("tx_n"), 20000, 100); r.ms(300); r.toca(310, 258); r.ms(1500); debe(r.var("tx_n") == 0 and r.var("voz_estado") != 3, "PARA antes de empezar"); r.foto("8_parada")
     s = leer(); print(s); debe(" TX  " in s, "queda apuntado")
+elif caso == "oidas":                                                     # la lista, una orden con un toque, el buzon y la contestacion automatica
+    def emitido():
+        debe(hasta(lambda: r.var("tx_n"), 100000, 100), "prepara la trama"); s = r.mem("tx_sale", 60).split(b"\0")[0].decode(); hasta(lambda: not r.var("tx_n"), 60000, 200); r.ms(500); return s
+    r.toca(445, 258); r.ms(900); r.foto("2_menu"); r.toca(350, 180); r.ms(900); r.foto("3_vacia"); debe(r.var("men_pag") == 11, "pagina de oidas"); r.toca(330, 245); r.ms(900); r.foto("4_auto"); debe(r.var("oid_auto") == 1, "AUTO encendido"); r.toca(40, 245); r.ms(900); r.foto("4b_barra")
+    turnos([("EA1ABC", "IN73", "EA2OY SNR?", 700, -5, 0), ("DL1AAA", "JO31", "HB JO31", 560, -8, 0)]); s = emitido(); debe(s.startswith("EA1ABC SNR "), f"contesta solo a SNR?: {s}"); r.foto("5_contestado")
+    turnos([("G4XYZ", "IO91", "EA2OY MSG NOS VEMOS EL SABADO EN 40 METROS", 1200, -3, 0), ("F5XYZ", "JN02", "@ALLCALL SNR?", 1900, -3, 0)]); hasta(lambda: r.var("oid_nuevos"), 100000); s = emitido(); debe(s == "G4XYZ ACK", f"da el recibido y no contesta a los grupos: {s}"); r.foto("6_barra")
+    turnos([("EA1ABC", "IN73", "EA2OY HEARING?", 700, -5, 0)]); s = emitido(); debe(s.startswith("EA1ABC HEARING ") and "G4XYZ" in s and "DL1AAA" in s, f"a quien oye: {s}")
+    r.toca(445, 258); r.ms(900); r.toca(350, 180); r.ms(900); r.foto("7_oidas"); debe(r.var("oid_n") == 4, "cuatro oidas"); r.toca(200, 245); r.ms(900); r.foto("8_buzon"); r.toca(200, 40); r.ms(900); r.foto("9_mensaje"); debe(r.var("oid_nuevos") == 0, "leido"); r.toca(60, 245); r.ms(700); r.toca(60, 245); r.ms(700)
+    r.toca(330, 245); r.ms(700); debe(r.var("oid_auto") == 0, "AUTO apagado"); r.toca(200, 40 + 27); r.ms(900); r.foto("10_ordenes"); debe(r.var("men_pag") == 12, "ordenes"); r.toca(240, 50); s = emitido(); debe(s.endswith(" GRID?"), f"orden con un toque: {s}")
+    n = r.log().count("voz.emite"); turnos([("EA1ABC", "IN73", "EA2OY SNR?", 700, -5, 0)]); r.ms(2 * TURNO * 1000); debe(r.log().count("voz.emite") == n, "apagado no contesta")
+    r.toca(445, 258); r.ms(900); r.toca(350, 180); r.ms(900); r.toca(200, 40); r.ms(900); r.toca(240, 190); r.ms(900); r.foto("11_a_su_buzon"); debe(b" MSG " in r.mem("tx_edit", 40) and r.var("tec_abierto") == 1, "MENSAJE deja escrito a quien va"); r.toca(40, 250); r.ms(700)
+    s = r.fs().read_file("IC-7300/JS8BUZON.TXT").decode("latin1"); r.paso(repr(s)); debe(s.count("\r\n") == 1 and s.rstrip().endswith("G4XYZ NOS VEMOS EL SABADO EN 40 METROS"), "guardado en la SD")
+elif caso == "repite":                                                    # CQ repetido, dos veces; y otra vez, parado a mano en la espera
+    def pon(n):
+        r.toca(310, 258); r.ms(900); r.toca(342, 250); r.ms(900); debe(r.var("men_pag") == 10, "pagina de CQ repetido")
+        for _ in range(n): r.toca(330, 178); r.ms(300)
+    pon(8); r.toca(330, 125); r.ms(500); r.foto("2_cq"); debe(r.var("rep_veces") == 2 and r.var("rep_pausa") == 5, "dos veces, 5 s"); r.toca(400, 248)
+    debe(hasta(lambda: r.var("tx_n"), 30000, 100), "prepara"); n = r.var("tx_n"); debe(hasta(lambda: not r.var("tx_n"), 60000, 200), "primera"); r.ms(1500); r.foto("3_espera"); debe(r.var("rep_on") == 1, "espera")
+    debe(hasta(lambda: not r.var("rep_on"), 90000, 200), "acaba sola"); r.ms(500); r.foto("4_fin"); debe(r.log().count("voz.emite") == 2 * n and r.var("rep_van") == 2, f"dos llamadas de {n} tramas")
+    pon(0); r.toca(400, 248); hasta(lambda: r.var("tx_n"), 30000, 100); hasta(lambda: not r.var("tx_n"), 60000, 200); r.ms(1000); r.toca(310, 258); r.ms(12000); debe(not r.var("rep_on") and not r.var("tx_n") and r.log().count("voz.emite") == 3 * n, "PARA en la espera: no sale mas")
 else:
     pag = lambda: r.var("men_pag")
     r.foto("1_idioma"); debe(pag() == 5, "la primera vez pregunta el idioma"); r.toca(350 if EN else 120, 120); r.ms(1200); r.foto("2_app"); debe(pag() == 0 and r.var("idioma") == EN, "idioma")

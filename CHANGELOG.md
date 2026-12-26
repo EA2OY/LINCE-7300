@@ -1,5 +1,41 @@
 # Cambios
 
+## 0.4 beta (26-12-2026)
+Probada en el PC y en la radio emulada; en una IC-7300 real, todavía no. La 0.3, con el mismo sistema de instalación, sí arrancó en una.
+
+- **FT8, FT4 y FT2, estaciones trabajadas:** recuerda unas 8.000, por banda y modo. Antes, solo las 64 primeras del log. Salen en gris.
+- **Países nuevos** en amarillo y distancia a cada estación que manda su locator.
+- **Filtros:** `MENU > VER` enseña todo, solo los CQ o solo los CQ nuevos.
+- **Busca un hueco libre** para transmitir, en lugar de usar siempre el mismo tono.
+- **Llamar a cualquiera** tocando su línea dos veces, no solo a quien llama CQ.
+- **CQ dirigido** (DX, un continente, POTA, SOTA...) y turno par, impar o automático.
+- **Responder solo**, apagado siempre al abrir la app: contesta a quien te llama y a los CQ nuevos, y se para si nadie toca la pantalla.
+  Se elige si contesta a `CQ DX`, tras cuántas transmisiones se apaga (o nunca) y cuántos fallos aguanta antes de dejar a una estación.
+- **La lista no se borra** con un turno vacío, y se queda quieta al tocar una línea.
+- **Países:** la tabla `FT8\CTY.BIN` va ya en la SD. En la 0.3 faltaba y no salía ninguno.
+- **Ajustes de FT8** en tres páginas, con filas más altas.
+- **CW, RTTY, PSK, Olivia y JS8, textos preparados:** doce, que se rellenan con los datos del contacto y se cambian en la radio o en un archivo de la SD.
+- **Tocar un indicativo** recibido saca los textos para contestarle.
+- **CQ repetido** con espera y tope, y botón para recuperar el último texto.
+- **Log ADIF** (`LINCELOG.ADI`) y número de concurso también en esos modos.
+- **Teclado** con cursor y signos; apaga los que el modo no puede transmitir.
+- **DSC**, las llamadas digitales de barcos y costeras, en la app NAVTEX. Solo recibe.
+- **NAVTEX:** elegir tipos de aviso y estaciones, los urgentes en color, sin repetidos y con los incompletos marcados. Corregido un fallo de la 0.3 que hacía perder el
+  principio de algunos mensajes.
+- **Balizas NCDXF/IARU** en la app WSPR: qué bandas están abiertas.
+- **WSPR, cambio de banda automático:** se marca en cuáles escuchar y en cuáles transmitir (ninguna, de fábrica). Resumen por banda con la estación más lejana.
+- **RTTY y PSK leen hasta seis estaciones a la vez.** Tocar los hercios de una señal, también en CW, la centra moviendo el dial.
+- **SSTV:** galería, textos sobre la foto (CQ, contestar, informe, 73, libre) e identificación FSKID, al recibir y al transmitir.
+- **Horarios de fax** de Hamburgo y Northwood, en un archivo que se puede cambiar.
+- **JS8:** estaciones oídas, preguntas con un toque, buzón y contestación automática, apagada siempre al abrir la app.
+- **JTTY, app nueva:** el modo de texto de WSJT-X para señales débiles. Lee a varias estaciones a la vez, transmite y no necesita la hora.
+- **FT8, FT4 y FT2 más sensibles:** aprovechan lo que ya se sabe del mensaje. En FT8, medio decibelio en los CQ y hasta 2 dB durante un contacto.
+- **FT8 Hound** para expediciones, y lectura de sus mensajes dobles. SuperFox, no.
+- **Estaciones vigiladas y ocultas**, en `FT8VIG.TXT`.
+- **RSID:** al oír el aviso de modo de fldigi, la app de CW, RTTY, PSK y Olivia pasa sola a ese modo. Emitirlo es opcional.
+- **Lista de apps ordenada por uso:** FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV en la primera página.
+- **Cargador y SDK** de JJ1BBY actualizados a la versión 0.2.3.
+
 ## 0.3 beta (25-12-2026)
 - **JS8, app nueva:** mensajes escritos con señales muy débiles, compatible con JS8Call. Recibe y transmite a las cuatro velocidades, se
   contesta tocando el mensaje y nunca transmite por su cuenta.

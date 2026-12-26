@@ -22,7 +22,11 @@ volatile uint32_t ft8_lang_ask;                /* no language chosen yet: ui.c a
 static const char SET_PATH[] = "C:\\IC-705\\FT8.SET";   /* module.toml [module] short = "FT8" */
 static const char CFG_PATH[] = "C:\\IC-705\\FT8.CFG";   /* the earlier file: carried over once */
 
-enum { K_TEXT, K_INT, K_BOOL, K_MODE };
+enum { K_TEXT, K_INT, K_BOOL, K_MODE, K_CQ, K_TURNO, K_TOPE };
+
+/* a quien va el CQ: FT8 admite de una a cuatro letras */
+const char *const ft8_cq_a[] = { "", "DX", "EU", "NA", "SA", "AF", "AS", "OC", "POTA", "SOTA", "WWFF", "IOTA", "TEST", "QRP" };
+#define NCQ ((int)(sizeof ft8_cq_a / sizeof ft8_cq_a[0]))
 
 static const struct item {
     const char *key, *tkey, *label, *label_es;  /* key: FT8.CFG (earlier); tkey: module.toml / FT8.SET */
@@ -33,12 +37,21 @@ static const struct item {
     { "MYGRID", "mygrid",     "MY GRID", "LOCATOR",     K_TEXT, 5, 0, 0, 0 },
     { "UTC",    "utc_offset", "UTC OFFSET", "HORA - UTC",  K_INT, 0, -12, 14, 1 },
     { "TXHZ",   "tx_hz",      "TX AUDIO HZ", "TONO TX HZ", K_INT, 0, 300, 2500, 50 },
-    { "RETRY",  "retries",    "RETRIES", "REINTENTOS",     K_INT, 0, 1, 5, 1 },
+    { "RETRY",  "retries",    "RETRIES", "REINTENTOS",     K_INT, 0, 1, 10, 1 },
     { "MAXTX",  "max_tx",     "MAX TX", "MAXIMO DE TX",      K_INT, 0, 1, 99, 1 },
     { "LOG",    "log",        "SD LOG", "LOG EN LA SD",      K_BOOL, 0, 0, 1, 1 },
     { "PRESET", "preset",     "PRESET", "PRESET",      K_INT, 0, 0, 5, 1 },
     { "MODE",   "mode",       "START MODE", "MODO INICIAL",  K_MODE, 0, 0, M_COUNT - 1, 1 },
     { "SYNC",   "time_sync",  "TIME SYNC", "AJUSTAR HORA",   K_BOOL, 0, 0, 1, 1 },
+    { "TXAUTO", "tx_auto",    "FIND A FREE SPOT", "BUSCAR HUECO", K_BOOL, 0, 0, 1, 1 },
+    { "CQTO",   "cq_a",       "CQ TO", "CQ A",       K_CQ, 0, 0, NCQ - 1, 1 },
+    { "CQSLOT", "cq_turno",   "CQ SLOT", "TURNO DEL CQ",  K_TURNO, 0, 0, 2, 1 },
+    { "AUTO",   "automatico", "AUTO ANSWER", "RESPONDER SOLO", K_BOOL, 0, 0, 1, 1 },      /* always off when the app starts */
+    { "AUTODX", "auto_dx",    "ANSWER CQ DX", "CONTESTAR CQ DX", K_BOOL, 0, 0, 1, 1 },
+    { "AUTOMAX","auto_max",   "STOP AFTER TX", "PARAR TRAS TX", K_TOPE, 0, 0, 999, 1 },
+    { "AUTOTRY","auto_fallos","GIVE UP AFTER", "DEJARLA TRAS FALLOS", K_INT, 0, 1, 9, 1 },
+    { "HOUND",  "hound",      "HOUND (DXPED)", "HOUND (EXPED.)", K_BOOL, 0, 0, 1, 1 },          /* off when the app starts */
+    { "AP",     "ap",         "ASSISTED DECODE", "LEER CON AYUDA", K_BOOL, 0, 0, 1, 1 },
 };
 
 static char *text_of(struct ft8_cfg *c, int i)
@@ -56,6 +69,15 @@ static int32_t *int_of(struct ft8_cfg *c, int i)
     case 6: return &c->log;
     case 7: return &c->preset;
     case 9: return &c->sync;
+    case 10: return &c->tx_auto;
+    case 11: return &c->cq_a;
+    case 12: return &c->cq_turno;
+    case 13: return &c->automatico;
+    case 14: return &c->auto_dx;
+    case 15: return &c->auto_max;
+    case 16: return &c->auto_fallos;
+    case 17: return &c->hound;
+    case 18: return &c->ap;
     default: return &c->mode;
     }
 }
@@ -92,6 +114,15 @@ static void defaults(struct ft8_cfg *c)
     c->preset = IC_CFG_PRESET;
     c->mode = IC_CFG_MODE;
     c->sync = IC_CFG_TIME_SYNC ? 1 : 0;
+    c->tx_auto = IC_CFG_TX_AUTO ? 1 : 0;
+    c->cq_a = IC_CFG_CQ_A;
+    c->cq_turno = IC_CFG_CQ_TURNO;
+    c->automatico = 0;
+    c->auto_dx = IC_CFG_AUTO_DX ? 1 : 0;
+    c->auto_max = IC_CFG_AUTO_MAX;
+    c->auto_fallos = IC_CFG_AUTO_FALLOS;
+    c->hound = 0;
+    c->ap = IC_CFG_AP ? 1 : 0;
 }
 
 static int32_t parse_int(const char *s, int *ok)
@@ -234,6 +265,8 @@ static void own_load(void);
 void ft8_cfg_load(void)
 {
     own_load();
+    ft8_cfg.automatico = 0;                  /* it transmits by itself: turned on by hand each time */
+    ft8_cfg.hound = 0;                       /* only for the hours of an expedition: forgotten on, it would be in the way */
     /* the callsign and the grid are the same in all our apps (LINCE.SET, comun/datos.inc) */
     ft8_lang_ask = !Dat_Carga();
     if (mi_call[0])
@@ -350,6 +383,14 @@ void ft8_cfg_value(int i, char *out)
         strcpy(out, ft8_mode_name(*int_of(&draft, i)));
     } else if (items[i].kind == K_BOOL) {
         strcpy(out, *int_of(&draft, i) ? T("SI", "ON") : T("NO", "OFF"));
+    } else if (items[i].kind == K_CQ) {
+        const char *t = ft8_cq_a[*int_of(&draft, i)];
+        strcpy(out, *t ? t : T("TODOS", "ALL"));
+    } else if (items[i].kind == K_TOPE && !*int_of(&draft, i)) {
+        strcpy(out, T("NUNCA", "NEVER"));
+    } else if (items[i].kind == K_TURNO) {
+        const int32_t v = *int_of(&draft, i);
+        strcpy(out, !v ? "AUTO" : v == 1 ? T("PAR", "EVEN") : T("IMPAR", "ODD"));
     } else {
         char *p = out;
         int32_t v = *int_of(&draft, i);
@@ -370,6 +411,16 @@ void ft8_cfg_step(int i, int dir)
         n = !*v;
     if (items[i].kind == K_MODE)             /* the three modes, round and round */
         n = (*v + dir + M_COUNT) % M_COUNT;
+    if (items[i].kind == K_TOPE) {                       /* round numbers; the file can have any other */
+        static const uint16_t pasos[] = { 0, 10, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500 };
+        const int32_t np = (int32_t)(sizeof pasos / sizeof pasos[0]);
+        int32_t k = 0;
+        while (k < np - 1 && pasos[k] < *v)
+            k++;
+        n = pasos[(k + dir + np) % np];
+    }
+    if (items[i].kind == K_CQ || items[i].kind == K_TURNO)
+        n = (*v + dir + items[i].max + 1) % (items[i].max + 1);
     if (n < items[i].min)
         n = items[i].min;
     if (n > items[i].max)

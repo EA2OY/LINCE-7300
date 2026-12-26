@@ -7,7 +7,7 @@ contesta: la estacion llama CQ y la app le responde. llama: la app llama CQ y la
 Opciones: sin-carpeta (la SD no tiene VoiceTx), grabacion (T8 tiene una grabacion corta del usuario),
 hora=MS (la estacion va MS milisegundos retrasada respecto al reloj de la radio), solo-oir=N (N turnos de recepcion),
 snr=DB (fuerza de la estacion en 2500 Hz; +37 si no se dice), de-fabrica (sin indicativo ni locator y con 1 hora de UTC, como sale la app: debe pedirlo y no transmitir hasta tenerlo),
-cambia (en FT4: espera el ajuste de hora, pasa a FT2 con el boton y sigue oyendo), para (STOP TX a media transmision).
+cambia (en FT4: espera el ajuste de hora, pasa a FT2 con el boton y sigue oyendo), para (STOP TX a media transmision), tono=HZ (el del ajuste).
 Lo que la radio transmite se toma donde la radio lo entrega a su DSP, se descifra con el banco del PC
 (tests/compilar_ft8_rx.sh, ruta en FT8PC) y la estacion contesta segun lo que ha oido.
 Nada sale a una radio. El audio de recepcion se activa a mano (ver probar_navtex.py).
@@ -20,7 +20,7 @@ import numpy as np
 import unicorn
 from unicorn.arm_const import UC_ARM_REG_R0
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 from emu_unicorn.run import insert_sd
 from tools.rza1h.fat32 import Fat32
 
@@ -77,10 +77,10 @@ def genera(texto, hz):
     return np.fft.irfft(np.concatenate([X, np.zeros(len(x) * 3 + 1 - len(X))]), len(x) * 6) * 6 * 256 * 0.25 * 10 ** ((snr - 37) / 20)
 
 
-def parecido(b, texto, modo):
+def parecido(b, texto, modo, hz):
     """1 = la misma onda (aparte de la fase) que la de referencia de Decodium / WSJT-X, tests/test_ft8_rx.c"""
     f = tempfile.mktemp(suffix=".s16")
-    subprocess.run([PC, "genera", str(modo), texto, "1500", f], check=True, stderr=subprocess.DEVNULL)
+    subprocess.run([PC, "genera", str(modo), texto, str(hz), f], check=True, stderr=subprocess.DEVNULL)
     x = np.fromfile(f, "<i2").astype(float)
     os.unlink(f)
     N = len(b) + len(x)
@@ -109,7 +109,7 @@ def main():
     fs = Fat32.open(card.image)
     fs.write_file("IC-7300/MODS/FT8.ICM", (OUT / "MODS/FT8.ICM").read_bytes())
     fs.write_file("IC-7300/MODS/LIST.TXT", b"FT8.ICM\r\n")
-    fs.write_file("IC-7300/FT8.SET", f"mode={sys.argv[1]}\r\n".encode() + (b"" if FABRICA else b"mycall=EA2OY\r\nmygrid=IN91\r\nutc_offset=0\r\n"))
+    fs.write_file("IC-7300/FT8.SET", "".join(f"{k}={v}\r\n" for k, v in [("mode", sys.argv[1])] + [("tx_hz", o[5:]) for o in OPC if o.startswith("tono=")]).encode() + (b"" if FABRICA else b"mycall=EA2OY\r\nmygrid=IN91\r\nutc_offset=0\r\n"))
     fs.write_file("IC-7300/LINCE.SET", b"lang=es\r\n")
     corta = b"RIFF" + (36 + 8000).to_bytes(4, "little") + bytes.fromhex("57415645666d74201000000001000100401f0000803e00000200100064617461") + (8000).to_bytes(4, "little") + bytes(range(250)) * 32
     if "grabacion" in OPC:
@@ -262,9 +262,10 @@ def main():
             y = np.zeros(TURNO + 8000, "<i2")
             y[ini:ini + len(b)] = b[:max(0, len(y) - ini)]
             r = descifra(y)
-            q = parecido(b, r[0][2], MODO) if r else 0
+            hz = int(([x for x in log().split() if x.startswith("ft8.tx_free_hz=")] or ["=5DC"])[-1].split("=")[1], 16)     # el hueco que ha elegido
+            q = parecido(b, r[0][2], MODO, hz) if r else 0
             ondas.append(q)
-            paso(f"la radio transmite (paridad {ultima[1]}, empieza a {(ini + (nz[0] if len(nz) else 0)) / 8:.0f} ms, {len(nz) / 8000:.2f} s, onda {q:.4f}, pico {np.abs(b.astype(int)).max()}): {r}")
+            paso(f"la radio transmite (paridad {ultima[1]}, {hz} Hz, empieza a {(ini + (nz[0] if len(nz) else 0)) / 8:.0f} ms, {len(nz) / 8000:.2f} s, onda {q:.4f}, pico {np.abs(b.astype(int)).max()}): {r}")
             dichos.append((ultima[1], (ini + nz[0]) / 8 if len(nz) else -1, r))
             tx.clear()
             for hz, dt, texto in r:

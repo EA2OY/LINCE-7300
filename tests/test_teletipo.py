@@ -88,4 +88,23 @@ for m, dsp in ((0, 330), (1, 90), (2, 170)):
     P = np.abs(X) ** 2; fr = np.arange(len(P)) * 8000 / len(x); fuera = 10 * np.log10(P[np.abs(fr - 1200) > dsp].sum() / P.sum())
     s, e = lee(m, ruido(y * 1.4, 15, 7), f"txrx{m}"); q = acierto(s, MSG.strip()); print("emisor", m, p.stdout.decode().strip(), f"leido {q * 100:.0f}%, fuera de +-{dsp} Hz {fuera:.0f} dB")
     if p.returncode or q < 0.93 or fuera > -30: mal.append(("tx", m)); print(repr(s), e)
+# varias a la vez, de fuerzas distintas, una que calla y vuelve, y otra que contesta en su sitio
+def varias(m, xs, seg, nombre):
+    y = np.random.default_rng(5).normal(size=int(seg * FS)) * np.sqrt(0.5 * (FS / 2) / 2500)
+    for t0, amp, s in xs: a = int(t0 * FS); s = s[:len(y) - a]; y[a:a + len(s)] += 10 ** (amp / 20) * s
+    f = TMP / f"v_{nombre}.s16"; (y / np.abs(y).max() * 25000).astype("<i2").tofile(f)
+    p = subprocess.run([EXE, "varias", str(m), str(f)], capture_output=True); f.unlink(); s = p.stdout.decode("latin1")
+    return s.split("\n#")[0], [l for l in s.replace("\n#", "\n\0").split("\n\0")[1:]], p.stderr.decode()
+T = [f"CQ CQ DE {c} {c} {c} PSE K {c} UR 599 599 NAME {n} QTH {q} {c} K " for c, n, q in (("EA1ABC", "LUIS", "VIGO"), ("F5XYZ", "JEAN", "PARIS"), ("DL1AAA", "HANS", "BONN"), ("G4ABC", "JOHN", "YORK"), ("I2XXX", "PAOLO", "ROMA"))]
+for m, hzs in ((0, (600, 1000, 1500, 2000, 2450)), (1, (700, 860, 1500, 1590, 2300)), (2, (700, 950, 1500, 1700, 2300))):
+    hace = (lambda t, h: rtty(t, h)) if m == 0 else (lambda t, h, m=m: psk(t, 31.25 * m, h))
+    p, can, e = varias(m, [(0.5 + k, a, hace(t * (2 if m == 2 else 1), h)) for k, (t, h, a) in enumerate(zip(T, hzs, (12, 6, 15, 3, 9)))], 34, f"cinco{m}")
+    bien = [any(t.split()[3] in c and f"QTH {t.split('QTH ')[1].split()[0]}" in c for c in can) for t in T]
+    print("varias", m, bien, repr(p[:60]))
+    if not all(bien): mal.append(("varias", m, bien)); print("\n".join(can)); print(e)
+a, b = "CQ CQ DE EA1ABC EA1ABC PSE K ", "EA1ABC DE F5XYZ F5XYZ UR 599 K "
+s1, s2 = rtty(a, 1500), rtty(b, 1503); l = len(s1) / FS
+p, can, e = varias(0, [(1, 10, s1), (0, 6, rtty(T[4] * 3, 2300)), (l + 4, 10, s2)], l + len(s2) / FS + 6, "turnos")
+print("turnos", repr(p));
+if not ("DE EA1ABC EA1ABC PSE K" in p and "DE F5XYZ F5XYZ UR 599" in p): mal.append(("turnos",)); print("\n".join(can)); print(e)
 print("RESULTADO: teletipo", "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))

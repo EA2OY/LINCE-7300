@@ -17,6 +17,7 @@ uint32_t Cwm_Bytes(void);
 void Cwm_Init(void *mem, void (*line)(uint32_t ch, int hz, int wpm, const char *text));
 void Cwm_Feed(void *mem, const float *x, uint32_t n);      /* 12 kHz */
 void Cwm_Clear(void *mem);                                 /* suelta todos los canales y borra el texto */
+void Cwm_Mueve(void *mem, float hz);                       /* la radio se ha movido: todas suenan hz mas arriba */
 void Cwm_Stop(void *mem);                                  /* entrega las lineas a medias */
 const Cwm_View *Cwm_Get(const void *mem, uint32_t ch);
 #endif

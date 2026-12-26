@@ -12,6 +12,7 @@
 #include "ic705_ui.h"
 #include "wsprd.h"
 #include "wspr_tx.h"
+#include "balizas.h"
 #include "../../comun/voz.h"
 #include "../../comun/menu.h"
 
@@ -41,7 +42,7 @@ static uint8_t *dec;
 /* transmision. ws_tx: activada; empieza en el minuto par siguiente y luego en parte de los turnos */
 #define TX_SEG 114u
 volatile uint32_t ws_tx, ws_tx_n;
-static volatile uint32_t ws_pag, ask_save;
+static volatile uint32_t ws_pag;
 static volatile int32_t tx_dbm = 37, tx_pct = 20, tx_hz = 1500;
 static uint8_t tx_sim[162];
 
@@ -106,9 +107,8 @@ static int32_t distance(const char *g)
 }
 
 /* ---- tarjeta ---- */
-static void save(const char *b, uint32_t n)
+static void save_en(const char *path, const char *b, uint32_t n)
 {
-    static const char path[] = "C:\\IC-705\\WSPR.TXT";
     if (!cfg_log)
         return;
     int h = ic_file_open(path, 2);
@@ -123,6 +123,8 @@ static void save(const char *b, uint32_t n)
         ic_log_u32("wspr.file_err", (uint32_t)h);
     ws_file_err = !ok;
 }
+
+static void save(const char *b, uint32_t n) { save_en("C:\\IC-705\\WSPR.TXT", b, n); }
 
 /* ---- audio ---- */
 void on_audio(const int16_t *x)
@@ -144,6 +146,15 @@ void on_audio(const int16_t *x)
     dec_n = k;
     wr = w;
 }
+
+static const Men_Banda b_wspr[] = { { "160 M", 1836600, MEN_USB }, { "80 M", 3568600, MEN_USB }, { "60 M", 5364700, MEN_USB }, { "40 M", 7038600, MEN_USB },
+    { "30 M", 10138700, MEN_USB }, { "20 M", 14095600, MEN_USB }, { "17 M", 18104600, MEN_USB }, { "15 M", 21094600, MEN_USB }, { "12 M", 24924600, MEN_USB },
+    { "10 M", 28124600, MEN_USB }, { "6 M", 50293000, MEN_USB } },
+    b_cal[] = { { "RWM 5", 4995000, MEN_USB }, { "RWM 10", 9995000, MEN_USB }, { "RWM 15", 14995000, MEN_USB }, { "WWV 5", 4999000, MEN_USB },
+    { "WWV 10", 9999000, MEN_USB }, { "WWV 15", 14999000, MEN_USB }, { "WWV 20", 19999000, MEN_USB }, { "WWV 25", 24999000, MEN_USB } },
+    b_bal[] = { { "20 M", 14099000, MEN_USB }, { "17 M", 18109000, MEN_USB }, { "15 M", 21149000, MEN_USB }, { "12 M", 24929000, MEN_USB }, { "10 M", 28199000, MEN_USB } };
+static volatile uint32_t ask_save;
+#include "balizas_ui.inc"
 
 /* ---- turnos ---- */
 static uint32_t slot_seen, begun;
@@ -216,6 +227,7 @@ static void decode(void)
         spots[k].min = t.min;
         spots[k].km = distance(s[i].grid);
         spot_n++;
+        res_apunta(f, &s[i], spots[k].km);
         p = putn(p, t.year); *p++ = '-'; p = put2(p, t.month); *p++ = '-'; p = put2(p, t.day); *p++ = ' ';
         p = put2(p, t.hour); *p++ = ':'; p = put2(p, t.min); *p++ = ' ';
         p = putn(p, s[i].snr); *p++ = ' ';
@@ -279,13 +291,18 @@ static void worker(void *arg)
     uint32_t was_on = 0;
     int16_t *const mem = (int16_t *)ic_alloc(RING * sizeof(int16_t));
     dec = (uint8_t *)ic_alloc(Wsprd_Bytes());
-    ws_mem_ok = mem && dec;
+    bal_mem = ic_alloc(Bal_Bytes());
+    ws_mem_ok = mem && dec && bal_mem;
     ic_settings_load();
     cfg_log = (uint32_t)ic_setting_int("log");
     Men_Carga();
     tx_dbm = Wtx_Dbm(ic_setting_int("dbm"));
     tx_pct = ic_setting_int("tx_pct");
     tx_hz = ic_setting_int("tx_hz");
+    hop_rx = (uint32_t)ic_setting_int("bandas_rx") & 2047u;
+    hop_tx = (uint32_t)ic_setting_int("bandas_tx") & 2047u;
+    men_propia = &w_pag;
+    bal_limpia();
     if (tx_hz < 1410 || tx_hz > 1590) {           /* cada uno en su sitio: no todos en 1500 */
         uint32_t h = 7;
         for (const char *p = mi_call; *p; p++)
@@ -294,6 +311,7 @@ static void worker(void *arg)
     }
     if (ws_mem_ok) {
         Wsprd_Init(dec);
+        Bal_Init(bal_mem);
         ring = mem;
     } else {
         ic_log("wspr.no_memory");
@@ -309,7 +327,7 @@ static void worker(void *arg)
         }
         if ((on && !was_on) || ask_mode) {
             if (ask_mode)
-                ws_cal ^= 1u;
+                ws_cal = ask_mode - 1u;
             ask_mode = 0;
             slot_seen = 0xFFFFFFFFu;
             ws_state = ST_WAIT;
@@ -325,23 +343,32 @@ static void worker(void *arg)
         if (on) {
             Voz_Hilo();
             Men_Hilo();
-            if (ask_save) {
+            if (ask_save && men_pag < MP_PROPIA) {
                 char b[12], *p;
                 ask_save = 0;
                 p = putn(b, tx_dbm); *p = 0; ic_setting_set("dbm", b);
                 p = putn(b, tx_pct); *p = 0; ic_setting_set("tx_pct", b);
                 p = putn(b, tx_hz); *p = 0; ic_setting_set("tx_hz", b);
+                p = putn(b, (int32_t)hop_rx); *p = 0; ic_setting_set("bandas_rx", b);
+                p = putn(b, (int32_t)hop_tx); *p = 0; ic_setting_set("bandas_tx", b);
                 ic_log_u32("wspr.ajustes", (uint32_t)ic_settings_save());
             }
             if (ask_clear) {
                 ask_clear = 0;
+                if (ws_cal == 2u)
+                    bal_limpia();
+                else
+                    memset(res, 0, sizeof res);
                 spot_n = back = 0;
                 gen++;
             }
-            if (ws_cal) {
+            if (ws_cal == 2u) {
+                balizas();
+            } else if (ws_cal) {
                 calibrate();
             } else {
                 pump();
+                hop_hilo();
                 if (ws_state == ST_LISTEN && Wsprd_Full(dec)) {
                     ws_state = ST_WAIT;
                     decode();
@@ -473,6 +500,8 @@ static void activa(void)
     quiere_tx = 0;
     if (!Wtx_Codifica(mi_call, mi_grid, tx_dbm, tx_sim)) {
         voz_fin = 1001;                       /* EA2OY/P no cabe en un mensaje normal */
+    } else if (hop_rx && !(hop_rx & hop_tx)) {
+        voz_fin = 1002;                       /* salta de banda y ninguna es para transmitir */
     } else {
         ws_tx = 1;
         Voz_Pide(120u);
@@ -485,27 +514,22 @@ static const char *const ay_es[] = {
     "MENU, BANDA: CAMBIA LA FRECUENCIA.", "OYE EN MINUTOS PARES, Y DOS MINUTOS",
     "DESPUES SALE LA LISTA. EL RELOJ DE LA", "RADIO TIENE QUE IR EN HORA (1 S).",
     "TX: PAGINA DE LA BALIZA. ACTIVAR LA", "PONE EN MARCHA; EMPIEZA EN MINUTO PAR.",
-    "BASTAN 5 W O MENOS: BAJA LA POTENCIA.", "BOTON IZQUIERDO, CALIBRAR: MIDE CUANTO", "SE DESVIA LA FRECUENCIA DE LA RADIO.", 0 };
+    "BASTAN 5 W O MENOS: BAJA LA POTENCIA.", "BOTON IZQUIERDO: CALIBRAR LA FRECUENCIA", "O BALIZAS: QUE BANDAS ESTAN ABIERTAS.", 0 };
 static const char *const ay_en[] = {
     "RECEIVES WSPR BEACONS: WHO IS HEARD,", "HOW STRONG AND HOW FAR AWAY.",
     "MENU, BAND: CHANGES THE FREQUENCY.", "LISTENS FROM EVEN MINUTES. THE LIST", "COMES TWO MINUTES LATER. THE RADIO",
     "CLOCK MUST BE RIGHT WITHIN 1 SECOND.", "TX: BEACON PAGE. START TURNS IT ON;", "IT BEGINS AT THE NEXT EVEN MINUTE.",
-    "5 W OR LESS IS PLENTY: LOWER POWER.", "LEFT BUTTON, CALIBRATE: MEASURES HOW", "FAR OFF THE RADIO FREQUENCY IS.", 0 };
-static const char *nombres[2] = { "WSPR", "CALIBRAR" };
+    "5 W OR LESS IS PLENTY: LOWER POWER.", "LEFT BUTTON: CALIBRATE THE FREQUENCY OR", "BEACONS: WHICH BANDS ARE OPEN NOW.", 0 };
+static const char *nombres[3] = { "WSPR", "CALIBRAR", "BALIZAS" };
 const Men_App men_app = { { ay_es, ay_en }, 2 };
-static const Men_Banda b_wspr[] = { { "160 M", 1836600, MEN_USB }, { "80 M", 3568600, MEN_USB }, { "60 M", 5364700, MEN_USB }, { "40 M", 7038600, MEN_USB },
-    { "30 M", 10138700, MEN_USB }, { "20 M", 14095600, MEN_USB }, { "17 M", 18104600, MEN_USB }, { "15 M", 21094600, MEN_USB }, { "12 M", 24924600, MEN_USB },
-    { "10 M", 28124600, MEN_USB }, { "6 M", 50293000, MEN_USB } },
-    b_cal[] = { { "RWM 5", 4995000, MEN_USB }, { "RWM 10", 9995000, MEN_USB }, { "RWM 15", 14995000, MEN_USB }, { "WWV 5", 4999000, MEN_USB },
-    { "WWV 10", 9999000, MEN_USB }, { "WWV 15", 14999000, MEN_USB }, { "WWV 20", 19999000, MEN_USB }, { "WWV 25", 24999000, MEN_USB } };
 uint32_t Men_Bandas(const Men_Banda **b)
 {
-    *b = ws_cal ? b_cal : b_wspr;
-    return ws_cal ? (uint32_t)(sizeof b_cal / sizeof *b_cal) : (uint32_t)(sizeof b_wspr / sizeof *b_wspr);
+    *b = ws_cal == 2u ? b_bal : ws_cal ? b_cal : b_wspr;
+    return ws_cal == 2u ? BAL_B : ws_cal ? (uint32_t)(sizeof b_cal / sizeof *b_cal) : (uint32_t)(sizeof b_wspr / sizeof *b_wspr);
 }
-uint32_t Men_Modos(const char *const **n) { *n = nombres; return 2; }
+uint32_t Men_Modos(const char *const **n) { *n = nombres; return 3; }
 uint32_t Men_ModoActual(void) { return ws_cal; }
-const char *Men_Extra(uint32_t k) { return k ? 0 : T("BORRAR LISTA", "CLEAR LIST"); }
+const char *Men_Extra(uint32_t k) { return k || ws_cal == 1u ? 0 : ws_cal ? T("BORRAR CUADRO", "CLEAR CHART") : T("SALTOS Y RESUMEN", "BAND HOPPING"); }
 void on_launch(void);
 
 static void del_menu(int r)
@@ -513,13 +537,17 @@ static void del_menu(int r)
     if (r == MEN_MODO && men_valor != ws_cal && voz_estado != VOZ_EMITE) {
         ws_tx = 0;
         ws_pag = 0;
-        ask_mode = 1;
+        ask_mode = 1u + men_valor;
     } else if (r == MEN_EXTRA) {
-        ask_clear = 1;
+        if (ws_cal)
+            ask_clear = 1;
+        else
+            Men_Abre(MP_SALTOS);
     } else if (r == MEN_APAGA) {
         on_launch();
     } else if (r == MEN_DATOS) {
         nombres[1] = T("CALIBRAR", "CALIBRATE");
+        nombres[2] = T("BALIZAS", "BEACONS");
         if (voz_estado != VOZ_EMITE)
             ws_tx = 0;                        /* otro indicativo: otra baliza */
         gen++;
@@ -584,7 +612,7 @@ static void emision(void)
     azar = azar * 1103515245u + 12345u + wr;
     const uint32_t toca = primera || (!antes && (tx_pct >= 50 || (azar >> 8) % 100u < (uint32_t)tx_pct * 100u / (100u - (uint32_t)tx_pct)));
     antes = 0;
-    if (!toca || voz_estado != VOZ_LISTA || s > 1u)      /* tarde: el siguiente */
+    if (!toca || voz_estado != VOZ_LISTA || s > 1u || !hop_puede())      /* tarde: el siguiente */
         return;
     Wtx_Init(tx_sim, (float)tx_hz, s ? 0u : 8000u - VOZ_PRE);
     if (Voz_Empieza(Wtx_Muestra, TX_SEG)) {
@@ -616,7 +644,7 @@ static void bottom(void)
 {
     char b[48], *p = b;
     const uint32_t up = back != 0u, down = back < max_back(), emite = voz_estado == VOZ_EMITE,
-                   now = 1u | ws_cal << 1 | up << 2 | down << 3 | ws_mem_ok << 4 | ws_pag << 5 | ws_tx << 6 | emite << 7;
+                   now = 1u | ws_cal << 1 | up << 3 | down << 4 | ws_mem_ok << 5 | ws_pag << 6 | ws_tx << 7 | emite << 8 | bal_salta << 9;
     if (now != bottom_seen) {
         bottom_seen = now;
         status_seen[0] = 0;
@@ -629,13 +657,26 @@ static void bottom(void)
             ic_ui_button(286, BAR_Y, 126, BAR_H, IC_BTN_DARK, si ? IC_STATE_ON_ORANGE : IC_STATE_ON_TEAL, si ? T("PARAR", "STOP") : T("ACTIVAR", "START"), 0);
         } else {
             nombres[1] = T("CALIBRAR", "CALIBRATE");
-            Bar_Dibuja(nombres[ws_cal & 1u], ws_cal ? 0 : "TX", si, ws_cal ? -1 : (int)up, ws_cal ? -1 : (int)down);
+            nombres[2] = T("BALIZAS", "BEACONS");
+            Bar_Dibuja(nombres[ws_cal % 3u], ws_cal == 2u ? "AUTO" : ws_cal ? 0 : "TX", ws_cal == 2u ? bal_salta : si, ws_cal ? -1 : (int)up, ws_cal ? -1 : (int)down);
+        }
+        return;
+    }
+    if (ws_cal == 2u && ws_mem_ok) {
+        p = put(p, T("OIDAS ", "HEARD "));
+        p = putn(p, (int32_t)(bal_n % 1000u));
+        *p++ = ' '; *p++ = ' ';
+        p = putn(p, (int32_t)(sec_in / 60u)); *p++ = ':'; p = put2(p, sec_in % 60u);
+        *p = 0;
+        if (strcmp(b, status_seen)) {
+            strcpy(status_seen, b);
+            Bar_Estado(b, IC_COL_TEXT);
         }
         return;
     }
     if (ws_cal || !ws_mem_ok)
         return;
-    const char *const mal = voz_fin == 1001 ? T("CALL MUY LARGO", "CALL TOO LONG") : Voz_Texto();
+    const char *const mal = voz_fin == 1002 ? T("SIN BANDA TX", "NO TX BAND") : voz_fin == 1001 ? T("CALL MUY LARGO", "CALL TOO LONG") : Voz_Texto();
     if (emite) {
         p = put(p, "TX ");
         p = putn(p, (int32_t)(sec_in / 60u)); *p++ = ':'; p = put2(p, sec_in % 60u);
@@ -666,6 +707,8 @@ static void bottom(void)
 void on_tick(void)
 {
     static uint32_t cal_seen;
+    if (ws_on)
+        sintoniza();
     emision();
     if (!started) {
         started = 1;
@@ -689,9 +732,9 @@ void on_tick(void)
     }
     if (ic_text_pending())                    /* los rotulos los escribe la radio un poco despues: antes de repintar, que acabe */
         return;
-    if (frame_due || cal_seen != (ws_cal | ws_pag << 1)) {
+    if (frame_due || cal_seen != (ws_cal | ws_pag << 2)) {
         frame_due = 0;
-        cal_seen = ws_cal | ws_pag << 1;
+        cal_seen = ws_cal | ws_pag << 2;
         ic_gfx_fill(0, TOP, 480, 120, IC_COL_BG);
         ic_gfx_fill(0, TOP, 480, 1, IC_COL_FRAME);
         rows_due = 0xFFu;
@@ -719,6 +762,8 @@ void on_tick(void)
             rows_due = 0;
             if (ws_pag)
                 pagina();
+            else if (ws_cal == 2u)
+                bal_view();
             else
                 cal_view();
         }
@@ -753,6 +798,8 @@ void on_touch(void)
     } else if (q == BAR_NADA) {
         if (ws_pag)
             toca_pagina(x, y);
+        else if (ws_cal == 2u)
+            bal_toca(x, y);
         return;
     } else if (ws_pag) {
         if (q == BAR_MODO) {
@@ -770,6 +817,8 @@ void on_touch(void)
     } else if (q == BAR_MODO) {
         if (voz_estado != VOZ_EMITE)
             Men_Abre(MP_MODOS);
+    } else if (ws_cal == 2u && q == BAR_TX) {
+        bal_salta ^= 1u;
     } else if (!ws_cal && q == BAR_TX) {
         ws_pag = 1;
         gen++;

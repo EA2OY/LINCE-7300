@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.argv = [sys.argv[0], "nada"]
 import probar_navtex as p, subprocess
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 from PIL import ImageChops
 def simbolos(elf):
     o = subprocess.run([str(p.RAIZ / "base/arm/bin/arm-none-eabi-nm"), str(elf)], capture_output=True, text=True, check=True).stdout

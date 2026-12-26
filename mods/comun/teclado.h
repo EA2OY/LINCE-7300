@@ -10,5 +10,6 @@ void Tec_Abre(const char *titulo, char *texto, uint32_t max, const char *ok, con
 void Tec_Cierra(void);
 int  Tec_Dibuja(uint32_t repinta);                       /* ui.tick, con la capa oculta mientras devuelva 0 */
 int  Tec_Toca(uint32_t x, uint32_t y);
-void Tec_Pon(const char *s);                             /* escribe al final */
+void Tec_Pon(const char *s);                             /* escribe donde esta el cursor */
+extern int (*tec_vale)(char c);                          /* que signos admite el modo; 0: todos. Vale hasta el proximo Tec_Abre */
 #endif

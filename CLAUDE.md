@@ -19,10 +19,10 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - La hora se ajusta con varias estaciones, nunca con una sola, y sin tocar el reloj de la radio.
 - Los documentos se actualizan con cada cambio.
 
-## Estado (25-12-2026)
-- Seis apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, SSTV/fax, JS8, CW/RTTY/PSK/Olivia y WSPR/calibración. Solo NAVTEX y el fax no transmiten.
+## Estado (26-12-2026)
+- Siete apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY y NAVTEX/DSC. Solo NAVTEX, DSC y el fax no transmiten.
 - **26-12-2026: la 0.3 beta arranca en la IC-7300 real de EA2OY y las apps se abren.** Allí falta: recibir con antena, transmitir y volver a la oficial con `POWER`. Lo demás, en PC y emulador.
-- Publicado el instalador `v0.3-beta` en GitHub (añade JS8 y el archivo `JS8.BIN` en la SD).
+- Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. **Probada solo en PC y emulador.** En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: antes de grabar hay que volver a la oficial (la versión debe poner `1.43`, sin `CFW`), o se borra la copia oficial.
 - Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
@@ -30,4 +30,5 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
 2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
-4. JS8: cruzarlo con JS8Call de verdad, por radio o por cable.
+4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
+5. Lo siguiente: app JUEGOS y entrenador de morse (`docs/PENDIENTE-0.4.md`, puntos 30 a 34).

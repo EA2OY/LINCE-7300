@@ -15,6 +15,9 @@
 #define NZ (SPS * (105 + 2 * PAD))
 #define TWO_PI 6.2831853f
 
+const rx_ap_t *rx_ap;
+int rx_ap_n;
+
 static float (*z)[2];                           /* la senal, centrada entre los 4 tonos */
 static float tab[SPS * 2][2];                   /* e^(-j pi k / 16) : medios ciclos por simbolo */
 
@@ -221,6 +224,13 @@ bool rx_coh_decode(const int16_t *x, int n, int nsps, float *hz, int *start, flo
         if (rx_decode_llr(fr.nt == 4, llr, max_iterations, message, status))
             return true;
     }
+    for (int k = 0; k < rx_ap_n; k++)            /* y sabiendo parte del mensaje */
+        for (int g = fr.nt == 8 ? 3 : 4; g; g = g > 2 ? 1 : 0) {
+            float llr[FTX_LDPC_N];
+            metrics(g, llr);
+            if (rx_decode_ap(fr.nt == 4, llr, &rx_ap[k], max_iterations, message, status))
+                return true;
+        }
     return false;
 }
 

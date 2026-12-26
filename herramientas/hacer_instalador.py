@@ -31,7 +31,7 @@ while i < len(pa):                              # fuera de esa zona, solo los by
     else:
         i += 1
 lince = b"LNC1" + struct.pack("<I", len(cambios)) + b"".join(struct.pack("<II", a + F.PROGRAM_LOAD, len(b)) + b for a, b in cambios)
-apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir())} | {"JS8.BIN": (R / "mods/js8/JS8.BIN").read_bytes()}      # el diccionario de JS8, al lado de mod.dat
+apps = {f"MODS/{p.name}": p.read_bytes() for p in sorted((OUT / "MODS").iterdir())} | {"JS8.BIN": (R / "mods/js8/JS8.BIN").read_bytes(), "FT8/CTY.BIN": (R / "mods/ft8/CTY.BIN").read_bytes()}      # el diccionario de JS8, al lado de mod.dat
 
 # nada de Icom: ningun trozo de 16 bytes (que no sea relleno) esta en su firmware
 imagenes = [stock, pa, *(da.part_image(n) for n in F.PARTS)]
@@ -57,11 +57,11 @@ print("commits en compilar.ps1:", re.findall(r"[0-9a-f]{40}", ps))
 datos = {"version": VER, "commit": com, "firmware": sha(stock), "resultado": sha(mod),
          "archivos": [{"nombre": n.replace("/", "\\"), "sha256": sha(b)} for n, b in {"lince.bin": lince, **apps}.items()]}
 crlf = lambda s: s.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8")
-leeme = (INS / "LEEME.txt").read_text(encoding="utf-8").replace("@VERSION@", VER).replace("@COMMIT@", com)
+leeme = (INS / "LEEME.txt").read_text(encoding="utf-8").replace("@VERSION@", VER).replace("@COMMIT@", com).replace("@CARGADOR@", re.search(r"ic_cfw_apps.*?([0-9a-f]{40})", ps, re.S)[1])
 arch = {"LEEME.txt": b"\xef\xbb\xbf" + crlf(leeme), "Instalar.cmd": crlf((INS / "Instalar.cmd").read_text(encoding="ascii")),
         "instalar.ps1": crlf((INS / "instalar.ps1").read_text(encoding="ascii")), "datos.json": crlf(json.dumps(datos, indent=1)),
         "lince.bin": lince, **apps, "Manual.pdf": (R / "docs/LINCE-7300-Manual.pdf").read_bytes(), "AVISOS.md": (R / "AVISOS.md").read_bytes()}
-for o, d in (("LICENSE", "GPL-3.0.txt"), ("LICENSES/GPL-2.0-only.txt", "GPL-2.0-only.txt"), ("LICENSES/MIT-ic_cfw_apps.txt", "MIT-ic_cfw_apps.txt"), ("mods/ft8/LICENSE-ft8_lib.txt", "MIT-ft8_lib.txt")):
+for o, d in (("LICENSE", "GPL-3.0.txt"), ("LICENSES/GPL-2.0-only.txt", "GPL-2.0-only.txt"), ("LICENSES/MIT-ic_cfw_apps.txt", "MIT-ic_cfw_apps.txt"), ("mods/ft8/LICENSE-ft8_lib.txt", "MIT-ft8_lib.txt"), ("LICENSES/MIT-cty.txt", "MIT-cty.txt"), ("LICENSES/LGPL-2.1-x6100.txt", "LGPL-2.1-x6100.txt")):
     arch["LICENCIAS/" + d] = (R / o).read_bytes()
 for q in sorted((R / "base/ic_cfw_apps/third_party").rglob("*")):
     if q.is_file() and re.match(r"(LICEN|COPYING)", q.name, re.I):
@@ -69,6 +69,6 @@ for q in sorted((R / "base/ic_cfw_apps/third_party").rglob("*")):
 z = R / f"work/LINCE-7300-{VER}.zip"
 with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as f:
     for n, b in arch.items():
-        f.writestr(zipfile.ZipInfo(f"LINCE-7300-{VER}/{n}", (2026, 12, 24, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
+        f.writestr(zipfile.ZipInfo(f"LINCE-7300-{VER}/{n}", (2026, 12, 26, 0, 0, 0)), b, zipfile.ZIP_DEFLATED)
 print(z.name, z.stat().st_size, "bytes", sha(z.read_bytes()))
 print("\n".join(sorted(arch)))

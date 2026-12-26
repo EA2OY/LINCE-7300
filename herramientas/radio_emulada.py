@@ -7,7 +7,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 EMU = RAIZ / "base/ic705-emulator"
 sys.path.insert(0, str(EMU))
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 SNAP = RAIZ / "work/diag/icom.snap"
 
 

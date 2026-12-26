@@ -32,15 +32,13 @@ static uint32_t state, tries, txcount, rr73_again;
 static uint32_t my_parity;                 /* the slots we transmit in: 0 = second 0/30, 1 = 15/45 */
 /* a CQ the user chose to answer (set by the UI, taken by the worker) */
 static volatile uint32_t req_call;
-static struct { char call[12], grid[5]; uint32_t parity, hz; int snr; } call_req;
+static struct { char call[12], grid[5], rcvd[4]; uint32_t parity, hz, to_us; int snr; } call_req;
 static char his[12], his_rpt[4];
 static struct ft8_log_entry entry;         /* the QSO being made */
 static volatile uint32_t req_cq, req_stop;
 static char picked[12];
 static volatile uint32_t pick_valid;
-#define NWORKED 64
-static char worked[NWORKED][12];
-static uint32_t nworked;
+static uint32_t alone;                     /* he called us while we were not calling CQ: when it is over, stop */
 
 static int split(const char *text, char tok[4][14])
 {
@@ -73,24 +71,14 @@ static int is_report(const char *t)          /* -NN or +NN */
     return (t[0] == '-' || t[0] == '+') && t[1] >= '0' && t[1] <= '9' && t[2] >= '0' && t[2] <= '9' && !t[3];
 }
 
-void ft8_qso_worked_add(const char *call)
+static int is_worked(const char *call)       /* on this band and in this mode */
 {
-    for (uint32_t i = 0; i < nworked; i++)
-        if (!strcmp(worked[i], call))
-            return;
-    if (nworked < NWORKED) {
-        strncpy(worked[nworked], call, sizeof worked[0] - 1);
-        worked[nworked][sizeof worked[0] - 1] = 0;
-        nworked++;
-    }
+    return (Tr_Mira(call, Tr_Banda(ic_frequency_hz()), (uint32_t)ft8_mode()) & TR_IGUAL) != 0;
 }
 
-static int is_worked(const char *call)
+static void worked(void)
 {
-    for (uint32_t i = 0; i < nworked; i++)
-        if (!strcmp(worked[i], call))
-            return 1;
-    return 0;
+    Tr_Apunta(his, Tr_Banda(entry.dial_hz), entry.mode);
 }
 
 static void fmt_report(char *out, int snr)
@@ -119,7 +107,21 @@ static void send(const char *a, const char *b, const char *c)
 
 static void send_cq(void)
 {
-    send("CQ", ft8_cfg.mycall, ft8_cfg.mygrid);
+    char cq[8] = "CQ";
+    if (ft8_cfg.cq_a) {
+        cq[2] = ' ';
+        strcpy(cq + 3, ft8_cq_a[ft8_cfg.cq_a]);
+    }
+    send(cq, ft8_cfg.mycall, ft8_cfg.mygrid);
+}
+
+/* the slots to call CQ in: the user's choice, or those with fewer stations */
+static uint32_t cq_parity(void)
+{
+    if (ft8_cfg.cq_turno)
+        return (uint32_t)ft8_cfg.cq_turno - 1u;
+    const uint32_t a = Hu_Ocupadas(0), b = Hu_Ocupadas(1);
+    return a != 0xFFu && b < a;
 }
 
 static void go(uint32_t s)
@@ -129,10 +131,23 @@ static void go(uint32_t s)
     ft8_ui_dirty();
 }
 
+/* transmissions without anybody touching the radio: the automatic answers have a limit of their own, or none (0) */
+static uint32_t limit(void) { return (uint32_t)(ft8_cfg.automatico && alone ? ft8_cfg.auto_max : ft8_cfg.max_tx); }
+
+static char *num(char *p, uint32_t v)       /* at least two digits */
+{
+    if (v >= 100u)
+        *p++ = (char)('0' + v / 100u % 10u);
+    *p++ = (char)('0' + v / 10u % 10u);
+    *p++ = (char)('0' + v % 10u);
+    return p;
+}
+
 /* a transmission has started (tx.c) */
 void ft8_qso_sent(void)
 {
-    if (++txcount > (uint32_t)ft8_cfg.max_tx) {
+    ++txcount;
+    if (limit() && txcount > limit()) {
         ic_log("ft8.tx_limit");
         req_stop = 1;
     }
@@ -151,8 +166,15 @@ void ft8_qso_cq(int on)
         req_stop = 1;
 }
 
-/* the UI: answer the CQ of `call` heard in a slot of `parity` */
-void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, uint32_t hz)
+static uint32_t automatic;                 /* call_req comes from auto_slot, not from the user */
+void ft8_qso_touched(void)
+{
+    if (ft8_cfg.automatico)
+        txcount = 0;
+}
+
+/* the UI: call the station `call` heard in a slot of `parity` (a CQ, one that ends another contact, or one that called us) */
+void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, uint32_t hz, const char *rcvd)
 {
     if (req_call)
         return;
@@ -163,6 +185,10 @@ void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, 
     call_req.parity = parity & 1u;
     call_req.snr = snr;
     call_req.hz = hz;
+    call_req.to_us = rcvd != 0;
+    call_req.rcvd[0] = 0;
+    if (rcvd && strlen(rcvd) < sizeof call_req.rcvd)
+        strcpy(call_req.rcvd, rcvd);
     req_call = 1;
 }
 
@@ -170,6 +196,17 @@ int ft8_qso_running(void)
 {
     return state != Q_OFF;
 }
+
+int ft8_qso_contacto(char h[12], uint32_t *hz)
+{
+    if (state == Q_OFF || state == Q_CQ)
+        return 0;
+    strcpy(h, his);
+    *hz = entry.audio_hz;
+    return 1;
+}
+
+int ft8_qso_calling(void) { return state == Q_CQ; }
 
 /* the user picked a station that called us (UI) */
 void ft8_qso_pick(const char *call)
@@ -181,18 +218,24 @@ void ft8_qso_pick(const char *call)
 
 void ft8_qso_status(char *out)
 {
-    char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? T("FALTA TU INDICATIVO", "SET YOUR CALLSIGN") : state == Q_OFF ? T("OYENDO", "LISTENING") : state_name[state]);
+    char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? T("FALTA TU INDICATIVO", "SET YOUR CALLSIGN") : state == Q_OFF ? ft8_cfg.automatico ? ft8_cfg.auto_max ? T("AUTOMATICO: BUSCANDO", "AUTO: LOOKING FOR A CQ") : T("AUTOMATICO SIN TOPE: BUSCANDO", "AUTO, NO LIMIT: LOOKING") : ft8_cfg.hound ? T("HOUND: TOCA AL DX", "HOUND: TOUCH THE DX") : T("OYENDO", "LISTENING") : state_name[state]);
     if (state == Q_REPORT || state == Q_RR73 || state == Q_CALL || state == Q_RREPORT) {
         *p++ = ' ';
         p = stpcpy(p, his);
     }
     if (state != Q_OFF) {
-        p = stpcpy(p, "  TX ");
-        *p++ = (char)('0' + txcount / 10u % 10u);
-        *p++ = (char)('0' + txcount % 10u);
-        *p++ = '/';
-        *p++ = (char)('0' + ft8_cfg.max_tx / 10 % 10);
-        *p++ = (char)('0' + ft8_cfg.max_tx % 10);
+        const uint32_t hz = (uint32_t)ft8_tx_tone();
+        *p++ = ' ';
+        if (hz >= 1000u)
+            *p++ = (char)('0' + hz / 1000u % 10u);
+        for (uint32_t d = 100u; d; d /= 10u)
+            *p++ = (char)('0' + hz / d % 10u);
+        p = stpcpy(p, "Hz ");
+        p = num(p, txcount);
+        if (limit()) {
+            *p++ = '/';
+            p = num(p, limit());
+        }
         *p = 0;
     }
 }
@@ -222,6 +265,7 @@ void ft8_qso_poll(void)
     if (req_stop) {
         req_stop = 0;
         req_cq = 0;
+        ft8_cfg.automatico = 0;                 /* STOP TX, the limit, another mode or band: also the automatic answers */
         ft8_tx_release();                       /* drops the queue; [STOP TX] held queueing until here */
         go(Q_OFF);
         txcount = 0;
@@ -234,7 +278,9 @@ void ft8_qso_poll(void)
             return;
         }
         txcount = 0;
-        my_parity = 0;
+        my_parity = cq_parity();
+        alone = 0;
+        ft8_tx_retune();
         go(Q_CQ);
         send_cq();
     }
@@ -252,15 +298,28 @@ void ft8_qso_poll(void)
         strcpy(entry.grid, call_req.grid);
         strcpy(entry.sent, his_rpt);
         ic_clock(&entry.start);
-        entry.dial_hz = ic_frequency_hz();
+        entry.dial_hz = ic_tx_frequency_hz() ? ic_tx_frequency_hz() : ic_frequency_hz();   /* con SPLIT, donde se emite */
         entry.audio_hz = call_req.hz;
         entry.mode = (uint32_t)ft8_mode();
         my_parity = call_req.parity ^ 1u;
         req_call = 0;
-        txcount = 0;
-        go(Q_CALL);
-        tries = 1;
-        send(his, ft8_cfg.mycall, ft8_cfg.mygrid);
+        if (!automatic)
+            txcount = 0;
+        automatic = 0;
+        ft8_tx_retune();
+        alone = 1;
+        if (call_req.to_us) {                      /* he has called us: straight to the report */
+            char r[5] = "R";
+            strcpy(r + 1, his_rpt);
+            strcpy(entry.rcvd, call_req.rcvd);
+            go(call_req.rcvd[0] ? Q_RREPORT : Q_REPORT);
+            tries = 1;
+            send(his, ft8_cfg.mycall, call_req.rcvd[0] ? r : his_rpt);
+        } else {
+            go(Q_CALL);
+            tries = 1;
+            send(his, ft8_cfg.mycall, ft8_cfg.mygrid);
+        }
         ic_log("ft8.calling");
         ic_log(his);
     }
@@ -269,21 +328,35 @@ void ft8_qso_poll(void)
 /* answering a CQ: what did he send us in his slot? */
 static void answer_slot(const struct ft8_slot *s)
 {
-    char tok[4][14];
-    int got_rpt = -1, got_end = 0;
+    char tok[4][14], rcvd[4] = "";
+    int got_rpt = -1, got_end = 0, fox = 0;
     for (uint32_t i = 0; i < s->n; i++) {
+        char a[12], b[12], z[12], inf[4];
+        if (Tr_Zorro(s->d[i].text, a, b, z, inf)) {          /* an expedition: it ends with one and gives another his report */
+            if (strcmp(z, his) && !(ft8_cfg.hound && !strcmp(z, "...")))        /* "...": its call is not known, or does not fit */
+                continue;
+            if (!strcmp(a, ft8_cfg.mycall))
+                got_end = fox = 1;
+            if (!strcmp(b, ft8_cfg.mycall)) {
+                got_rpt = (int)i;
+                strcpy(rcvd, inf);
+            }
+            continue;
+        }
         int n = split(s->d[i].text, tok);
         if (n != 3 || strcmp(tok[0], ft8_cfg.mycall) || strcmp(tok[1], his))
             continue;
         if (is_report(tok[2])) {
             got_rpt = (int)i;
+            strcpy(rcvd, tok[2]);
         } else if (!strcmp(tok[2], "RR73") || !strcmp(tok[2], "RRR") || !strcmp(tok[2], "73")) {
             got_end = 1;
         }
     }
     if (got_end && state == Q_RREPORT) {
-        send(his, ft8_cfg.mycall, "73");
-        ft8_qso_worked_add(his);
+        if (!fox && !ft8_cfg.hound)              /* a Fox does not wait for our 73 */
+            send(his, ft8_cfg.mycall, "73");
+        worked();
         ic_log("ft8.qso_logged");
         ic_log(his);
         ft8_log_qso(&entry);
@@ -291,8 +364,8 @@ static void answer_slot(const struct ft8_slot *s)
         return;
     }
     if (got_rpt >= 0) {
-        split(s->d[got_rpt].text, tok);
-        strcpy(entry.rcvd, tok[2]);
+        strcpy(entry.rcvd, rcvd);
+        entry.audio_hz = s->d[got_rpt].hz;
         fmt_report(his_rpt, s->d[got_rpt].snr);   /* his signal now */
         strcpy(entry.sent, his_rpt);
         char r[5] = "R";
@@ -305,7 +378,13 @@ static void answer_slot(const struct ft8_slot *s)
             go(Q_OFF);
             return;
         }
+        if (ft8_cfg.hound)
+            ft8_tx_fija((int32_t)entry.audio_hz);            /* the Fox listens for the answer where he gave the report */
         send(his, ft8_cfg.mycall, r);
+        return;
+    }
+    if (ft8_cfg.hound && state == Q_CALL) {                  /* a Fox has a queue: call until the limit of transmissions */
+        send(his, ft8_cfg.mycall, ft8_cfg.mygrid);
         return;
     }
     if (++tries > (uint32_t)ft8_cfg.retries) {
@@ -318,8 +397,84 @@ static void answer_slot(const struct ft8_slot *s)
     } else {
         char r[5] = "R";
         strcpy(r + 1, entry.sent);
+        if (ft8_cfg.hound && tries == 3u)        /* not heard there twice: 300 Hz away, as WSJT-X does */
+            ft8_tx_fija((int32_t)entry.audio_hz + (entry.audio_hz < 600u ? 300 : -300));
         send(his, ft8_cfg.mycall, r);
     }
+}
+
+/* AUTO ANSWER (EA2OY): nothing going on, and the user wants the app to look for contacts. First who calls us, then the CQ of a
+ * station not worked on this band and mode: a new country before the others, then the strongest. Who does not answer is left
+ * alone for a while. A CQ for somebody (CQ DX, CQ NA...) is not for us to judge: those are left to the user, except the ones
+ * that only say what the station is (POTA, SOTA...), or all of them if the user says so (auto_dx). */
+#define TRIED 48u
+static struct { char call[12]; uint32_t at, fails; } tried[TRIED];
+static uint32_t ntried, slots_seen;
+
+static int tried_lately(const char *call)
+{
+    for (uint32_t i = 0; i < TRIED; i++)
+        if (tried[i].call[0] && !strcmp(tried[i].call, call))
+            return slots_seen - tried[i].at < 40u || tried[i].fails >= (uint32_t)ft8_cfg.auto_fallos;      /* the second: until the app is closed */
+    return 0;
+}
+
+static void auto_slot(const struct ft8_slot *s)
+{
+    static const char *const open_cq[] = { "POTA", "SOTA", "WWFF", "IOTA", "TEST", "QRP" };
+    char tok[4][14], call[12];
+    int best = -1, best_pts = -1000;
+    for (uint32_t i = 0; i < s->n; i++) {
+        const struct ft8_decode *const d = &s->d[i];
+        const int n = split(d->text, tok);
+        int pts = d->snr;
+        if (!Tr_Emisor(d->text, call) || !strcmp(call, ft8_cfg.mycall))
+            continue;
+        const int vi = Vi_Mira(call);
+        if (vi < 0)
+            continue;                            /* the user does not want to see it */
+        if (vi)
+            pts += 300;
+        if (n == 3 && !strcmp(tok[0], ft8_cfg.mycall) && (is_grid(tok[2]) || is_report(tok[2]))) {
+            pts += 1000;
+        } else if (!strcmp(tok[0], "CQ") && !is_worked(call) && !tried_lately(call)) {
+            if (strcmp(tok[1], call) && !ft8_cfg.auto_dx) {
+                uint32_t k = 0;
+                while (k < sizeof open_cq / sizeof open_cq[0] && strcmp(tok[1], open_cq[k]))
+                    k++;
+                if (k == sizeof open_cq / sizeof open_cq[0])
+                    continue;
+            }
+            if (d->ent != 0xFFFFu && ft8_log_paises_ok() && !Tr_PaisVisto(d->ent))
+                pts += 200;
+        } else {
+            continue;
+        }
+        if (pts > best_pts) {
+            best_pts = pts;
+            best = (int)i;
+        }
+    }
+    if (best < 0)
+        return;
+    const struct ft8_decode *const d = &s->d[best];
+    const int n = split(d->text, tok);
+    const char *const w = tok[n - 1];
+    Tr_Emisor(d->text, call);
+    uint32_t k = 0;
+    while (k < TRIED && strcmp(tried[k].call, call))
+        k++;
+    if (k == TRIED) {
+        k = ntried;
+        ntried = (ntried + 1u) % TRIED;
+        strcpy(tried[k].call, call);
+        tried[k].fails = 0;
+    }
+    tried[k].at = slots_seen;
+    tried[k].fails++;                           /* until it answers and the contact ends: then it is a worked one */
+    automatic = 1;
+    ft8_qso_call(call, is_grid(w) ? w : "", s->parity, d->snr, d->hz, strcmp(tok[0], ft8_cfg.mycall) ? 0 : is_report(w) ? w : "");
+    ic_log("ft8.auto");
 }
 
 /* the worker, after every decoded slot */
@@ -331,6 +486,9 @@ void ft8_qso_slot(const struct ft8_slot *s)
             ft8_tx_queue("IC705 TX TEST", 0);
         return;
     }
+    slots_seen++;
+    if (state == Q_OFF && ft8_cfg.automatico && ft8_cfg.mycall[0] && !req_stop && !req_cq && !req_call && !*ft8_tx_text())
+        auto_slot(s);
     if (parity == my_parity || state == Q_OFF)  /* our own transmit slot, or idle */
         return;
     if (state == Q_CALL || state == Q_RREPORT) {
@@ -349,7 +507,10 @@ void ft8_qso_slot(const struct ft8_slot *s)
                 best = (int)i;
                 break;
             }
-            int nw = !is_worked(tok[1]);
+            const int vi = Vi_Mira(tok[1]);
+            if (vi < 0)
+                continue;
+            int nw = !is_worked(tok[1]) + 2 * vi;
             if (best < 0 || nw > best_new || (nw == best_new && s->d[i].snr > best_snr)) {
                 best = (int)i; best_new = nw; best_snr = s->d[i].snr;
             }
@@ -370,7 +531,7 @@ void ft8_qso_slot(const struct ft8_slot *s)
             strcpy(entry.rcvd, tok[2]);          /* he answered with a report already */
         strcpy(entry.sent, his_rpt);
         ic_clock(&entry.start);
-        entry.dial_hz = ic_frequency_hz();
+        entry.dial_hz = ic_tx_frequency_hz() ? ic_tx_frequency_hz() : ic_frequency_hz();   /* con SPLIT, donde se emite */
         entry.audio_hz = s->d[best].hz;
         entry.mode = s->mode;
         go(Q_REPORT);
@@ -393,7 +554,7 @@ void ft8_qso_slot(const struct ft8_slot *s)
     if (state == Q_REPORT) {
         if (got_r) {
             send(his, ft8_cfg.mycall, "RR73");
-            ft8_qso_worked_add(his);
+            worked();
             ic_log("ft8.qso_logged");
             ic_log(his);
             ft8_log_qso(&entry);                 /* after queueing: the card may be slow */
@@ -404,6 +565,10 @@ void ft8_qso_slot(const struct ft8_slot *s)
         (void)heard;
         if (++tries > (uint32_t)ft8_cfg.retries) {
             ic_log("ft8.qso_gave_up");
+            if (alone) {
+                go(Q_OFF);
+                return;
+            }
             go(Q_CQ);
             send_cq();
             return;
@@ -415,6 +580,10 @@ void ft8_qso_slot(const struct ft8_slot *s)
     if (got_r && !rr73_again) {
         rr73_again = 1;
         send(his, ft8_cfg.mycall, "RR73");
+        return;
+    }
+    if (alone) {
+        go(Q_OFF);
         return;
     }
     go(Q_CQ);

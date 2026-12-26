@@ -105,13 +105,14 @@ int ft8_slot_line(uint32_t i, struct ft8_decode *out, uint32_t *parity)
     return last_seq == q;
 }
 
+static uint32_t pub_wait, empties;             /* a list waits (ft8_ui_hold); slots without anybody since the list shown */
 static uint32_t cty_ask, cty_added, cty_wait;  /* countries still to be read from the card for `last` */
 
 /* the worker's loop, after the draw: one callsign from the card, once the list's text is all queued
  * (or after a second, when nothing is being shown) */
 static void cty_step(void)
 {
-    if (!cty_ask || !(ft8_ui_idle() || ++cty_wait > 50u))
+    if (!cty_ask || pub_wait || !(ft8_ui_idle() || ++cty_wait > 50u))
         return;
     uint32_t r = ft8_cty_fill(work, 1);
     cty_added |= r & 1u;
@@ -123,8 +124,14 @@ static void cty_step(void)
         for (uint32_t i = 0; i < work->n; i++) {    /* the same lines: only the countries (and flags) are new */
             memcpy(last.d[i].country, work->d[i].country, sizeof last.d[i].country);
             last.d[i].flag = work->d[i].flag;
+            last.d[i].ent = work->d[i].ent;
         }
         last_seq++;
+        for (uint32_t i = 0; ft8_log_paises_ok() && i < work->n; i++)
+            if (work->d[i].ent != 0xFFFFu && !Tr_PaisVisto(work->d[i].ent)) {
+                ft8_ui_dirty();                     /* a new country colours its line too: draw it all */
+                return;
+            }
         ft8_ui_countries();
     }
 }
@@ -210,6 +217,51 @@ static int nseen;
 static int16_t dts[32];                    /* lateness of the signals, ms */
 static uint32_t ids[32];                   /* and who sends them (sync.c) */
 
+/* an expedition's double message (i3 0, n3 1: "K1ABC RR73; W9XYZ <KH1/KH7Z> -08"), which ft8_lib does not write: its two calls are
+ * those of a standard message, then come ten bits of the Fox's hash and five of the report */
+static int zorro(const ftx_message_t *m, char *out)
+{
+    const uint8_t *const b = m->payload;
+#define BIT(i) (b[(i) >> 3] >> (7 - ((i) & 7)) & 1u)
+    if (BIT(74) | BIT(75) | BIT(76) | BIT(71) | BIT(72) | !BIT(73))
+        return 0;
+    ftx_message_t s;
+    ftx_message_init(&s);
+    memset(s.payload, 0, sizeof s.payload);
+    uint32_t h = 0, r = 0;
+    const uint32_t cola = 32403u << 3 | 1u;                  /* RR73, and the type */
+    for (uint32_t i = 0; i < 77u; i++) {
+        const uint32_t v = i < 28u ? BIT(i) : i == 28u || i == 57u || i == 58u ? 0u : i < 57u ? BIT(i - 1u) : cola >> (76u - i) & 1u;
+        s.payload[i >> 3] |= (uint8_t)(v << (7u - (i & 7u)));
+    }
+    for (uint32_t i = 56; i < 66u; i++)
+        h = h << 1 | BIT(i);
+    for (uint32_t i = 66; i < 71u; i++)
+        r = r << 1 | BIT(i);
+#undef BIT
+    char t[FTX_MAX_MESSAGE_LENGTH], c[14] = "";
+    ftx_message_offsets_t o;
+    if (ftx_message_decode(&s, &hash_if, t, &o) != FTX_MESSAGE_RC_OK)
+        return 0;
+    char *const e = strchr(t, ' '), *const f = e ? strchr(e + 1, ' ') : 0;
+    if (!f || strchr(t, '<') || !strcmp(t, "CQ") || (uint32_t)(e - t) > 7u || (uint32_t)(f - e) > 8u)
+        return 0;
+    *e = *f = 0;
+    const int db = 2 * (int)r - 30, a = db < 0 ? -db : db;
+    /* the whole has to fit in FTX_MAX_MESSAGE_LENGTH: two calls, 14 signs, the Fox */
+    const int sabe = hash_if.lookup_hash(FTX_CALLSIGN_HASH_10_BITS, h, c) && strlen(t) + strlen(e + 1) + strlen(c) + 14u < FTX_MAX_MESSAGE_LENGTH;
+    char *p = stpcpy(stpcpy(stpcpy(out, t), " RR73; "), e + 1);
+    p = stpcpy(p, sabe ? " <" : " <...");
+    if (sabe)
+        p = stpcpy(p, c);
+    p = stpcpy(p, "> ");
+    *p++ = db < 0 ? '-' : '+';
+    *p++ = (char)('0' + a / 10);
+    *p++ = (char)('0' + a % 10);
+    *p = 0;
+    return 1;
+}
+
 /* one decoded message: into the list, unless it is there already; 0 = already there */
 static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, int start, float noise)
 {
@@ -221,7 +273,7 @@ static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, in
         return 0;
     char text[FTX_MAX_MESSAGE_LENGTH];
     ftx_message_offsets_t off;
-    if (ftx_message_decode(msg, &hash_if, text, &off) != FTX_MESSAGE_RC_OK)
+    if (!zorro(msg, text) && ftx_message_decode(msg, &hash_if, text, &off) != FTX_MESSAGE_RC_OK)
         return 0;                              /* a type that is not shown, or noise that passed the CRC */
     dts[nseen] = (int16_t)(start / 8 - 500);
     ids[nseen] = Sync_Id(text);
@@ -241,6 +293,11 @@ static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, in
         d->text[sizeof d->text - 1] = 0;
         d->country[0] = 0;
         d->flag = 0;
+        d->ent = 0xFFFFu;
+        d->km = -1;
+        const char *g = strrchr(text, ' ');         /* the grid is the last word */
+        if (g)
+            d->km = Tr_Distancia(ft8_cfg.mygrid, g + 1);
     }
     decoded_total++;
     return 1;
@@ -281,6 +338,52 @@ int ft8_time_far(void)
     return tsync.far;
 }
 
+/* what is on the air in this slot, in steps of 50 Hz: where there is room for us (hueco.c) */
+static void occupied(void)
+{
+    static uint32_t dial;
+    uint32_t sum[HU_CELDAS] = { 0 }, cnt[HU_CELDAS] = { 0 };
+    uint8_t lev[HU_CELDAS];
+    const uint32_t f = ic_frequency_hz(), sub = (uint32_t)mon.wf.freq_osr, bins = (uint32_t)mon.wf.num_bins;
+    if (f > dial + 500u || dial > f + 500u)
+    {
+        Hu_Borra();                                /* another band */
+        empties = 99u;
+    }
+    dial = f;
+    for (uint32_t s = 0; s < sub; s++)
+        for (uint32_t b = 0; b < bins; b++) {
+            const uint32_t c = (uint32_t)(((float)(mon.min_bin + (int)b) + (float)s / (float)sub) / mon.symbol_period) / 50u;
+            if (c >= HU_CELDAS)
+                break;
+            const uint8_t *m = mon.wf.mag + s * bins + b;
+            for (int k = 0; k < mon.wf.num_blocks; k++, m += mon.wf.block_stride)
+                sum[c] += *m;
+            cnt[c] += (uint32_t)mon.wf.num_blocks;
+        }
+    for (uint32_t c = 0; c < HU_CELDAS; c++)
+        lev[c] = (uint8_t)(cnt[c] ? sum[c] / cnt[c] : 0u);
+    Hu_Oye(run_parity, lev);
+    for (uint32_t i = 0; i < work->n; i++)
+        Hu_Senal(run_parity, work->d[i].hz, mode == M_FT2 ? 170 : mode ? 90 : 50);
+}
+
+/* the list on the screen. An empty slot does not take the last one away, for three slots: half of the slots may well be empty,
+ * or ours */
+static void publish(void)
+{
+    pub_wait = 0;
+    if (!work->n && last.valid && last.n && empties < 3u) {
+        empties++;
+        return;
+    }
+    empties = 0;
+    last_seq++;
+    last = *work;                               /* one copy: the display never sees a half list */
+    last_seq++;
+    ft8_ui_new_slot();
+}
+
 static void decode_slot(void)
 {
     nseen = 0;
@@ -297,6 +400,25 @@ static void decode_slot(void)
 #endif
     /* first ft8_lib's way for all the candidates (fast), then coh.c for the rest, the best first, while
      * there is time left to answer in the next slot */
+    /* what is known beforehand (AP): in a contact, that he writes to us, near where he was; else a CQ or something for us. In FT4 and
+     * FT2 it would cost as much time as all the rest: there, only while we are calling or in a contact */
+    static rx_ap_t ap[3];
+    char his[12], t[40];
+    uint32_t his_hz = 0;
+    int ap_c = 0, ap_n = 0;
+    const int suyo = ft8_cfg.ap && ft8_cfg.mycall[0] && ft8_qso_contacto(his, &his_hz);
+    if (suyo) {
+        stpcpy(stpcpy(stpcpy(stpcpy(t, ft8_cfg.mycall), " "), his), " RR73");
+        ap_c = rx_ap_texto(&ap[0], t, 58, &hash_if);
+    }
+    if (ft8_cfg.ap && (!mode || ft8_qso_running())) {
+        if (ft8_cfg.mycall[0]) {
+            stpcpy(stpcpy(t, ft8_cfg.mycall), " K1ABC FN42");
+            ap_n = rx_ap_texto(&ap[1], t, 29, 0);
+        }
+        if (!mode)
+            ap_n += rx_ap_texto(&ap[1 + ap_n], "CQ K1ABC FN42", 29, 0);
+    }
     uint32_t end = run_mark + rx_slot_q(mode) * 2000u, got[4] = { 0, 0, 0, 0 };
     for (int pass = 0; pass < 2; pass++)
         for (int i = 0; i < n; i++) {
@@ -314,6 +436,9 @@ static void decode_slot(void)
                     ic_log_u32("ft8.coh_cut", (uint32_t)(n - i));
                     break;
                 }
+                const int alli = ap_c && hz < (float)his_hz + 20.0f && hz > (float)his_hz - 20.0f;
+                rx_ap = alli ? ap : ap + 1;
+                rx_ap_n = alli ? 1 + ap_n : ap_n;
                 if (!rx_coh_decode(raw, mon.wf.num_blocks * mon.block_size, mon.block_size, &hz, &start, coh_work, 25, &msg, &st))
                     continue;
             }
@@ -343,14 +468,15 @@ static void decode_slot(void)
     /* the list goes up at once, with the countries that are remembered; those that need the card
      * (ctyfile.c) are read afterwards, one callsign a pass of the worker's loop, and added to the
      * picture: the card holds back neither the list nor the next slot's samples */
+    occupied();
     cty_ask = ft8_cty_fill(work, 0) ? 1u : 0u;
     cty_added = cty_wait = 0;
-    last_seq++;
-    last = *work;                               /* one copy: the display never sees a half list */
-    last_seq++;
-    ft8_tx_heard(&last);                       /* a station near our audio frequency (tx.c) */
-    ft8_qso_slot(&last);                       /* decide what to send next */
-    ft8_ui_new_slot();
+    ft8_tx_heard(work);                        /* a station near our audio frequency (tx.c) */
+    ft8_qso_slot(work);                        /* decide what to send next */
+    if (ft8_ui_hold(wr))
+        pub_wait = 1;
+    else
+        publish();
 }
 
 static void synced_reset(void);
@@ -449,7 +575,9 @@ static void worker(void *arg)
     ic_log_u32("ft8.heap_left", ic_alloc_left());
     ic_log_u32("ft8.overlay", overlay_ok);
     ft8_qso_init();
+    Tr_Memoria(ic_alloc(TR_BYTES));
     ft8_log_load();
+    Vi_Carga();
     ft8_tx_prepare();
     ft8_tx_set_mode((int)mode);
     ft8_ui_dirty();
@@ -503,9 +631,11 @@ static void worker(void *arg)
             setup_monitor(m);
             mode = m;
             ft8_tx_set_mode((int)mode);
+            Hu_Borra();
             last_seq++;
             last.n = 0;
             last.valid = 0;
+            pub_wait = empties = 0;
             last_seq++;
             cty_ask = 0;
             running = 0;
@@ -582,9 +712,14 @@ static void worker(void *arg)
         ft8_cfg_poll();
         ft8_qso_poll();
         ft8_ui_draw();
+        if (!ft8_ui_hold(wr) && pub_wait)
+            publish();
         cty_step();
-        if (!ft8_tx_active())                      /* not while sending: the radio reads the voice file then */
+        if (!ft8_tx_active()) {                    /* not while sending: the radio reads the voice file then */
+            if (now_launched && !cty_ask && ft8_ui_idle())
+                ft8_log_paises();
             ft8_evlog_poll(0);
+        }
 #if IC_CFG_DIAG
         dg_busy += ic_tick_count() - dg_t0;        /* the pass without its sleep */
 #endif

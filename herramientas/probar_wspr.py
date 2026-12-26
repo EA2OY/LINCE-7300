@@ -28,6 +28,7 @@ debe(r.var("ws_mem_ok") == 1, "hay memoria")
 if caso == "wspr":
     L = [("EA1ABC", "IN73", 37, 1433, -5), ("G4XYZ", "IO91", 23, 1475, -18), ("K1ABC", "FN42", 33, 1520, -23), ("JA1AAA", "PM95", 40, 1560, -12)]
     y = sum(senal(*l, dt=i * 0.4) for i, l in enumerate(L)) + np.random.default_rng(9).normal(size=FS * 121) * np.sqrt(FS / 2 / 2500)
+    r.toca(445, 258); r.ms(900); r.toca(100, 60); r.ms(900); r.toca(400, 100); r.ms(1200)       # 20 M: 14095,6
     r.pon_hora(5, 11, 58); r.ms(300)
     debe(r.var("ws_state") == 0, "espera al minuto par")
     r.suena(y, 0.03, 1700)
@@ -37,8 +38,10 @@ if caso == "wspr":
     s = r.fs().read_file("IC-7300/WSPR.TXT").decode(); print(s)
     for c, g, p, hz, snr in L:
         f = [l.split() for l in s.splitlines() if f" {c} {g} {p} " in l]
-        debe(len(f) == 1 and abs(float(f[0][3]) - (14.1 + hz / 1e6)) < 3e-6 and abs(int(f[0][2]) - snr) <= 3, f"{c}: {f}")
+        debe(len(f) == 1 and abs(float(f[0][3]) - (14.0956 + hz / 1e6)) < 3e-6 and abs(int(f[0][2]) - snr) <= 3, f"{c}: {f}")
     debe(len(s.splitlines()) == len(L), "nada de mas")
+    r.toca(445, 258); r.ms(900); r.toca(350, 180); r.ms(1200); r.toca(400, 240); r.ms(1500); r.foto("3_resumen")
+    v = r.mem("res", 11 * 24)[5 * 24:6 * 24]; r.paso(v); debe(v[0] == 4 and b"JA1AAA" in v, "resumen: cuatro en 20 M, la mas lejana de Japon")
     debe(r.var("ws_state") == 1, "ya oye el turno siguiente"); r.paso("ms de descifrado en el emulador", r.var("ws_decode_ms"))
 else:
     r.toca(60, 258); r.ms(700); r.toca(240, 45); r.ms(1500); r.foto("1_ayuda"); debe(r.var("ws_cal") == 1 and r.var("cal_ref") == 0, "sin patron cerca, explica que hacer")

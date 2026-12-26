@@ -38,9 +38,15 @@ if (-not $SoloPreparar) {
 New-Item -ItemType Directory -Force "base", "work" | Out-Null
 
 # Cargador y herramientas de JJ1BBY, en la version exacta con la que se ha probado LINCE
-$repos = @{ "ic_cfw_apps" = "cbc56cc0be66fbb9752c3a632b6a543b769c348a"; "ic705-emulator" = "ff152946f9012c73abf326c239dca554fd484dd1" }
+$repos = @{ "ic_cfw_apps" = "21cd2a48fc7744d0306079cdf5e55746391ab6a8"; "ic705-emulator" = "889d2ffda49edab5cf22501b840ef3d41a4db9ad" }
 foreach ($r in $repos.Keys) {
-    if (Test-Path "base\$r\.git") { continue }
+    if (Test-Path "base\$r\.git") {
+        if ((git -C "base\$r" rev-parse HEAD) -eq $repos[$r]) { continue }
+        Paso "Actualizando $r (JJ1BBY)"                       # de una version anterior de LINCE; ahi solo esta cambiado nuestro parche
+        git -C "base\$r" fetch --quiet origin; Comprobar "no se pudo descargar $r"
+        git -C "base\$r" checkout --quiet --force $repos[$r]; Comprobar "no encuentro la version probada de $r"
+        continue
+    }
     Paso "Descargando $r (JJ1BBY)"
     git clone --quiet -c core.autocrlf=false "https://github.com/JJ1BBY/$r" "base\$r"; Comprobar "no se pudo descargar $r"
     git -C "base\$r" checkout --quiet $repos[$r]; Comprobar "no encuentro la version probada de $r"
@@ -76,7 +82,7 @@ Paso "Compilando (unos minutos)"
 $env:PATH = "$raiz\base\arm\bin;$env:PATH"
 $env:IC_EMULATOR = "$raiz\base\ic705-emulator"
 Set-Location "base\ic_cfw_apps"
-& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\navtex --mod ..\..\mods\imagen --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\wspr --split --sd --out ..\..\work\out
+& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --split --sd --out ..\..\work\out
 $fallo = $LASTEXITCODE
 Set-Location $raiz
 if ($fallo -ne 0) { Parar "la compilacion ha fallado; el motivo esta en las lineas de arriba" }
@@ -87,4 +93,6 @@ New-Item -ItemType Directory -Force "$sd\MODS" | Out-Null
 Copy-Item "work\out\mod.dat" "$sd\mod.dat" -Force
 Copy-Item "work\out\MODS\*" "$sd\MODS\" -Force
 Copy-Item "mods\js8\JS8.BIN" "$sd\JS8.BIN" -Force
+New-Item -ItemType Directory -Force "$sd\FT8" | Out-Null
+Copy-Item "mods\ft8\CTY.BIN" "$sd\FT8\CTY.BIN" -Force
 Write-Host "`nListo. Copia la carpeta IC-7300 de $raiz\work\SD a la tarjeta y sigue docs\INSTALACION.md" -ForegroundColor Green

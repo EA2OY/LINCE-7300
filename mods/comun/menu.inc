@@ -9,6 +9,8 @@
 
 volatile uint32_t men_pag, men_valor;
 static volatile uint32_t m_guarda, m_paso, m_elegir;     /* m_elegir: aun no se sabe el idioma */
+static volatile uint32_t m_refresca;
+const Men_Propia *men_propia;
 static uint32_t m_on, m_lista, m_vista, m_apertura;      /* m_vista: lo que hay dibujado */
 static int m_error;
 static char kb[12];
@@ -38,6 +40,8 @@ void Men_Abre(uint32_t pag)
     men_pag = pag;
     m_apertura++;
 }
+
+void Men_Repinta(void) { m_refresca = 1; }
 
 void Men_Cierra(void)
 {
@@ -113,10 +117,17 @@ static int dibuja(uint32_t repinta)
         static const char *const tit[2][6] = { { "", "MENU", "ELIGE BANDA", "ELIGE MODO", "AYUDA", "IDIOMA / LANGUAGE" },
                                                { "", "MENU", "CHOOSE A BAND", "CHOOSE A MODE", "HELP", "IDIOMA / LANGUAGE" } };
         ic_gfx_fill(0, 0, 480, 272, IC_COL_BG);
-        ic_gfx_text(8, 6, tit[idioma & 1u][p < 6u ? p : 0u], 2, IC_COL_TEXT_SUB);
+        if (p < MP_PROPIA)
+            ic_gfx_text(8, 6, tit[idioma & 1u][p < 6u ? p : 0u], 2, IC_COL_TEXT_SUB);
         return 0;
     }
     const uint32_t i = m_paso - 2u;
+    if (p >= MP_PROPIA) {
+        if (men_propia && !men_propia->dibuja(p, i))
+            return 0;
+        m_paso = 99u;
+        return 1;
+    }
     if (p == MP_MENU && i < 6u) {
         if (casilla(i, &t, &v))
             boton(8u + 236u * (i & 1u), 30u + 62u * (i / 2u), 228, 56, 0, t, v);
@@ -171,6 +182,10 @@ int Men_Pantalla(uint32_t on, uint32_t *shown, uint32_t *repinta)
         m_on = 1;
         m_lista = 0;
     }
+    if (m_refresca) {
+        m_refresca = 0;
+        m_apertura++;
+    }
     if (m_vista != m_apertura) {
         m_vista = m_apertura;
         m_lista = 0;
@@ -224,6 +239,8 @@ int Men_Toca(uint32_t x, uint32_t y)
         }
         return MEN_NADA;
     }
+    if (p >= MP_PROPIA)
+        return men_propia ? men_propia->toca(p, x, y) : MEN_NADA;
     if (p == MP_IDIOMA) {
         if (y >= 70u && y < 170u) {
             idioma = x >= 240u;
@@ -285,6 +302,10 @@ int Men_Toca(uint32_t x, uint32_t y)
 void Men_Exit(void)
 {
     const uint32_t p = men_pag;
+    if (p >= MP_PROPIA && men_propia) {
+        men_propia->atras(p);
+        return;
+    }
     if (p == MP_BANDAS || p == MP_AYUDA || (p == MP_IDIOMA && !m_elegir))
         Men_Abre(MP_MENU);
     else if (p != MP_IDIOMA)

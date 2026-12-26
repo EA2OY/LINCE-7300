@@ -45,12 +45,18 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Qué | De quién | Licencia |
 |---|---|---|
 | App FT8 de partida ([detalle](mods/ft8/AVISO.md)) | JJ1BBY, `ic_cfw_apps` | [MIT](LICENSES/MIT-ic_cfw_apps.txt) |
+| Tabla de países de FT8 (`mods/ft8/CTY.BIN`), sacada de [cty.dat](https://www.country-files.com/) | Jim Reisert, AD1C | [MIT](LICENSES/MIT-cty.txt) |
+| Receptor de DSC (`mods/navtex/src/dsc*.c`), a partir de [x6100_gui](https://github.com/gdyuldin/x6100_gui) | Hany El Imam, 1KO125 | [LGPL-2.1 o posterior](LICENSES/LGPL-2.1-x6100.txt) |
 | ft8_lib | Kārlis Goba | [MIT](mods/ft8/LICENSE-ft8_lib.txt) |
 | Datos del modo FT2 | Decodium 4 Core Shannon, IU8LMC | GPLv3 |
 | Decodificadores de NAVTEX, SSTV, fax y CW | FÉNIX para mcHF, EA2OY | GPLv3 |
 | WSPR, escrito siguiendo el método de `wsprd` | K9AN y K1JT, WSJT-X | GPLv3 |
 | JS8: formato, tabla de corrección y diccionario (`mods/js8/JS8.BIN`) de [JS8Call](http://js8call.com/), reescrito en C | Jordan Sherer, KN4CRD, y colaboradores; parte de WSJT-X (K1JT) | GPLv3 |
+| JTTY (`mods/jtty/src/jt_trama.c`), a partir de [OpenX6100](https://github.com/gdyuldin/x6100_gui); el receptor sigue su método. El formato es de WSJT-X | Kris, SP2KMO; Joe Taylor, K1JT, y el equipo de WSJT-X | GPL-3.0 o posterior |
+| RSID: formato y números de modo, comprobados con fldigi; el código es propio | Patrick Lindecker, F6CTE; W1HKJ | Solo el formato |
 | KISS FFT, en FT8 y JS8 | Mark Borgerding | BSD-3-Clause |
+| Formato FSKID de SSTV, comprobado con MMSSTV y slowrx; el código es propio | Makoto Mori, JE3HHT; Oona Räisänen, OH2EIQ | Solo el formato |
+| Horarios de fax de fábrica | [NOAA/NWS](https://www.weather.gov/media/marine/rfax.pdf) | Dominio público |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
 

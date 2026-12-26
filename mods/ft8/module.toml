@@ -4,7 +4,7 @@ models = ["ic7300"]
 id = "es.ea2oy.ft8"
 name = "FT8 / FT4 / FT2"
 short = "FT8"
-version = "0.2.0"
+version = "0.4.0"
 authors = ["EA2OY", "ic705-cleanroom contributors"]
 license = "GPL-3.0-only"
 description = "FT8, FT4 y FT2 (Decodium) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. Solo cambia la frecuencia si se toca una banda."
@@ -122,7 +122,7 @@ type = "int"
 label = "Repeticiones de un mismo mensaje"
 default = 3
 min = 1
-max = 5
+max = 10
 
 [[settings]]
 key = "max_tx"
@@ -172,3 +172,59 @@ label = "Preset de la radio que se carga al empezar (0: ninguno)"
 default = 2
 min = 0
 max = 5
+
+[[settings]]
+key = "tx_auto"
+type = "bool"
+label = "Buscar un hueco libre para transmitir (no: siempre en tx_hz)"
+default = true
+
+[[settings]]
+key = "cq_a"
+type = "int"
+label = "CQ dirigido (0 a todos, 1 DX, 2 EU, 3 NA, 4 SA, 5 AF, 6 AS, 7 OC, 8 POTA, 9 SOTA, 10 WWFF, 11 IOTA, 12 TEST, 13 QRP)"
+default = 0
+min = 0
+max = 13
+
+[[settings]]
+key = "cq_turno"
+type = "int"
+label = "Turnos en que se llama CQ (0 los mas libres, 1 pares, 2 impares)"
+default = 0
+min = 0
+max = 2
+
+[[settings]]
+key = "auto_dx"
+type = "bool"
+label = "Responder solo: tambien a los CQ dirigidos (CQ DX, CQ EU...)"
+default = false
+
+[[settings]]
+key = "hound"
+type = "bool"
+label = "Hound: contestar a una expedicion que usa el modo Fox (siempre apagado al abrir)"
+default = false
+
+[[settings]]
+key = "ap"
+type = "bool"
+label = "Descifrado con ayuda (AP): aprovechar lo que ya se sabe del mensaje"
+default = true
+
+[[settings]]
+key = "auto_max"
+type = "int"
+label = "Responder solo: transmisiones sin que nadie toque la pantalla antes de apagarse (0 = nunca)"
+default = 20
+min = 0
+max = 999
+
+[[settings]]
+key = "auto_fallos"
+type = "int"
+label = "Responder solo: contactos fallidos con una estacion antes de dejarla hasta cerrar la app"
+default = 2
+min = 1
+max = 9

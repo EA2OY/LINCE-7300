@@ -50,7 +50,7 @@ static void emisora(uint32_t ms) { static uint32_t deuda; if (!txs) return; if (
     if (cw) { if (tx_fin || now_ms - tx_ms > 8000u + rnd(60000)) { tx_ult = IC_TX_DONE; txs = 0; tx_ok++; } return; }
     for (deuda += ms * 8; deuda >= 6 && txs == 2; deuda -= 6) { int16_t s[6]; on_tx(s); tx_n += 6; for (int i = 0; i < 6; i++) if (s[i] > 17000 || s[i] < -17000) MAL("satura %d", s[i]); }
     if (tx_fin || now_ms - tx_ms > tx_max || !rnd(30000)) { tx_ult = tx_fin || now_ms - tx_ms <= tx_max ? IC_TX_DONE : IC_TX_E_TIMEOUT; if (tx_ult < 0) MAL("se paso del tiempo: %u ms", tx_max); txs = 0; tx_ok++; } }
-uint32_t ic_frequency_hz(void) { return dial; }
+uint32_t ic_frequency_hz(void) { return dial; } uint32_t ic_tx_frequency_hz(void) { return dial; }
 void ic_clock(struct ic_clock *c) { uint32_t s = now_ms / 1000 + 5 * 3600 + 110; c->year = 2026; c->month = 12; c->day = (uint8_t)(24 + s / 86400 % 7); c->hour = (uint8_t)(s / 3600 % 24); c->min = (uint8_t)(s / 60 % 60); c->sec = (uint8_t)(s % 60); }
 int ic_touch(uint32_t *x, uint32_t *y) { *x = tx; *y = ty; return (int)tdown; }
 void ic_input_grab(int on) { grab = (uint32_t)on; } int ic_input_grabbed(void) { return (int)grab; }

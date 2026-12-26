@@ -18,7 +18,7 @@ sys.path.insert(0, str(EMU))
 os.chdir(EMU)
 import numpy as np
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 from emu_unicorn.run import insert_sd
 from tools.rza1h.fat32 import Fat32
 from tools.rza1h.ssif import samples_source
@@ -27,7 +27,7 @@ MENSAJE = "ZCZC EA47\nMAR GRUESA 35 KT\nNNNN\n"
 MS = 0x203903C4                      # contador de milisegundos del firmware
 
 
-def emision(texto, fc=1715.0, snr_db=12.0):
+def emision(texto, fc=1715.0, snr_db=12.0, fase=10):
     """SITOR-B a 48 kHz, 24 bits. La tabla se lee del propio decodificador."""
     src = (RAIZ / "mods/navtex/src/navtex.c").read_text(encoding="utf-8")
     ltr, fig = {" ": 0x5C}, {" ": 0x5C}
@@ -46,7 +46,7 @@ def emision(texto, fc=1715.0, snr_db=12.0):
             figs = quiere
         plano.append((fig if figs else ltr)[ch])
     plano += [0x0F] * 6
-    huecos = [0x0F, 0x66] * 10
+    huecos = [0x0F, 0x66] * fase
     for k in range(len(plano) + 3):
         huecos += [plano[k] if k < len(plano) else 0x0F, plano[k - 2] if 0 <= k - 2 < len(plano) else 0x66]
     bits = np.array([(w >> b) & 1 for w in huecos for b in range(7)])

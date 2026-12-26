@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import probar_navtex as p
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 from emu_unicorn.run import insert_sd
 from tools.ic7300dat import format as F
 from tools.rza1h.fat32 import Fat32

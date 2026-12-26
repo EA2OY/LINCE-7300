@@ -4,7 +4,9 @@
 #include "ic705.h"
 
 volatile uint32_t idioma;
-char mi_call[12], mi_grid[8];
+char mi_call[12], mi_grid[8], mi_nombre[13], mi_qth[17];
+volatile uint32_t mi_nr = 1;
+int32_t mi_utc = 1;
 static const char PROPIO[] = "C:\\IC-705\\LINCE.SET", DE_FT8[] = "C:\\IC-705\\FT8.SET";
 
 /* el valor de "clave=" en un archivo de ajustes, o "" */
@@ -43,6 +45,22 @@ static void lee_clave(const char *path, const char *clave, char *out, uint32_t s
 int Dat_Carga(void)
 {
     char v[12];
+    lee_clave(PROPIO, "name", mi_nombre, sizeof mi_nombre);
+    lee_clave(PROPIO, "qth", mi_qth, sizeof mi_qth);
+    lee_clave(PROPIO, "nr", v, sizeof v);
+    uint32_t k = 0;
+    for (const char *p = v; *p >= '0' && *p <= '9' && k < 10000u; p++)
+        k = k * 10u + (uint32_t)(*p - '0');
+    mi_nr = k ? k % 10000u : 1u;
+    lee_clave(DE_FT8, "utc_offset", v, sizeof v);
+    if (v[0]) {
+        const uint32_t menos = v[0] == '-';
+        k = 0;
+        for (const char *p = v + menos; *p >= '0' && *p <= '9' && k < 100u; p++)
+            k = k * 10u + (uint32_t)(*p - '0');
+        if (k <= 14u)
+            mi_utc = menos ? -(int32_t)k : (int32_t)k;
+    }
     lee_clave(PROPIO, "mycall", v, sizeof v);
     if (!Dat_Indicativo(v))
         lee_clave(DE_FT8, "mycall", v, sizeof v);
@@ -58,11 +76,20 @@ int Dat_Carga(void)
 
 void Dat_Guarda(void)
 {
-    char b[80];
+    char b[160], num[8];
+    uint32_t k = sizeof num - 1u, u = mi_nr;
     strcpy(b, idioma ? "lang=en\r\nmycall=" : "lang=es\r\nmycall=");
     strcat(b, mi_call);
     strcat(b, "\r\nmygrid=");
     strcat(b, mi_grid);
+    strcat(b, "\r\nname=");
+    strcat(b, mi_nombre);
+    strcat(b, "\r\nqth=");
+    strcat(b, mi_qth);
+    strcat(b, "\r\nnr=");
+    num[k] = 0;
+    do { num[--k] = (char)('0' + u % 10u); u /= 10u; } while (u && k);
+    strcat(b, num + k);
     strcat(b, "\r\n");
     ic_file_delete(PROPIO);
     const int f = ic_file_open(PROPIO, 1);

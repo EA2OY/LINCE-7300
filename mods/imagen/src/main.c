@@ -12,7 +12,8 @@
 #include "sstv.h"
 #include "wefax.h"
 #include "sstv_tx.h"
-#include "letras.h"
+#include "fskid.h"
+#include "paginas.h"
 #include "../../comun/voz.h"
 #include "../../comun/menu.h"
 
@@ -52,14 +53,12 @@ static volatile uint32_t p_grey, p_rows, p_epoch, p_base;
 /* transmision: la pagina enseña lo que se va a emitir, que es lo que hay en la copia */
 #define FOTOS 9u
 volatile uint32_t tx_pag, tx_quiere;
-static volatile uint32_t tx_foto, ask_foto, tx_sin_foto, tx_total, rotulada;       /* tx_foto: 0 la recibida */
+static volatile uint32_t tx_foto, ask_foto, tx_sin_foto, tx_total;       /* tx_foto: 0 la recibida. tx_pag: 1 transmitir, 2 galeria */
 static volatile uint32_t tx_modo = 2;            /* Martin M1 */
-static uint32_t cfg_rotulo;
 
 static void pix_begin(uint32_t grey)
 {
     p_rows = 0;
-    rotulada = 0;
     p_grey = grey;
     p_base = 0;
     acc_y = 0xFFFFFFFFu;
@@ -252,6 +251,82 @@ static void file_row(const uint8_t *p, uint32_t w)
     }
 }
 
+/* ---- la galeria: IMAGENES.TXT, una linea por imagen guardada (el SDK no deja ver que archivos hay) ---- */
+#define GAL_N 64u                             /* las que se ven: las ultimas */
+#define GAL_W 60u
+static char (*gal)[GAL_W];
+static volatile uint32_t gal_n, gal_i, gal_mal;          /* gal_n: lineas leidas en total; gal_i: 1 es la ultima */
+static volatile int32_t ask_gal;
+static char pend[GAL_W];                      /* la que acaba de llegar, a la espera de su FSKID */
+static uint32_t pend_t;
+static char fsk_call[FSK_MAX + 1u];
+static const char IDX[] = "C:\\IC-705\\IMAGENES.TXT";
+
+static uint32_t gal_hay(void) { return gal_n < GAL_N ? gal_n : GAL_N; }
+
+static void gal_lee(void)
+{
+    char b[128];
+    uint32_t n = 0;
+    int k;
+    const int f = ic_file_open(IDX, 0);
+    if (f < 0 || !gal)
+        return;
+    while ((k = ic_file_read(f, b, sizeof b)) > 0)
+        for (int i = 0; i < k; i++) {
+            char *const l = gal[gal_n % GAL_N];
+            if (b[i] == '\n' || b[i] == '\r') {
+                l[n] = 0;
+                gal_n += n > 8u;
+                n = 0;
+            } else if (n < GAL_W - 1u) {
+                l[n++] = b[i];
+            }
+        }
+    ic_file_close(f);
+}
+
+static void gal_cierra(void)
+{
+    if (!pend[0])
+        return;
+    if (fsk_call[0]) {
+        strcat(pend, " DE ");
+        strncpy(pend + strlen(pend), fsk_call, GAL_W - 3u - strlen(pend));
+        pend[GAL_W - 3u] = 0;
+    }
+    if (gal)
+        strcpy(gal[gal_n % GAL_N], pend);
+    gal_n++;
+    int f = ic_file_open(IDX, 2);
+    if (f < 0)
+        f = ic_file_open(IDX, 1);
+    if (f >= 0) {
+        strcat(pend, "\r\n");
+        ic_file_write(f, pend, (uint32_t)strlen(pend));
+        ic_file_close(f);
+    }
+    ic_log("imagen.indice");
+    pend[0] = 0;
+}
+
+static void gal_apunta(void)                  /* "SSTV_20261226_120000.BMP 14230.0 Martin M1" */
+{
+    gal_cierra();
+    char *p = put(pend, f_name + 10);
+    *p++ = ' ';
+    p = putn(p, (int32_t)(ic_frequency_hz() / 1000u));
+    *p++ = '.';
+    p = putn(p, (int32_t)(ic_frequency_hz() / 100u % 10u));
+    *p++ = ' ';
+    p = put(p, f_grey ? mode_name[im_mode] : im_name);
+    *p = 0;
+    pend_t = wr;
+    fsk_call[0] = 0;
+    if (f_grey)
+        gal_cierra();
+}
+
 /* Cierra la imagen en curso. Con muy pocas filas no es una imagen: se borra. */
 static void file_end(void)
 {
@@ -275,6 +350,7 @@ static void file_end(void)
             } else {
                 ic_log(ok ? "imagen.saved" : "imagen.header_err");
                 im_saved++;
+                gal_apunta();
             }
         }
     }
@@ -319,6 +395,7 @@ static void start_mode(void)
     im_lines = im_total = im_state = 0;
     im_ppm = 0;
     im_name = "";
+    gal_cierra();
     if (im_mode == M_SSTV)
         Sstv_Start(dec, dec_bytes, on_colour, 0);
     else
@@ -341,6 +418,26 @@ static void feed(void)
             file_end();
         }
         im_total = s.lines_total;
+        /* el FSKID empieza al acabar la ultima linea, y el receptor tarda un poco en darla por acabada */
+        static uint32_t oye;
+        if (s.state == SSTV_ST_RECEIVING && s.line + 4u >= s.lines_total) {
+            if (!oye)
+                Fsk_Empieza();
+            oye = 12000u * 7u / BLOCK;
+        }
+        if (oye) {
+            char c[FSK_MAX + 1u];
+            oye--;
+            if (Fsk_Oye(f, BLOCK, c)) {
+                oye = 0;
+                strcpy(fsk_call, c);
+                ic_log("imagen.fskid");
+                if (strlen(c) < sizeof foto_su)
+                    strcpy(foto_su, c);           /* a quien contestar */
+            }
+        } else if (pend[0] && wr - pend_t > 24000u) {
+            gal_cierra();
+        }
         Sstv_IsrRx12k(f, (int)BLOCK);
         Sstv_Step(1000000u);
         Sstv_Status(&s);
@@ -459,21 +556,57 @@ static void otra_foto(void)                      /* la siguiente que haya; dando
     pix_begin(0);
 }
 
-static void rotula(void)                         /* el indicativo, arriba a la izquierda, en blanco sobre negro */
+/* la imagen k de la galeria (1: la ultima), por el mismo camino que cuando llego */
+static int gal_abre(uint32_t k)
 {
-    if (rotulada || !cfg_rotulo)
-        return;
-    rotulada = 1;
-    uint32_t n = (uint32_t)strlen(mi_call);
-    for (uint32_t y = 0; y < 27u; y++)
-        for (uint32_t x = 0; x < 18u * n + 3u; x++) {
-            const uint32_t g = x < 3u || y < 3u || y >= 24u ? 0u : x - 3u;
-            const uint8_t c = (uint8_t)mi_call[g / 18u < n ? g / 18u : 0];
-            const uint32_t dentro = x >= 3u && y >= 3u && y < 24u && g % 18u < 15u && c >= '/' && c <= 'Z';
-            const uint8_t v = dentro && letras[c - '/'][(y - 3u) / 3u] >> (4u - g % 18u / 3u) & 1u ? 255 : 0;
-            memset(pix + 3u * ((y + 12u) * CW + x + 8u), v, 3);
+    char n[48], *p = put(n, "C:\\IC-705\\");
+    uint8_t h[54];
+    const char *s = gal[(gal_n - k) % GAL_N];
+    while (*s && *s != ' ' && p < n + sizeof n - 1u)
+        *p++ = *s++;
+    *p = 0;
+    const int f = ic_file_open(n, 0);
+    if (f < 0)
+        return 0;
+    int ok = lee(f, h, sizeof h) && h[0] == 'B' && h[1] == 'M';
+    const uint32_t w = le(h + 18), gris = h[28] == 8, filas = 0u - le(h + 22), de = le(h + 10);
+    const uint32_t paso = gris ? (w + 3u) & ~3u : 3u * w;
+    ok = ok && (gris ? w == 2u * GW : h[28] == 24 && w >= CW && w <= 800u) && filas <= 8192u && ic_file_seek(f, de) >= 0;
+    if (ok) {
+        pix_begin(gris);
+        for (uint32_t y = 0; y < filas && lee(f, card, paso) && tx_pag == 2u && !ask_gal && im_on && !ic_module_stopping(); y++) {
+            if (gris) {
+                pix_grey(y, card);
+                continue;
+            }
+            for (uint32_t x = 0; x < w; x++) {
+                const uint8_t c = card[3u * x];
+                card[3u * x] = card[3u * x + 2u];
+                card[3u * x + 2u] = c;
+            }
+            pix_colour(y, card, w);
         }
-    p_epoch++;
+        p_epoch++;
+    }
+    ic_file_close(f);
+    return ok;
+}
+
+static void gal_ve(int32_t d)                    /* d: 1 mas antigua, -1 mas nueva; las borradas en el PC se saltan */
+{
+    const uint32_t hay = gal_hay();
+    uint32_t k = gal_i;
+    for (uint32_t i = 0; i < hay; i++) {
+        k = d > 0 ? (k < hay ? k + 1u : 1u) : k > 1u ? k - 1u : hay;
+        gal_i = k;
+        if (gal_abre(k)) {
+            gal_mal = 0;
+            return;
+        }
+    }
+    gal_i = 0;
+    gal_mal = 1;
+    pix_begin(0);
 }
 
 static void transmision(void)
@@ -481,11 +614,12 @@ static void transmision(void)
     static uint32_t estaba;
     Voz_Hilo();
     Men_Hilo();
+    Pag_Hilo();
     if (tx_pag && !estaba) {
         start_mode();                            /* cierra el archivo de lo que se recibia */
         tx_foto = 0;
         tx_sin_foto = 0;
-        if (p_grey || p_rows < 32u)
+        if (tx_pag == 1u && (p_grey || p_rows < 32u))
             ask_foto = 1;
     }
     if (!tx_pag && estaba)
@@ -493,6 +627,11 @@ static void transmision(void)
     estaba = tx_pag;
     if (tx_pag) {
         rd = wr;
+        if (ask_gal && tx_pag == 2u) {
+            const int32_t d = ask_gal;
+            ask_gal = 0;
+            gal_ve(d);
+        }
         if (ask_foto) {
             ask_foto = 0;
             if (voz_estado != VOZ_EMITE && !tx_quiere)
@@ -569,8 +708,10 @@ static void worker(void *arg)
     im_mem_ok = mem && dec && pix && card;
     ic_settings_load();
     cfg_save = (uint32_t)ic_setting_int("save");
-    cfg_rotulo = (uint32_t)ic_setting_int("rotulo");
     Men_Carga();
+    gal = ic_alloc(GAL_N * GAL_W);
+    gal_lee();
+    Pag_Carga();
     im_mode = (uint32_t)ic_setting_int("mode") % M_N;
     if (im_mem_ok)
         ring = mem;
@@ -581,8 +722,10 @@ static void worker(void *arg)
     for (;;) {
         const uint32_t on = im_on && im_mem_ok;
         if (ic_module_stopping()) {
-            if (im_mem_ok)
+            if (im_mem_ok) {
                 file_end();
+                gal_cierra();
+            }
             Voz_Cierra();
             ic_log("imagen.worker_done");
             return;
@@ -591,6 +734,7 @@ static void worker(void *arg)
             start_mode();
         if (!on && was_on) {
             file_end();
+            gal_cierra();
             Voz_Cierra();
         }
         was_on = on;
@@ -660,7 +804,8 @@ static uint32_t sample(const struct view *v, uint32_t x, uint32_t y)
                 const uint8_t q = pix[GB * j + i / 2u];
                 g += i & 1u ? q & 15u : q >> 4;
             } else {
-                const uint8_t *c = pix + 3u * (CW * j + i);
+                const uint8_t *c = tx_pag == 1u ? Pag_Capa(i, j) : 0;
+                c = c ? c : pix + 3u * (CW * j + i);
                 r += c[0]; g += c[1]; b += c[2];
             }
         }
@@ -735,9 +880,53 @@ static void lines_text(char *b)
     *p = 0;
 }
 
+static void info_gal(uint32_t all)
+{
+    static uint32_t era;
+    const uint32_t ahora = gal_i << 1 | gal_mal << 16 | gal_n << 17 | 1u;
+    char b[32], *p;
+    if (!all && ahora == era)
+        return;
+    era = ahora;
+    ic_gfx_fill(330, 4, 150, 116, IC_COL_BG);
+    ic_gfx_text(330, 4, T("GALERIA", "GALLERY"), 2, IC_COL_TEXT);
+    if (!gal_i) {
+        ic_gfx_text(330, 24, gal_mal ? T("NO HAY FOTOS", "NO PICTURES") : T("CARGANDO", "LOADING"), 2, IC_COL_TEXT_SUB);
+        return;
+    }
+    p = putn(b, (int32_t)gal_i);
+    p = put(p, T(" DE ", " OF "));
+    p = putn(p, (int32_t)gal_hay());
+    *p = 0;
+    ic_gfx_text(330, 24, b, 2, IC_COL_TEXT_SUB);
+    const char *s = gal[(gal_n - gal_i) % GAL_N], *d = strchr(s, '_');
+    if (d && strlen(d) >= 16u) {                          /* _AAAAMMDD_HHMMSS */
+        const char f[] = { d[7], d[8], '/', d[5], d[6], ' ', d[10], d[11], ':', d[12], d[13], 0 };
+        ic_gfx_text(330, 46, f, 2, IC_COL_TEXT);
+    }
+    s = strchr(s, ' ');                                   /* lo demas, a trozos de doce letras */
+    for (uint32_t y = 68; s && *s && y < 120u; y += 18u) {
+        uint32_t n = 0, corte = 0;
+        while (*s == ' ')
+            s++;
+        for (; s[n] && n < 12u; n++)
+            corte = s[n] == ' ' ? n : corte;
+        if (s[n] && s[n] != ' ' && corte)
+            n = corte;
+        memcpy(b, s, n);
+        b[n] = 0;
+        ic_gfx_text(330, y, b, 2, IC_COL_TEXT);
+        s += n;
+    }
+}
+
 static void info_tx(uint32_t all)
 {
     static char era[24];
+    if (tx_pag == 2u) {
+        info_gal(all);
+        return;
+    }
     char b[32], *p;
     const uint32_t emite = voz_estado == VOZ_EMITE, seg = Stx_Dura(tx_modo) / 8000u;
     const char *mal = Voz_Texto();
@@ -755,19 +944,18 @@ static void info_tx(uint32_t all)
     if (!all && !strcmp(b, era))
         return;
     strcpy(era, b);
-    ic_gfx_fill(330, 4, 150, 116, IC_COL_BG);
+    ic_gfx_fill(330, 4, 150, 80, IC_COL_BG);
     ic_gfx_text(330, 4, T("EMITIR SSTV", "SEND SSTV"), 2, IC_COL_TEXT);
     ic_gfx_text(330, 24, b, 2, emite ? IC_COL_ORANGE : mal[0] || tx_sin_foto ? IC_COL_WARN : IC_COL_TEXT_SUB);
     p = put(b, T("DURA ", "TAKES "));
     p = putn(p, (int32_t)seg);
     p = put(p, " s");
     *p = 0;
-    ic_gfx_text(330, 48, b, 2, IC_COL_TEXT);
-    ic_gfx_text(330, 72, mi_call, 2, IC_COL_TEXT);
+    ic_gfx_text(330, 44, b, 2, IC_COL_TEXT);
     if (tx_sin_foto)
-        ic_gfx_text(330, 96, T("SSTVTX1.BMP EN LA SD", "SSTVTX1.BMP ON THE SD"), 1, IC_COL_TEXT_SUB);
+        ic_gfx_text(330, 66, T("SSTVTX1.BMP EN LA SD", "SSTVTX1.BMP ON THE SD"), 1, IC_COL_TEXT_SUB);
     else if (mal[0])
-        ic_gfx_text(330, 96, mal, 1, IC_COL_WARN);
+        ic_gfx_text(330, 66, mal, 1, IC_COL_WARN);
 }
 
 static void info(uint32_t all)
@@ -825,8 +1013,8 @@ static void info(uint32_t all)
 
 /* botones. Pequena: 0 modo, 1 ver, 2 menu. Entera: 0 modo, 1 auto / empezar, 2 volver, 3 zoom o transmitir */
 static const struct { uint16_t x, y, w, h; } btn_s[3] = { { 212, BAR_Y, 84, BAR_H }, { 300, BAR_Y, 110, BAR_H }, { 414, BAR_Y, 62, BAR_H } },
-                                             btn_f[4] = { { 330, 124, 146, 32 }, { 330, 160, 146, 32 }, { 330, 232, 146, 36 },
-                                                          { 330, 196, 146, 32 } };
+                                             btn_f[5] = { { 330, 124, 146, 32 }, { 330, 160, 146, 32 }, { 330, 232, 146, 36 },
+                                                          { 330, 196, 146, 32 }, { 330, 88, 146, 32 } };        /* 4: los textos de la foto */
 
 static const char *go_text(void)
 {
@@ -835,12 +1023,21 @@ static const char *go_text(void)
     return im_state == WEFAX_IMAGE || im_state == WEFAX_PHASING ? T("PARAR", "STOP") : T("EMPEZAR", "START");
 }
 
+static uint32_t n_botones(void) { return !im_full ? 3u : tx_pag == 1u ? 5u : 4u; }
+static int tres(void) { return p_grey ? tx_pag != 2u || gal_i : tx_pag == 2u ? gal_i != 0 : tx_pag || im_mode == M_SSTV; }
+
 static void buttons(void)
 {
     char foto[] = "FOTO 0";                      /* o "PICT 0" */
     const uint32_t emite = tx_quiere || voz_estado == VOZ_EMITE;
-    const char *t[4] = { mode_name[im_mode], go_text(), T("VOLVER", "BACK"), im_mode == M_SSTV ? T("TRANSMITIR", "TRANSMIT") : zoom ? T("MAPA ENTERO", "WHOLE MAP") : T("AMPLIAR", "ZOOM") };
-    if (tx_pag) {
+    const char *t[5] = { mode_name[im_mode], go_text(), T("VOLVER", "BACK"), im_mode == M_SSTV ? T("TRANSMITIR", "TRANSMIT") : zoom ? T("MAPA ENTERO", "WHOLE MAP") : T("AMPLIAR", "ZOOM"), foto_txt ? T("TEXTO: SI", "TEXT: ON") : T("TEXTO", "TEXT") };
+    if (tx_pag == 2u) {
+        t[0] = T("ANTERIOR", "OLDER");
+        t[1] = T("SIGUIENTE", "NEWER");
+        t[3] = p_grey ? t[3] : T("ENVIAR", "SEND THIS");
+        if (p_grey)
+            t[3] = zoom ? T("MAPA ENTERO", "WHOLE MAP") : T("AMPLIAR", "ZOOM");
+    } else if (tx_pag) {
         if (idioma)
             memcpy(foto, "PICT", 4);
         foto[5] = (char)('0' + tx_foto);
@@ -853,14 +1050,14 @@ static void buttons(void)
         t[2] = "MENU";
     }
     if (im_full)
-        ic_gfx_fill(326, 122, 154, 150, IC_COL_BG);
+        ic_gfx_fill(326, tx_pag == 1u ? 84u : 122u, 154, tx_pag == 1u ? 188u : 150u, IC_COL_BG);
     else
         ic_gfx_fill(208, BAR_Y - 1u, 272, 272u - (BAR_Y - 1u), IC_COL_BG);
-    for (uint32_t i = 0; i < (im_full ? 4u : 3u); i++) {
-        if (i == 3u && !p_grey && im_mode != M_SSTV)
+    for (uint32_t i = 0; i < n_botones(); i++) {
+        if (i == 3u && !tres())
             break;
         if (im_full)
-            ic_ui_button(btn_f[i].x, btn_f[i].y, btn_f[i].w, btn_f[i].h, IC_BTN_DARK, i == 3u && tx_pag && emite ? IC_STATE_ON_ORANGE : IC_STATE_NORMAL, t[i], 0);
+            ic_ui_button(btn_f[i].x, btn_f[i].y, btn_f[i].w, btn_f[i].h, IC_BTN_DARK, i == 3u && tx_pag == 1u && emite ? IC_STATE_ON_ORANGE : IC_STATE_NORMAL, t[i], 0);
         else
             ic_ui_button(btn_s[i].x, btn_s[i].y, btn_s[i].w, btn_s[i].h, IC_BTN_DARK, IC_STATE_NORMAL, t[i], 0);
     }
@@ -885,11 +1082,12 @@ static void emision(void)
     Voz_Tick();
     if (!tx_quiere)
         return;
-    if (!im_on || !tx_pag || voz_estado == VOZ_NADA) {
+    if (!im_on || tx_pag != 1u || voz_estado == VOZ_NADA) {
         tx_quiere = 0;
     } else if (voz_estado == VOZ_LISTA) {
         tx_quiere = 0;
-        rotula();
+        Pag_Prepara();
+        stx_capa = Pag_Capa;
         tx_total = Stx_Init(tx_modo, pix, p_rows) + VOZ_PRE;
         Voz_Empieza(Stx_Muestra, tx_total / 8000u + 3u);
     }
@@ -903,6 +1101,7 @@ static void emite_o_para(void)
     } else if (quiere_tx = 1, Men_Pide()) {
         return;                                  /* al acabar de ponerlo, sigue */
     } else if (!tx_sin_foto && p_rows >= 32u && !p_grey && !ask_foto) {
+        stx_fskid = foto_fsk ? mi_call : "";
         const uint32_t s = (Stx_Dura(tx_modo) + VOZ_PRE) / 8000u + 3u;
         Voz_Pide((s + 29u) / 30u * 30u);
         tx_quiere = 1;
@@ -913,7 +1112,9 @@ static void emite_o_para(void)
 static void press_tx(uint32_t i)
 {
     const uint32_t emite = tx_quiere || voz_estado == VOZ_EMITE;
-    if (i == 0 && !emite) {
+    if (i == 4u && !emite) {
+        Men_Abre(MP_FOTO);
+    } else if (i == 0 && !emite) {
         ask_foto = 1;
     } else if (i == 1u && !emite) {
         Men_Abre(MP_MODOS);
@@ -930,14 +1131,14 @@ static void press_tx(uint32_t i)
 
 /* ---- el menu ---- */
 static const char *const ay_es[] = {
-    "RECIBE FOTOS (SSTV) Y MAPAS DEL TIEMPO", "(FAX) Y LOS GUARDA SOLO EN LA SD.",
-    "BOTON DEL MODO: SSTV O FAX. EN SSTV EL", "TIPO DE IMAGEN SE RECONOCE SOLO.",
+    "RECIBE FOTOS (SSTV) Y MAPAS DEL TIEMPO", "(FAX) Y LOS GUARDA EN LA SD. GALERIA:", "PARA VERLOS. HORARIOS DE FAX: QUE TOCA.",
+    "BOTON DEL MODO: SSTV O FAX.",
     "MENU, BANDA: CAMBIA LA FRECUENCIA.", "VER: PANTALLA ENTERA. CON EL FAX, LO",
     "EMPIEZA A MANO Y AMPLIA EL MAPA.", "TRANSMITIR: LA ULTIMA RECIBIDA O TUS",
     "FOTOS SSTVTX1.BMP A SSTVTX9.BMP DE LA", "CARPETA IC-7300 DE LA SD.", 0 };
 static const char *const ay_en[] = {
-    "RECEIVES PICTURES (SSTV) AND WEATHER", "MAPS (FAX) AND SAVES THEM ON THE SD.",
-    "MODE BUTTON: SSTV OR FAX. THE KIND OF", "SSTV PICTURE IS FOUND BY ITSELF.",
+    "RECEIVES PICTURES (SSTV) AND WEATHER", "MAPS (FAX), SAVED ON THE SD. GALLERY:", "TO SEE THEM. FAX SCHEDULES: WHAT IS ON.",
+    "MODE BUTTON: SSTV OR FAX.",
     "MENU, BAND: CHANGES THE FREQUENCY.", "OPEN: FULL SCREEN. FOR FAX, START BY",
     "HAND AND ZOOM INTO THE MAP.", "TRANSMIT: THE LAST ONE RECEIVED, OR",
     "YOUR SSTVTX1.BMP TO SSTVTX9.BMP IN THE", "IC-7300 FOLDER OF THE SD CARD.", 0 };
@@ -956,28 +1157,37 @@ uint32_t Men_Modos(const char *const **n)         /* en la pagina de transmitir,
     static const char *sstv[SSTV_MODE_COUNT];
     for (uint32_t i = 0; i < SSTV_MODE_COUNT; i++)
         sstv[i] = Sstv_ModeName((int32_t)i);
-    *n = tx_pag ? sstv : mode_name;
-    return tx_pag ? (uint32_t)SSTV_MODE_COUNT : (uint32_t)M_N;
+    *n = tx_pag == 1u ? sstv : mode_name;
+    return tx_pag == 1u ? (uint32_t)SSTV_MODE_COUNT : (uint32_t)M_N;
 }
-uint32_t Men_ModoActual(void) { return tx_pag ? tx_modo : im_mode; }
-const char *Men_Extra(uint32_t k) { return k || im_mode != M_SSTV ? 0 : T("TRANSMITIR", "TRANSMIT"); }
+uint32_t Men_ModoActual(void) { return tx_pag == 1u ? tx_modo : im_mode; }
+const char *Men_Extra(uint32_t k) { return k ? T("GALERIA", "GALLERY") : im_mode == M_SSTV ? T("TRANSMITIR", "TRANSMIT") : T("HORARIOS DE FAX", "FAX SCHEDULES"); }
 void on_launch(void);
 static void a_transmitir(void);
 
 static void del_menu(int r)
 {
-    if (r == MEN_MODO && tx_pag) {
+    if (Pag_Menu(r))
+        return;
+    if (r == MEN_MODO && tx_pag == 1u) {
         if (!tx_quiere && voz_estado != VOZ_EMITE)
             tx_modo = men_valor;
     } else if (r == MEN_MODO) {
         new_mode = men_valor;
         ask_mode = new_mode != im_mode;
+    } else if (r == MEN_EXTRA2) {
+        go_full(1);
+        tx_pag = 2;
+        gal_i = gal_mal = 0;
+        ask_gal = 1;
+    } else if (r == MEN_EXTRA && im_mode != M_SSTV) {
+        Men_Abre(MP_HORAS);
     } else if (r == MEN_EXTRA) {
         go_full(1);
         a_transmitir();
     } else if (r == MEN_APAGA) {
         on_launch();
-    } else if (r == MEN_DATOS && quiere_tx && tx_pag) {
+    } else if (r == MEN_DATOS && quiere_tx && tx_pag == 1u) {
         emite_o_para();
     }
     if (!Men_Abierto())
@@ -1047,8 +1257,14 @@ void on_tick(void)
         info_dirty = 1;
     }
     static uint32_t seen;                     /* lo que cambia el texto de los botones */
-    const uint32_t now = im_mode | im_state << 4 | (uint32_t)(im_force + 1) << 8 | zoom << 16 | p_grey << 17 | tx_pag << 18 | tx_foto << 19 |
-                         (tx_quiere || voz_estado == VOZ_EMITE) << 23 | tx_modo << 24 | tx_sin_foto << 28;
+    const uint32_t now = im_mode | im_state << 2 | (uint32_t)(im_force + 1) << 6 | (gal_i != 0) << 11 | zoom << 16 | p_grey << 17 | tx_foto << 19 |
+                         (tx_quiere || voz_estado == VOZ_EMITE) << 23 | tx_modo << 24 | tx_sin_foto << 28 | tx_pag << 29;
+    static uint32_t letrero;
+    if (letrero != pag_cambio + (tx_pag == 1u)) {         /* el letrero, sobre la foto que ya esta en pantalla */
+        letrero = pag_cambio + (tx_pag == 1u);
+        Pag_Prepara();
+        p_epoch++;
+    }
     if (now != seen) {
         seen = now;
         btn_dirty = info_dirty = 1;
@@ -1075,8 +1291,30 @@ static void a_transmitir(void)
     frame_dirty = 1;
 }
 
+static void press_gal(uint32_t i)
+{
+    if (i < 2u) {
+        ask_gal = i ? -1 : 1;
+        zoom = 0;
+    } else if (i == 2u) {
+        go_full(0);
+    } else if (p_grey) {
+        zoom = !zoom;
+        pan_follow = 0;
+        pan_x = (GW - 320u) / 2u;
+        pan_y = 0;
+    } else {
+        a_transmitir();
+    }
+    btn_dirty = info_dirty = 1;
+}
+
 static void press(uint32_t i)
 {
+    if (tx_pag == 2u) {
+        press_gal(i);
+        return;
+    }
     if (tx_pag) {
         press_tx(i);
         return;
@@ -1123,10 +1361,10 @@ void on_touch(void)
         down_x = last_x = x;
         down_y = last_y = y;
         moved = 0;
-        for (uint32_t i = 0; i < (im_full ? 4u : 3u); i++) {
+        for (uint32_t i = 0; i < n_botones(); i++) {
             const uint32_t bx = im_full ? btn_f[i].x : btn_s[i].x, by = im_full ? btn_f[i].y : btn_s[i].y;
             const uint32_t bw = im_full ? btn_f[i].w : btn_s[i].w, bh = im_full ? btn_f[i].h : btn_s[i].h;
-            if (x >= bx && x < bx + bw && y >= by && y < by + bh + (im_full ? 0u : 2u) && (i != 3u || p_grey || im_mode == M_SSTV)) {
+            if (x >= bx && x < bx + bw && y >= by && y < by + bh + (im_full ? 0u : 2u) && (i != 3u || tres())) {
                 press(i);
                 return;
             }
@@ -1160,7 +1398,7 @@ uint32_t on_key(uint32_t k)
         if (Men_Abierto())
             Men_Exit();
         else if (tx_pag)
-            press_tx(2);
+            press(2);
         else
             go_full(0);
     }

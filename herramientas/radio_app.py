@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import probar_navtex as p
 import numpy as np
 from emu_unicorn import run7300
-from emu_unicorn.gui import frame
+from emu_unicorn.gui import shown as frame
 from emu_unicorn.run import insert_sd
 from tools.rza1h.fat32 import Fat32
 
@@ -90,6 +90,10 @@ class Radio:
         """una variable de la app (el cargador la mueve: ic__mod_delta)"""
         v = self.u32((self.M[n] + self.u32(self.R["ic__mod_delta"])) & 0xFFFFFFFF)
         return v - (1 << 32) if signo and v >> 31 else v
+
+    def mem(self, n, k):
+        """k octetos de una variable de la app"""
+        return bytes(self.m.uc.mem_read((self.M[n] + self.u32(self.R["ic__mod_delta"])) & 0xFFFFFFFF, k))
 
     def log(self):
         R = self.R["ic__log"]

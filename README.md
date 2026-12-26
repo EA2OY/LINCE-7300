@@ -4,7 +4,7 @@
 
 # LINCE 7300 · apps para la Icom IC-7300
 
-**FT8, JS8, SSTV, WSPR, RTTY, PSK31, Olivia, CW y NAVTEX dentro de tu IC-7300. Sin ordenador y sin tocar un tornillo.**
+**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX y DSC dentro de tu IC-7300. Sin ordenador y sin tocar un tornillo.**
 
 Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
 
@@ -22,11 +22,11 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **Probado en una IC-7300 real: se instala, arranca y las apps se abren.** Falta probar ahí la recepción con antena y la transmisión, que de momento solo están comprobadas en una IC-7300 emulada.
+> **La 0.3 se probó en una IC-7300 real: se instala, arranca y las apps se abren.** La 0.4, de momento, solo en una emulada. Falta probar ahí la recepción con antena y la transmisión, que de momento solo están comprobadas en una IC-7300 emulada.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
-La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da seis apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da siete apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
 
@@ -34,7 +34,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="docs/img/ft8.png" alt="FT8 con cinco estaciones y el ajuste de hora en la cabecera" width="100%"><br><b>FT8 / FT4 / FT2</b><br>Descifra, contesta, llama y guarda el log. Afina la hora escuchando a los demás.</td>
+<td width="50%" valign="top"><img src="docs/img/ft8.png" alt="FT8: mensajes para ti, CQ, países nuevos y estaciones ya trabajadas, cada uno en su color" width="100%"><br><b>FT8 / FT4 / FT2</b><br>Descifra, contesta, llama y guarda el log. Cada color dice algo: para ti, país nuevo, ya trabajada.</td>
 <td width="50%" valign="top"><img src="docs/img/sstv_tx.png" alt="Transmitiendo una foto por SSTV en Martin M1" width="100%"><br><b>SSTV</b><br>Transmite tus fotos de la SD con el indicativo puesto. Recibe en 15 modos.</td>
 </tr>
 <tr>
@@ -73,6 +73,14 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 <td width="50%" align="center"><img src="docs/img/menu.png" alt="Menú común a todas las apps" width="100%"><br>El mismo menú en todas las apps</td>
 <td width="50%" align="center"><img src="docs/img/bandas.png" alt="Lista de bandas de FT8" width="100%"><br>Un toque y la radio cambia de banda</td>
 </tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/js8_oidas.png" alt="Lista de estaciones JS8 oídas" width="100%"><br>JS8: a quién has oído</td>
+<td width="50%" align="center"><img src="docs/img/textos.png" alt="Doce textos preparados para contestar" width="100%"><br>Textos ya rellenos para contestar</td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/img/jtty.png" alt="Mensajes JTTY recibidos" width="100%"><br>JTTY: varias estaciones a la vez</td>
+<td width="50%" align="center"><img src="docs/img/dsc.png" alt="Llamada DSC de ejemplo" width="100%"><br>DSC: una llamada de socorro, de ejemplo</td>
+</tr>
 </table>
 
 </details>
@@ -83,18 +91,20 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 
 | App | Recibe | Transmite |
 | :--- | :--- | :--- |
-| 💬 **FT8 · FT4 · FT2** | Sí, con señales de hasta −20 dB | Sí: contesta, llama y apunta el QSO en ADIF |
-| ✉️ **JS8** | Mensajes escritos, a las cuatro velocidades de JS8Call | Sí, con teclado. Toca un mensaje y contestas |
-| 🖼️ **SSTV y fax** | SSTV en 15 modos y fax meteorológico 120/90/60. Guarda BMP | SSTV: tus fotos o la última recibida |
-| 📡 **WSPR y calibrar** | WSPR, y mide el error de frecuencia de tu radio | WSPR, al azar y sin pisar dos turnos seguidos |
-| ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones de CW a la vez, RTTY, PSK31/63, Olivia y Contestia | Todos, con teclado en pantalla |
-| ⚓ **NAVTEX** | Avisos marítimos en 518 y 490 kHz | No |
+| 💬 **FT8 · FT4 · FT2** | Señales de hasta −20 dB, y algo menos en un contacto. Marca lo ya trabajado y los países nuevos | Contesta, llama, busca un hueco libre y apunta el QSO en ADIF. Responde solo, si se lo pides, y sirve para expediciones (Hound) |
+| ✉️ **JS8** | Mensajes escritos, a las cuatro velocidades de JS8Call. Estaciones oídas y buzón | Con teclado. Toca un mensaje y contestas |
+| 🆕 **JTTY** | El texto de teclado de WSJT-X, sin necesitar la hora | Con teclado, hasta 80 letras |
+| 🖼️ **SSTV y fax** | SSTV en 15 modos y fax meteorológico 120/90/60, con sus horarios. Galería | SSTV: tus fotos o la última recibida, con textos |
+| 📡 **WSPR y calibrar** | WSPR en varias bandas, balizas NCDXF y el error de frecuencia de tu radio | WSPR, al azar y solo en las bandas que marques |
+| ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
+| ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 
 Además:
 
 - 🌍 **En español o en inglés,** con el mismo menú y una ayuda corta en cada app.
 - 🎚️ **Un botón para cada banda:** pone la frecuencia y el modo, y solo cuando lo tocas.
 - 🕐 **Se pone en hora sola.** FT8, FT4, FT2 y JS8 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
+- 👆 **Contestar con un toque:** toca un indicativo y salen los textos ya rellenos: llamada, informe, concurso, despedida. Se pueden cambiar.
 - 💾 **Todo queda en la SD:** log, imágenes y textos, listos para el ordenador.
 - 🎙️ **Cuida tus grabaciones.** Para transmitir usa una memoria de voz y al terminar la deja como estaba.
 - 🔒 **No toca los límites de la radio:** ni bandas, ni potencia, ni protecciones.
@@ -179,7 +189,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 5. **Toca dos veces un CQ** para contestarlo, o pulsa `CQ` para llamar. `PARAR TX` corta.
 
 > [!CAUTION]
-> JS8, SSTV, WSPR, RTTY, PSK y Olivia transmiten **sin pausas**, hasta cinco minutos seguidos. No pases de la mitad de la potencia y vigila la temperatura.
+> JS8, JTTY, SSTV, WSPR, RTTY, PSK y Olivia transmiten **sin pausas**, hasta cinco minutos seguidos. No pases de la mitad de la potencia y vigila la temperatura.
 
 ## 📚 Manuales
 
@@ -195,7 +205,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.3.** En una **IC-7300 real** (26-12-2026, la de EA2OY):
+**Beta 0.4.** Probada en el PC y en la radio emulada, todavía no en una real. La 0.3, con el mismo sistema de instalación, sí se probó en una **IC-7300 real** (26-12-2026, la de EA2OY):
 
 - La actualización desde la 1.43 oficial termina bien y la radio arranca con LINCE.
 - Las apps se abren desde la tarjeta SD.
@@ -203,6 +213,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 En el PC y en la radio emulada:
 
 - Contactos completos en FT8, FT4 y FT2 con una estación simulada.
+- JTTY da los mismos tonos que OpenX6100, y cada uno lee al otro. Falta cruzarlo con WSJT-X.
 - JS8 descifra las grabaciones de prueba de JS8Call y arma los mismos mensajes, bit a bit.
 - Olivia y Contestia leídos por el receptor de fldigi, y WSPR idéntico al de otro codificador, símbolo a símbolo.
 - Transmisiones enteras de hasta 290 segundos, con las grabaciones de voz intactas al terminar.
@@ -232,6 +243,8 @@ LINCE es **libre y gratuito**, hecho en ratos libres por y para radioaficionados
 - **Olivia** sigue a [fldigi](http://www.w1hkj.com/) (Pawel Jalocha y W1HKJ).
 - **WSPR**: protocolo de K1JT y método de recepción de WSJT-X (K9AN y K1JT).
 - **JS8**: formato y diccionario de [JS8Call](http://js8call.com/), de Jordan Sherer (KN4CRD).
+- **JTTY**: formato de WSJT-X y código de partida de Kris, SP2KMO ([OpenX6100](https://github.com/gdyuldin/x6100_gui)). **DSC**: Hany El Imam, 1KO125.
+- **RSID**, de Patrick Lindecker (F6CTE). Países: `cty.dat`, de Jim Reisert (AD1C).
 - NAVTEX, SSTV, fax y CW nacen en **[FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy)**, el firmware de EA2OY para la mcHF.
 
 Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramientas de prueba son GPL v2 ([detalle](AVISOS.md)). Proyecto independiente, **sin relación con Icom Inc.** «Icom» e «IC-7300» son marcas suyas y aquí solo identifican la radio. 73 de **EA2OY**.
@@ -240,19 +253,20 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 ## 🌍 English
 
-**LINCE 7300 puts FT8, JS8, SSTV, WSPR, RTTY, PSK31, Olivia, CW and NAVTEX inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX and DSC inside the original Icom IC-7300, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Tested on a real IC-7300: it installs, starts up and the apps open.** Reception with an antenna and transmission have not been tried there yet; those are only proven on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.3 was tested on a real IC-7300: it installs, starts up and the apps open. Version 0.4 has only run on an emulated one so far.** Reception with an antenna and transmission have not been tried there yet; those are only proven on an emulated IC-7300 with synthetic signals. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |
-| 💬 **FT8 · FT4 · FT2** | Yes, down to about −20 dB SNR | Yes: answers, calls CQ and logs to ADIF |
-| ✉️ **JS8** | Typed messages, all four JS8Call speeds | Yes, with the keyboard: touch a message to answer it |
-| 🖼️ **SSTV and weather fax** | 15 SSTV modes, fax 120/90/60, saved as BMP | SSTV: your photos or the last picture received |
-| 📡 **WSPR and calibration** | WSPR, plus your radio's frequency error | WSPR |
-| ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW stations at once, RTTY, PSK31/63, Olivia, Contestia | All of them, with an on-screen keyboard |
-| ⚓ **NAVTEX** | 518 and 490 kHz | No |
+| 💬 **FT8 · FT4 · FT2** | Down to about −20 dB SNR, a little lower within a contact. Marks worked stations and new countries | Answers, calls CQ on a free spot and logs to ADIF. Optional auto answer, and Hound mode for expeditions |
+| ✉️ **JS8** | Typed messages, all four JS8Call speeds, stations heard and inbox | With the keyboard: touch a message to answer it |
+| 🆕 **JTTY** | WSJT-X's keyboard text mode, no clock needed | With the keyboard, up to 80 letters |
+| 🖼️ **SSTV and weather fax** | 15 SSTV modes, fax 120/90/60 with schedules, gallery | SSTV: your photos or the last picture received, with text |
+| 📡 **WSPR and calibration** | WSPR with band hopping, NCDXF beacons, and your radio's frequency error | WSPR, only on the bands you choose |
+| ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
+| ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
 
@@ -275,7 +289,7 @@ To go back, switch on while holding `POWER` until about 3 seconds after the scre
 > [!IMPORTANT]
 > **Disclaimer: you flash LINCE at your own risk.** It is a free hobby project with **no warranty of any kind**. Unofficial firmware can brick or damage your radio, or void its warranty. To the extent permitted by law, neither EA2OY, nor contributors, nor the authors of the projects it builds on are liable for damage, repairs, loss of data or warranty, or for interference or penalties arising from its use. **If you cannot accept that risk, do not install it.** [Full text](AVISOS.md#disclaimer).
 
-JS8, SSTV, WSPR, RTTY, PSK and Olivia transmit with no breaks: stay at half power or less. **[App guide in English](docs/USAGE.en.md)**.
+JS8, JTTY, SSTV, WSPR, RTTY, PSK and Olivia transmit with no breaks: stay at half power or less. **[App guide in English](docs/USAGE.en.md)**.
 
 <div align="center">
 

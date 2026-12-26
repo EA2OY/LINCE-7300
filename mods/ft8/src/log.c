@@ -1,7 +1,7 @@
 /* FT8 QSO log on the SD card, ADIF 3, MIT.
  * C:\IC-705\FT8LOG.ADI: a header when the file is made, then one record per
- * QSO, appended. At start the file is read once and the calls in it go into
- * the "worked" list, so "new station" survives a power cycle. Worker thread
+ * QSO, appended. At start the file is read once: the calls in it, with their band and
+ * mode, are the stations worked (trabajados.c). Worker thread
  * only (the file calls wait for the card).
  * Times: the radio's clock is local time; `utc_offset` (hours) turns it into
  * UTC for QSO_DATE / TIME_ON, as ADIF wants. */
@@ -23,6 +23,7 @@ static int buffers(void)                 /* once, from the heap */
     return rec && buf;
 }
 
+static char ultimo[12];
 static const char PATH[] = "C:\\IC-705\\FT8LOG.ADI";
 
 static char *put_n(char *p, uint32_t v, int digits)
@@ -89,24 +90,10 @@ void ft8_log_utc(const struct ic_clock *local, struct ic_clock *u)
     u->hour = (uint8_t)h;
 }
 
-static const char *band(uint32_t hz)
-{
-    static const struct { uint32_t lo, hi; const char *name; } b[] = {
-        { 1800000, 2000000, "160m" }, { 3500000, 4000000, "80m" }, { 5000000, 5500000, "60m" },
-        { 7000000, 7300000, "40m" }, { 10100000, 10150000, "30m" }, { 14000000, 14350000, "20m" },
-        { 18068000, 18168000, "17m" }, { 21000000, 21450000, "15m" }, { 24890000, 24990000, "12m" },
-        { 28000000, 29700000, "10m" }, { 50000000, 54000000, "6m" }, { 70000000, 70500000, "4m" }, { 144000000, 148000000, "2m" },
-        { 430000000, 440000000, "70cm" },
-    };
-    for (unsigned i = 0; i < sizeof b / sizeof b[0]; i++)
-        if (hz >= b[i].lo && hz <= b[i].hi)
-            return b[i].name;
-    return "";
-}
-
 /* one QSO; 1 = written */
 int ft8_log_qso(const struct ft8_log_entry *e)
 {
+    strcpy(ultimo, e->call);                     /* su pais, en cuanto haya un rato */
     if (!ft8_cfg.log)
         return 0;
     if (!buffers())
@@ -138,7 +125,7 @@ int ft8_log_qso(const struct ft8_log_entry *e)
     p = field(p, "TIME_ON", time);
     if (e->dial_hz) {
         p = field(p, "FREQ", freq);
-        p = field(p, "BAND", band(hz));
+        p = field(p, "BAND", Tr_NombreBanda(hz));
     }
     p = field(p, "RST_SENT", e->sent);
     p = field(p, "RST_RCVD", e->rcvd);
@@ -162,61 +149,87 @@ int ft8_log_qso(const struct ft8_log_entry *e)
     return w == (int)n && c == 0;
 }
 
-/* worker start: the calls already in the log count as worked */
+/* worker start: every record of the log goes into the table of worked stations (trabajados.c), with its band and mode.
+ * The countries need the card's table, a few reads for each callsign: ft8_log_paises, later on. */
+static Adif *ad;
+static uint32_t pos, bi, bn;
+static enum { P_NO, P_SIGUE, P_OK } paso;
+
 void ft8_log_load(void)
 {
-    if (!ft8_cfg.log)
+    if (!ft8_cfg.log || !buffers())
         return;
-    if (!buffers())
+    ad = ic_alloc(sizeof *ad);
+    if (!ad)
         return;
+    memset(ad, 0, sizeof *ad);
+    uint32_t count = 0;
     int f = ic_file_open(PATH, 0);
-    if (f < 0)
-        return;
-    char call[12];
-    uint32_t keep = 0, count = 0;
-    for (;;) {
-        int n = ic_file_read(f, buf + keep, BUF_BYTES - 1u - keep);
-        if (n <= 0)
-            break;
-        uint32_t len = keep + (uint32_t)n;
-        buf[len] = 0;
-        /* "<CALL:n>" tags. `done`: end of the last tag taken; a tag cut by
-         * the end of the buffer is kept for the next read */
-        uint32_t i = 0, done = 0, cut = len;
-        for (; i + 8u <= len; i++) {
-            if (buf[i] != '<' || (buf[i + 1] | 0x20) != 'c' || (buf[i + 2] | 0x20) != 'a'
-                || (buf[i + 3] | 0x20) != 'l' || (buf[i + 4] | 0x20) != 'l' || buf[i + 5] != ':')
-                continue;
-            uint32_t j = i + 6, v = 0;
-            /* at most 2 digits: a callsign's length. (A damaged file's longer number was taken as it
-             * was: one that wraps around 2^32 sent i back before this tag, the same tag again for
-             * ever; a large one threw the following records away.) */
-            while (j < len && j < i + 8u && buf[j] >= '0' && buf[j] <= '9') v = v * 10u + (uint32_t)(buf[j++] - '0');
-            if (j >= len) {
-                cut = i;                         /* incomplete */
-                break;
-            }
-            if (buf[j] != '>' || v == 0 || v >= sizeof call)
-                continue;                        /* not a callsign: passed over */
-            if (j + 1u + v > len) {
-                cut = i;                         /* incomplete */
-                break;
-            }
-            memcpy(call, buf + j + 1, v);
-            call[v] = 0;
-            ft8_qso_worked_add(call);
-            count++;
-            i = j + v;
-            done = i + 1u;
-        }
-        uint32_t from = cut < len ? cut : (len > 16u ? len - 16u : 0u);
-        if (from < done)
-            from = done;
-        if (from == 0 && len >= BUF_BYTES - 1u)
-            from = len;                          /* nothing usable in a full buffer */
-        keep = len - from;
-        memmove(buf, buf + from, keep);
+    if (f >= 0) {
+        int n;
+        while ((n = ic_file_read(f, buf, BUF_BYTES)) > 0)
+            for (int i = 0; i < n; i++)
+                if (Adif_Byte(ad, buf[i])) {
+                    if (ad->call[0]) {
+                        Tr_Apunta(ad->call, Adif_Banda(ad), Adif_Modo(ad));
+                        count++;
+                    }
+                    Adif_Otro(ad);
+                }
+        ic_file_close(f);
     }
-    ic_file_close(f);
     ic_log_u32("ft8.log_calls", count);
+    ic_log_u32("ft8.log_stations", Tr_Cuantos());
+    memset(ad, 0, sizeof *ad);
+    paso = P_SIGUE;
+}
+
+int ft8_log_paises_ok(void) { return paso == P_OK; }
+
+static int pais(const char *call)                /* 0: no hay tabla */
+{
+    uint32_t ent;
+    if (!ft8_cty_ent(call, &ent))
+        return 0;
+    Tr_Pais(ent);
+    return 1;
+}
+
+void ft8_log_paises(void)
+{
+    if (ultimo[0]) {
+        if (Tr_PaisPendiente(ultimo) && pais(ultimo))
+            ft8_ui_dirty();
+        ultimo[0] = 0;
+        return;
+    }
+    if (paso != P_SIGUE)
+        return;
+    if (bi >= bn) {                              /* otro trozo del log */
+        int f = ic_file_open(PATH, 0), n = 0;
+        if (f >= 0) {
+            if (ic_file_seek(f, pos) >= 0)
+                n = ic_file_read(f, buf, BUF_BYTES);
+            ic_file_close(f);
+        }
+        if (n <= 0) {
+            paso = P_OK;
+            ic_log("ft8.log_countries_done");
+            ft8_ui_dirty();
+            return;
+        }
+        pos += (uint32_t)n;
+        bn = (uint32_t)n;
+        bi = 0;
+    }
+    while (bi < bn)
+        if (Adif_Byte(ad, buf[bi++])) {
+            const int mira = ad->call[0] && Tr_PaisPendiente(ad->call);
+            const int bien = !mira || pais(ad->call);
+            Adif_Otro(ad);
+            if (!bien)
+                paso = P_NO;                     /* sin CTY.BIN no se sabe que pais es nuevo */
+            if (mira)
+                return;
+        }
 }

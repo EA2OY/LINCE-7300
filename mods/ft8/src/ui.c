@@ -86,6 +86,22 @@ void ft8_ui_dirty(void) { dirty = 1; }
 
 /* worker: the list is another one now. The cursor row is a line number: left where it was it would
  * mark, and a second tap would work, whatever station the new slot has on that line. */
+/* the first tap on a line keeps the list as it is for 6 s: the second one must find it in its place (in FT2 there is a new
+ * list every 3.75 s) */
+static volatile uint32_t tapped;
+int ft8_ui_hold(uint32_t now)
+{
+    static uint32_t since, on;
+    if (tapped) {
+        tapped = 0;
+        since = now;
+        on = 1;
+    }
+    if (on && (now - since > 48000u || selected == 0xFFu || !panel))
+        on = 0;
+    return (int)on;
+}
+
 void ft8_ui_new_slot(void)
 {
     selected = 0xFFu;
@@ -225,19 +241,79 @@ static int freq_label(char *out)
 }
 
 /* The band's rows when the slot has more lines than rows (the user's choice, 2026-12-04): the CQ
- * lines first, then the others, each group as the slot has them (by audio frequency, ft8.c); the
+ * lines first (those to us before them), then the others, each group as the slot has them (by audio frequency, ft8.c); the
  * first BAND_ROWS of that order. With more CQ lines than rows, those of the lowest frequencies.
  * The panel's list is the whole slot as it is. band_row[k] = the slot's line in the band's row k. */
 static uint8_t band_row[12];
+
+/* lo que se ensena (MENU, VER): todo, solo CQ, o solo los CQ de quien no se ha trabajado en esta banda y modo. Lo que es para
+ * nosotros sale siempre. vis[]: las lineas del turno que se ven, en orden */
+enum { V_TODO, V_CQ, V_NUEVOS, V_CUANTOS };
+static volatile uint32_t ver;
+static uint8_t vis[FT8_MAX_DECODES];
+static volatile uint32_t nvis;
+
+static const char *ver_nombre(void)
+{
+    return ver == V_CQ ? T("SOLO CQ", "CQ ONLY") : ver == V_NUEVOS ? T("CQ NUEVOS", "NEW CQ") : T("TODO", "ALL");
+}
+
+static int para_mi(const char *t)
+{
+    const size_t n = strlen(ft8_cfg.mycall);
+    const char *const z = strchr(t, ';');
+    if (z && n && !strncmp(z + 2, ft8_cfg.mycall, n) && z[n + 2u] == ' ')       /* A RR73; EA2OY <FOX> -08 */
+        return 1;
+    if (*t == '<')                                /* our call as a hash: "<JA9TEST> ..." */
+        t++;
+    return n && !strncmp(t, ft8_cfg.mycall, n) && (t[n] == ' ' || t[n] == '>');
+}
+
+static uint32_t trabajado(const struct ft8_decode *d)
+{
+    char call[12];
+    return Tr_Emisor(d->text, call) ? Tr_Mira(call, Tr_Banda(ic_frequency_hz()), (uint32_t)ft8_mode()) : 0u;
+}
+
+static int vigilado(const struct ft8_decode *d)
+{
+    char call[12];
+    return Tr_Emisor(d->text, call) ? Vi_Mira(call) : 0;
+}
+
+static int pais_nuevo(const struct ft8_decode *d)
+{
+    return d->ent != 0xFFFFu && ft8_log_paises_ok() && !Tr_PaisVisto(d->ent);
+}
+
+static void vista(const struct ft8_slot *s)
+{
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < s->n && i < FT8_MAX_DECODES; i++) {
+        const struct ft8_decode *const d = &s->d[i];
+        const int cq = !strncmp(d->text, "CQ ", 3);
+        const int vi = vigilado(d);
+        if (vi < 0 && !para_mi(d->text))
+            continue;
+        if (ver == V_TODO || vi > 0 || para_mi(d->text) || (cq && (ver == V_CQ || !(trabajado(d) & TR_IGUAL))))
+            vis[n++] = (uint8_t)i;
+    }
+    nvis = n;
+}
 static uint32_t band_n;
 
 static void band_pick(const struct ft8_slot *s)
 {
     uint32_t n = 0;
-    for (int cq = 1; cq >= 0; cq--)
-        for (uint32_t i = 0; i < s->n && i < FT8_MAX_DECODES && n < BAND_ROWS && n < sizeof band_row; i++)
-            if ((strncmp(s->d[i].text, "CQ ", 3) == 0) == cq)
-                band_row[n++] = (uint8_t)i;
+    uint8_t orden[FT8_MAX_DECODES];                /* para mi, vigilados, CQ nuevos, los demas CQ, el resto */
+    for (uint32_t k = 0; k < nvis; k++) {
+        const struct ft8_decode *const d = &s->d[vis[k]];
+        orden[k] = para_mi(d->text) ? 0 : vigilado(d) > 0 ? 1 : strncmp(d->text, "CQ ", 3) ? 4 : trabajado(d) & TR_IGUAL ? 3 : 2;
+    }
+    for (uint32_t o = 0; o < 5u; o++)
+        for (uint32_t k = 0; k < nvis && n < BAND_ROWS && n < sizeof band_row; k++)
+            if (orden[k] == o)
+                band_row[n++] = vis[k];
     band_n = n;
 }
 
@@ -276,8 +352,8 @@ static void draw_panel_plain(void)
     ic_overlay_print(4, 0, line, 2, 0);
     if (freq_label(line))
         ic_overlay_print(476u - 12u * (uint32_t)strlen(line), 0, line, 2, 0);
-    for (uint32_t i = panel_first; i < s->n && i < panel_first + LIST_N; i++) {
-        uint32_t y = LIST_Y + (i - panel_first) * 16u;
+    for (uint32_t k = panel_first; k < nvis && k < panel_first + LIST_N; k++) {
+        const uint32_t i = vis[k], y = LIST_Y + (k - panel_first) * 16u;
         line_text(line, &s->d[i]);
         if (i == selected) {
             ic_overlay_paint(0, y, 480, 16, 1);
@@ -313,7 +389,10 @@ static void draw_panel_plain(void)
 
 /* ---- the settings page and its keyboard ---- */
 #define SET_Y set_y                      /* first item row */
-#define SET_ROW 20u
+#define SET_ROW 28u
+#define SET_N 7u
+static uint32_t set_pag;
+static const uint8_t set_item[3][SET_N] = { { 0, 1, 2, 9, 8, 7, 6 }, { 10, 3, 11, 12, 4, 5, 18 }, { 13, 14, 15, 16, 17, 0xFF, 0xFF } };     /* la radio, transmitir, responder solo */
 #define SET_MINUS_X 336u
 #define SET_PLUS_X 408u
 #define SET_BTN_W 64u
@@ -342,8 +421,9 @@ static void draw_settings_plain(void)
     ic_overlay_clear();
     ic_overlay_paint(0, 0, 480, 16, 1);
     ic_overlay_print(4, 0, ft8_cfg_busy() ? "FT8 SETTINGS  SAVING..." : "FT8 SETTINGS", 2, 0);
-    for (int i = 0; i < FT8_CFG_ITEMS; i++) {
-        uint32_t y = SET_Y + (uint32_t)i * SET_ROW;
+    for (uint32_t k = 0; k < SET_N && set_item[set_pag][k] != 0xFF; k++) {
+        const int i = set_item[set_pag][k];
+        uint32_t y = SET_Y + k * SET_ROW;
         ic_overlay_print(4, y + 3u, ft8_cfg_label(i), 2, 1);
         ft8_cfg_value(i, v);
         if (ft8_cfg_is_text(i)) {
@@ -355,9 +435,10 @@ static void draw_settings_plain(void)
             small_button(SET_PLUS_X, y, SET_BTN_W, SET_ROW - 2u, "+");
         }
     }
-    button(4, 144, "BACK");
-    button(168, 144, "SAVE");
-    button(332, 144, "DEFAULT");
+    button(4, 112, "BACK");
+    button(122, 112, "MORE");
+    button(240, 112, "SAVE");
+    button(358, 118, "DEFAULT");
     ic_overlay_window(0, 272);
 }
 
@@ -413,17 +494,21 @@ static void cbutton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, int style, i
     txt((int)(x + w / 2u), (int)ty + 26, value, 14, IC_COL_TEXT_VALUE, IC_TEXT_CENTRE);
 }
 
-/* a message to us orange, a CQ light blue, the rest white; black on the cursor row */
-static uint32_t msg_colour(const char *t, int sel)
+/* a message to us orange; a station worked on this band and mode grey; one from a new country yellow; a CQ light blue, the
+ * rest white; black on the cursor row */
+static uint32_t msg_colour(const struct ft8_decode *d, int sel)
 {
-    size_t n = strlen(ft8_cfg.mycall);
     if (sel)
         return IC_COL_TEXT_ON_LIGHT;
-    if (*t == '<')                                /* our call as a hash: "<JA9TEST> ..." */
-        t++;
-    if (n && !strncmp(t, ft8_cfg.mycall, n) && (t[n] == ' ' || t[n] == '>'))
+    if (para_mi(d->text))
         return IC_COL_ORANGE;
-    return strncmp(t, "CQ ", 3) ? IC_COL_TEXT : IC_COL_SELECT;
+    if (vigilado(d) > 0)
+        return 0xFFFF7AE0u;                      /* rosa: vigilado (FT8VIG.TXT) */
+    if (trabajado(d) & TR_IGUAL)
+        return IC_COL_TEXT_SUB;
+    if (pais_nuevo(d))
+        return IC_COL_WARN;
+    return strncmp(d->text, "CQ ", 3) ? IC_COL_TEXT : IC_COL_SELECT;
 }
 
 /* one decode in a 16-pixel row: Hz and SNR right-aligned, then the message; a CQ's country at the right.
@@ -439,7 +524,22 @@ static void decode_row(uint32_t y, const struct ft8_decode *d, int sel, int righ
     uint32_t sub = sel ? IC_COL_TEXT_ON_LIGHT : IC_COL_TEXT_SUB;
     txt(44, ty, a, 14, sub, IC_TEXT_RIGHT);
     txt(84, ty, b, 14, sub, IC_TEXT_RIGHT);
-    txt(96, ty, d->text, 14, msg_colour(d->text, sel), IC_TEXT_LEFT);
+    const char *const dos = strchr(d->text, ';');     /* an expedition's double message, longer than a string of the radio's font: in two */
+    if (dos) {
+        char t[20];
+        const uint32_t n = (uint32_t)(dos - d->text) + 1u;
+        strncpy(t, d->text, sizeof t - 1u);
+        t[n < sizeof t ? n : sizeof t - 1u] = 0;
+        txt(96, ty, t, 14, msg_colour(d, sel), IC_TEXT_LEFT);
+        txt(232, ty, dos + 2, 14, msg_colour(d, sel), IC_TEXT_LEFT);
+    } else {
+        txt(96, ty, d->text, 14, msg_colour(d, sel), IC_TEXT_LEFT);
+    }
+    if (d->km >= 0 && !dos) {
+        char km[16];
+        stpcpy(put_u(km, (uint32_t)d->km, 1), strlen(d->text) > 17u ? "" : " km");      /* a long message leaves no room for the unit */
+        txt(326, ty, km, 14, sub, IC_TEXT_RIGHT);
+    }
     /* the flag: 16 x 11 at the row's right end in a frame of 1, the country
      * name right-aligned left of it. Drawn in the first pass and in the pass that adds the countries
      * (the picture is drawn at once; the names are queued text) */
@@ -465,7 +565,11 @@ static void decode_row(uint32_t y, const struct ft8_decode *d, int sel, int righ
         right -= 22;
     }
     is_country = 1;
-    txt(right, ty, d->country, 14, sub, IC_TEXT_RIGHT);
+    char pais[20], *const q = pais + (pais_nuevo(d) ? 1 : 0);     /* "*" in front: a new country, also without the colours */
+    pais[0] = '*';
+    strncpy(q, d->country, 16);                   /* what fits at the right of the distance */
+    q[16] = 0;
+    txt(right, ty, d->country[0] && !dos ? pais : "", 14, sel || q == pais ? sub : IC_COL_WARN, IC_TEXT_RIGHT);
     is_country = 0;
 }
 
@@ -512,19 +616,21 @@ static void draw_panel_colour(void)
         ic_ui_title(0, 0);
     }
     header(line, s);
-    txt(240, 2, line, 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    txt(ver ? 106 : 240, 2, line, 14, IC_COL_TEXT, ver ? IC_TEXT_LEFT : IC_TEXT_CENTRE);
+    if (ver)
+        txt(6, 2, ver_nombre(), 14, IC_COL_WARN, IC_TEXT_LEFT);
     if (freq_label(line))
         txt(474, 2, line, 14, IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
-    for (uint32_t i = panel_first; i < s->n && i < panel_first + LIST_N; i++) {
-        uint32_t y = LIST_Y + (i - panel_first) * 16u;
+    for (uint32_t k = panel_first; k < nvis && k < panel_first + LIST_N; k++) {
+        const uint32_t i = vis[k], y = LIST_Y + (k - panel_first) * 16u;
         if (shapes() && i == selected)
             ic_gfx_fill(0, y, 480, 16, IC_COL_SELECT);
         decode_row(y, &s->d[i], i == selected, 468);
     }
     if (shapes()) {
         ic_gfx_fill(0, LIST_Y + LIST_N * 16u + 1u, 480, 1, IC_COL_FRAME);
-        if (s->n > LIST_N) {                      /* more than fit: the radio's scroll bar, MULTI turns */
-            uint32_t h = LIST_N * 16u, len = h * LIST_N / s->n, at = h * panel_first / s->n;
+        if (nvis > LIST_N) {                      /* more than fit: the radio's scroll bar, MULTI turns */
+            uint32_t h = LIST_N * 16u, len = h * LIST_N / nvis, at = h * panel_first / nvis;
             ic_gfx_fill(473, LIST_Y, 1, h, IC_COL_FRAME);
             ic_gfx_fill(474, LIST_Y, 5, h, IC_COL_BG);
             ic_gfx_fill(474, LIST_Y + at, 5, len < 8u ? 8u : len, IC_COL_SCROLL);
@@ -552,7 +658,7 @@ static void draw_panel_colour(void)
             !TX_BUILD ? IC_STATE_OFF : ft8_qso_running() ? IC_STATE_ON_TEAL : IC_STATE_NORMAL,
             "CQ", ft8_qso_running() ? T("SI", "ON") : T("NO", "OFF"));
     cbutton(276, BTN_Y, 104, 43, IC_BTN_DARK,
-            ft8_tx_active() ? IC_STATE_ON_ORANGE : *ft8_tx_text() ? IC_STATE_NORMAL : IC_STATE_OFF, T("PARAR TX", "STOP TX"), 0);
+            ft8_tx_active() ? IC_STATE_ON_ORANGE : *ft8_tx_text() || ft8_cfg.automatico ? IC_STATE_NORMAL : IC_STATE_OFF, T("PARAR TX", "STOP TX"), 0);
     cbutton(384, BTN_Y, 92, 43, IC_BTN_DARK, IC_STATE_NORMAL, "MENU", 0);
     ic_overlay_window(0, 272);
 }
@@ -567,28 +673,35 @@ static void draw_settings_colour(void)
     txt(240, 2, T("AJUSTES DE FT8", "FT8 SETTINGS"), 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (ft8_cfg_busy())
         txt(469, 2, T("GUARDANDO...", "SAVING..."), 14, IC_COL_TEXT, IC_TEXT_RIGHT);
-    for (int i = 0; i < FT8_CFG_ITEMS; i++) {
-        uint32_t y = SET_Y + (uint32_t)i * SET_ROW;
-        txt(6, (int)y + 3, ft8_cfg_label(i), 14, IC_COL_TEXT, IC_TEXT_LEFT);
+    for (uint32_t k = 0; k < SET_N && set_item[set_pag][k] != 0xFF; k++) {
+        const int i = set_item[set_pag][k];
+        uint32_t y = SET_Y + k * SET_ROW;
+        txt(6, (int)y + 7, ft8_cfg_label(i), 14, IC_COL_TEXT, IC_TEXT_LEFT);
         ft8_cfg_value(i, v);
         if (ft8_cfg_is_text(i)) {
             if (shapes())                         /* the value is the button */
                 ic_ui_button(200, y + 1u, 272, SET_ROW - 2u, IC_BTN_GREY, IC_STATE_NORMAL, 0, 0);
-            txt(206, (int)y + 3, v, 14, IC_COL_TEXT, IC_TEXT_LEFT);
+            txt(206, (int)y + 7, v, 14, IC_COL_TEXT, IC_TEXT_LEFT);
         } else {
-            txt(200, (int)y + 3, v, 14, IC_COL_TEXT, IC_TEXT_LEFT);
+            txt(200, (int)y + 7, v, 14, IC_COL_TEXT, IC_TEXT_LEFT);
             if (shapes()) {                       /* - and + drawn, not queued */
                 ic_ui_button(SET_MINUS_X, y + 1u, SET_BTN_W, SET_ROW - 2u, IC_BTN_GREY, IC_STATE_NORMAL, 0, 0);
                 ic_ui_button(SET_PLUS_X, y + 1u, SET_BTN_W, SET_ROW - 2u, IC_BTN_GREY, IC_STATE_NORMAL, 0, 0);
-                ic_gfx_fill(SET_MINUS_X + 26u, y + 10u, 12, 2, IC_COL_TEXT);
-                ic_gfx_fill(SET_PLUS_X + 26u, y + 10u, 12, 2, IC_COL_TEXT);
-                ic_gfx_fill(SET_PLUS_X + 31u, y + 5u, 2, 12, IC_COL_TEXT);
+                ic_gfx_fill(SET_MINUS_X + 26u, y + 13u, 12, 2, IC_COL_TEXT);
+                ic_gfx_fill(SET_PLUS_X + 26u, y + 13u, 12, 2, IC_COL_TEXT);
+                ic_gfx_fill(SET_PLUS_X + 31u, y + 8u, 2, 12, IC_COL_TEXT);
             }
         }
     }
-    cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
-    cbutton(168, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("GUARDAR", "SAVE"), 0);
-    cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("DE FABRICA", "DEFAULT"), 0);
+    if (set_pag == 2u) {
+        txt(6, 168, T("CONTESTA SI TE LLAMAN", "ANSWERS WHO CALLS YOU"), 14, IC_COL_TEXT_SUB, IC_TEXT_LEFT);
+        txt(6, 185, T("Y A LOS CQ NUEVOS.", "AND THE NEW CQS."), 14, IC_COL_TEXT_SUB, IC_TEXT_LEFT);
+        txt(6, 204, T("NO DEJES LA RADIO SOLA.", "STAY WITH THE RADIO."), 14, IC_COL_WARN, IC_TEXT_LEFT);
+    }
+    cbutton(4, BTN_Y, 112, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
+    cbutton(122, BTN_Y, 112, 43, IC_BTN_DARK, IC_STATE_NORMAL, set_pag == 2u ? T("MAS 3/3", "MORE 3/3") : set_pag ? T("MAS 2/3", "MORE 2/3") : T("MAS 1/3", "MORE 1/3"), 0);
+    cbutton(240, BTN_Y, 112, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("GUARDAR", "SAVE"), 0);
+    cbutton(358, BTN_Y, 118, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("DE FABRICA", "DEFAULT"), 0);
     ic_overlay_window(0, 272);
 }
 
@@ -621,11 +734,11 @@ static const char *const help_es[] = {
     "CADA TURNO. TOCALA PARA ABRIRLA ENTERA.",
     "MENU, BANDA: CAMBIA LA FRECUENCIA.",
     "BOTON FT8: PASA A FT4 Y A FT2.",
-    "CONTESTAR: TOCA LA LINEA DE UN CQ Y",
-    "TOCALA OTRA VEZ.",
+    "LLAMAR: TOCA DOS VECES LA LINEA DE",
+    "CUALQUIER ESTACION.",
     "CQ: LLAMA, CONTESTA Y ACABA EL SOLO.",
     "PARAR TX: CORTA EN EL ACTO.",
-    "CONTACTOS: EN LA SD, FT8LOG.ADI.",
+    "GRIS: YA TRABAJADA. AMARILLO: PAIS NUEVO",
     "SI SALE PON HORA, AJUSTA EL RELOJ.",
     "POTENCIA: SIN MOVER APENAS EL ALC.",
     0 };
@@ -634,11 +747,11 @@ static const char *const help_en[] = {
     "AFTER EACH SLOT. TOUCH IT TO OPEN IT.",
     "MENU, BAND: CHANGES THE FREQUENCY.",
     "FT8 BUTTON: GOES TO FT4 AND FT2.",
-    "TO ANSWER: TOUCH THE LINE OF A CQ, AND",
-    "TOUCH IT AGAIN.",
+    "TO CALL: TOUCH THE LINE OF ANY STATION",
+    "TWICE.",
     "CQ: CALLS, ANSWERS AND ENDS BY ITSELF.",
     "STOP TX: STOPS AT ONCE.",
-    "CONTACTS: ON THE SD CARD, FT8LOG.ADI.",
+    "GREY: WORKED. YELLOW: A NEW COUNTRY.",
     "SET CLOCK: THE RADIO'S CLOCK IS WRONG.",
     "POWER: ALC SHOULD HARDLY MOVE.",
     0 };
@@ -658,6 +771,7 @@ static void draw_menu_pages(void)
         const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("CASTELLANO", "ENGLISH"), 0 };
         for (uint32_t i = 0; i < 6u; i++)
             cbutton(8u + 236u * (i & 1u), 26u + 64u * (i / 2u), 228, 58, IC_BTN_DARK, IC_STATE_NORMAL, t[i], v[i]);
+        cbutton(168, BTN_Y, 144, 43, IC_BTN_DARK, ver ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("VER", "SHOW"), ver_nombre());
         cbutton(332, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("CERRAR APP", "CLOSE APP"), 0);
     } else if (page == 4) {
         const struct ft8_freq *e;
@@ -708,6 +822,10 @@ static void menu_touch(uint32_t x, uint32_t y)
     if (y >= BTN_Y) {
         if (x < 148u) {
             page = page == 3 ? 0 : 3;
+        } else if (page == 3 && x >= 168u && x < 312u) {
+            ver = (ver + 1u) % V_CUANTOS;
+            panel_first = 0;
+            selected = 0xFFu;
         } else if (page == 3 && x >= 332u) {
             close_panel();
             toggle_launch();
@@ -727,6 +845,7 @@ static void menu_touch(uint32_t x, uint32_t y)
             ft8_cfg_edit();
             if (i == 5u) {
                 page = 1;
+                set_pag = 0;
             } else {
                 kb_item = i == 3u;
                 Dat_Propone(kb_text);
@@ -772,20 +891,24 @@ static void settings_touch(uint32_t x, uint32_t y)
     if (ft8_cfg_busy())
         return;
     if (y >= BTN_Y) {
-        if (x < 148u) {
+        if (x < 119u) {
             page = 3;                                  /* BACK: the draft is dropped */
-        } else if (x >= 168u && x < 312u) {
+        } else if (x < 237u) {
+            set_pag = (set_pag + 1u) % 3u;
+        } else if (x < 355u) {
             ft8_cfg_save();
             page = 0;
-        } else if (x >= 332u) {
+        } else {
             ft8_cfg_default();
             page = 0;
         }
         return;
     }
-    if (y < SET_Y || y >= SET_Y + FT8_CFG_ITEMS * SET_ROW)
+    if (y < SET_Y || y >= SET_Y + SET_N * SET_ROW)
         return;
-    int i = (int)((y - SET_Y) / SET_ROW);
+    const int i = set_item[set_pag][(y - SET_Y) / SET_ROW];
+    if (i == 0xFF)
+        return;
     if (ft8_cfg_is_text(i)) {
         if (x >= 200u) {
             kb_item = (uint32_t)i;
@@ -902,7 +1025,9 @@ void ft8_ui_draw(void)
     /* the MULTI dial turns the panel's list (the panel holds the input, so the radio does not
      * act on the dial); read on every pass, so that steps made elsewhere are not kept */
     int turn = ic_dial_delta(IC_DIAL_MULTI);
-    uint32_t n = ft8_last_slot()->n, top = n > LIST_N ? n - LIST_N : 0u, pf = panel_first;
+    if (dirty)
+        vista(ft8_last_slot());
+    uint32_t n = nvis, top = n > LIST_N ? n - LIST_N : 0u, pf = panel_first;
     if (panel && !page && turn) {
         int v = (int)pf + turn;
         pf = v < 0 ? 0u : (uint32_t)v;
@@ -1223,6 +1348,7 @@ void on_touch(void)
     }
     if (!press)
         return;
+    ft8_qso_touched();
     if (page) {                                   /* the settings page or its keyboard */
         if (page == 1)
             settings_touch(x, y);
@@ -1234,12 +1360,15 @@ void on_touch(void)
         return;
     }
     if (y >= LIST_Y && y < LIST_Y + LIST_N * 16u) {
-        uint32_t i = panel_first + (y - LIST_Y) / 16u;
-        if (i < ft8_last_slot()->n) {
-            if (selected == i)
+        const uint32_t k = panel_first + (y - LIST_Y) / 16u;
+        if (k < nvis) {
+            const uint32_t i = vis[k];
+            if (selected == i) {
                 confirm();                        /* a second tap on the selected line */
-            else
+            } else {
                 selected = i;
+                tapped = 1;
+            }
         }
         dirty = 1;
     } else if (y >= BTN_Y) {
@@ -1295,7 +1424,7 @@ static int grid4(const char *g)
         && g[2] >= '0' && g[2] <= '9' && g[3] >= '0' && g[3] <= '9';
 }
 
-/* the selected line: a CQ -> answer it; a station calling us -> work it */
+/* the selected line: a CQ -> answer it; a station calling us -> work it; any other -> call the station that sends it */
 static void confirm(void)
 {
     struct ft8_decode d;                          /* a copy: the worker may replace the slot meanwhile */
@@ -1317,21 +1446,30 @@ static void confirm(void)
         }
         if (n < 2 || !call[0] || ask_call())
             return;
-        ft8_qso_call(call, grid, parity, d.snr, d.hz);
+        ft8_qso_call(call, grid, parity, d.snr, d.hz, 0);
         ic_log("ft8.answer");
         ic_log(call);
         return;
     }
-    size_t n = strlen(ft8_cfg.mycall);
-    if (!n || strncmp(t, ft8_cfg.mycall, n) || t[n] != ' ')
+    char call[12], last[12];
+    if (!Tr_Emisor(t, call) || !strcmp(call, ft8_cfg.mycall) || ask_call())
         return;
-    char call[12];
-    const char *q = t + n + 1;
-    size_t k = 0;
-    while (q[k] && q[k] != ' ' && k < sizeof call - 1) { call[k] = q[k]; k++; }
-    call[k] = 0;
-    ft8_qso_pick(call);
-    ic_log("ft8.picked");
+    word(t, word(t, 0, last) - 1, last);
+    if (para_mi(t)) {
+        if (ft8_qso_calling()) {                   /* one of those answering our CQ */
+            ft8_qso_pick(call);
+            ic_log("ft8.picked");
+            ic_log(call);
+            return;
+        }
+        const int inf = (last[0] == '-' || last[0] == '+') && strlen(last) == 3u;
+        if (!inf && !grid4(last))
+            return;                                /* RR73, 73, R-07: that contact is already on its way or over */
+        ft8_qso_call(call, inf ? "" : last, parity, d.snr, d.hz, inf ? last : "");
+    } else {
+        ft8_qso_call(call, grid4(last) && strcmp(last, "RR73") ? last : "", parity, d.snr, d.hz, 0);
+    }
+    ic_log("ft8.answer");
     ic_log(call);
 }
 
@@ -1345,7 +1483,7 @@ uint32_t on_key(uint32_t k)
     if (!panel)
         return k;
     if (edge) {
-        uint32_t n = ft8_last_slot()->n;
+        const uint32_t n = nvis;
         if (k == IC_KEY_EXIT) {
             if (page == 2)
                 page = KB_BACK;                     /* the keyboard: cancel */
@@ -1361,7 +1499,14 @@ uint32_t on_key(uint32_t k)
         } else if (page) {
             /* other keys do nothing on the settings pages */
         } else if (k == IC_KEY_AF && n) {           /* AF knob pressed: next line */
-            selected = (selected == 0xFFu || selected + 1u >= n) ? 0u : selected + 1u;
+            uint32_t j = 0;
+            while (j < n && vis[j] != selected)
+                j++;
+            j = j + 1u >= n ? 0u : j + 1u;             /* none yet: the first */
+            selected = vis[j];
+            tapped = 1;
+            if (j < panel_first || j >= panel_first + LIST_N)
+                panel_first = j < LIST_N ? 0u : j - LIST_N + 1u;
             dirty = 1;
         } else if (k == IC_KEY_MULTI) {             /* MULTI pressed: work the selected station */
             confirm();

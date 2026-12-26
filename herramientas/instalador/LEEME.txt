@@ -1,8 +1,8 @@
 LINCE 7300 @VERSION@
 Apps para la Icom IC-7300 original (no MK2) con el firmware oficial 1.43
 
-FIRMWARE NO OFICIAL Y SIN GARANTÍA. Probado en una IC-7300 real solo que se instala,
-arranca y abre las apps; recibir y transmitir, de momento, solo en un emulador.
+FIRMWARE NO OFICIAL Y SIN GARANTÍA. Esta versión se ha probado en un emulador.
+En una IC-7300 real solo se ha probado la 0.3: se instala, arranca y abre las apps.
 Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
 
 1. Descarga el firmware 1.43 de la web de Icom (hay que aceptar sus condiciones):
@@ -12,6 +12,8 @@ Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
 3. Haz doble clic en Instalar.cmd y sigue lo que dice.
    También puedes arrastrar el archivo de Icom encima de Instalar.cmd.
    Si Windows avisa de que no reconoce el programa: "Más información", "Ejecutar de todas formas".
+   Antes de grabar, la radio tiene que estar con la versión oficial (1.43, sin CFW). Si ya llevas
+   LINCE, vuelve antes a la oficial: lo explica Manual.pdf.
 4. Copia a la tarjeta SD la carpeta IC-7300 que aparece en TARJETA-SD.
 5. Abre Manual.pdf y sigue desde "Preparar la radio".
 
@@ -20,6 +22,6 @@ Aquí no hay firmware de Icom. El mod.dat que se crea en tu ordenador sí lo lle
 
 Código fuente de esta versión:
    https://github.com/EA2OY/LINCE-7300/tree/@COMMIT@
-   Cargador y SDK: https://github.com/JJ1BBY/ic_cfw_apps/tree/cbc56cc0be66fbb9752c3a632b6a543b769c348a
+   Cargador y SDK: https://github.com/JJ1BBY/ic_cfw_apps/tree/@CARGADOR@
    (con parches/sdk-voz-larga.patch de LINCE)
 Licencias: GPL-3.0-only las apps, GPL-2.0-only el instalador, MIT el cargador. Textos en LICENCIAS.

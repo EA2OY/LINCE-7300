@@ -19,6 +19,7 @@ uint32_t Sync_Id(const char *p)
 {
     uint32_t k = 0, h = 0;
     const int cq = !strncmp(p, "CQ ", 3);
+    const uint32_t cual = strchr(p, ';') ? 3u : 1u;                /* A RR73; B <FOX> -08 */
     while (*p) {
         const char *a = p;
         int num = 0, let = 0;
@@ -33,7 +34,7 @@ uint32_t Sync_Id(const char *p)
         }
         while (*p == ' ')
             p++;
-        if (cq ? k > 0 && num && let && n >= 3u : k == 1u) {       /* CQ [DX] EA2OY IN91; EA1ABC EA2OY IN91 */
+        if (cq ? k > 0 && num && let && n >= 3u : k == cual) {       /* CQ [DX] EA2OY IN91; EA1ABC EA2OY IN91 */
             h = num && let && n >= 3u && a[0] != '.' ? x | 1u : 0u;
             break;
         }

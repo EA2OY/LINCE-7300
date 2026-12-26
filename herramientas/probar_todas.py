@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Las seis apps juntas en la SD: se abren una tras otra desde la lista, dos vueltas, sin apagar la radio.
+"""Las siete apps juntas en la SD: se abren una tras otra desde la lista, dos vueltas, sin apagar la radio.
     base/venv/Scripts/python herramientas/probar_todas.py [work/out]
 Comprueba que cada una arranca con su memoria despues de cerrarse la anterior. Capturas en work/prueba/todas/."""
 import re, sys
 from radio_app import Radio
 OUT = sys.argv[1] if len(sys.argv) > 1 else "work/out"
-APPS = [("ft8", "ft8.voice_ready"), ("navtex", "navtex.on"), ("imagen", "imagen.ready"), ("texto", "texto.ready"), ("js8", "js8.ready"), ("wspr", "wspr.ready")]
+APPS = [("ft8", "ft8.voice_ready"), ("texto", "texto.ready"), ("js8", "js8.ready"), ("imagen", "imagen.ready"), ("wspr", "wspr.ready"), ("jtty", "jtty.ready"), ("navtex", "navtex.on")]      # como salen en la lista
 r = Radio("FT8.ICM", "ic__log", "todas", OUT, todas=True)
 r.pon_hora(8, 30)
 mal, primera = [], True

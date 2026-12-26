@@ -60,6 +60,8 @@ static volatile uint32_t ending;             /* ic_tx_end asked for this transmi
 /* a station heard near our audio frequency in the last slot of each parity:
  * it would be on the air in our next slot of that parity, so we do not send over it */
 static volatile uint8_t near_busy[2];
+static int32_t tone = 1500;                  /* our lowest tone: the setting, or a free place (hueco.c) */
+static uint32_t retune;
 #define TX_MAX_MS 16000u                     /* FT8: 0.5 s + 12.64 s + up to 1.5 s late (FT4 less) */
 
 static void set_channel(char *path, int ch) { path[sizeof vpath - 6] = (char)('0' + ch); }
@@ -301,6 +303,14 @@ void ft8_tx_set_mode(int m)
     }
 }
 
+#define WIDTH (mode == M_FT2 ? 170 : mode ? 90 : 50)       /* of the signal, Hz */
+static int32_t fija;                         /* Hound: the Fox's frequency */
+void ft8_tx_retune(void) { retune = 1; fija = 0; }
+void ft8_tx_fija(int32_t hz) { fija = hz; }
+/* Hounds call above 1000 Hz: below is the Fox's place */
+static int32_t wanted(void) { return ft8_cfg.hound && ft8_cfg.tx_hz < 1000 ? 1000 : ft8_cfg.tx_hz; }
+int32_t ft8_tx_tone(void) { return fija ? fija : ft8_cfg.tx_auto ? tone : wanted(); }
+
 /* worker thread: send `text` in the next slot of `parity` (0 = second 0/30,
  * 1 = second 15/45). 1 = queued. */
 int ft8_tx_queue(const char *text, uint32_t parity)
@@ -315,6 +325,15 @@ int ft8_tx_queue(const char *text, uint32_t parity)
         return 0;
     }
     pend_valid = 0;
+    if (!ft8_cfg.tx_auto) {
+        tone = wanted();
+    } else if (retune || near_busy[parity & 1u]) {        /* a new exchange, or somebody is on our place now */
+        hu_desde = ft8_cfg.hound ? 1000 : HU_MIN;
+        tone = Hu_Busca(parity, WIDTH, ft8_cfg.tx_hz);
+        near_busy[parity & 1u] = 0;
+        ic_log_u32("ft8.tx_free_hz", (uint32_t)tone);
+    }
+    retune = 0;
     if (mode)
         ft4_encode(msg.payload, pend_tones);
     else
@@ -382,10 +401,10 @@ static void begin(uint32_t mark, uint32_t late)
     tx_stop = tx_begin + NWAVE + FS / 10u;
     tx_n = 0;
     phase = 0;
-    tx_hz = (float)ft8_cfg.tx_hz;               /* a change on the settings page: from the next transmission */
+    tx_hz = (float)ft8_tx_tone();               /* a change on the settings page: from the next transmission */
     /* the SDK keys at its next ui.tick (a few ms), after its checks; a station near our frequency
      * in this parity's last slot makes it give up within 1 s (IC_TX_E_BUSY): this slot is not sent */
-    ic_tx_channel_busy(near_busy[pend_parity & 1u]);
+    ic_tx_channel_busy(near_busy[pend_parity & 1u] && !fija);      /* the Fox has told us to go there */
     struct ic_tx_req r = { IC_TX_VOICE, (uint8_t)(IC_CFG_TX_CHANNEL - 1u), 0, TX_MAX_MS, 1000u, 0 };
     int h = ic_tx_request(&r);
     if (h <= 0) {
@@ -405,7 +424,7 @@ void ft8_tx_heard(const struct ft8_slot *s)
 {
     uint32_t near = 0, span = s->mode == M_FT2 ? 180u : s->mode ? 90u : 55u;
     for (uint32_t i = 0; i < s->n; i++) {
-        int32_t d = (int32_t)s->d[i].hz - ft8_cfg.tx_hz;
+        int32_t d = (int32_t)s->d[i].hz - ft8_tx_tone();
         if (d < (int32_t)span && d > -(int32_t)span)
             near = 1;
     }

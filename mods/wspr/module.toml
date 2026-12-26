@@ -1,12 +1,12 @@
 [module]
 models = ["ic7300"]
 id = "es.ea2oy.wspr"
-name = "WSPR / CALIBRAR"
+name = "WSPR BALIZAS"
 short = "WSPR"
-version = "0.2.0"
+version = "0.4.0"
 authors = ["EA2OY"]
 license = "GPL-3.0-only"
-description = "Recibe WSPR (turnos de dos minutos, guarda en WSPR.TXT) y mide el error de frecuencia de la radio con emisoras patron (RWM, WWV, BPM, CHU). Transmite WSPR por la memoria de voz de la radio, con sus comprobaciones. Solo cambia la frecuencia si se toca una banda; la potencia, nunca."
+description = "Recibe WSPR (turnos de dos minutos, guarda en WSPR.TXT) y mide el error de frecuencia de la radio con emisoras patron (RWM, WWV, BPM, CHU). Transmite WSPR por la memoria de voz de la radio, con sus comprobaciones. Dice que balizas NCDXF se oyen. Solo cambia la frecuencia si se toca una banda o se marcan saltos; la potencia, nunca."
 sdk = ">=0.2, <0.3"
 
 [firmware]
@@ -21,7 +21,7 @@ supports = ["7300-1.43"]
 "display.flip" = "on_flip"
 
 [launcher]
-name = "WSPR / CALIBRAR"
+name = "WSPR BALIZAS"
 entry = "on_launch"
 stop = "on_stop"
 order = 50
@@ -63,3 +63,19 @@ label = "Tono de transmision, 1410 a 1590 Hz (0: uno segun el indicativo)"
 default = 0
 min = 0
 max = 1590
+
+[[settings]]
+key = "bandas_rx"
+type = "int"
+label = "Bandas entre las que salta, un bit por banda desde 160 m (se marcan en la app)"
+default = 0
+min = 0
+max = 2047
+
+[[settings]]
+key = "bandas_tx"
+type = "int"
+label = "De esas, en cuales transmite. De fabrica, ninguna"
+default = 0
+min = 0
+max = 2047

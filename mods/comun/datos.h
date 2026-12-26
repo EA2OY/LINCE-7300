@@ -5,6 +5,9 @@
 extern volatile uint32_t idioma;                         /* 0 castellano, 1 ingles */
 #define T(es, en) (idioma ? (en) : (es))
 extern char mi_call[12], mi_grid[8];                     /* "" si no se sabe */
+extern char mi_nombre[13], mi_qth[17];                    /* para los textos; "" si no se han puesto */
+extern volatile uint32_t mi_nr;                          /* el numero de concurso del proximo contacto */
+extern int32_t mi_utc;                                   /* horas que la radio va por delante de UTC: las de FT8 */
 int  Dat_Carga(void);                                    /* hilo: al empezar. 0 si aun no se ha elegido idioma */
 void Dat_Guarda(void);                                   /* hilo */
 int  Dat_Indicativo(const char *s);                      /* 1 si puede serlo */

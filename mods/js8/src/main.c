@@ -14,6 +14,8 @@
 #include "../../ft8/src/sync.h"
 #include "../../comun/voz.h"
 #include "../../comun/menu.h"
+#include "../../comun/contacto.h"
+#include "oidas.h"
 
 #define COLS   38u
 #define TCOLS  34u                  /* las cuatro primeras, para el SNR */
@@ -61,7 +63,8 @@ static volatile uint32_t tx_ini;
 static float tx_hz;
 static uint32_t quiere_tx;
 static char con[12];                                                 /* la estacion tocada */
-static uint32_t emite(void) { return tx_pide || tx_n || voz_estado == VOZ_EMITE; }
+static uint32_t saliendo(void) { return tx_pide || tx_n || voz_estado == VOZ_EMITE; }
+static uint32_t emite(void) { return saliendo() || Con_Repite(); }        /* tambien entre un CQ repetido y el siguiente */
 
 static const char *const clave[JS8_MODOS] = { "NORMAL", "FAST", "TURBO", "SLOW" };
 static const char *const nombre[2][JS8_MODOS] = { { "NORMAL 15S", "RAPIDO 10S", "TURBO 6S", "LENTO 30S" }, { "NORMAL 15S", "FAST 10S", "TURBO 6S", "SLOW 30S" } };
@@ -198,7 +201,7 @@ static int nuestro(const char *s)                                    /* "EA1ABC:
     return !((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || c == '/');
 }
 
-static void cierra(Msg *m)
+static void cierra(Msg *m, int entero)
 {
     uint32_t n = (uint32_t)strlen(m->txt);
     m->abierto = 0;
@@ -213,6 +216,7 @@ static void cierra(Msg *m)
             strcpy(m->txt + n, " [?]");                              /* ha llegado con algun fallo, o sin el final */
     }
     guarda(m);
+    Oid_Mensaje(m->txt, m->snr, entero);
     text_gen++;
 }
 
@@ -220,7 +224,7 @@ static Msg *nuevo(float hz, int snr, uint32_t propio)
 {
     Msg *const m = &msgs[msg_n % MSGS];
     if (msg_n >= MSGS && m->abierto)
-        cierra(m);
+        cierra(m, 0);
     memset(m, 0, sizeof *m);
     m->hz = hz;
     m->snr = (int16_t)snr;
@@ -242,6 +246,8 @@ static void oida(const Js8_Oida *o)
     oidos[oidos_n % OIDOS].hz = o->hz;
     oidos[oidos_n % OIDOS].turno = turno_rx;
     oidos_n++;
+    if (l.de[0])
+        Oid_Oida(l.de, l.txt, o->snr, o->hz);
     if (l.de[0] && n_ids < OIDOS) {
         char q[16];
         strcpy(put(q, "A "), l.de);
@@ -258,11 +264,11 @@ static void oida(const Js8_Oida *o)
     if (m && m->turno == turno_rx)
         return;                                                      /* la misma, dos veces */
     if (m && o->t.tipo & JS8_PRIMERA) {
-        cierra(m);
+        cierra(m, 0);
         m = 0;
     }
     if (m && strlen(m->txt) + 6u + strlen(l.txt) > LARGO) {          /* un mensaje larguisimo: sigue en otro */
-        cierra(m);
+        cierra(m, 0);
         m = 0;
     }
     if (!m) {
@@ -281,10 +287,10 @@ static void oida(const Js8_Oida *o)
         m->suma = 1;
         m->cuerpo = (uint16_t)strlen(m->txt);
     }
-    if (o->t.tipo & JS8_ULTIMA)
-        cierra(m);
     if (nuestro(m->txt))
         m->para_mi = 1;
+    if (o->t.tipo & JS8_ULTIMA)
+        cierra(m, 1);
     text_gen++;
 }
 
@@ -293,7 +299,7 @@ static void caduca(uint32_t todos)
 {
     for (uint32_t i = 0; i < MSGS; i++)
         if (msgs[i].abierto && (todos || turno_seq - msgs[i].turno > 3u))
-            cierra(&msgs[i]);
+            cierra(&msgs[i], 0);
 }
 
 /* ---- donde se llama: el hueco mas cercano al sitio de costumbre ---- */
@@ -392,6 +398,8 @@ static void worker(void *arg)
     cfg_hora = (uint32_t)ic_setting_int("time_sync");
     js_modo = (uint32_t)ic_setting_int("mode") % JS8_MODOS;
     Men_Carga();
+    Con_Carga();
+    Oid_Carga();
     dic_pon(1);                                                      /* tambien reserva su memoria */
     dic_pon(0);
     js_mem_ok = mem && rx && msgs;
@@ -424,6 +432,7 @@ static void worker(void *arg)
         if (on) {
             Voz_Hilo();
             Men_Hilo();
+            Con_Hilo();
             if (tx_apunta) {                                         /* lo que acaba de salir al aire */
                 Msg *const m = nuevo(tx_hz, 0, 1);
                 strcpy(m->txt, tx_sale);
@@ -672,6 +681,10 @@ static void bottom(void)
     } else if (tx_n && hay_hora) {
         color = IC_COL_TEXT;
         p = put(p, T("TX EN ", "TX IN ")); p = putn(p, (int32_t)resta + 1); p = put(p, " S");
+    } else if (Con_Repite()) {
+        color = IC_COL_TEXT;
+        Con_Estado(p);
+        p += strlen(p);
     } else {
         const char *const q = js_file_err ? T("SD NO GUARDA", "SD NOT SAVING") : tx_no == 1u ? T("NO PUEDO ENVIAR", "CANNOT SEND") : mal[0] ? mal
             : !js_dic ? T("FALTA JS8.BIN", "NO JS8.BIN") : hora.far ? T("RELOJ MAL", "CLOCK IS OFF") : !hay_hora ? T("ESPERA TURNO", "WAITING SLOT") : 0;
@@ -679,7 +692,16 @@ static void bottom(void)
             color = hay_hora || js_file_err || tx_no || mal[0] || !js_dic ? IC_COL_WARN : IC_COL_TEXT_SUB;
             p = put(p, q);
         } else {
-            p = putn(p, (int32_t)resta + 1); p = put(p, " S  "); p = putn(p, (int32_t)js_oidas); p = put(p, T(" OIDAS", " HEARD"));
+            if (oid_auto || oid_nuevos)
+                color = IC_COL_WARN;
+            if (oid_auto)
+                p = put(p, "AUTO ");
+            p = putn(p, (int32_t)resta + 1); p = put(p, " S  ");
+            if (oid_nuevos) {
+                p = putn(p, (int32_t)oid_nuevos); p = put(p, " MSG");
+            } else if (!oid_auto) {
+                p = putn(p, (int32_t)js_oidas); p = put(p, T(" OIDAS", " HEARD"));
+            }
         }
     }
     *p = 0;
@@ -694,14 +716,14 @@ static const char *const ay_es[] = {
     "MENSAJES ESCRITOS, COMO JS8CALL.", "RADIO EN USB Y RELOJ EN HORA.",
     "TOCA UN MENSAJE PARA CONTESTAR.", "AMARILLO: ES PARA TI. AZUL: LO TUYO.",
     "TX: TECLADO, ESCRIBE Y PULSA ENVIAR.", "UN MENSAJE LARGO OCUPA VARIOS TURNOS.",
-    "HB: AVISA DE QUE ESTAS AQUI.", "SOLO SE OYEN LOS QUE USAN TU MISMA", "VELOCIDAD. LO NORMAL ES NORMAL 15S.",
-    "[?]: HA LLEGADO CON ALGUN FALLO.", "NADA SE TRANSMITE SOLO. TODO: JS8.TXT", 0 };
+    "TEXTOS: CQ, HB, SNR, 73 Y LOS TUYOS.", "SOLO SE OYEN LOS QUE USAN TU MISMA", "VELOCIDAD. LO NORMAL ES NORMAL 15S.",
+    "OIDAS Y BUZON, EN MENU. AUTO: CONTESTA", "SOLO A LO QUE TE PREGUNTEN.", 0 };
 static const char *const ay_en[] = {
     "TYPED MESSAGES, COMPATIBLE WITH JS8CALL", "RADIO IN USB AND ITS CLOCK ON TIME.",
     "TOUCH A MESSAGE TO ANSWER IT.", "YELLOW: IT IS FOR YOU. BLUE: YOURS.",
     "TX: KEYBOARD, TYPE AND PRESS SEND.", "A LONG MESSAGE TAKES SEVERAL SLOTS.",
-    "HB: LETS OTHERS KNOW YOU ARE THERE.", "ONLY STATIONS AT YOUR SPEED ARE HEARD.", "MOST PEOPLE USE NORMAL 15S.",
-    "[?]: IT ARRIVED WITH SOME ERROR.", "NOTHING IS SENT BY ITSELF. LOG: JS8.TXT", 0 };
+    "TEXTS: CQ, HB, SNR, 73 AND YOUR OWN.", "ONLY STATIONS AT YOUR SPEED ARE HEARD.", "MOST PEOPLE USE NORMAL 15S.",
+    "HEARD LIST AND INBOX: IN MENU. AUTO:", "ANSWERS BY ITSELF WHAT YOU ARE ASKED.", 0 };
 const Men_App men_app = { { ay_es, ay_en }, 2 };
 
 static const Men_Banda bandas[] = { { "160 M", 1842000, MEN_USB }, { "80 M", 3578000, MEN_USB }, { "40 M", 7078000, MEN_USB }, { "30 M", 10130000, MEN_USB },
@@ -709,15 +731,14 @@ static const Men_Banda bandas[] = { { "160 M", 1842000, MEN_USB }, { "80 M", 357
 uint32_t Men_Bandas(const Men_Banda **b) { *b = bandas; return sizeof bandas / sizeof *bandas; }
 uint32_t Men_Modos(const char *const **n) { *n = nombre[idioma & 1u]; return JS8_MODOS; }
 uint32_t Men_ModoActual(void) { return js_modo; }
-const char *Men_Extra(uint32_t k) { return !k ? T("BORRAR TEXTO", "CLEAR TEXT") : 0; }
+const char *Men_Extra(uint32_t k) { return !k ? T("OIDAS Y BUZON", "HEARD, INBOX") : 0; }
 
 /* ---- teclado (hilo de pantalla) ---- */
 static char titulo[48];
-static int con_snr;
+static uint32_t con_nuevo;                                           /* recien tocada: el mensaje empieza por su indicativo */
 
 static void abre(void)
 {
-    static const char *const macros[TEC_MACROS] = { "CQ", "HB", "SNR", "73" };
     quiere_tx = 1;
     if (Men_Pide())
         return;
@@ -731,8 +752,9 @@ static void abre(void)
         p = put(p, con);
     }
     *p = 0;
-    Tec_Abre(titulo, tx_edit, TXMAX, T("ENVIAR", "SEND"), macros);
-    if (con[0]) {
+    Tec_Abre(titulo, tx_edit, TXMAX, T("ENVIAR", "SEND"), idioma ? con_boton_en : con_boton_es);
+    if (con_nuevo) {
+        con_nuevo = 0;
         tx_edit[0] = 0;
         Tec_Pon(con);
         Tec_Pon(" ");
@@ -756,40 +778,18 @@ static void responde(uint32_t r)
     if (!Txt_Indicativo(q, n, &comp))
         return;
     strcpy(con, q);
-    con_snr = m->snr;
+    con_nuevo = 1;
+    *putsnr(q, m->snr) = 0;
+    Con_Pon(con, q);
+    Con_Para();
     abre();
-}
-
-static void macro(uint32_t i)
-{
-    char b[16], *p = b;
-    if (i < 2u) {                                                    /* estas van solas */
-        tx_edit[0] = 0;
-        con[0] = 0;
-        Tec_Pon(i ? "HB " : "CQ CQ CQ ");
-        Tec_Pon(mi_grid);
-        return;
-    }
-    if (i == 2u && !con[0]) {                                        /* sin nadie a quien darselo, pedirlo */
-        Tec_Pon("SNR?");
-        return;
-    }
-    const uint32_t n = (uint32_t)strlen(tx_edit);
-    if (n && tx_edit[n - 1u] != ' ')
-        *p++ = ' ';
-    if (i == 2u) {
-        p = put(p, "SNR ");
-        p = putsnr(p, con_snr);
-    } else {
-        p = put(p, "73");
-    }
-    *p = 0;
-    Tec_Pon(b);
 }
 
 static void envia(void)
 {
+    Con_Recorta(tx_edit);
     strcpy(tx_sale, tx_edit);
+    Con_Enviado(tx_edit);
     tx_edit[0] = 0;
     con[0] = 0;
     tx_no = tx_para = 0;
@@ -798,11 +798,73 @@ static void envia(void)
     tx_pide = 1;
 }
 
+/* ---- para oidas.inc ---- */
+uint32_t Js_Seg(void) { return wr / 8000u; }
+const char *Js_Ultimo(void) { return tx_sale; }
+void Js_Borra(void) { ask_clear = 1; }
+
+static void manda(const char *t)
+{
+    strcpy(tx_sale, t);
+    tx_no = tx_para = 0;
+    voz_fin = 0;
+    back = 0;
+    tx_pide = 1;
+}
+
+static void informe(const char *call, int snr)
+{
+    char q[4] = "";
+    if (snr < 99)
+        *putsnr(q, snr) = 0;
+    Con_Pon(call, q);
+}
+
+int Js_Manda(const char *call, const char *t, int snr)
+{
+    if (emite() || Men_Pide())
+        return 0;
+    informe(call, snr);
+    Con_Enviado(t);
+    manda(t);
+    Men_Cierra();
+    return 1;
+}
+
+void Js_Escribe(const char *call, const char *sigue, int snr)
+{
+    if (saliendo())
+        return;
+    strcpy(con, call);
+    con_nuevo = 1;
+    informe(call, snr);
+    Con_Para();
+    Men_Cierra();
+    abre();
+    if (Men_Abierto() && !men_pag)                       /* si falta el indicativo, lo pide antes */
+        Tec_Pon(sigue);
+    Men_Repinta();
+}
+
+/* ---- para contacto.inc: tu indicativo lo pone el propio JS8, y el informe es la senal en dB ---- */
+static const char *const textos[2][12][2] = {
+    { { "CQ", "CQ CQ CQ <MYLOC>" }, { "HB", "HB <MYLOC>" }, { "SNR", "<CALL> SNR <RST>" }, { "SNR?", "<CALL> SNR?" }, { "INFORME", "<CALL> OP <MYNAME> QTH <MYQTH> <MYLOC>" },
+      { "ESTACION", "<CALL> RIG ICOM IC-7300" }, { "REPITE", "<CALL> AGN?" }, { "73", "<CALL> 73" }, { "EJERCICIO", "@ALLCALL EJERCICIO <MYLOC> ESTO ES UN SIMULACRO" },
+      { "LIBRE 1", "" }, { "LIBRE 2", "" }, { "LIBRE 3", "" } },
+    { { "CQ", "CQ CQ CQ <MYLOC>" }, { "HB", "HB <MYLOC>" }, { "SNR", "<CALL> SNR <RST>" }, { "SNR?", "<CALL> SNR?" }, { "REPORT", "<CALL> OP <MYNAME> QTH <MYQTH> <MYLOC>" },
+      { "STATION", "<CALL> RIG ICOM IC-7300" }, { "AGAIN", "<CALL> AGN?" }, { "73", "<CALL> 73" }, { "EXERCISE", "@ALLCALL EXERCISE <MYLOC> THIS IS A DRILL" },
+      { "FREE 1", "" }, { "FREE 2", "" }, { "FREE 3", "" } } };
+static const char *modo_adif(char sub[20]) { strcpy(sub, "JS8"); return "MFSK"; }
+static uint32_t hz_adif(void) { return (ic_tx_frequency_hz() ? ic_tx_frequency_hz() : ic_frequency_hz()) + (uint32_t)tx_hz; }
+const Con_App con_app = { textos, "", "C:\\IC-705\\TEXTJS8.TXT", abre, envia, tx_edit, modo_adif, hz_adif };
+
 /* lo que ha tocado en el menu o en el teclado */
 static void del_menu(int r)
 {
+    if (Con_Menu(r))
+        return;
     if (r >= MEN_TEC + TEC_MACRO) {
-        macro((uint32_t)(r - MEN_TEC - TEC_MACRO));
+        Con_Macro((uint32_t)(r - MEN_TEC - TEC_MACRO));
     } else if (r == MEN_TEC + TEC_VOLVER) {
         Men_Cierra();
     } else if (r == MEN_TEC + TEC_OK) {
@@ -817,14 +879,14 @@ static void del_menu(int r)
         new_mode = men_valor;
         ask_mode = 1;
     } else if (r == MEN_EXTRA) {
-        ask_clear = 1;
+        Men_Abre(MP_OIDAS);
     } else if (r == MEN_APAGA) {
         on_launch();
     } else if (r == MEN_DATOS && quiere_tx) {
         abre();
     }
     if (!Men_Abierto()) {
-        quiere_tx = 0;
+        quiere_tx = con_nuevo = 0;
         con[0] = 0;
     }
 }
@@ -850,6 +912,10 @@ void on_tick(void)
             reloj();
         else
             hay_hora = 0;
+        const char *const aut = js_on && !saliendo() ? Oid_Respuesta(wr / 8000u) : 0;
+        if (aut)
+            manda(aut);
+        Con_Tick(wr / 8000u, saliendo(), tx_no || (voz_fin && voz_fin != IC_TX_DONE));
     }
     if (!started) {
         started = 1;
@@ -920,6 +986,8 @@ void on_touch(void)
     const int t = ic_touch(&x, &y);
     const int press = t && !touching;
     touching = (uint32_t)t;
+    if (press)
+        Oid_Toque();
     if (Men_Abierto()) {
         if (press && shown && !ic_launcher_open())
             del_menu(Men_Toca(x, y));
@@ -930,7 +998,7 @@ void on_touch(void)
     const uint32_t m = max_back();
     switch (Bar_Toca(x, y)) {
     case BAR_NADA:
-        if (y >= ROW_Y && js_mem_ok && !emite())
+        if (y >= ROW_Y && js_mem_ok && !saliendo())
             responde((y - ROW_Y) / ROW_H);
         return;
     case BAR_MODO:
@@ -943,10 +1011,12 @@ void on_touch(void)
     case BAR_TX:
         if (!js_mem_ok)
             break;
-        if (emite())
-            tx_para = 1;
-        else
+        if (emite()) {
+            Con_Para();
+            tx_para = saliendo();
+        } else {
             abre();
+        }
         break;
     case BAR_UP:
         back = back + ROWS - 1u < m ? back + ROWS - 1u : m;
@@ -976,11 +1046,14 @@ void on_flip(const uint32_t *next)
 void on_launch(void)
 {
     js_on = !js_on;
+    oid_auto = 0;
+    Con_Para();
     ic_log(js_on ? "js8.on" : "js8.off");
 }
 
 void on_stop(void)
 {
+    Con_Para();
     js_on = 0;
     tx_para = 1;
     Voz_Para();

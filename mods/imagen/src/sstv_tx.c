@@ -4,6 +4,7 @@
 #include "sstv_tx.h"
 #include "sstv_modes.h"
 #include "sstv.h"
+#include "fskid.h"
 #include <math.h>
 
 #define CAB 910.0f                                /* cabecera VIS, ms: 300 + 10 + 300 + 10 x 30 */
@@ -12,14 +13,16 @@ static const Sstv_ModeDef_t *m;
 static const uint8_t *pix;
 static uint32_t n_, total, linea, fila0, alto, fase;
 static float t_, antes, hueco;                    /* t_: ms dentro de la parte; antes: ms de la linea anteriores a su pulso */
-static uint32_t parte;                            /* 0 cabecera, 1 pulso inicial (Scottie), 2 lineas */
+static uint32_t parte;                            /* 0 cabecera, 1 pulso inicial (Scottie), 2 lineas, 3 FSKID */
+const char *stx_fskid = "";
+const uint8_t *(*stx_capa)(uint32_t x, uint32_t y);
 
 static float dura(const Sstv_ModeDef_t *d)
 {
     return CAB + (d->first_ms > 0.0f ? d->sync_ms : 0.0f) + (float)d->periods * d->period_ms;
 }
 
-uint32_t Stx_Dura(uint32_t modo) { return (uint32_t)(dura(&Sstv_Modes[modo]) * 8.0f) + 1u; }
+uint32_t Stx_Dura(uint32_t modo) { return (uint32_t)((dura(&Sstv_Modes[modo]) + Fsk_Dura(stx_fskid)) * 8.0f) + 1u; }
 
 uint32_t Stx_Init(uint32_t modo, const uint8_t *rgb, uint32_t filas)
 {
@@ -44,7 +47,8 @@ static const uint8_t *punto(uint32_t y, float u)
         x = STX_W - 1u;
     if (y >= STX_H)
         y = STX_H - 1u;
-    return pix + 3u * (y * STX_W + x);
+    const uint8_t *const c = stx_capa ? stx_capa(x, y) : 0;
+    return c ? c : pix + 3u * (y * STX_W + x);
 }
 
 static float luz(const uint8_t *p) { return 16.0f + 0.256788f * p[0] + 0.504129f * p[1] + 0.097906f * p[2]; }
@@ -116,8 +120,11 @@ static float ahora(void)
     }
     if (parte == 2u && t_ >= m->period_ms) {
         t_ -= m->period_ms;
-        linea++;
+        if (++linea >= m->periods)
+            parte = 3u;
     }
+    if (parte == 3u)
+        return stx_fskid[0] ? Fsk_Nota(stx_fskid, t_) : 1500.0f;
     if (parte == 0)
         return cabecera(t_);
     if (parte == 1u)

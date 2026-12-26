@@ -5,7 +5,7 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-Con seis apps la lista tiene dos páginas: JS8 y WSPR están en la segunda.
+La lista tiene dos páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY y NAVTEX.
 
 ![Lista de apps](img/lista.png)
 
@@ -32,15 +32,15 @@ Las frecuencias son las habituales. Comprueba que puedes usarlas y que están li
 El botón de abajo a la izquierda es el modo (en SSTV está junto a `VER`; NAVTEX no tiene). EXIT vuelve atrás.
 
 ## Transmitir
-FT8, JS8, RTTY, PSK, Olivia, SSTV y WSPR transmiten igual: la radio emite una **memoria de voz** y la app cambia su sonido por el suyo.
+FT8, JS8, JTTY, RTTY, PSK, Olivia, SSTV y WSPR transmiten igual: la radio emite una **memoria de voz** y la app cambia su sonido por el suyo.
 Mandan las comprobaciones de la radio, y ninguna app cambia la potencia ni los límites.
 CW es distinto: lo manipula la propia radio.
 
 - **Radio:** USB, `COMP` apagado, `TBW` ancho y poco ALC.
-- **Potencia:** JS8, RTTY, PSK, Olivia, SSTV y WSPR transmiten sin pausas. No pases de la mitad de la potencia y vigila la temperatura.
+- **Potencia:** JS8, JTTY, RTTY, PSK, Olivia, SSTV y WSPR transmiten sin pausas. No pases de la mitad de la potencia y vigila la temperatura.
 - **`PREPARA SD`:** antes de emitir, la app escribe en la SD un archivo de silencio tan largo como la transmisión. En una
   tarjeta lenta puede tardar.
-- **Tus grabaciones:** JS8, RTTY, PSK, Olivia, SSTV y WSPR usan una memoria de voz vacía. Si las ocho están ocupadas, apartan la T8 y la devuelven al
+- **Tus grabaciones:** JS8, JTTY, RTTY, PSK, Olivia, SSTV y WSPR usan una memoria de voz vacía. Si las ocho están ocupadas, apartan la T8 y la devuelven al
   cerrar la app. FT8 usa siempre la T8. Si se va la luz, la devuelve la primera app que transmita.
 - **Parar:** el mismo botón que empezó, que se pone naranja.
 - **Indicativo:** viene vacío y sin él no se transmite.
@@ -55,15 +55,58 @@ CW es distinto: lo manipula la propia radio.
 
 ## FT8, FT4 y FT2
 
-![FT8 con cinco estaciones](img/ft8.png)
+![FT8: para ti, CQ, países nuevos y estaciones ya trabajadas](img/ft8.png)
 
 - Toca la lista para abrir la pantalla entera; `VOLVER` la cierra y se sigue recibiendo.
-- El botón de modo cambia FT8 → FT4 → FT2. Tocar dos veces un CQ lo contesta, `CQ` llama y `PARAR TX` corta.
-- En `MENU > AJUSTES`: diferencia con UTC (viene 1; en verano, 2), tono, reintentos y ajuste de la hora. `GUARDAR` los aplica.
-- Archivos: `FT8LOG.ADI` (log), `FT8FREQ.TXT` (frecuencias, editable) y `FT8.SET` (ajustes).
+- El botón de modo cambia FT8 → FT4 → FT2. `CQ` llama y `PARAR TX` corta.
+- **Tocar dos veces una línea llama a esa estación**, esté llamando CQ o hablando con otra. Si te ha llamado ella, se le manda ya el informe.
+  Al terminar ese contacto la app se para; si estabas llamando CQ, sigue llamando.
+- **Colores:** naranja, es para ti; rosa, una estación [vigilada](#vigilar-u-ocultar-estaciones); azul claro, un CQ; gris, ya trabajada en esta banda y modo; amarillo y con `*`, país nuevo.
+- A la derecha de quien manda su locator sale la distancia. El país sale de la tabla `FT8\CTY.BIN` de la SD.
+- **`MENU > VER`** elige qué se ve: `TODO`, `SOLO CQ` o `CQ NUEVOS` (quien no has trabajado en esta banda y modo). Lo que es para ti sale siempre.
+- En `MENU > AJUSTES`, tres páginas (`MAS` pasa de una a otra). `GUARDAR` los aplica.
+  - Diferencia con UTC (viene 1; en verano, 2), reintentos y ajuste de la hora.
+  - `BUSCAR HUECO`, encendido de fábrica: transmite en un sitio libre, lo más cerca posible de tu `TONO`. Apagado, siempre en tu tono; si hay alguien, espera.
+  - `CQ A`: a todos, a un continente, DX, POTA, SOTA, TEST...
+  - `TURNO DEL CQ`: par, impar o `AUTO`, que elige el que tenga menos estaciones.
+  - `LEER CON AYUDA`, encendido de fábrica: aprovecha lo que ya se sabe del mensaje (tu indicativo, el de quien te contesta) para leer señales más débiles.
+    En FT8, medio decibelio más en los CQ y hasta 2 dB en mitad de un contacto.
+  - `RESPONDER SOLO` y `HOUND`: ver abajo.
+- Al tocar una línea, la lista se queda quieta 6 segundos para que puedas tocarla otra vez. Un turno vacío no borra lo que había.
+- Al abrir la app se lee `FT8LOG.ADI`. Puedes poner ahí el log de otro programa: caben unas 8.000 estaciones.
+- Archivos: `FT8LOG.ADI` (log), `FT8FREQ.TXT` (frecuencias, editable), `FT8VIG.TXT` (estaciones vigiladas) y `FT8.SET` (ajustes).
 - FT2 es el de Decodium (IU8LMC), comprobado con su código. No se ha comprobado con otras variantes.
 
 ![FT8 transmitiendo](img/ft8_tx.png)
+
+### Responder solo
+`MENU > AJUSTES`, tercera página, `RESPONDER SOLO`. Está apagado cada vez que abres la app. Encendido, y sin ningún contacto en marcha:
+
+- Contesta a quien te llama y a los CQ de quien no has trabajado en esa banda y modo. Prefiere un país nuevo; si no, la señal más fuerte.
+- Completa el contacto, lo apunta y busca otro. Si no responde, llama tantas veces como digan `REINTENTOS` y pasa a otro.
+- `DEJARLA TRAS FALLOS`: con ese número de contactos fallidos (2 de fábrica) deja a esa estación hasta que cierres la app, por si no te oye o ya ha apagado. Si te llama ella, sí le contesta.
+- `CONTESTAR CQ DX`: apagado de fábrica. Los `CQ DX`, `CQ NA` y parecidos puede que no sean para ti; si lo pones en `SI`, también los contesta. `CQ POTA`, `SOTA`, `WWFF`, `IOTA`, `TEST` y `QRP`, sí.
+- **Se apaga** con `PARAR TX`, al cambiar de modo o de banda desde la app, y al llegar a `PARAR TRAS TX` transmisiones sin que toques la pantalla. Son 20 de fábrica, y se puede elegir de 10 a 500 o `NUNCA`. Cada toque pone la cuenta a cero.
+
+Úsalo contigo delante de la radio: en muchos países no se permite una estación que transmite sola.
+
+### Vigilar u ocultar estaciones
+Las estaciones del archivo `FT8VIG.TXT` de la SD se resaltan en rosa, salen con cualquier filtro y tienen preferencia al responder solo. La app crea el archivo con
+las instrucciones; se cambia en el ordenador y se lee al abrir la app. Una línea por estación, 100 como mucho:
+
+| Línea | Qué hace |
+|---|---|
+| `EA8ABC` | Vigila esa estación |
+| `EA8*` | Vigila todas las que empiezan así |
+| `-EA8ABC` | No se ve ni se le contesta solo, salvo que te llame: entonces sí sale |
+
+### Expediciones (Hound)
+Muchas expediciones usan el modo *Fox*: contestan a varios a la vez. Enciende `HOUND` en la tercera página de ajustes y toca dos veces a la expedición.
+
+- Llama por encima de 1000 Hz, y sigue llamando hasta `MAXIMO DE TX`.
+- Cuando te da el informe, contesta en el tono de ella. Al recibir su `RR73` apunta el contacto y termina, sin mandar 73.
+- Los mensajes dobles, `K1ABC RR73; W9XYZ <KH7Z> -08`, se leen siempre, también con `HOUND` apagado.
+- Se apaga cada vez que abres la app. **No sirve para SuperFox**, que es otra señal.
 
 ### La hora
 Pon la radio en hora lo mejor que puedas. A partir de ahí la app afina escuchando (`AJUSTAR HORA` en `MENU > AJUSTES`, encendido de fábrica):
@@ -87,10 +130,21 @@ Mensajes escritos a mano que llegan con señales tan débiles como las de FT8. S
 - **Antes de nada:** radio en USB y en hora, con un par de segundos de margen. Los turnos se afinan solos con [las mismas reglas que FT8](#la-hora). Elige la banda en `MENU`.
 - **Leer:** cada mensaje sale con su señal en dB. En gris, los que aún están llegando; en amarillo, los que son para ti; en azul, los tuyos.
 - **Contestar:** toca el mensaje. Se abre el teclado con el indicativo de esa estación ya escrito. Escribe y pulsa `ENVIAR`.
-- **Botones del teclado:** `CQ` llama a cualquiera, `HB` avisa de que estás ahí, `SNR` le dice a la otra estación cómo te llega y `73` se despide.
+- **Textos preparados, `CQ` repetido y log:** [como en CW y RTTY](#textos-datos-y-log), con sus propios textos. `HB` avisa de que estás ahí, `SNR` le dice a la otra estación cómo te llega y `73` se despide.
 - **Un mensaje largo ocupa varios turnos.** `TX 2 DE 5` dice por cuál va. `PARA` corta.
-- **La app elige un hueco libre** para llamar y nunca transmite por su cuenta: no contesta sola a balizas ni a preguntas, como sí hace JS8Call.
+- **La app elige un hueco libre** para llamar.
 - Todo se guarda en `JS8.TXT`.
+
+![Estaciones JS8 oídas](img/js8_oidas.png)
+
+`MENU > OIDAS Y BUZON`:
+- **Oídas:** quién se ha oído, con qué señal, hace cuánto y su locator. Toca una y salen doce botones: preguntarle cómo te oye (`SNR?`), su locator (`GRID?`),
+  su estación (`INFO?`), a quién oye (`HEARING?`)... Los diez primeros **transmiten al tocarlos**. `MENSAJE` y `ESCRIBIR` abren el teclado.
+- **`BUZON`:** los mensajes que te dejan con `MSG`. En amarillo, los que no has leído. Toca uno para leerlo entero y contestar. Se guardan en `JS8BUZON.TXT`.
+- **`AUTO`:** contesta solo a lo que te preguntan a ti (`SNR?`, `GRID?`, `INFO?`, `STATUS?`, `HEARING?`, `AGN?`) y da el recibido a los `MSG`. Está **apagado
+  cada vez que abres la app**, y la barra pone `AUTO` mientras funciona. Nunca contesta a las llamadas a todos ni reenvía mensajes de otros, y se apaga si nadie toca la
+  pantalla en una hora. Úsalo contigo delante de la radio.
+- `BORRAR` vacía la lista y el texto de la pantalla, no los archivos.
 
 | Velocidad | Turno | Cuándo |
 |---|---|---|
@@ -108,6 +162,52 @@ Solo se oye a quien use **tu misma velocidad**. Se elige en el botón de la izqu
 | `[...]` | Falta un trozo |
 | `RELOJ MAL` | Tu reloj va más de 3 segundos mal |
 
+## JTTY
+
+![Mensajes JTTY](img/jtty.png)
+
+Texto de teclado con señales débiles: el modo nuevo de WSJT-X. **No necesita la radio en hora.** Es muy reciente y todavía puede cambiar.
+
+- **Antes de nada:** radio en USB. Las frecuencias de 14.090 y 7.090 kHz son las que propone WSJT-X; las demás de la lista las ha elegido LINCE, junto a las de RTTY.
+- **Leer:** oye a todas las estaciones del paso de banda. En amarillo, lo que es para ti; en azul, lo tuyo.
+- **Contestar:** toca un indicativo y elige un [texto](#textos-datos-y-log), o pulsa `TX` y escribe.
+- **Cabe hasta 80 letras.** Van unas 5 cada 2 segundos. Los indicativos, `CQ` y los informes van comprimidos y salen mucho antes.
+- El primer botón cambia entre ver `TODO` o solo los `CQ Y PARA MI`. `MENU > BORRAR LISTA` limpia la pantalla.
+- Se guarda en `JTTY.TXT`; sus textos preparados, en `TEXTJTTY.TXT`.
+- Comprobado con otro programa que lo tiene (OpenX6100), no con WSJT-X en el aire.
+
+## Textos, datos y log
+Igual en CW, RTTY, PSK, Olivia, JS8 y JTTY.
+
+![Textos preparados](img/textos.png)
+
+**El teclado.** Las flechas mueven el cursor, y también puedes tocar el texto donde quieras corregir. `SIGNOS` cambia a los signos; salen apagados los que
+ese modo no puede transmitir. Los botones de abajo:
+
+| Botón | Hace |
+|---|---|
+| `TEXTOS` | Doce textos preparados: llamar, responder, informe, concurso, despedida, ejercicio de emergencia y tres libres |
+| `ULTIMO` | Recupera lo último que enviaste |
+| `DATOS` | Los del contacto: su indicativo, nombre, informes y números de concurso |
+| `CQ REP` | Llama con el primer texto, espera y vuelve a llamar |
+
+- **Contestar rápido:** en CW, RTTY, PSK, Olivia y JTTY, toca un indicativo de lo recibido. Salen los textos ya preparados para esa estación. Tocar un texto lo escribe
+  con todos los datos puestos; nada se transmite hasta `ENVIAR`.
+- **Cambiar un texto:** `TEXTOS > CAMBIAR` y toca el que quieras. También en el ordenador: están en `TEXTOS.TXT` los de JS8, en `TEXTJS8.TXT`, y los de JTTY, en `TEXTJTTY.TXT`; una línea
+  para cada uno, `NOMBRE=TEXTO`. Para volver a los de fábrica, borra el archivo.
+- **`CQ REP`:** eliges los segundos de espera y cuántas veces, 50 como mucho. Para con `PARA`, al tocar un indicativo o al acabar.
+- **`APUNTAR`**, en `DATOS`, guarda el contacto en `LINCELOG.ADI`, que admiten los programas de log. Va en hora UTC, según `HORA - UTC` de los ajustes de FT8 (1 en invierno y 2 en verano, en la península).
+- **Concursos:** `MI NUMERO` sube solo con cada contacto apuntado. Se puede corregir, y se recuerda al apagar.
+
+Estas marcas se cambian por el dato al escribir el texto:
+
+| Marca | Dato | Marca | Dato |
+|---|---|---|---|
+| `<MYCALL>` | Tu indicativo | `<CALL>` | El suyo |
+| `<MYNAME>` | Tu nombre | `<NAME>` | El suyo |
+| `<MYQTH>` | Tu población | `<RST>` | El informe que le das |
+| `<MYLOC>` | Tu locator | `<NR>` | Tu número de concurso |
+
 ## CW, RTTY, PSK y Olivia
 
 ![Teclado para transmitir](img/olivia_tx.png)
@@ -116,13 +216,19 @@ El botón de la izquierda abre la lista de modos. La app recuerda el último.
 
 | Modo | Radio | Recibe | Archivo |
 |---|---|---|---|
-| CW | CW para transmitir; CW o USB para recibir | Seis receptores entre 200 y 3000 Hz, de 6 a 45 ppm. Cada fila, una estación: tono, velocidad y texto (gris si ha callado) | `CW.TXT` |
+| CW | CW para transmitir; CW o USB para recibir | Hasta seis estaciones a la vez. Seis receptores entre 200 y 3000 Hz, de 6 a 45 ppm. Cada fila, una estación: tono, velocidad y texto (gris si ha callado) | `CW.TXT` |
 | RTTY 45 | USB | 45,45 baudios y 170 Hz. Reconoce solo si la señal está invertida | `RTTY.TXT` |
 | PSK31, PSK63 | USB | BPSK | `PSK.TXT` |
 | Olivia, Contestia | USB | Nueve combinaciones de tonos y ancho | `OLIVIA.TXT` |
 
-- **Sintonizar:** en RTTY, PSK y Olivia se engancha solo a la señal que encuentra. En RTTY y PSK, toca el tono (`Hz`) para buscar otra estación.
-- **Transmitir:** `TX` abre el teclado. `CQ`, `DE`, `RST` y `73` escriben frases hechas con tu indicativo. `ENVIAR` transmite, hasta
+- **RTTY y PSK, varias estaciones a la vez:** lee hasta seis. Toca el tono (`Hz`), arriba, para pasar de ver una a ver la lista. En la lista, toca el texto de una
+  para quedarte con ella. Si no eliges, sigue sola a la que esté transmitiendo.
+- **Centrar una señal:** en la lista de CW, RTTY o PSK, toca los hercios de una fila. La app mueve el dial para dejarla en el centro del filtro y comprueba que sigue
+  ahí. Solo mueve la frecuencia cuando lo tocas.
+- **Olivia** se engancha sola a la señal que encuentra.
+- **RSID**, el aviso que fldigi manda antes de transmitir: si se oye uno, la app pasa sola a ese modo y a ese tono. Se elige en `MENU`: `NO`, `OIR` (de fábrica) u
+  `OIR Y TX`, que además lo emite antes de tus transmisiones. No cambia de modo a mitad de un contacto. En CW no se emite.
+- **Transmitir:** `TX` abre el teclado. Puedes escribir o usar los [textos preparados](#textos-datos-y-log). `ENVIAR` transmite, hasta
   240 letras, y `PARA` corta. RTTY, PSK y Olivia salen en el tono de la última estación oída o, si no hay ninguna, en el de fábrica.
 - **Transmitir CW:** pon la radio en CW y con `BK-IN`. Manipula la propia radio, a la velocidad que tenga puesta (`KEY SPEED`).
 - **RTTY es AFSK en USB**, no el modo `RTTY` de la radio: pon la radio en `USB`. Con `BANDA` ya queda puesto.
@@ -139,8 +245,13 @@ El botón de modo elige SSTV o FAX 120, 90 o 60. SSTV va en USB, y en 40 y 80 m 
   Mientras esa página está abierta no se recibe.
   - La imagen es la última recibida o una foto tuya (al elegir foto, la recibida deja su sitio; su BMP sigue en la SD): `SSTVTX1.BMP` a `SSTVTX9.BMP`, en la carpeta `IC-7300`. En Paint: `Guardar
     como > Imagen BMP > 24 bits`. Vale cualquier tamaño normal (hasta unos 5000 puntos de ancho); se recorta por el centro.
-  - Escribe tu indicativo en la foto. Para quitarlo: crea `IMAGEN.SET` en la carpeta `IC-7300` (o edítalo) con la línea `rotulo=false`.
+  - **`TEXTO`** elige qué se escribe en la foto: `CQ SSTV`, contestar a alguien, su informe, 73 o un texto tuyo. Ahí mismo se quita o se pone tu
+    indicativo, y el **FSKID**: tu indicativo en tonos, al final, que otros programas leen solos.
   - Duración: de 37 s (Robot 36) a casi 5 minutos (PD 290).
+- **Galería:** `MENU > GALERIA`. Las últimas 64 imágenes guardadas, con su hora, frecuencia y quién la mandó, si venía con FSKID. `ENVIAR` lleva una foto a transmitir. Las
+  guardadas con una versión anterior no salen: la lista está en `IMAGENES.TXT` y empieza con la 0.4.
+- **Horarios de fax:** en modo FAX, `MENU > HORARIOS DE FAX`. Los próximos mapas de Hamburgo (`DWD`) y Northwood (`GYA`), en hora UTC; en naranja, los que ya han
+  empezado. Toca un mapa y después una frecuencia, y la radio va allí. Están en `FAXHORA.TXT`, que se puede cambiar en el ordenador. Son horarios publicados en 2022 y 2024: pueden haber cambiado.
 - **Fax, solo recepción:** dial 1,9 kHz por debajo de la frecuencia publicada (`BANDA` ya lo descuenta). Empieza y para solo. `EMPEZAR` lo hace a mano;
   entonces, toca en pantalla completa el borde del mapa para centrarlo. `AMPLIAR` y arrastrar para ver detalle. Guarda
   `FAX_fecha.BMP`.
@@ -156,12 +267,26 @@ El botón de modo elige SSTV o FAX 120, 90 o 60. SSTV va en USB, y en 40 y 80 m 
   - Después emite en parte de los turnos, al azar (20 % de fábrica, hasta 50 %) y nunca dos seguidos. Los demás los escucha.
   - Hay que activarla cada vez que se abre la app. No admite indicativos con barra (`EA2OY/P`): sale `NO CABE`.
   - WSPR no corrige la hora: el reloj debe ir bien, con un segundo de margen.
+- **Cambio de banda automático:** `MENU > SALTOS Y RESUMEN`. Toca cada banda hasta que ponga `OYE` u `OYE Y EMITE`. De fábrica no hay ninguna marcada. La radio cambia
+  de una a otra cada dos minutos. **La antena debe servir para todas las que emitan:** la app no puede saberlo.
+- **`RESUMEN`:** cuántas estaciones se han oído en cada banda y la más lejana, con su distancia y rumbo.
+- **BALIZAS** (botón de la izquierda): las 18 balizas NCDXF/IARU transmiten por turnos en 14.100, 18.110, 21.150, 24.930 y 28.200 kHz. La app dice cuál toca, si se
+  oye y con qué rumbo, y va llenando un cuadro que enseña qué bandas están abiertas. Necesita la radio en hora. Alguna baliza puede estar apagada.
 - **CALIBRAR** (botón de la izquierda): elige en `BANDA` una emisora patrón, RWM o WWV, o pon USB 1 kHz por debajo de otra. Dice cuántos
   hercios marca la radio de más o de menos. No corrige nada: se hace en el menú de la radio.
 
-## NAVTEX
+## NAVTEX y DSC
 
 ![Aviso NAVTEX](img/navtex.png)
 
-Elige 518, 490 o 4209,5 kHz en `MENU > BANDA`. A mano: USB y el dial 1,7 kHz por debajo, **516,3 kHz** para 518 y **488,3 kHz** para 490. Los mensajes completos se guardan en
-`NAVTEX.TXT`.
+Elige 518, 490 o 4209,5 kHz en `MENU > BANDA`. A mano: USB y el dial 1,7 kHz por debajo, **516,3 kHz** para 518 y **488,3 kHz** para 490. Los mensajes se guardan en `NAVTEX.TXT`,
+también los incompletos, marcados. El mismo aviso repetido solo sale una vez.
+
+- **Colores:** naranja, salvamento; amarillo, temporal o peligro.
+- **Elegir avisos:** en `MENU`, qué tipos y qué estaciones se ven. Los de seguridad (A, B, D y L) salen siempre, y lo que no se ve se guarda igual.
+
+![Llamada DSC de socorro, de ejemplo](img/dsc.png)
+
+- **DSC**, las llamadas digitales de barcos y costeras: elige 2187,5, 4207,5, 6312, 8414,5, 12577 o 16804,5 kHz en `BANDA`. Dice quién llama, de qué país, el motivo
+  y la posición, y lo guarda en `DSC.TXT`. Casi todo lo que se oye son pruebas.
+- **Solo recibe, y no sustituye al equipo de seguridad de un barco.** Si oyes un socorro real, avisa a Salvamento Marítimo.

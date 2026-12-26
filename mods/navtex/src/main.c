@@ -11,6 +11,8 @@
 #include "ic705_ui.h"
 #include "navtex.h"
 #include "digitext.h"
+#include "dsc.h"
+#include "filtros.h"
 #include "../../comun/menu.h"
 
 #define RING    16384u              /* 1,36 s a 12 kHz; potencia de dos */
@@ -31,9 +33,10 @@ static int32_t dec_sum;
 /* Lineas de texto: solo escribe el hilo; line_n cuenta las terminadas mas la actual. */
 static char lines[LINES][COLS + 1u];
 static volatile uint32_t line_n = 1, text_gen;
-static uint32_t col;
+static uint32_t col, lcol[LINES];          /* lcol: el color de cada linea */
+static uint32_t color = IC_COL_TEXT;
 
-volatile uint32_t nv_on, nv_ready, nv_mem_ok, nv_hidden, nv_chars, nv_msgs, nv_errs, nv_locked, nv_saved, nv_lost;
+volatile uint32_t nv_on, nv_ready, nv_mem_ok, nv_hidden, nv_chars, nv_msgs, nv_errs, nv_locked, nv_saved, nv_lost, nv_canal, nv_llamadas, nv_repes, nv_ocultos;
 static volatile int32_t nv_snr, nv_off;
 static volatile uint32_t ask_clear, back;    /* back: lineas hacia atras desde el final */
 
@@ -89,26 +92,28 @@ static void show_char(char c)
             col = n;
         }
         if (col || c != ' ')
+        {
+            lcol[(line_n - 1u) % LINES] = color;
             lines[(line_n - 1u) % LINES][col++] = c;
+        }
     }
     nv_chars++;
     text_gen++;
 }
 
-/* ---- tarjeta: solo los mensajes entre ZCZC y NNNN ---- */
+/* ---- tarjeta ---- */
 static char *card;
-static uint32_t card_n, in_msg, ended, cfg_log = 1, centro = 1700;
-static char tail4[4];
+static uint32_t card_n, cfg_log = 1, centro = 1700;
+static const char *card_path;
 
 static void card_flush(void)
 {
     /* El SDK lo lleva a \IC-7300. Sin subcarpeta: el SDK no puede crearlas (abrir daria -5). */
-    static const char path[] = "C:\\IC-705\\NAVTEX.TXT";
     if (!card_n)
         return;
-    int h = ic_file_open(path, 2);
+    int h = ic_file_open(card_path, 2);
     if (h < 0)
-        h = ic_file_open(path, 1);
+        h = ic_file_open(card_path, 1);
     if (h >= 0) {
         if (ic_file_write(h, card, card_n) == (int)card_n)
             nv_saved++;
@@ -121,6 +126,8 @@ static void card_flush(void)
 
 static void card_put(char c)
 {
+    if (!cfg_log)
+        return;
     if (card_n + 2u > CARD)
         card_flush();
     if (c == '\n')
@@ -130,53 +137,360 @@ static void card_put(char c)
 
 static void card_text(const char *s) { while (*s) card_put(*s++); }
 
-static void card_end(void)
+static void card_cabeza(const char *path, uint32_t hz)   /* "=== fecha  frecuencia ===" */
 {
-    if (in_msg) {
+    char b[64], *p = b;
+    struct ic_clock t;
+    card_flush();
+    card_path = path;
+    ic_clock(&t);
+    p = put(p, "\n=== ");
+    p = putn(p, t.year);
+    *p++ = '-';
+    p = put2(p, t.month);
+    *p++ = '-';
+    p = put2(p, t.day);
+    *p++ = ' ';
+    p = put2(p, t.hour);
+    *p++ = ':';
+    p = put2(p, t.min);
+    p = put(p, "  dial ");
+    p = putn(p, (int32_t)(hz / 1000u));
+    *p++ = '.';
+    *p++ = (char)('0' + hz / 100u % 10u);
+    p = put(p, " kHz ===\n");
+    *p = 0;
+    card_text(b);
+}
+
+/* ---- avisos ya recibidos enteros: no repetirlos en 72 horas ----
+ * No basta la cabecera (dos estaciones lejanas comparten letra): tambien tiene que coincidir el principio del texto. */
+#define VISTOS 64u
+#define VT     24u
+typedef struct { char cab[5], banda, t[VT + 1u]; uint32_t min; } Visto;
+static Visto *vistos;
+static uint32_t visto_n;
+static const char VIS[] = "C:\\IC-705\\NAVTEX.VIS";
+
+static uint32_t minutos(void)                            /* desde el ano 2000; meses de 31 dias: solo se restan */
+{
+    struct ic_clock t;
+    ic_clock(&t);
+    return ((((uint32_t)t.year - 2000u) * 12u + t.month) * 31u + t.day) * 1440u + t.hour * 60u + t.min;
+}
+
+static char banda_de(void)
+{
+    const uint32_t k = (ic_frequency_hz() + centro + 500u) / 1000u;
+    return k == 518u ? '5' : k == 490u ? '4' : 'H';
+}
+
+static void vistos_lee(void)                             /* lineas "EA47 5 14567890 TEXTO" */
+{
+    char b[64], l[48];
+    uint32_t n = 0;
+    const int h = ic_file_open(VIS, 0);
+    if (h < 0)
+        return;
+    for (int r; (r = ic_file_read(h, b, sizeof b)) > 0; )
+        for (int i = 0; i < r; i++) {
+            if (b[i] != '\n') {
+                if (n + 1u < sizeof l && b[i] != '\r')
+                    l[n++] = b[i];
+                continue;
+            }
+            l[n] = 0;
+            Visto *const v = &vistos[visto_n % VISTOS];
+            if (n > 8u && l[4] == ' ' && l[6] == ' ') {
+                uint32_t k = 7;
+                memset(v, 0, sizeof *v);
+                memcpy(v->cab, l, 4);
+                v->banda = l[5];
+                while (l[k] >= '0' && l[k] <= '9')
+                    v->min = v->min * 10u + (uint32_t)(l[k++] - '0');
+                if (l[k] == ' ')
+                    strncpy(v->t, l + k + 1u, VT);
+                visto_n++;
+            }
+            n = 0;
+        }
+    ic_file_close(h);
+    ic_log_u32("navtex.vistos", visto_n);
+}
+
+static void vistos_guarda(void)
+{
+    char b[48];
+    ic_file_delete(VIS);
+    const int h = ic_file_open(VIS, 1);
+    if (h < 0)
+        return;
+    for (uint32_t i = visto_n > VISTOS ? visto_n - VISTOS : 0u; i < visto_n; i++) {
+        const Visto *const v = &vistos[i % VISTOS];
+        char *p = put(b, v->cab);
+        *p++ = ' '; *p++ = v->banda; *p++ = ' ';
+        p = putn(p, (int32_t)v->min);
+        *p++ = ' ';
+        p = put(p, v->t);
+        p = put(p, "\r\n");
+        ic_file_write(h, b, (uint32_t)(p - b));
+    }
+    ic_file_close(h);
+}
+
+static Visto *visto_ya(const char *cab)
+{
+    const uint32_t m = minutos();
+    const char k = banda_de();
+    for (uint32_t i = 0; i < VISTOS && i < visto_n; i++)
+        if (!memcmp(vistos[i].cab, cab, 4) && vistos[i].banda == k && m - vistos[i].min < 72u * 60u)
+            return &vistos[i];
+    return 0;
+}
+
+/* ---- el mensaje: de ZCZC a NNNN ---- */
+enum { M_FUERA, M_CABEZA, M_TEXTO, M_DUDA, M_SUELTO };   /* M_DUDA: parece repetido; M_SUELTO: sin principio */
+static uint32_t m_calla;
+static uint32_t m_est, m_mudo, m_n, m_err, m_cab_n, m_t_n, m_buf_n, ended;      /* m_mudo: no ensenarlo */
+static char m_cab[5], m_t[VT + 1u], m_buf[96], tail4[4];
+
+static const char *tipo_de(char t)
+{
+    switch (t) {
+    case 'A': return T("AVISO A LOS NAVEGANTES", "NAVIGATIONAL WARNING");
+    case 'B': return T("AVISO DE TEMPORAL", "METEOROLOGICAL WARNING");
+    case 'C': return T("HIELOS", "ICE REPORT");
+    case 'D': return T("BUSQUEDA Y SALVAMENTO", "SEARCH AND RESCUE");
+    case 'E': return T("PRONOSTICO DEL TIEMPO", "WEATHER FORECAST");
+    case 'F': return T("SERVICIO DE PRACTICOS", "PILOT SERVICE");
+    case 'G': return "AIS";
+    case 'H': return "LORAN";
+    case 'J': return T("NAVEGACION POR SATELITE", "SATELLITE NAVIGATION");
+    case 'K': return T("OTRAS AYUDAS A LA NAVEGACION", "OTHER NAVIGATION AIDS");
+    case 'L': return T("AVISO A LOS NAVEGANTES", "NAVIGATIONAL WARNING");
+    case 'V': case 'W': case 'X': case 'Y': return T("SERVICIO ESPECIAL", "SPECIAL SERVICE");
+    case 'Z': return T("NO HAY MENSAJES", "NO MESSAGES ON HAND");
+    default:  return 0;
+    }
+}
+
+static void show_text(const char *s) { while (*s) show_char(*s++); }
+
+static void msg_fin(uint32_t entero)
+{
+    if (m_est == M_TEXTO || m_est == M_SUELTO || m_est == M_CABEZA || m_est == M_DUDA) {
+        if (!entero)
+            card_text(T("\n(INCOMPLETO)", "\n(INCOMPLETE)"));
         card_put('\n');
         card_flush();
     }
-    in_msg = 0;
+    if (entero && m_est == M_TEXTO && m_cab_n == 4u && m_n >= 20u && m_err * 25u <= m_n) {      /* bien recibido: hasta un 4 % de fallos */
+        Visto *v = visto_ya(m_cab);
+        if (!v)
+            v = &vistos[visto_n++ % VISTOS];
+        memset(v, 0, sizeof *v);
+        strcpy(v->cab, m_cab);
+        v->banda = banda_de();
+        v->min = minutos();
+        strcpy(v->t, m_t);
+        vistos_guarda();
+    }
+    if (m_mudo || m_est == M_CABEZA)
+        show_char('\n');
+    m_est = M_FUERA;
+    m_mudo = m_buf_n = m_cab_n = 0;
+    color = IC_COL_TEXT;
 }
 
-static void card_char(char c)
+static void msg_empieza(void)
+{
+    if (m_est != M_FUERA)
+        msg_fin(0);                                      /* el anterior no llego a su final */
+    m_mudo = m_buf_n = m_cab_n = m_n = m_err = m_t_n = 0;
+    memset(m_cab, 0, sizeof m_cab);
+    memset(m_t, 0, sizeof m_t);
+    card_cabeza("C:\\IC-705\\NAVTEX.TXT", ic_frequency_hz());
+    card_text("ZCZC");
+    m_est = M_CABEZA;
+}
+
+/* la linea que explica el aviso, y el color de lo que sigue */
+static void msg_titulo(const char *que)
+{
+    const char *const t = tipo_de(m_cab[1]);
+    color = m_cab[1] == 'D' ? IC_COL_ORANGE : strchr("ABL", m_cab[1]) ? 0xFFFFC020u : IC_COL_TEXT;
+    show_char(' ');
+    show_text(m_cab);
+    if (t) {
+        show_char(' ');
+        show_text(que ? que : t);
+    }
+    if (!que)
+        show_char('\n');
+}
+
+static void msg_buf(uint32_t ver)                        /* suelta lo que estaba en espera */
+{
+    for (uint32_t i = 0; ver && i < m_buf_n; i++)
+        show_char(m_buf[i]);
+    m_buf_n = 0;
+}
+
+static void msg_char(char c)
 {
     memmove(tail4, tail4 + 1, 3);
     tail4[3] = c;
-    if (!memcmp(tail4, "NNNN", 4))
-        ended = 1;
-    else if (!memcmp(tail4, "ZCZC", 4))
-        ended = 0;
-    if (!cfg_log)
-        return;
-    if (!memcmp(tail4, "ZCZC", 4)) {
-        char b[64], *p = b;
-        struct ic_clock t;
-        card_end();
-        ic_clock(&t);
-        p = put(p, "\n=== ");
-        p = putn(p, t.year);
-        *p++ = '-';
-        p = put2(p, t.month);
-        *p++ = '-';
-        p = put2(p, t.day);
-        *p++ = ' ';
-        p = put2(p, t.hour);
-        *p++ = ':';
-        p = put2(p, t.min);
-        p = put(p, "  dial ");
-        p = putn(p, (int32_t)(ic_frequency_hz() / 1000u));
-        *p++ = '.';
-        *p++ = (char)('0' + ic_frequency_hz() / 100u % 10u);
-        p = put(p, " kHz ===\nZCZC");
-        *p = 0;
-        in_msg = 1;
-        card_text(b);
-    } else if (in_msg) {
-        card_put(c);
-        if (!memcmp(tail4, "NNNN", 4))
-            card_end();
+    const uint32_t fin = !memcmp(tail4, "NNNN", 4), ini = !memcmp(tail4, "ZCZC", 4);
+    if (m_calla) {                                       /* repetido: hasta su NNNN o el siguiente ZCZC */
+        m_calla = !fin && !ini;
+        if (!ini)
+            return;
+        show_text("ZCZ");
     }
+    if (ini) {
+        ended = 0;
+        if (!m_mudo || m_est == M_FUERA)
+            show_char(c);
+        msg_empieza();
+        return;
+    }
+    if (fin)
+        ended = 1;
+    if (m_est == M_FUERA) {
+        show_char(c);
+        if (ended)
+            return;
+        m_buf[m_buf_n++] = c;                            /* mensaje cogido a medias: si se lee bien, tambien vale */
+        m_err += c == '*';
+        if (m_buf_n < 60u)
+            return;
+        if (m_err <= 3u) {
+            card_cabeza("C:\\IC-705\\NAVTEX.TXT", ic_frequency_hz());
+            card_text(T("(SIN PRINCIPIO) ", "(NO BEGINNING) "));
+            for (uint32_t i = 0; i < m_buf_n; i++)
+                card_put(m_buf[i]);
+            m_est = M_SUELTO;
+        }
+        m_buf_n = m_err = 0;
+        return;
+    }
+    card_put(c);
+    if (m_est == M_CABEZA) {
+        const int vale = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '*';
+        if (vale)
+            m_cab[m_cab_n++] = c;
+        if (m_cab_n < 4u && (vale || (c == ' ' && !m_cab_n)))
+            return;
+        m_est = M_TEXTO;
+        if (m_cab_n < 4u) {                              /* cabecera rara: ensenarlo tal cual */
+            show_char(' ');
+            show_text(m_cab);
+            show_char(c);
+            return;
+        }
+        ic_log(m_cab);
+        const uint32_t urge = m_cab[1] == 'D' || !strcmp(m_cab + 2, "00");      /* esos, siempre */
+        if (!urge && visto_ya(m_cab))
+            m_est = M_DUDA;
+        else if (!urge && Fil_Oculto(m_cab[0], m_cab[1])) {
+            msg_titulo(T("OCULTO", "HIDDEN"));
+            color = IC_COL_TEXT_SUB;
+            nv_ocultos++;
+            m_mudo = 1;
+        } else {
+            msg_titulo(0);
+        }
+        return;
+    }
+    m_n++;
+    m_err += c == '*';
+    if (m_t_n < VT && (uint8_t)c > ' ')
+        m_t[m_t_n++] = c;
+    if (m_est == M_DUDA) {
+        m_buf[m_buf_n++] = c;
+        if (m_t_n < VT && m_buf_n < sizeof m_buf && !fin)
+            return;
+        const Visto *const v = visto_ya(m_cab);
+        uint32_t mal = 0;
+        for (uint32_t i = 0; v && i < VT; i++)
+            mal += v->t[i] != m_t[i];
+        m_est = M_TEXTO;
+        if (v && mal <= 6u) {
+            msg_titulo(T("REPETIDO", "REPEATED"));
+            show_char('\n');
+            color = IC_COL_TEXT;
+            nv_repes++;
+            m_mudo = 1;
+            m_buf_n = card_n = 0;                        /* ya esta en la SD */
+            m_est = M_FUERA;
+            m_cab_n = 0;
+            ended = 1;                                   /* callar hasta el proximo ZCZC */
+            m_calla = !fin;
+        } else if (Fil_Oculto(m_cab[0], m_cab[1])) {
+            msg_titulo(T("OCULTO", "HIDDEN"));
+            nv_ocultos++;
+            m_mudo = 1;
+            m_buf_n = 0;
+        } else {
+            msg_titulo(0);
+            msg_buf(1);
+        }
+    } else if (!m_mudo) {
+        show_char(c);
+    }
+    if (fin)
+        msg_fin(1);
+}
+
+/* ---- DSC ---- */
+static dsc_decoder_t *dsc;
+static const uint32_t dsc_hz[6] = { 2187500, 4207500, 6312000, 8414500, 12577000, 16804500 };
+static uint32_t dsc_canal(void)                          /* el canal DSC en el que esta la radio, o 0: NAVTEX */
+{
+    const uint32_t f = ic_frequency_hz() + centro;
+    for (uint32_t i = 0; i < 6u; i++)
+        if (f + 200u > dsc_hz[i] && f < dsc_hz[i] + 200u)
+            return dsc_hz[i];
+    return 0;
+}
+
+static void dsc_llega(const dsc_message_t *m, void *u)
+{
+    static const uint32_t colores[4] = { IC_COL_TEXT_SUB, IC_COL_TEXT, 0xFFFFC020u, IC_COL_ORANGE };
+    static char l[DSC_LINEAS][39];
+    char b[8];
+    uint32_t clase;
+    struct ic_clock t;
+    (void)u;
+    const uint32_t n = Dsc_Texto(m, idioma, nv_canal, l, &clase);
+    ic_clock(&t);
+    char *p = put2(b, t.hour);
+    *p++ = ':';
+    p = put2(p, t.min);
+    *p++ = ' ';
+    *p = 0;
+    card_cabeza("C:\\IC-705\\DSC.TXT", nv_canal);
+    color = colores[clase];
+    show_char('\n');
+    show_text(b);
+    for (uint32_t i = 0; i < n; i++) {
+        show_text(l[i]);
+        show_char('\n');
+        card_text(l[i]);
+        card_put('\n');
+    }
+    color = IC_COL_TEXT;
+    card_text("M.493:");                                 /* los caracteres, por si hay que mirarla con calma */
+    for (int i = 0; i < m->n; i++) {
+        card_put(' ');
+        if (m->sym[i] < 0)
+            card_put('?');
+        else
+            card_text((*putn(b, m->sym[i]) = 0, b));
+    }
+    card_put('\n');
+    card_flush();
+    nv_llamadas++;
 }
 
 /* ---- audio ---- */
@@ -213,14 +527,15 @@ static void drain(void)
                     continue;                 /* tras NNNN la emisora calla: es solo ruido */
                 nv_errs++;
             }
-            show_char(b[i]);
-            card_char(b[i]);
+            msg_char(b[i]);
         }
     while (DigiText_GetStatus(&code, &v))
         if (code == NAVTEX_EVT_SYNC) {
-            ended = 0;
+            ended = m_calla;
+            if (!v && m_est != M_FUERA)
+                msg_fin(0);                   /* senal perdida: guarda lo recibido */
             if (!v)
-                card_end();                   /* senal perdida: guarda lo recibido */
+                m_buf_n = m_err = m_calla = 0;
         }
 }
 
@@ -231,7 +546,9 @@ static void worker(void *arg)
     float f[BLOCK];
     int16_t *const mem = (int16_t *)ic_alloc(RING * sizeof(int16_t));
     card = (char *)ic_alloc(CARD);
-    nv_mem_ok = mem && card;
+    vistos = (Visto *)ic_alloc(VISTOS * sizeof(Visto));
+    void *const mdsc = ic_alloc(dsc_decoder_bytes());
+    nv_mem_ok = mem && card && vistos && mdsc;
     if (!nv_mem_ok)
         ic_log("navtex.no_memory");
     else
@@ -242,26 +559,49 @@ static void worker(void *arg)
     Navtex_SetCenterHz((float)centro);
     Navtex_Init();
     Men_Carga();
+    Fil_Carga();
+    if (nv_mem_ok) {
+        memset(vistos, 0, VISTOS * sizeof(Visto));
+        vistos_lee();
+    }
     nv_ready = 1;
     ic_log("navtex.ready");
     for (;;) {
         const uint32_t on = nv_on && nv_mem_ok;
         if (ic_module_stopping()) {
-            if (nv_mem_ok)
-                card_end();
+            if (nv_mem_ok && m_est != M_FUERA)
+                msg_fin(0);
             ic_log("navtex.worker_done");
             return;
         }
         if (on && !was_on) {
             rd = wr;
-            ended = nv_errs = 0;
+            ended = nv_errs = m_calla = 0;
+            nv_canal = dsc_canal();
+            if (nv_canal)
+                dsc = dsc_decoder_init(mdsc, (float)centro, dsc_llega, 0);
             Navtex_Init();
         }
-        if (!on && was_on)
-            card_end();
+        if (!on && was_on && m_est != M_FUERA)
+            msg_fin(0);
         was_on = on;
-        if (on)
+        if (on) {
             Men_Hilo();
+            Fil_Hilo();
+            const uint32_t c = dsc_canal();
+            if (c != nv_canal) {              /* de NAVTEX a DSC, al reves, o a otro canal */
+                if (m_est != M_FUERA)
+                    msg_fin(0);
+                m_calla = ended = m_buf_n = nv_locked = 0;
+                nv_canal = c;
+                rd = wr;
+                if (c)
+                    dsc = dsc_decoder_init(mdsc, (float)centro, dsc_llega, 0);
+                else
+                    Navtex_Init();
+                ic_log_u32("navtex.canal", c);
+            }
+        }
         if (ask_clear) {
             ask_clear = 0;
             back = 0;
@@ -279,11 +619,17 @@ static void worker(void *arg)
                 for (uint32_t i = 0; i < BLOCK; i++)
                     f[i] = (float)ring[(rd + i) % RING] * (1.0f / 32768.0f);
                 rd += BLOCK;
+                if (nv_canal) {
+                    dsc_decoder_process(dsc, f, (int)BLOCK);
+                    continue;
+                }
                 Navtex_IsrRx12k(f, (int)BLOCK);
                 Navtex_Step(1000);
                 drain();
             }
-            nv_locked = Navtex_IsLocked();
+            nv_locked = 0;
+            if (!nv_canal)
+                nv_locked = Navtex_IsLocked();
             nv_msgs = Navtex_MsgCount();
             nv_snr = (int32_t)Navtex_Snr();
             nv_off = Navtex_TuningOffsetHz();
@@ -321,7 +667,7 @@ static void rows(void)
             char t[COLS + 1u];
             memcpy(t, lines[(first + i) % LINES], COLS);
             t[COLS] = 0;
-            ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, IC_COL_TEXT);
+            ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, lcol[(first + i) % LINES]);
         }
     }
 }
@@ -341,6 +687,17 @@ static void bottom(void)
     }
     if (!nv_mem_ok)
         return;
+    if (nv_canal) {
+        p = put(p, "DSC ");
+        p = putn(p, (int32_t)(nv_canal / 1000u));
+        *p++ = '.';
+        *p++ = (char)('0' + nv_canal / 100u % 10u);
+        p = put(p, "  ");
+        p = putn(p, (int32_t)nv_llamadas);
+        p = put(p, T(" LLAMADAS", " CALLS"));
+        *p = 0;
+        goto escribe;
+    }
     p = put(p, nv_locked ? "SYNC " : "---- ");
     p = putn(p, nv_snr);
     p = put(p, "dB ");
@@ -352,38 +709,42 @@ static void bottom(void)
     p = put(p, " ERR ");
     p = putn(p, (int32_t)nv_errs);
     *p = 0;
+escribe:
     b[28] = 0;
     if (!strcmp(b, status_seen))
         return;
     strcpy(status_seen, b);
     ic_gfx_fill(0, BAR_Y, 344, BAR_H, IC_COL_BG);
-    ic_gfx_text(4, BAR_Y + 7u, b, 2, nv_locked ? IC_COL_TEXT : IC_COL_TEXT_SUB);
+    ic_gfx_text(4, BAR_Y + 7u, b, 2, nv_locked || nv_canal ? IC_COL_TEXT : IC_COL_TEXT_SUB);
 }
 
 /* ---- el menu ---- */
 static const char *const ay_es[] = {
-    "NAVTEX: AVISOS A LOS BARCOS, TIEMPO Y", "SEGURIDAD EN LA MAR.",
-    "MENU, BANDA: 518 kHz EN INGLES; 490", "kHz, EN EL IDIOMA DE CADA PAIS.",
+    "NAVTEX: AVISOS A LOS BARCOS. 518 kHz EN", "INGLES; 490, EN EL IDIOMA DEL PAIS.",
     "CADA ESTACION EMITE DIEZ MINUTOS CADA", "CUATRO HORAS. DE NOCHE SE OYEN MAS.",
-    "LOS MENSAJES SE GUARDAN SOLOS EN LA", "SD: IC-7300, NAVTEX.TXT.", "LAS FLECHAS SUBEN Y BAJAN EL TEXTO.", 0 };
+    "NARANJA: SALVAMENTO. AMARILLO: TEMPORAL", "O PELIGRO. LO REPETIDO NO SE REPITE.",
+    "DSC: LLAMADAS DE BARCOS Y COSTERAS, Y", "DE SOCORRO. CASI TODAS SON PRUEBAS.",
+    "SE GUARDAN EN NAVTEX.TXT Y DSC.TXT.", "SOLO PARA ESCUCHAR: NO SUSTITUYE AL", "EQUIPO DE SEGURIDAD DE UN BARCO.", 0 };
 static const char *const ay_en[] = {
-    "NAVTEX: WEATHER AND SAFETY MESSAGES", "FOR SHIPS.",
-    "MENU, BAND: 518 kHz IS IN ENGLISH; 490", "kHz IN THE LANGUAGE OF EACH COUNTRY.",
+    "NAVTEX: SAFETY MESSAGES FOR SHIPS. 518", "kHz IN ENGLISH; 490, LOCAL LANGUAGE.",
     "EACH STATION SENDS FOR TEN MINUTES", "EVERY FOUR HOURS. BEST AT NIGHT.",
-    "MESSAGES ARE SAVED ON THE SD CARD:", "IC-7300, NAVTEX.TXT.", "THE ARROWS SCROLL THE TEXT.", 0 };
+    "ORANGE: RESCUE. YELLOW: GALE OR DANGER.", "REPEATED MESSAGES ARE SHOWN ONCE.",
+    "DSC: CALLS FROM SHIPS AND COASTS, ALSO", "DISTRESS. MOST OF THEM ARE TESTS.",
+    "SAVED IN NAVTEX.TXT AND DSC.TXT.", "FOR LISTENING ONLY: IT DOES NOT REPLACE", "THE SAFETY EQUIPMENT OF A SHIP.", 0 };
 const Men_App men_app = { { ay_es, ay_en }, 0 };
 uint32_t Men_Bandas(const Men_Banda **b)          /* el dial es la frecuencia de la emisora menos el tono central */
 {
-    static Men_Banda t[3] = { { "518 kHz", 518000, MEN_USB }, { "490 kHz", 490000, MEN_USB }, { "4209.5 kHz", 4209500, MEN_USB } };
+    static Men_Banda t[9] = { { "NAVTEX 518", 518000, MEN_USB }, { "NAVTEX 490", 490000, MEN_USB }, { "NAVTEX 4209", 4209500, MEN_USB },
+        { "DSC 2187", 0, MEN_USB }, { "DSC 4207", 0, MEN_USB }, { "DSC 6312", 0, MEN_USB }, { "DSC 8414", 0, MEN_USB }, { "DSC 12577", 0, MEN_USB }, { "DSC 16804", 0, MEN_USB } };
     static const uint32_t f[3] = { 518000, 490000, 4209500 };
-    for (uint32_t i = 0; i < 3u; i++)
-        t[i].hz = f[i] - centro;
+    for (uint32_t i = 0; i < 9u; i++)
+        t[i].hz = (i < 3u ? f[i] : dsc_hz[i - 3u]) - centro;
     *b = t;
-    return 3;
+    return 9;
 }
 uint32_t Men_Modos(const char *const **n) { *n = 0; return 0; }
 uint32_t Men_ModoActual(void) { return 0; }
-const char *Men_Extra(uint32_t k) { return k ? 0 : T("BORRAR TEXTO", "CLEAR TEXT"); }
+const char *Men_Extra(uint32_t k) { return k ? T("FILTROS", "FILTERS") : T("BORRAR TEXTO", "CLEAR TEXT"); }
 
 uint32_t on_key(uint32_t k)
 {
@@ -402,7 +763,7 @@ void on_tick(void)
     if (!started) {
         started = 1;
         ui_ok = (uint32_t)ic_overlay_open(0, 272);
-        ic_log_u32("navtex.thread", ic_thread_start(worker, 0, 8192));
+        ic_log_u32("navtex.thread", ic_thread_start(worker, 0, 16384));
     }
     if (!nv_ready || !ui_ok || ic_launcher_open())
         return;
@@ -465,6 +826,8 @@ void on_touch(void)
         const int k = press && shown && !ic_launcher_open() ? Men_Toca(x, y) : MEN_NADA;
         if (k == MEN_EXTRA)
             ask_clear = 1;
+        else if (k == MEN_EXTRA2)
+            Fil_Abre();
         else if (k == MEN_APAGA)
             on_launch();
         return;

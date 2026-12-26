@@ -3,7 +3,7 @@ models = ["ic7300"]
 id = "es.ea2oy.texto"
 name = "CW RTTY PSK OLIVIA"
 short = "TEXTO"
-version = "0.2.0"
+version = "0.4.0"
 authors = ["EA2OY"]
 license = "GPL-3.0-only"
 description = "Lee hasta seis estaciones CW a la vez en todo el paso de banda, RTTY, PSK31 / PSK63 y Olivia / Contestia. Texto en pantalla y en la SD (CW.TXT, RTTY.TXT, PSK.TXT, OLIVIA.TXT). Transmite lo que se escribe: CW con el manipulador de la radio, y los demas por su memoria de voz. Solo cambia la frecuencia si se toca una banda."
@@ -24,7 +24,7 @@ supports = ["7300-1.43"]
 name = "CW RTTY PSK OLIVIA"
 entry = "on_launch"
 stop = "on_stop"
-order = 40
+order = 20
 modes = ["any"]
 
 [resources]
@@ -54,3 +54,10 @@ key = "log"
 type = "bool"
 label = "Guardar el texto en la SD"
 default = true
+
+[[settings]]
+key = "rsid"
+type = "enum"
+label = "RSID, el aviso de modo de fldigi"
+default = "OIR"
+choices = { NO = "No", OIR = "Pasar al modo que avisen", OIRYTX = "Y emitirlo antes de cada transmision" }

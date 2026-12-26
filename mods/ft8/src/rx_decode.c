@@ -347,9 +347,55 @@ bool ftx_decode_candidate(const ftx_waterfall_t* wf, const ftx_candidate_t* cand
     return rx_decode_llr(wf->protocol == FTX_PROTOCOL_FT4, log174, max_iterations, message, status);
 }
 
+/* EA2OY: los primeros bits de un mensaje normal (tipo 1) y los tres del tipo */
+int rx_ap_texto(rx_ap_t* ap, const char* texto, int bits, void* hash_if)
+{
+    ftx_message_t m;
+    ftx_message_init(&m);
+    if (ftx_message_encode(&m, (ftx_callsign_hash_interface_t*)hash_if, texto) != FTX_MESSAGE_RC_OK || ftx_message_get_i3(&m) != 1)
+        return 0;
+    for (int i = 0; i < 10; ++i)
+        ap->mask[i] = 0;
+    for (int i = 0; i < 77; ++i)
+        if (i < bits || i >= 74)
+            ap->mask[i >> 3] |= (uint8_t)(0x80 >> (i & 7));
+    for (int i = 0; i < 10; ++i)
+        ap->bits[i] = m.payload[i];
+    return 1;
+}
+
+static bool descifra(int is_ft4, float* log174, const rx_ap_t* ap, int max_iterations, ftx_message_t* message, ftx_decode_status_t* status);
+
 bool rx_decode_llr(int is_ft4, float* log174, int max_iterations, ftx_message_t* message, ftx_decode_status_t* status)
 {
+    return descifra(is_ft4, log174, 0, max_iterations, message, status);
+}
+
+bool rx_decode_ap(int is_ft4, float* log174, const rx_ap_t* ap, int max_iterations, ftx_message_t* message, ftx_decode_status_t* status)
+{
+    return descifra(is_ft4, log174, ap, max_iterations, message, status);
+}
+
+float rx_ap_mal = 0.28f;                      /* lo que puede contradecir lo oido a lo descifrado (al azar, cerca de 0,5) */
+
+static bool descifra(int is_ft4, float* log174, const rx_ap_t* ap, int max_iterations, ftx_message_t* message, ftx_decode_status_t* status)
+{
+    float oido[FTX_LDPC_N];
     ftx_normalize_logl(log174);
+    if (ap)
+    {
+        for (int i = 0; i < FTX_LDPC_N; ++i)
+            oido[i] = log174[i];
+        for (int i = 0; i < 77; ++i)
+            if (ap->mask[i >> 3] >> (7 - (i & 7)) & 1)
+            {
+                int b = ap->bits[i >> 3] >> (7 - (i & 7)) & 1;
+                if (is_ft4)
+                    b ^= kFT4_XOR_sequence[i >> 3] >> (7 - (i & 7)) & 1;
+                log174[i] = b ? 18.0f : -18.0f;
+                oido[i] = 0;                  /* no cuenta para saber si se parece a lo oido */
+            }
+    }
 
     uint8_t plain174[FTX_LDPC_N]; // message bits (0/1)
     rx_ldpc(log174, max_iterations, plain174, &status->ldpc_errors);
@@ -358,6 +404,18 @@ bool rx_decode_llr(int is_ft4, float* log174, int max_iterations, ftx_message_t*
     if (status->ldpc_errors > 0)
     {
         return false;
+    }
+
+    if (ap)
+    {
+        float bien = 0, mal = 0;
+        for (int i = 0; i < FTX_LDPC_N; ++i)
+            if ((oido[i] > 0) == (plain174[i] != 0))
+                bien += fabsf(oido[i]);
+            else
+                mal += fabsf(oido[i]);
+        if (mal > rx_ap_mal * (bien + mal))
+            return false;
     }
 
     // Extract payload + CRC (first FTX_LDPC_K bits) packed into a byte array

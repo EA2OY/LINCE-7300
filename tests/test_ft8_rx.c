@@ -131,6 +131,31 @@ static int tabla(void)
     return bad != 0;
 }
 
+/* mensaje doble de una expedicion (0.1): "K1ABC RR73; W9XYZ <KH7Z> -08" = c28 c28 h10 r5, n3 = 1, i3 = 0 */
+static int doble(ftx_message_t *m, const char *texto)
+{
+    char a[14], b[14], z[14], t[40];
+    int db;
+    if (sscanf(texto, "%13s RR73; %13s <%13[^>]> %d", a, b, z, &db) != 4) return 0;
+    ftx_message_t s;
+    ftx_message_init(&s);
+    sprintf(t, "%s %s RR73", a, b);
+    if (ftx_message_encode(&s, 0, t) != FTX_MESSAGE_RC_OK) return 0;
+    unsigned long long n58 = 0;
+    for (int i = 0, fin = 0; i < 11; i++) {
+        const char *al = " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ/";
+        fin |= !z[i];
+        n58 = n58 * 38 + (fin ? 0 : (unsigned)(strchr(al, z[i]) - al));
+    }
+    const unsigned h10 = (unsigned)((47055833459ull * n58) >> 42 & 0x3fffff) >> 12, r = (unsigned)(db + 30) / 2;
+    memset(m, 0, sizeof *m);
+    for (int i = 0; i < 77; i++) {
+        int j = i < 28 ? i : i + 1, v = i < 56 ? s.payload[j / 8] >> (7 - j % 8) & 1 : i < 66 ? h10 >> (65 - i) & 1 : i < 71 ? r >> (70 - i) & 1 : i == 73;
+        m->payload[i / 8] |= (uint8_t)(v << (7 - i % 8));
+    }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "tabla"))
@@ -139,7 +164,7 @@ int main(int argc, char **argv)
     if (!strcmp(argv[1], "genera")) {              /* genera M TEXTO HZ archivo.s16 : la senal sola, a 8 kHz */
         ftx_message_t msg;
         ftx_message_init(&msg);
-        if (ftx_message_encode(&msg, 0, argv[3]) != FTX_MESSAGE_RC_OK)
+        if (strchr(argv[3], ';') ? !doble(&msg, argv[3]) : ftx_message_encode(&msg, 0, argv[3]) != FTX_MESSAGE_RC_OK)
             return 1;
         uint8_t t[FT4_NN];
         if (mode) ft4_encode(msg.payload, t); else ft8_encode(msg.payload, t);
@@ -168,6 +193,14 @@ int main(int argc, char **argv)
     }
     int noise = !strcmp(argv[1], "ruido"), osr = argc > 6 ? atoi(argv[6]) : 2;
     double snr = noise ? 0 : atof(argv[3]);
+    /* AP=1: solo CQ; 2: CQ y para EA2OY; 3: ademas, en contacto con EA1ABC. MSJ: 0 el de siempre, 1 CQ, 2 de EA1ABC para EA2OY */
+    static rx_ap_t aps[4];
+    const int nap = getenv("AP") ? atoi(getenv("AP")) : 0, msj = getenv("MSJ") ? atoi(getenv("MSJ")) : 0;
+    extern float rx_ap_mal;
+    if (getenv("MAL")) rx_ap_mal = atof(getenv("MAL"));
+    if (nap && (!rx_ap_texto(&aps[0], "CQ K1ABC FN42", 29, 0) || !rx_ap_texto(&aps[1], "EA2OY K1ABC FN42", 29, 0) || !rx_ap_texto(&aps[2], "EA2OY EA1ABC RR73", 58, 0))) return 2;
+    if (nap == 3) { rx_ap_t t = aps[0]; aps[0] = aps[2]; aps[2] = t; }
+    rx_ap = aps; rx_ap_n = nap;
     int n = atoi(argv[noise ? 3 : 4]), delay = argc > 5 ? atoi(argv[5]) : 500;
     ft8_snr_init();
     verdad = snr;
@@ -182,6 +215,8 @@ int main(int argc, char **argv)
         ftx_message_init(&msg);
         char text[40];
         sprintf(text, "EA2OY EA%d%c%c%c -%02d", k % 9 + 1, 'A' + k % 26, 'A' + k / 26 % 26, 'A' + k * 7 % 26, k % 20 + 1);
+        if (msj == 1) sprintf(text, "CQ EA%d%c%c%c IN%02d", k % 9 + 1, 'A' + k % 26, 'A' + k / 26 % 26, 'A' + k * 7 % 26, k % 90 + 10);
+        if (msj == 2) sprintf(text, "EA2OY EA1ABC -%02d", k % 20 + 1);
         ftx_message_encode(&msg, 0, text);
         uint8_t t[FT4_NN];
         if (mode) ft4_encode(msg.payload, t); else ft8_encode(msg.payload, t);

@@ -13,7 +13,7 @@ y luego se cambia a ella. Por eso el firmware de Icom sigue dentro después de i
 
 Hay dos cosas distintas:
 - **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez por cada versión de LINCE.
-- **`MODS`** y `JS8.BIN`: las apps (`.ICM`) y el diccionario de JS8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
+- **`MODS`**, `JS8.BIN` y `FT8\CTY.BIN`: las apps (`.ICM`), el diccionario de JS8 y los países de FT8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
 
 `mod.dat` y `MODS` tienen que salir de la misma compilación o del mismo instalador.
 
@@ -126,11 +126,14 @@ Windows las junte. Debe quedar así:
 IC-7300\
    mod.dat
    JS8.BIN
+   FT8\
+      CTY.BIN
    MODS\
       LIST.TXT
       FT8.ICM
       IMAGEN.ICM
       JS8.ICM
+      JTTY.ICM
       NAVTEX.ICM
       TEXTO.ICM
       WSPR.ICM
@@ -162,7 +165,7 @@ Está comprobado en el emulador.
 3. La radio debe ir en hora (`MENU > SET > Time Set`).
 4. Abre FT8, toca la lista y luego `MENU`. Pon tu indicativo y tu locator, elige la banda, vuelve y pulsa `CQ`. `PARAR TX` corta.
 5. Mira que el ALC apenas se mueva y que al parar la radio vuelve a recibir.
-6. Sube la potencia poco a poco. JS8, WSPR, SSTV, RTTY, PSK y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
+6. Sube la potencia poco a poco. JS8, JTTY, WSPR, SSTV, RTTY, PSK y Olivia transmiten **sin pausas**: no pases de la mitad de la potencia y
    vigila la temperatura.
 
 ## Volver al firmware oficial
@@ -188,6 +191,7 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | Qué pasa | Qué hacer |
 |---|---|
 | La lista de apps no sale | Mantén `QUICK` más tiempo. Mira que la SD tenga `IC-7300\MODS\LIST.TXT` |
+| En FT8 no salen los países | Copia `CTY.BIN` a la carpeta `IC-7300\FT8` |
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | La app no se ve | Quita el espectro y cierra los menús |

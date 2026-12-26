@@ -22,25 +22,19 @@ static const char letras[32] = "\0E\nA SIU\rDRJNFCKTZLWHYPQOBG\0MXV\0", cifras[3
 #define MF     512u                  /* filtro mas largo (PSK31) */
 #define SUB    16u                   /* pasos por simbolo en PSK, 8 por bit en RTTY */
 
-typedef struct {
-    void (*put)(char);
-    Olv_View v;
-    uint32_t modo;
-    float centro;
-    /* buscar */
-    float re[NF], im[NF], tw_c[NF / 2u], tw_s[NF / 2u], fil[NF], pot[NF / 2u];
-    float medio;
-    uint32_t mitad, nf, ntr, puesta;     /* puesta: hay una candidata en prueba */
-    struct { float hz; uint32_t hasta; } fuera[ESPERA];
-    uint32_t nfuera, hora;               /* hora: transformadas hechas */
-    uint32_t desde, inversa;
+struct Bus;
+typedef struct {                         /* una estacion */
+    struct Bus *b;
+    Tty_Can c;
+    uint32_t puesta;                     /* hay una candidata en prueba */
+    uint32_t desde, inversa, oida;       /* oida: cuando se leyo texto por ultima vez; su sitio se le guarda un rato */
     /* sintonia: dos osciladores (RTTY: marca y espacio; PSK: solo el primero) */
     float hz, osc_c[2], osc_s[2], paso_c[2], paso_s[2];
-    float zi[2][MF], zq[2][MF], win[MF];
-    uint32_t zp, L, D, d;                /* L: largo del filtro; D: muestras por paso */
+    float zi[2][MF], zq[2][MF];
+    uint32_t zp, d;
     float suma_i[2], suma_q[2];
     /* PSK */
-    float en[SUB], ai, aq, cal_c, cal_s, ruido;
+    float en[SUB], ai, aq, cal_c, cal_s;
     uint32_t fase, mejor, bits, cambios, malas, buenas;
     /* RTTY */
     float tope[2], suelo[2], tira[128];
@@ -50,36 +44,113 @@ typedef struct {
         float alma;                      /* media del margen de los bits */
         char antes[16];                  /* lo ultimo leido sin estar seguros: sale al engancharse. PSK usa la 0 */
     } p[2];
+    char lin[TTY_LIN + 1u];              /* para el archivo, si no es la elegida */
+    uint32_t lin_n;
 } Tty;
+typedef struct Bus {                     /* lo comun: el espectro, el filtro y el reparto */
+    void (*put)(char);
+    void (*linea)(uint32_t, int, const char *);
+    uint32_t modo, sel, fija, repite;    /* fija: la ha elegido el operador */
+    float centro;
+    float re[NF], im[NF], tw_c[NF / 2u], tw_s[NF / 2u], fil[NF], pot[NF / 2u];
+    float medio;
+    uint32_t mitad, nf, ntr;
+    struct { float hz; uint32_t hasta; } fuera[ESPERA];
+    uint32_t nfuera, hora;               /* hora: transformadas hechas */
+    float win[MF];
+    uint32_t L, D;                       /* L: largo del filtro; D: muestras por paso */
+    Tty ch[TTY_CH];
+} Bus;
 
-uint32_t Tty_Bytes(void) { return (uint32_t)sizeof(Tty); }
-const Olv_View *Tty_Get(const void *mem) { return &((const Tty *)mem)->v; }
+uint32_t Tty_Bytes(void) { return (uint32_t)sizeof(Bus); }
+const Olv_View *Tty_Get(const void *mem) { return &((const Bus *)mem)->ch[((const Bus *)mem)->sel].c.v; }
+const Tty_Can *Tty_Canal(const void *mem, uint32_t k) { return &((const Bus *)mem)->ch[k % TTY_CH].c; }
+uint32_t Tty_Elegida(const void *mem) { return ((const Bus *)mem)->sel; }
+uint32_t Tty_Repite(const void *mem) { return ((const Bus *)mem)->repite; }
+
+static void cierra(Tty *o)                               /* la linea a medias, al archivo */
+{
+    Bus *b = o->b;
+    o->lin[o->lin_n] = 0;
+    if (o->lin_n > 3u && b->linea)
+        b->linea((uint32_t)(o - b->ch), o->c.v.hz, o->lin);
+    o->lin_n = 0;
+}
+
+static void sale(Tty *o, char c)
+{
+    Bus *b = o->b;
+    const char v = (uint8_t)c < 32u ? ' ' : c;
+    if (v != ' ' || (o->c.n && o->c.text[(o->c.n - 1u) % TTY_TEXT] != ' ')) {
+        o->c.text[o->c.n % TTY_TEXT] = v;
+        o->c.n++;
+    }
+    if (o == &b->ch[b->sel]) {
+        b->put(c);
+        return;
+    }
+    if (v != ' ' || o->lin_n)
+        o->lin[o->lin_n++] = v;
+    if (o->lin_n >= TTY_LIN || (v == ' ' && o->lin_n > TTY_LIN - 12u))
+        cierra(o);
+}
+
+/* pasa a ver la estacion k: sale lo ultimo que ha dicho */
+static void elige(Bus *b, uint32_t k)
+{
+    Tty *o = &b->ch[k];
+    const uint32_t n = o->c.n;
+    b->sel = k;
+    b->repite = 1;
+    b->put('\n');
+    for (uint32_t i = n > TTY_TEXT ? n - TTY_TEXT : 0u; i < n; i++)
+        b->put(o->c.text[i % TTY_TEXT]);
+    b->repite = 0;
+    cierra(o);
+}
+
+void Tty_Elige(void *mem, uint32_t k)
+{
+    Bus *b = (Bus *)mem;
+    b->fija = 1;
+    if (k < TTY_CH && k != b->sel)
+        elige(b, k);
+}
+
+void Tty_Para(void *mem)
+{
+    Bus *b = (Bus *)mem;
+    for (uint32_t k = 0; k < TTY_CH; k++)
+        cierra(&b->ch[k]);
+}
 
 /* una letra: a la pantalla, o en espera hasta saber si esto es de verdad */
 static void saca(Tty *o, uint32_t k, char c)
 {
-    if (o->v.sync) {
+    if (o->c.v.sync) {
         for (uint32_t i = o->p[k].nantes > 16u ? o->p[k].nantes - 16u : 0u; i < o->p[k].nantes; i++)
-            o->put(o->p[k].antes[i % 16u]);
+            sale(o, o->p[k].antes[i % 16u]);
         o->p[k].nantes = 0;
-        o->put(c);
+        sale(o, c);
     } else {
         o->p[k].antes[o->p[k].nantes++ % 16u] = c;
     }
 }
 
-static float baud(const Tty *o) { return o->modo == TTY_PSK63 ? 62.5f : 31.25f; }
+static float baud(const Bus *o) { return o->modo == TTY_PSK63 ? 62.5f : 31.25f; }
+
+static int guarda(const Tty *o) { return o->oida && o->b->hora - o->oida < 120u; }         /* 20 s */
 
 static void sintoniza(Tty *o, float hz)
 {
-    const uint32_t n = o->modo == TTY_RTTY ? 2u : 1u;
+    const uint32_t n = o->b->modo == TTY_RTTY ? 2u : 1u;
     o->hz = hz;
     for (uint32_t k = 0; k < n; k++) {
         const float f = n == 1u ? hz : hz + (k ? -85.0f : 85.0f);      /* en USB la marca es el tono alto */
         o->paso_c[k] = cosf(PI2 * f / 12000.0f);
         o->paso_s[k] = -sinf(PI2 * f / 12000.0f);
     }
-    o->v.hz = (int32_t)(hz + 0.5f);
+    o->c.v.hz = (int32_t)(hz + 0.5f);
 }
 
 static void empieza(Tty *o, float hz)
@@ -97,30 +168,63 @@ static void empieza(Tty *o, float hz)
     memset(o->p, 0, sizeof o->p);
     o->t = o->cuenta = o->inversa = 0;
     o->ai = o->aq = o->cal_c = o->cal_s = 0.0f;
-    o->desde = o->hora;
+    o->desde = o->b->hora;
     o->puesta = 1;
     sintoniza(o, hz);
 }
 
-static void suelta(Tty *o, uint32_t castigo)
+static void aparta(Bus *b, float hz, uint32_t cuanto)
 {
-    if (o->puesta && castigo) {
-        o->fuera[o->nfuera % ESPERA].hz = o->hz;
-        o->fuera[o->nfuera++ % ESPERA].hasta = o->hora + castigo;
-    }
-    o->puesta = 0;
-    o->v.sync = 0;
-    memset(o->pot, 0, sizeof o->pot);
-    o->ntr = 0;
+    b->fuera[b->nfuera % ESPERA].hz = hz;
+    b->fuera[b->nfuera++ % ESPERA].hasta = b->hora + cuanto;
 }
 
-void Tty_Otra(void *mem) { suelta((Tty *)mem, 90u); }
-
-void Tty_Init(void *mem, uint32_t mode, int center, void (*put)(char))
+/* deja de escuchar ahi. Si no era texto, ese sitio se aparta un rato */
+static void suelta(Tty *o)
 {
-    Tty *o = (Tty *)mem;
+    if (o->puesta && !guarda(o))
+        aparta(o->b, o->hz, 30u);
+    o->puesta = 0;
+    o->c.v.sync = 0;
+    cierra(o);
+}
+
+void Tty_Otra(void *mem)
+{
+    Bus *b = (Bus *)mem;
+    for (uint32_t i = 1; i < TTY_CH; i++) {              /* la siguiente que se este leyendo */
+        const uint32_t k = (b->sel + i) % TTY_CH;
+        if (b->ch[k].c.v.sync) {
+            Tty_Elige(mem, k);
+            return;
+        }
+    }
+    Tty *o = &b->ch[b->sel];
+    if (o->puesta)
+        aparta(b, o->hz, 90u);
+    o->oida = 0;
+    suelta(o);
+}
+
+void Tty_Mueve(void *mem, float hz)
+{
+    Bus *b = (Bus *)mem;
+    memset(b->pot, 0, sizeof b->pot);
+    memset(b->fuera, 0, sizeof b->fuera);
+    b->ntr = b->nf = 0;
+    for (uint32_t k = 0; k < TTY_CH; k++)
+        if (b->ch[k].puesta || b->ch[k].oida)
+            sintoniza(&b->ch[k], b->ch[k].hz + hz);
+}
+
+void Tty_Init(void *mem, uint32_t mode, int center, void (*put)(char), void (*linea)(uint32_t, int, const char *))
+{
+    Bus *o = (Bus *)mem;
     memset(o, 0, sizeof *o);
     o->put = put;
+    o->linea = linea;
+    for (uint32_t k = 0; k < TTY_CH; k++)
+        o->ch[k].b = o;
     o->modo = mode % TTY_MODES;
     o->centro = (float)center;
     for (uint32_t i = 0; i < NF / 2u; i++) {
@@ -144,7 +248,7 @@ void Tty_Init(void *mem, uint32_t mode, int center, void (*put)(char))
 }
 
 /* ---- buscar ---- */
-static void fft(Tty *o)
+static void fft(Bus *o)
 {
     float *r = o->re, *m = o->im;
     for (uint32_t i = 1, j = 0; i < NF; i++) {
@@ -170,7 +274,7 @@ static void fft(Tty *o)
             }
 }
 
-static float banda(const Tty *o, float hz, float ancho)     /* energia media por casilla en hz +- ancho / 2 */
+static float banda(const Bus *o, float hz, float ancho)     /* energia media por casilla en hz +- ancho / 2 */
 {
     int a = (int)((hz - ancho * 0.5f) / 2.9296875f + 0.5f), b = (int)((hz + ancho * 0.5f) / 2.9296875f + 0.5f);
     float s = 0.0f;
@@ -181,7 +285,7 @@ static float banda(const Tty *o, float hz, float ancho)     /* energia media por
     return b < a ? 0.0f : s / (float)(b - a + 1);
 }
 
-static float valor(const Tty *o, float f)
+static float valor(const Bus *o, float f)
 {
     if (o->modo == TTY_RTTY) {
         const float m = banda(o, f + 85.0f, 50.0f), s = banda(o, f - 85.0f, 50.0f), n = banda(o, f, 40.0f) + 0.5f * (banda(o, f + 170.0f, 40.0f) + banda(o, f - 170.0f, 40.0f));
@@ -196,7 +300,16 @@ static float valor(const Tty *o, float f)
     return w > 2.2f * n && pico < 0.62f * w * cas ? w - n : 0.0f;
 }
 
-static void busca(Tty *o)
+/* sitio que ya es de otra: la oye, o la ha oido hace menos de 20 s */
+static int ocupado(const Bus *b, const Tty *yo, float hz)
+{
+    for (const Tty *t = b->ch; t < b->ch + TTY_CH; t++)
+        if (t != yo && (t->puesta || guarda(t)) && fabsf(t->hz - hz) < (b->modo == TTY_RTTY ? 120.0f : baud(b) * 1.3f))
+            return 1;
+    return 0;
+}
+
+static void busca(Bus *o, Tty *yo)
 {
     float fr[NF / 2u / 32u], mejor = 0.0f, hz = 0.0f;
     /* ruido: la mediana, por trozos, de la banda util */
@@ -215,6 +328,10 @@ static void busca(Tty *o)
         float q = valor(o, f);
         if (q < ruido * 1.2f || q <= mejor)
             continue;
+        if (guarda(yo) && fabsf(f - yo->hz) > 25.0f)
+            continue;                                    /* a quien ya se leia se le espera en su sitio */
+        if (ocupado(o, yo, f))
+            continue;
         uint32_t k = 0;
         for (; k < ESPERA; k++)
             if (o->fuera[k].hasta > o->hora && fabsf(o->fuera[k].hz - f) < 40.0f)
@@ -224,7 +341,7 @@ static void busca(Tty *o)
             hz = f;
         }
     }
-    if (o->puesta && (fabsf(hz - o->hz) < 25.0f || mejor < 1.4f * valor(o, o->hz)))
+    if (yo->puesta && (fabsf(hz - yo->hz) < 25.0f || mejor < 1.4f * valor(o, yo->hz)))
         return;                                          /* la que se esta probando sigue siendo la buena */
     if (mejor > 0.0f) {                                  /* centro de gravedad */
         const float a = o->modo == TTY_RTTY ? 130.0f : baud(o) * 0.9f;
@@ -249,11 +366,11 @@ static void busca(Tty *o)
             }
             hz = s > 0.0f ? sf / s : hz;
         }
-        empieza(o, hz);
+        empieza(yo, hz);
     }
 }
 
-static void espectro(Tty *o, float x)
+static void espectro(Bus *o, float x)
 {
     o->medio += x;
     if (!(o->mitad ^= 1u)) {
@@ -272,9 +389,21 @@ static void espectro(Tty *o, float x)
     for (uint32_t i = 0; i < NF / 2u; i++)
         o->pot[i] = o->pot[i] * 0.85f + o->re[i] * o->re[i] + o->im[i] * o->im[i];
     o->hora++;                                           /* cada 0,17 s */
-    if (++o->ntr >= 8u && !o->v.sync) {
-        busca(o);
-        o->ntr = 5u;
+    Tty *s = &o->ch[o->sel];
+    if (!s->c.v.sync && o->hora - s->oida > (o->fija ? 350u : 48u))      /* la que se veia ya no esta: otra que se lea */
+        for (uint32_t k = 0; k < TTY_CH; k++)
+            if (o->ch[k].c.v.sync) {
+                o->fija = 0;
+                elige(o, k);
+                break;
+            }
+    if (++o->ntr < 8u)
+        return;
+    o->ntr = 5u;
+    for (uint32_t i = 0; i < TTY_CH; i++) {              /* primero la que se ve: a ella, la mas fuerte */
+        Tty *t = &o->ch[(o->sel + i) % TTY_CH];
+        if (!t->c.v.sync)
+            busca(o, t);
     }
 }
 
@@ -302,10 +431,10 @@ static void psk_simbolo(Tty *o, float i, float q)
     o->cal_c += k * (c2 - o->cal_c);
     o->cal_s += k * (s2 - o->cal_s);
     const float q2 = sqrtf(o->cal_c * o->cal_c + o->cal_s * o->cal_s);
-    const float err = 0.5f * atan2f(s2, c2) * baud(o) / PI2;       /* Hz */
-    const float ganancia = o->v.sync ? 0.02f : 0.06f;
+    const float err = 0.5f * atan2f(s2, c2) * baud(o->b) / PI2;       /* Hz */
+    const float ganancia = o->c.v.sync ? 0.02f : 0.06f;
     sintoniza(o, o->hz + ganancia * err);
-    o->v.snr10 = (int32_t)(q2 * 100.0f);
+    o->c.v.snr10 = (int32_t)(q2 * 100.0f);
     o->cambios = o->cambios - (o->cambios >> 5) + (uno ? 0u : 32u);
     const uint32_t vivo = o->cambios > 60u;                       /* una portadora sola no cambia nunca */
     o->bits = o->bits << 1 | uno;
@@ -323,14 +452,14 @@ static void psk_simbolo(Tty *o, float i, float q)
         o->malas /= 2u;
         o->buenas /= 2u;
     }
-    if (!o->v.sync && o->cuenta > 32u && o->buenas >= 3u && q2 > (o->modo == TTY_PSK31 ? 0.55f : 0.62f) && vivo && o->buenas + 1u >= 3u * o->malas)
-        o->v.sync = 1;
-    else if (o->v.sync && (q2 < 0.33f || !vivo || o->malas > o->buenas + 6u))
-        o->v.sync = 0;
-    if (o->v.sync)
-        o->desde = o->hora;
-    else if (o->hora - o->desde > (o->modo == TTY_PSK31 ? 16u : 12u))
-        suelta(o, 30u);
+    if (!o->c.v.sync && o->cuenta > 32u && o->buenas >= 5u && q2 > (o->b->modo == TTY_PSK31 ? 0.55f : 0.62f) && vivo && o->buenas + 1u >= 3u * o->malas)
+        o->c.v.sync = 1;
+    else if (o->c.v.sync && (q2 < 0.33f || !vivo || o->malas > o->buenas + 6u))
+        o->c.v.sync = 0;
+    if (o->c.v.sync)
+        o->desde = o->oida = o->b->hora;
+    else if (o->b->hora - o->desde > (o->b->modo == TTY_PSK31 ? 16u : 12u))
+        suelta(o);
 }
 
 static void psk_paso(Tty *o, float i, float q)
@@ -367,26 +496,26 @@ static void rtty_letra(Tty *o, uint32_t k, uint32_t c, uint32_t parada, float ma
         o->p[k].bien++;
     } else {
         o->p[k].mal++;
-        if (!o->v.sync)                                  /* arranque falso: lo leido hasta aqui no vale */
+        if (!o->c.v.sync)                                  /* arranque falso: lo leido hasta aqui no vale */
             o->p[k].bien = o->p[k].nantes = 0;
     }
-    if (o->v.sync && o->p[k].bien + o->p[k].mal > 20u) {
+    if (o->c.v.sync && o->p[k].bien + o->p[k].mal > 20u) {
         o->p[k].bien /= 2u;
         o->p[k].mal /= 2u;
     }
-    if (!o->v.sync && o->p[k].bien >= 7u && o->p[k].bien >= o->p[k ^ 1u].bien + 4u && o->p[k].alma > 0.45f) {
-        o->v.sync = 1;
+    if (!o->c.v.sync && o->p[k].bien >= 7u && o->p[k].bien >= o->p[k ^ 1u].bien + 4u && o->p[k].alma > 0.45f) {
+        o->c.v.sync = 1;
         o->inversa = k;
         o->p[k].mal = 0;
-    } else if (o->v.sync && (2u * o->p[k].mal > o->p[k].bien || o->p[k].alma < 0.40f)) {
-        o->v.sync = 0;
+    } else if (o->c.v.sync && (2u * o->p[k].mal > o->p[k].bien || o->p[k].alma < 0.40f)) {
+        o->c.v.sync = 0;
         memset(o->p, 0, sizeof o->p);
         o->p[0].leido = o->p[1].leido = o->t;
         return;
     }
-    if (o->v.sync) {
-        o->desde = o->hora;
-        o->v.snr10 = (int32_t)(o->p[k].alma * 100.0f);
+    if (o->c.v.sync) {
+        o->desde = o->oida = o->b->hora;
+        o->c.v.snr10 = (int32_t)(o->p[k].alma * 100.0f);
     }
     if (!parada)
         return;
@@ -449,62 +578,67 @@ static void rtty_paso(Tty *o, float m, float s)
     d = d > 1.0f ? 1.0f : d < -1.0f ? -1.0f : d;
     o->tira[o->t++ & 127u] = d;
     for (uint32_t k = 0; k < 2u; k++)
-        if (!o->v.sync || k == o->inversa)
+        if (!o->c.v.sync || k == o->inversa)
             rtty_mira(o, k);
-    if (!o->v.sync && o->hora - o->desde > 24u)
-        suelta(o, 30u);
+    if (!o->c.v.sync && o->b->hora - o->desde > 24u)
+        suelta(o);
+}
+
+static void oye(Tty *o, float x)
+{
+    const Bus *b = o->b;
+    const uint32_t nt = b->modo == TTY_RTTY ? 2u : 1u;
+    for (uint32_t k = 0; k < nt; k++) {
+        const float c = o->osc_c[k], s = o->osc_s[k], xi = x * c, xq = x * s;
+        if (b->modo == TTY_RTTY) {                   /* ventana rectangular: suma corrida */
+            o->suma_i[k] += xi - o->zi[k][o->zp];
+            o->suma_q[k] += xq - o->zq[k][o->zp];
+        }
+        o->zi[k][o->zp] = xi;
+        o->zq[k][o->zp] = xq;
+        o->osc_c[k] = c * o->paso_c[k] - s * o->paso_s[k];
+        o->osc_s[k] = c * o->paso_s[k] + s * o->paso_c[k];
+    }
+    o->zp = o->zp + 1u == b->L ? 0u : o->zp + 1u;
+    if (!o->zp)
+        for (uint32_t k = 0; k < nt; k++) {          /* que no se vaya la amplitud, ni los restos de la suma */
+            const float g = 1.5f - 0.5f * (o->osc_c[k] * o->osc_c[k] + o->osc_s[k] * o->osc_s[k]);
+            o->osc_c[k] *= g;
+            o->osc_s[k] *= g;
+            if (b->modo == TTY_RTTY) {
+                float si = 0.0f, sq = 0.0f;
+                for (uint32_t j = 0; j < b->L; j++) {
+                    si += o->zi[k][j];
+                    sq += o->zq[k][j];
+                }
+                o->suma_i[k] = si;
+                o->suma_q[k] = sq;
+            }
+        }
+    if (++o->d < b->D)
+        return;
+    o->d = 0;
+    if (b->modo == TTY_RTTY) {
+        rtty_paso(o, o->suma_i[0] * o->suma_i[0] + o->suma_q[0] * o->suma_q[0], o->suma_i[1] * o->suma_i[1] + o->suma_q[1] * o->suma_q[1]);
+    } else {
+        float si = 0.0f, sq = 0.0f;
+        for (uint32_t j = 0, z = o->zp; j < b->L; j++) {
+            si += b->win[j] * o->zi[0][z];
+            sq += b->win[j] * o->zq[0][z];
+            z = z + 1u == b->L ? 0u : z + 1u;
+        }
+        psk_paso(o, si, sq);
+    }
 }
 
 void Tty_Feed(void *mem, const float *x, uint32_t n)
 {
-    Tty *o = (Tty *)mem;
-    const uint32_t nt = o->modo == TTY_RTTY ? 2u : 1u;
-    for (uint32_t i = 0; i < n; i++) {
-        espectro(o, x[i]);
-        if (!o->puesta)
-            continue;
-        for (uint32_t k = 0; k < nt; k++) {
-            const float c = o->osc_c[k], s = o->osc_s[k], a = x[i] * c, b = x[i] * s;
-            if (o->modo == TTY_RTTY) {                   /* ventana rectangular: suma corrida */
-                o->suma_i[k] += a - o->zi[k][o->zp];
-                o->suma_q[k] += b - o->zq[k][o->zp];
-            }
-            o->zi[k][o->zp] = a;
-            o->zq[k][o->zp] = b;
-            o->osc_c[k] = c * o->paso_c[k] - s * o->paso_s[k];
-            o->osc_s[k] = c * o->paso_s[k] + s * o->paso_c[k];
-        }
-        o->zp = o->zp + 1u == o->L ? 0u : o->zp + 1u;
-        if (!o->zp)
-            for (uint32_t k = 0; k < nt; k++) {          /* que no se vaya la amplitud, ni los restos de la suma */
-                const float g = 1.5f - 0.5f * (o->osc_c[k] * o->osc_c[k] + o->osc_s[k] * o->osc_s[k]);
-                o->osc_c[k] *= g;
-                o->osc_s[k] *= g;
-                if (o->modo == TTY_RTTY) {
-                    float si = 0.0f, sq = 0.0f;
-                    for (uint32_t j = 0; j < o->L; j++) {
-                        si += o->zi[k][j];
-                        sq += o->zq[k][j];
-                    }
-                    o->suma_i[k] = si;
-                    o->suma_q[k] = sq;
-                }
-            }
-        if (++o->d < o->D)
-            continue;
-        o->d = 0;
-        if (o->modo == TTY_RTTY) {
-            rtty_paso(o, o->suma_i[0] * o->suma_i[0] + o->suma_q[0] * o->suma_q[0], o->suma_i[1] * o->suma_i[1] + o->suma_q[1] * o->suma_q[1]);
-        } else {
-            float si = 0.0f, sq = 0.0f;
-            for (uint32_t j = 0, z = o->zp; j < o->L; j++) {
-                si += o->win[j] * o->zi[0][z];
-                sq += o->win[j] * o->zq[0][z];
-                z = z + 1u == o->L ? 0u : z + 1u;
-            }
-            psk_paso(o, si, sq);
-        }
-    }
+    Bus *b = (Bus *)mem;
+    for (uint32_t i = 0; i < n; i++)
+        espectro(b, x[i]);
+    for (uint32_t k = 0; k < TTY_CH; k++)
+        for (uint32_t i = 0; i < n && b->ch[k].puesta; i++)
+            oye(&b->ch[k], x[i]);
 }
 
 /* ---- emisor, 8 kHz ---- */

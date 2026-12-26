@@ -19,6 +19,14 @@ uint32_t Men_ModoActual(void);
 const char *Men_Extra(uint32_t k);                       /* dos botones de la app (0, 1), o 0. El 1 solo si no pide locator */
 
 enum { MP_NADA, MP_MENU, MP_BANDAS, MP_MODOS, MP_AYUDA, MP_IDIOMA, MP_CALL, MP_GRID };
+#define MP_PROPIA 8u                                     /* de aqui en adelante, las de contacto.inc */
+typedef struct {
+    int  (*dibuja)(uint32_t pag, uint32_t paso);         /* un trozo por vez; 1 al acabar */
+    int  (*toca)(uint32_t pag, uint32_t x, uint32_t y);  /* MEN_* */
+    void (*atras)(uint32_t pag);                         /* VOLVER o EXIT; con el teclado abierto, tambien */
+} Men_Propia;
+extern const Men_Propia *men_propia;
+void Men_Repinta(void);                                  /* la pagina, otra vez entera; desde cualquier hilo */
 enum { MEN_NADA, MEN_MODO, MEN_EXTRA, MEN_EXTRA2, MEN_DATOS, MEN_APAGA, MEN_TEC };      /* MEN_TEC + TEC_*: el teclado de la app */
 extern volatile uint32_t men_pag, men_valor;
 void Men_Carga(void);                                    /* hilo, al empezar */

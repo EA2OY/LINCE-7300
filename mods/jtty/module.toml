@@ -1,0 +1,48 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.jtty"
+name = "JTTY"
+short = "JTTY"
+version = "0.4.0"
+authors = ["EA2OY", "Kris SP2KMO (OpenX6100)"]
+license = "GPL-3.0-or-later"
+description = "JTTY, el modo nuevo de WSJT-X 3.2: texto de teclado con senales debiles, sin turnos ni reloj. Lee todas las estaciones del paso de banda, contesta y llama CQ, y guarda los mensajes en JTTY.TXT. Transmite por la memoria de voz de la radio. Solo cambia la frecuencia si se toca una banda."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+"display.flip" = "on_flip"
+
+[launcher]
+name = "JTTY"
+entry = "on_launch"
+stop = "on_stop"
+order = 60
+modes = ["any"]
+
+# KISS FFT (BSD-3-Clause), de ft8_lib
+[build]
+one_file = false
+optimize = "O2"
+sources = ["third_party/ft8_lib/fft/kiss_fft.c", "third_party/ft8_lib/fft/kiss_fftr.c"]
+include = ["third_party/ft8_lib"]
+
+[resources]
+code_bytes = 65536
+ram_bytes = 20480
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "radio.tune", "settings", "sd"]
+
+[[settings]]
+key = "log"
+type = "bool"
+label = "Guardar los mensajes en JTTY.TXT"
+default = true

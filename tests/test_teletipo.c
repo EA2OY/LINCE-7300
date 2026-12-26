@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: RTTY y PSK, del archivo (12 kHz, 16 bits) al texto, o del texto a 8 kHz.
- *   rx MODO archivo | tx MODO hz texto salida */
+ *   rx MODO archivo | varias MODO archivo (las seis, al final) | tx MODO hz texto salida */
 #include "../mods/texto/src/teletipo.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,7 +19,7 @@ int main(int c, char **a)
         return n > dice;
     }
     void *o = malloc(Tty_Bytes());
-    Tty_Init(o, m, 1500, pon);
+    Tty_Init(o, m, 1500, pon, 0);
     FILE *f = fopen(a[3], "rb");
     int16_t s[120]; float x[120]; uint32_t sync = 0, t = 0;
     while (fread(s, 2, 120, f) == 120) {
@@ -27,6 +27,16 @@ int main(int c, char **a)
         Tty_Feed(o, x, 120);
         t++;
         if (Tty_Get(o)->sync != sync) { sync = Tty_Get(o)->sync; fprintf(stderr, "[%.1f s %s %d Hz q%d]\n", t / 100.0, sync ? "SI" : "no", Tty_Get(o)->hz, Tty_Get(o)->snr10); }
+    }
+    if (a[1][0] == 'v') {
+        printf("\n");
+        Tty_Para(o);
+        for (uint32_t k = 0; k < TTY_CH; k++) {
+            const Tty_Can *v = Tty_Canal(o, k);
+            printf("#%u %d %s", k, v->v.hz, k == Tty_Elegida(o) ? "* " : "");
+            for (uint32_t i = v->n > TTY_TEXT ? v->n - TTY_TEXT : 0; i < v->n; i++) putchar(v->text[i % TTY_TEXT]);
+            printf("\n");
+        }
     }
     return 0;
 }
