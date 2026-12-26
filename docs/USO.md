@@ -138,6 +138,7 @@ Mensajes escritos a mano que llegan con señales tan débiles como las de FT8. S
 ![Estaciones JS8 oídas](img/js8_oidas.png)
 
 `MENU > OIDAS Y BUZON`:
+
 - **Oídas:** quién se ha oído, con qué señal, hace cuánto y su locator. Toca una y salen doce botones: preguntarle cómo te oye (`SNR?`), su locator (`GRID?`),
   su estación (`INFO?`), a quién oye (`HEARING?`)... Los diez primeros **transmiten al tocarlos**. `MENSAJE` y `ESCRIBIR` abren el teclado.
 - **`BUZON`:** los mensajes que te dejan con `MSG`. En amarillo, los que no has leído. Toca uno para leerlo entero y contestar. Se guardan en `JS8BUZON.TXT`.

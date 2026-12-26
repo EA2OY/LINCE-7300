@@ -1,7 +1,7 @@
 # Instalar LINCE 7300, paso a paso
 
 Para la **IC-7300 original**, no la MK2. Lee el tutorial entero antes de empezar.
-**Probado en una IC-7300 real: se instala, arranca y las apps se abren.** La recepción con antena, la transmisión y la vuelta a la oficial solo están comprobadas en un emulador. Grabar un firmware no oficial
+**La 0.3 se probó en una IC-7300 real: se instala, arranca y las apps se abren.** La 0.4, solo en una emulada. La recepción con antena, la transmisión y la vuelta a la oficial solo están comprobadas en un emulador. Grabar un firmware no oficial
 puede averiar la radio o hacerte perder la garantía.
 
 > **Lo instalas por tu cuenta y riesgo, sin garantía.** Ni EA2OY ni los autores de los proyectos en que se basa responden de averías,
