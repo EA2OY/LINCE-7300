@@ -3,7 +3,7 @@
 *[Esta guía en español](USO.md) (more detailed)*
 
 Hold `QUICK` and touch an app to open it. Do it again to close it, or use `CLOSE APP` in its menu. The apps use the lower part of the
-screen, so turn the spectrum scope off and close the radio's menus. The list has two pages. First: FT8, CW/RTTY/PSK/Olivia, JS8 and SSTV. Second: WSPR, JTTY and NAVTEX. Files go to the `IC-7300` folder of the SD card.
+screen, so turn the spectrum scope off and close the radio's menus. The list has three pages. First: FT8, CW/RTTY/PSK/Olivia, JS8 and SSTV. Second: WSPR, JTTY, NAVTEX and MORSE. Third: JUEGOS (games). Files go to the `IC-7300` folder of the SD card.
 
 ## First time
 The first app you open asks for the language. Your callsign is asked for when you want to transmit. If `MY CALL` is set on the radio it is
@@ -38,6 +38,8 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **SSTV and fax** | Pictures are received and saved by themselves. `MENU > TRANSMIT` sends the last one, or your own `SSTVTX1.BMP` to `SSTVTX9.BMP` (24-bit BMP). `TEXT` chooses what is written on it (CQ, answer, report, 73, your own) and turns FSKID on or off. `MENU > GALLERY`: saved pictures. In FAX mode, `MENU > FAX SCHEDULES`: next maps from Hamburg and Northwood, UTC; touch one, then a frequency | `SSTV_date.BMP`, `FAX_date.BMP`, `IMAGENES.TXT`, `FAXHORA.TXT` |
 | **WSPR and calibration** | The list comes every two minutes. `TX`, check the data, `START`: it begins at the next even minute. The announced power does not change the radio's. `BAND HOPPING`, in `MENU`, chooses bands to listen on and, separately, to transmit on (none by default): your antenna must suit all of them. `BEACONS` listens to the 18 NCDXF/IARU beacons and shows which bands are open. `CALIBRATE` measures your frequency error with a time station and corrects nothing | `WSPR.TXT` |
 | **NAVTEX and DSC** | Choose 518, 490 or 4209.5 kHz in `BAND`, or a DSC frequency for digital calls from ships. `MENU` chooses message types and stations; safety messages always show. Receive only: it does not replace a ship's safety equipment | `NAVTEX.TXT`, `DSC.TXT` |
+| **MORSE** | Trainer, through the speaker; it never transmits. `LETTERS` starts from zero with two letters and adds two more after 18 right out of 20. `GROUPS OF 5`, `WORDS` and `CALLSIGNS`: type what you hear and press `OK`; right goes 1 wpm up, wrong goes 2 down; `AGAIN`, or `OK` with nothing typed, repeats it for half the points. `PILE-UP`: three stations at once for three minutes; type a piece and only those with it answer. Silent while VOX is on, so that the microphone cannot key the radio | `MORSE.REC`, `LINCESON.WAV` |
+| **JUEGOS** (games) | 32 games in four groups: action, board, puzzle and radio. Each one explains itself first. Touch and, in many of them, the main dial, which does not move the frequency meanwhile. `NEW` restarts, `QUIT` or EXIT goes back to the list, the speaker button sets the volume. Never transmits; silent while VOX is on | `JUEGOS.REC`, `LINCESON.WAV` |
 
 ## Texts, contact data and log
 The same in CW, RTTY, PSK, Olivia, JS8 and JTTY, on the keyboard's bottom row:

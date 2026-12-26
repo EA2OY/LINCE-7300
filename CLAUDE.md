@@ -20,15 +20,17 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los documentos se actualizan con cada cambio.
 
 ## Estado (26-12-2026)
-- Siete apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY y NAVTEX/DSC. Solo NAVTEX, DSC y el fax no transmiten.
-- **26-12-2026: la 0.3 beta arranca en la IC-7300 real de EA2OY y las apps se abren.** Allí falta: recibir con antena, transmitir y volver a la oficial con `POWER`. Lo demás, en PC y emulador.
-- Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. **Probada solo en PC y emulador.** En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
+- Nueve apps, en español e inglés y con el mismo menú (`mods/comun/`): FT8/FT4/FT2, NAVTEX, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE y JUEGOS. No transmiten NAVTEX, DSC, el fax, MORSE ni JUEGOS.
+- **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
+- Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: antes de grabar hay que volver a la oficial (la versión debe poner `1.43`, sin `CFW`), o se borra la copia oficial.
 - Para otra versión: `docs/TECNICO.md`, apartado Instalador. Solo se sube el ZIP que genera.
 
+- La 0.5 añade MORSE y JUEGOS, con sonido por el altavoz (`parches/sdk-sonido.patch`). Cambia el cargador: hay que grabar `mod.dat`.
+
 ## Pendiente
-1. Saber qué versión lleva la radio (`MENU > SET > Others > Information > Version`) y poner antes la 1.43 oficial si hace falta.
-2. Grabar y probar primero sin transmitir; la primera transmisión, con carga artificial.
+1. Oír en la radio real el sonido de MORSE y JUEGOS (el emulador no lo puede confirmar).
+2. Medir la transmisión de cada modo con carga artificial.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
-5. Lo siguiente: app JUEGOS y entrenador de morse (`docs/PENDIENTE-0.4.md`, puntos 30 a 34).
+5. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.

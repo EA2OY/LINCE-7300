@@ -37,7 +37,7 @@ interfaz de la radio, que es de Icom.
 | El conjunto, las apps (`mods/`) y la documentación | [GPL-3.0-only](LICENSE) |
 | `herramientas/*.py` y `tests/*.py` marcados `GPL-2.0-only`, que usan el emulador | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
 | El instalador (`herramientas/instalador/`), que sigue el formato de [ic705-emulator](https://github.com/JJ1BBY/ic705-emulator) | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
-| `parches/sdk-voz-larga.patch` | La de los archivos que cambia, de [ic_cfw_apps](https://github.com/JJ1BBY/ic_cfw_apps) |
+| `parches/sdk-voz-larga.patch` y `parches/sdk-sonido.patch` | La de los archivos que cambia, de [ic_cfw_apps](https://github.com/JJ1BBY/ic_cfw_apps) |
 
 La licencia de cada archivo está en su primera línea (`SPDX`).
 

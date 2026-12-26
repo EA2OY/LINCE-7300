@@ -1,7 +1,7 @@
 # Pendiente para la 0.4
 
-Ideas recogidas el 26-12-2026. **La 0.4 está terminada (puntos 1 a 29) y publicada como beta el 26-12-2026**, probada en PC y emulador, no en una radio real.
-Quedan abiertos los juegos, el entrenador de morse y lo de «Más adelante». Al terminar algo, márcalo con `[x]` y pásalo a `CHANGELOG.md`.
+Ideas recogidas el 26-12-2026. **La 0.4 está terminada (puntos 1 a 29) y publicada como beta el 26-12-2026**, y funciona en la IC-7300 real de EA2OY.
+Los juegos y el entrenador de morse están en la 0.5. Quedan los juegos sin marcar y lo de «Más adelante». Al terminar algo, márcalo con `[x]` y pásalo a `CHANGELOG.md`.
 
 ## Funciones nuevas
 - [x] **1. FT8, FT4 y FT2: memoria de trabajados.** Hoy solo caben 64 indicativos y se guardan los primeros del log, no los últimos
@@ -52,10 +52,11 @@ No hace falta: la inclinación de SSTV ya se corrige sola, y FT8 ya para tras un
 ## Juegos y entrenador de morse (pedido el 26-12-2026; app aparte, cuando esté terminado lo de arriba)
 Una sola app, JUEGOS, con su propio menú para elegir, y así no llenar la lista de la radio. Si no caben en 64 kB: una de clásicos, otra de radio y morse, y
 DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`: mirar si sirve para tener cada juego en su archivo.)
-- [ ] **30. Entrenador de morse**, el primero: suena un indicativo, se escribe en la pantalla y, si se acierta, sube la velocidad; si no, baja.
+- [x] **30. Entrenador de morse** (app MORSE, 0.5), el primero: suena un indicativo, se escribe en la pantalla y, si se acierta, sube la velocidad; si no, baja.
   Letras sueltas para empezar de cero, grupos de cinco y récords en la SD. Antes hay que comprobar cómo hacer que suene: el cargador no deja sacar
   audio propio por el altavoz. Probar con el tono lateral de la radio y el BK-IN quitado, sin transmitir.
-- [ ] **31. Juegos** para la pantalla táctil: Tetris (el dueño tiene uno hecho), Buscaminas, Snake, 2048, Sudoku y ajedrez. JJ1BBY ya tiene MAHJONG.
+- [ ] **31. Juegos** (app JUEGOS, 0.5: 32 hechos). **Faltan:** solitario, Tangram, dominó, Tiny Golf, Bubble Shooter, Mahjong, backgammon, parchís, la oca, Yahtzee, sopa de letras,
+  Wordle con indicativos y las preguntas del examen. La lista entera: Tetris (el dueño tiene uno hecho), Buscaminas, Snake, 2048, Sudoku y ajedrez. JJ1BBY ya tiene MAHJONG.
   También: Arkanoid, Conecta 4, damas, Reversi, hundir la flota, solitario, Simon, memoria de parejas, Sokoban, ahorcado con palabras de radio,
   el juego del 15, Tangram, Mastermind, Pong contra la radio, Pac-Man sencillo, invasores, tres en raya, dominó y Tiny Golf con el mando de sintonía.
   Y más: Asteroids, Frogger, laberinto, Lunar Lander, Bubble Shooter, Mahjong propio, backgammon, parchís, la oca, blackjack, Yahtzee, sopa de letras,
@@ -63,12 +64,12 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
   **Flappy Icom**: un lince (o una antena) que vuela entre torres, con un toque o con el dial.
   Clon del **Duck Hunt** con el dedo, con dibujos propios.
   Del Tetris del dueño (`tetris-qwen4.zip`, en JavaScript) valen las reglas, pasadas a C; la música no se puede usar (la radio no la saca y no es nuestra).
-- [ ] **Sonido para los juegos y el morse: investigarlo antes de empezar.** El cargador no saca audio propio por el altavoz. Dos caminos por probar, siempre
+- [x] **Sonido para los juegos y el morse** (0.5; hecho por el segundo camino, falta oírlo en la radio). El cargador no saca audio propio por el altavoz. Dos caminos por probar, siempre
   sin transmitir: el tono lateral y los pitidos de la radio, y que la radio reproduzca un WAV de la SD como hace con las grabaciones de QSO.
-- [ ] **32. Juegos de radio**: adivinar el país por el prefijo (con la tabla `CTY.BIN` de FT8), *pile-up* de morse para cazar indicativos, concurso
+- [ ] **32. Juegos de radio** (hechos: prefijos, *pile-up*, código Q, caza del zorro y sintonizar; **faltan** concurso simulado, zona CQ y adivinar el modo): adivinar el país por el prefijo (con la tabla `CTY.BIN` de FT8), *pile-up* de morse para cazar indicativos, concurso
   simulado contra el reloj, la zona CQ en el mapa y el código Q. Caza del zorro (localizar una
   baliza en el mapa), adivinar el modo digital por su dibujo en la cascada y sintonizar una señal a contrarreloj con el dial.
-- [ ] **33. DOOM**, el reto. El motor es libre (GPL) y hay versiones para aparatos muy pequeños, pero una app solo tiene unos 795 kB de memoria y 64 kB de
+- [ ] **33. DOOM**, el reto. (Hecho el laberinto en 3D; DOOM, no: no cabe tal cual.) El motor es libre (GPL) y hay versiones para aparatos muy pequeños, pero una app solo tiene unos 795 kB de memoria y 64 kB de
   código, y los niveles se leerían de la SD (con Freedoom, que se puede repartir). Si no cabe: laberinto en 3D al estilo Wolfenstein, con el dial.
 
 - [ ] **34. Ports de juegos con código abierto**, con los niveles en la SD. Antes de empezar cada uno: mirar su licencia y si cabe.
@@ -115,7 +116,7 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
 8. RSID, AP, Hound, resumen de WSPR, FSKID y horarios de fax (23 a 27).
 9. Lista de apps (15), prueba de las siete juntas, manuales en español e inglés, PDF e instalador.
 
-Todos hechos. Cada cambio se prueba en el emulador. No se publica sin permiso del dueño. Límite: 64 kB de código por app (90 kB en FT8).
+Los puntos 1 a 30, hechos. Cada cambio se prueba en el emulador. No se publica sin permiso del dueño. Límite: 64 kB de código por app (90 kB en FT8).
 
 ## Fuentes
 - [x6100_gui](https://github.com/gdyuldin/x6100_gui): DSC (LGPL-2.1 o posterior) y JTTY (la pantalla es GPL-3.0; mirar cada archivo).

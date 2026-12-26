@@ -12,6 +12,9 @@ void on_launch(void); void on_stop(void);
 #ifdef CON_TECLAS
 uint32_t on_key(uint32_t k);
 #endif
+#ifdef CON_SONIDO
+void on_flip(const uint32_t *n) { (void)n; }
+#endif
 #ifdef SIN_TX
 void on_tx(int16_t *s) { (void)s; }
 #endif
@@ -59,6 +62,16 @@ void ic_gfx_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t c) { (
 uint32_t ic_gfx_text_width(const char *s, int k) { return (uint32_t)(strlen(s) * 6 * (unsigned)k); }
 uint32_t ic_gfx_text(uint32_t x, uint32_t y, const char *s, int k, uint32_t c) { (void)c; if (x + ic_gfx_text_width(s, k) - (uint32_t)k > 480 || y + 7u * (uint32_t)k > 272) MAL("texto fuera: x %u y %u '%s'", x, y, s); for (const char *p = s; *p; p++) if ((uint8_t)*p < 32 || (uint8_t)*p > 126) MAL("caracter %d", *p); return x; }
 void ic_gfx_tri(int a, int b, int c, int d, int e, int g, uint32_t h) { (void)a; (void)b; (void)c; (void)d; (void)e; (void)g; (void)h; }
+#ifdef CON_SONIDO                                        /* JUEGOS y MORSE: el sonido, el dial y el resto del dibujo */
+void on_play(int16_t *s); static uint32_t snd, snd_vox, snd_n, snd_no;
+int ic_sound_start(const char *p) { const int i = find(p); if (i < 0) { MAL("suena un archivo que no esta"); return -2; } if (f[i].len != 44 + 4800000u) MAL("WAV de %u bytes", f[i].len); if (snd_vox) { snd_no++; return -4; } if (snd == 1) return -3; if (!rnd(6)) return -5; snd = 1; snd_n++; return 1; }
+void ic_sound_stop(void) { snd = 0; } int ic_sound_state(void) { return snd == 1; }
+int ic_dial_delta(int w) { (void)w; return rnd(9) ? 0 : (int)rnd(9) - 4; }
+static void altavoz(uint32_t ms) { static uint32_t d; if (!rnd(3000 * calma)) snd_vox ^= 1; if (snd_vox || !rnd(4000)) snd = 0; if (snd != 1) return; for (d += ms * 8; d >= 6; d -= 6) { int16_t s[8] = { 1, 1, 1, 1, 1, 1, 77, 77 }; on_play(s); if (s[6] != 77 || s[7] != 77) MAL("escribe de mas"); } }
+void ic_gfx_circle(int x, int y, int r, uint32_t c, int l) { (void)c; (void)l; if (r < 0 || x - r < 0 || y - r < 0 || x + r > 480 || y + r > 272) MAL("disco %d %d %d", x, y, r); }
+void ic_gfx_line(int a, int b, int c, int d, uint32_t e) { (void)e; if (a < 0 || b < 0 || c < 0 || d < 0 || a > 479 || c > 479 || b > 271 || d > 271) MAL("linea %d %d %d %d", a, b, c, d); }
+void ic_gfx_rrect(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t r, uint32_t c, uint32_t d, uint32_t e) { (void)r; (void)c; (void)d; (void)e; if (x + w > 480 || y + h > 272) MAL("caja %u %u %u %u", x, y, w, h); }
+#endif
 int ic_text_pending(void) { return (int)rotulos; }
 void ic_ui_button(uint32_t x, uint32_t y, uint32_t w, uint32_t h, int b, int s, const char *a, const char *c) { (void)b; (void)s; if (a) rotulos = 1; if (c && strlen(c) * 11 > w + 8) MAL("valor '%s' en %u", c, w); if (x + w > 480 || y + h > 272) MAL("boton fuera"); if (a && strlen(a) * 11 > w + 8) MAL("rotulo '%s' en %u", a, w); }
 static int find(const char *p) { for (int i = 0; i < 64; i++) if (f[i].used && !strcmp(f[i].name, p)) return i; return -1; }
@@ -81,6 +94,15 @@ static void aire(uint32_t bloques) { int16_t x[36]; while (bloques--) { static u
 void ic_sleep_ms(uint32_t ms) {
     if (n++ > vueltas + 9000) { puts("RESULTADO: FAIL, el hilo no termina"); exit(1); }
     if (n >= vueltas) { if (n == vueltas) { on_stop(); stopping = 1; sd_mala = 0; } now_ms += ms; emisora(ms); on_tick(); rotulos = 0; return; }
+#ifdef CON_SONIDO
+    altavoz(ms);
+#endif
+#ifdef PRUEBA
+    { extern int J_abre(uint32_t, uint32_t); extern uint32_t J_grupo(uint32_t); extern const char *J_nombre(void); static uint32_t g, i, t; static char visto[400]; const char *q = J_nombre();
+      if (getenv("JUEGO")) { g = (uint32_t)getenv("JUEGO")[0] - '0'; i = (uint32_t)atoi(getenv("JUEGO") + 1); J_abre(g, i); }
+      else if (*q == '-') { if (J_abre(g, i)) { t = 0; if (++i >= J_grupo(g)) { i = 0; g = (g + 1) % 4; } } } else if (++t > 700 && !rnd(3)) t = 0, on_key(IC_KEY_EXIT);
+      if (!strstr(visto, q) && strlen(visto) < 380) strcat(strcat(visto, q), " "); if (n + 1 == vueltas) printf("jugados: %s\n", visto); }
+#endif
     { static uint32_t resto; resto += ms * 4; aire(resto / 3); resto %= 3; } now_ms += ms; emisora(ms);
     if (lento) { lento = 0; aire(4000); now_ms += 3000; }                       /* tarjeta lenta: se llena el anillo */
     if (!rnd(400 * calma)) sd_mala = !rnd(3);
@@ -134,6 +156,9 @@ int main(int c, char **a) {
     for (int i = 0; i < 64; i++) if (f[i].used) { bytes += f[i].len; if (strstr(f[i].name, ".BMP")) { uint32_t s; memcpy(&s, f[i].d + 2, 4); bmp++; if (f[i].len < 54 || s != f[i].len) rotos++; } }
 #ifdef CON_JS8
     { extern volatile uint32_t js_tramas, js_lost, js_on, js_modo, js_hidden, js_decode_ms, men_pag; const int i = find("C:\\IC-705\\JS8.TXT"); printf("on %u modo %u oculta %u menu %u ultimo %u; tramas %u, turnos perdidos %u; JS8.TXT, el final: %.400s\n", js_on, js_modo, js_hidden, men_pag, js_decode_ms, js_tramas, js_lost, i < 0 ? "no hay" : (char *)f[i].d + (f[i].len > 400 ? f[i].len - 400 : 0)); }
+#endif
+#ifdef CON_SONIDO
+    if (snd) MAL("se queda sonando"); printf("sonido: %u veces, %u negadas por el VOX; ", snd_n, snd_no);
 #endif
     printf("%s semilla %s: %u vueltas, %u aperturas de archivo, %u bytes, %u BMP (%u con cabecera sin cuadrar), %u emisiones, %u negadas, %u trozos de CW\n", errores ? "FAIL" : "PASS", a[1], n, open_ops, bytes, bmp, rotos, tx_ok, tx_neg, cw_trozos);
     return errores != 0; }

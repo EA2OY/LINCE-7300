@@ -1,0 +1,268 @@
+diff --git a/core/profiles/7300-1.43.toml b/core/profiles/7300-1.43.toml
+index 750a262..08b4d4c 100644
+--- a/core/profiles/7300-1.43.toml
++++ b/core/profiles/7300-1.43.toml
+@@ -343,6 +343,31 @@ max_ms_at = 0x2004BCA8
+ max_ms_stock = 90000
+ max_ms = 300000
+ 
++# EA2OY: sound of a module's own on the loudspeaker, without transmitting. The WAV player (0x20047C8C: name, 0, 0, 1, 0, the
++# longest play in ms; the program's own preview of a voice memory, 0x200362EC, calls it so) feeds one of two rings:
++# 0x2005FA30 (the modulator, slot 1 of SSIF0) when the voice-TX state is not 0, else 0x2005F91C (the replay, slot 0) [V
++# disassembly; V emulator: the preview and a play asked from the main screen put a 1 kHz file in the second ring only, the
++# transmit state stayed 0]. The hook sits on the call of the replay ring, so what a module gives can go nowhere else. On its preview screens the
++# program ignores the VOX (0x20065550), or the loudspeaker could key it: the SDK refuses to play while the VOX is on.
++[sound]
++start = 0x20047C8C
++stop = 0x20047F00
++state = 0x203DA3D1                     # 0 = nothing plays
++vox = [0x203DE175, 0x40]
++
++[sites.audio_play]
++at = 0x2006753C
++original = 0x2005F91C
++context = "task"
++
++[hooks."audio.play"]
++site = "audio_play"
++kind = "before_r0"
++signature = "void (int16_t *samples)"
++description = "While a sound asked for with ic_sound_start plays: the next 6 samples (8 kHz, signed 16-bit) on their way to the loudspeaker, which the handler may replace. Never the transmitter's."
++permissions = ["sound"]
++only_when = "ic__sound_on"
++
+ # The radio's state, read only.
+ [radio]
+ # the operating frequency in Hz, 32-bit: one of nine copies that followed every CI-V "set frequency"
+diff --git a/sdk/abi/exports.txt b/sdk/abi/exports.txt
+index 91d2216..f68ca4c 100644
+--- a/sdk/abi/exports.txt
++++ b/sdk/abi/exports.txt
+@@ -113,3 +113,6 @@
+ 108 ic_ui_two_bands
+ 109 ic_ui_band_notice
+ 110 ic_my_position
++111 ic_sound_start
++112 ic_sound_stop
++113 ic_sound_state
+diff --git a/sdk/abi/hooks.txt b/sdk/abi/hooks.txt
+index ff1abc8..a8970fb 100644
+--- a/sdk/abi/hooks.txt
++++ b/sdk/abi/hooks.txt
+@@ -14,3 +14,4 @@
+ 11 gps.nmea
+ 12 dv.slowdata
+ 13 dial.hide
++14 audio.play
+diff --git a/sdk/include/ic705.h b/sdk/include/ic705.h
+index 4d8f0f7..b2c3274 100644
+--- a/sdk/include/ic705.h
++++ b/sdk/include/ic705.h
+@@ -128,6 +128,20 @@ int ic_voice_tx_memory(uint32_t ch);
+  * in); returns 0 if its file thread was busy (try again later) */
+ int ic_voice_tx_rescan(void);
+ 
++/* ---- EA2OY: sound on the loudspeaker (permission "sound"), never transmitted ----
++ * The radio plays a WAV file of the card (8 kHz, 16-bit, mono) through its own replay path, and the hook "audio.play"
++ * may put other samples (6 a call, 8 kHz) in place of the file's. The file's length is the sound's longest. */
++#define IC_SOUND_BLOCK 6
++#define IC_SOUND_E_CONTEXT (-1)       /* as IC_TX_E_CONTEXT */
++#define IC_SOUND_E_ARG     (-2)
++#define IC_SOUND_E_BUSY    (-3)       /* the radio transmits, plays or records */
++#define IC_SOUND_E_VOX     (-4)       /* the VOX is on: the loudspeaker could key the transmitter */
++#define IC_SOUND_E_RADIO   (-5)       /* the radio refused (no card) */
++int ic_sound_start(const char *path);    /* 1 = started; from the hooks ic_tx_request may be called from */
++void ic_sound_stop(void);                /* anywhere; done at the SDK's next ui.tick */
++/* 1 = playing, 0 = not started or ended, IC_SOUND_E_VOX / _BUSY = stopped by the SDK (VOX on, the radio transmits) */
++int ic_sound_state(void);
++
+ /* permission "ui.input": while grabbed, what a "key.filter" handler returns is
+  * what the firmware sees (return 0 to keep a key from it). Grab only while
+  * the module shows its own full-screen panel. EXIT pressed twice in a row
+diff --git a/sdk/src/runtime.c b/sdk/src/runtime.c
+index a6acc8f..7ec2763 100644
+--- a/sdk/src/runtime.c
++++ b/sdk/src/runtime.c
+@@ -1154,6 +1154,25 @@ static volatile uint8_t file_opening[IC_FILES];   /* a thread is opening a file
+  * closes it then, but the module should have: "sdk.files_left_open") */
+ volatile uint32_t ic__file_slots, ic__files_left;
+ 
++/* EA2OY: for ic_sound_start (tx.c) */
++const char *ic__sd_path(const char *p, char *buf, uint32_t size)
++{
++#ifdef IC_SD_ROOT
++    return sd_path(p, buf, size);
++#else
++    uint32_t n = 0;
++    if (!path_ok(p))
++        return 0;
++    for (; p[n]; n++) {
++        if (n + 1u >= size)
++            return 0;
++        buf[n] = p[n];
++    }
++    buf[n] = 0;
++    return buf;
++#endif
++}
++
+ static int file_open(const char *path, int write, int first, int last)
+ {
+     uint32_t h = 0;
+diff --git a/sdk/src/tx.c b/sdk/src/tx.c
+index db57503..db91fa7 100644
+--- a/sdk/src/tx.c
++++ b/sdk/src/tx.c
+@@ -18,6 +18,7 @@ int ic__cw_put(const char *tx_text);
+ void ic__cw_stop(void);
+ void ic__vtx_start(uint32_t ch);
+ void ic__vtx_stop(void);
++int ic__sound_on(void);
+ 
+ #if defined(IC_VTX_SEND) && defined(IC_RADIO_TX_STATE) && defined(IC_MS_COUNTER)
+ #define TX_ON 1
+@@ -190,7 +191,7 @@ int ic_tx_request(const struct ic_tx_req *r)
+     }
+     if (tx_locked)
+         return IC_TX_E_LOCKED;
+-    if (tx_st != S_IDLE || radio_on_air())
++    if (tx_st != S_IDLE || radio_on_air() || ic__sound_on())
+         return IC_TX_E_OTHER;
+     if (r->kind == IC_TX_VOICE && ic_voice_tx_memory(r->channel) != 0)
+         return IC_TX_E_EMPTY;
+@@ -303,9 +304,93 @@ void ic__tx_up2(int16_t *fw, const int16_t *x)
+ }
+ #endif
+ 
++/* ---- EA2OY: sound on the loudspeaker (permission "sound") ---- */
++#ifdef IC_SOUND_START
++static volatile uint32_t snd_on, snd_stop;
++static volatile int32_t snd_end;
++static uint32_t snd_t;
++static char snd_path[96];
++const char *ic__sd_path(const char *p, char *buf, uint32_t size);
++#define SND_PLAYS (*(const volatile uint8_t *)IC_SOUND_STATE != 0u)
++#define SND_VOX   (*(const volatile uint8_t *)IC_SOUND_VOX & IC_SOUND_VOX_BIT)
++
++static void snd_finish(int32_t why)
++{
++    if (SND_PLAYS && !ic_voice_tx_busy())          /* a voice memory on the air uses the same player: never touch that one */
++        ((void (*)(void))IC_SOUND_STOP)();
++    snd_on = 0;
++    snd_end = why;
++}
++
++static void snd_tick(void)
++{
++    if (!snd_on)
++        return;
++    if (SND_VOX)
++        snd_finish(IC_SOUND_E_VOX);
++    else if (radio_on_air())
++        snd_finish(IC_SOUND_E_BUSY);
++    else if (snd_stop || (!SND_PLAYS && now_ms() - snd_t > 500u))
++        snd_finish(0);
++}
++#endif
++
++int ic__sound_on(void)
++{
++#ifdef IC_SOUND_START
++    return snd_on != 0;
++#else
++    return 0;
++#endif
++}
++
++int ic_sound_start(const char *path)
++{
++#ifdef IC_SOUND_START
++    if (!in_task())
++        return IC_SOUND_E_CONTEXT;
++    if (!path || !ic__sd_path(path, snd_path, sizeof snd_path))
++        return IC_SOUND_E_ARG;
++    if (SND_VOX)
++        return IC_SOUND_E_VOX;
++    if (snd_on || SND_PLAYS || tx_st != S_IDLE || radio_on_air())
++        return IC_SOUND_E_BUSY;
++    snd_stop = 0;
++    snd_end = 0;
++    if (((int (*)(const char *, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t))IC_SOUND_START)
++            (snd_path, 0u, 0u, 1u, 0u, IC_TX_VOICE_MAX_MS))
++        return IC_SOUND_E_RADIO;
++    snd_t = now_ms();
++    snd_on = 1;
++    return 1;
++#else
++    (void)path;
++    return IC_SOUND_E_RADIO;
++#endif
++}
++
++void ic_sound_stop(void)
++{
++#ifdef IC_SOUND_START
++    snd_stop = 1;
++#endif
++}
++
++int ic_sound_state(void)
++{
++#ifdef IC_SOUND_START
++    return snd_on ? 1 : (int)snd_end;
++#else
++    return 0;
++#endif
++}
++
+ /* ui.tick, ahead of the modules' handlers */
+ void ic__tx_tick(void)
+ {
++#ifdef IC_SOUND_START
++    snd_tick();
++#endif
+ #ifdef TX_ON
+     uint32_t now = now_ms();
+     switch (tx_st) {
+@@ -421,6 +506,10 @@ void ic__tx_tick(void)
+ /* the SD loader takes the module out (runtime.c ic__module_end) */
+ void ic__tx_module_end(void)
+ {
++#ifdef IC_SOUND_START
++    if (snd_on)
++        snd_finish(0);
++#endif
+ #ifdef TX_ON
+     if (tx_st == S_ON || tx_st == S_STOPPING) {
+         ic__tx_stop_radio();
+diff --git a/tools/ic705mod/harness.py b/tools/ic705mod/harness.py
+index 538b7d3..c112769 100644
+--- a/tools/ic705mod/harness.py
++++ b/tools/ic705mod/harness.py
+@@ -72,6 +72,7 @@ PERMISSION_FUNCTIONS = {
+     # voice TX start/stop and the CW keyer's send/stop are the SDK's alone
+     "tx": {"ic_tx_request", "ic_tx_state_of", "ic_tx_end", "ic_tx_channel_busy",
+            "ic_voice_tx_busy", "ic_voice_tx_memory", "ic_voice_tx_rescan"},
++    "sound": {"ic_sound_start", "ic_sound_stop", "ic_sound_state"},       # EA2OY: the loudspeaker, never the transmitter
+     "net": {"ic_net_state", "ic_net_info", "ic_net_resolve", "ic_tcp_open", "ic_tcp_send", "ic_tcp_recv",
+             "ic_tcp_close"},
+     "sd": {"ic_file_open", "ic_file_read", "ic_file_write", "ic_file_seek", "ic_file_close", "ic_file_delete"},
+@@ -202,6 +203,7 @@ PROFILE_SECTIONS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     "tune": (("data", "set_freq", "set_mode"), ("refuse",)),
+     "preset": (("select", "load", "active", "unload", "list"), ()),
+     "voice_tx": (("send", "stop", "state", "table", "rescan", "rescan_busy", "wav_rate"), ("max_ms_at", "max_ms_stock", "max_ms")),
++    "sound": (("start", "stop", "state", "vox"), ()),
+     "net": (("socket", "close", "connect", "send", "recv", "setsockopt", "resolve", "address", "mode", "status"),
+             ("refuse_own",)),
+     "fs": (("create", "open", "close", "read", "write", "seek", "delete", "wait", "mode_write", "mode_read",
+@@ -1375,6 +1377,10 @@ def core_defines(profile: Profile) -> list[str]:
+         out += [f"-DIC_VTX_SEND={v['send']:#x}u", f"-DIC_VTX_STOP={v['stop']:#x}u", f"-DIC_VTX_STATE={v['state']:#x}u",
+                 f"-DIC_VTX_TABLE={v['table']:#x}u", f"-DIC_VTX_RESCAN={v['rescan']:#x}u",
+                 f"-DIC_VTX_RESCAN_BUSY={v['rescan_busy']:#x}u"]
++    if "sound" in profile.data:
++        v = profile.data["sound"]
++        out += [f"-DIC_SOUND_START={v['start']:#x}u", f"-DIC_SOUND_STOP={v['stop']:#x}u", f"-DIC_SOUND_STATE={v['state']:#x}u",
++                f"-DIC_SOUND_VOX={v['vox'][0]:#x}u", f"-DIC_SOUND_VOX_BIT={v['vox'][1]:#x}u"]
+     if "fs" in profile.data:
+         f = profile.data["fs"]
+         out += [f"-DIC_FS_{k.upper()}={f[k]:#x}u" for k in

@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr` | Las siete apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos` | Las nueve apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -79,6 +79,20 @@ El formato, la tabla de corrección y el diccionario son los de JS8Call (GPL-3, 
   de donde estaba la otra estación. En FT4 y FT2, solo mientras se llama o se está en contacto, por tiempo.
 - **Hound:** ft8_lib no escribe el mensaje doble de las expediciones (i3 = 0, n3 = 1): lo hace `zorro()` en `ft8.c`. Su indicativo va resumido en 10 bits, y solo se sabe si se le ha oído antes en un CQ.
 
+## Sonido por el altavoz (MORSE y JUEGOS)
+El cargador no deja sacar audio propio por el altavoz. `parches/sdk-sonido.patch` añade `ic_sound_start`, `ic_sound_stop`, `ic_sound_state` y el gancho `audio.play`:
+- La radio reproduce un WAV de la SD con su propio reproductor (`0x20047C8C`), el mismo que usa para escuchar una memoria de voz. Ese reproductor tiene dos salidas: si
+  la radio está transmitiendo voz (`0x203902CB` distinto de 0), al modulador (`0x2005FA30`); si no, a la de escuchar (`0x2005F91C`). El gancho está solo en la segunda.
+- `mods/comun/sonido.inc` crea una vez `LINCESON.WAV` (300 s de silencio, 8 kHz) y cambia sus muestras, de seis en seis, por tonos, ruido, música o morse.
+- Se niega a sonar con el VOX puesto (`0x203DE175`, bit 0x40), y se calla si se pone después o si la radio transmite. Mientras suena, las apps no pueden pedir transmisión.
+- MORSE y JUEGOS no tienen el permiso `tx`.
+- En el emulador, las muestras van a la salida de escuchar y ninguna a la de transmitir. **Que se oiga por el altavoz hay que comprobarlo en la radio:** el DSP no se emula. Las apps funcionan también sin sonido.
+
+**JUEGOS** (`mods/juegos`): cada juego es una estructura `Juego` (empezar, paso, dedo, dial, pensar) en `juego.h`. Se dibuja solo lo que cambia, en `ui.tick`, que llega unas
+2.300 veces por segundo en el emulador; los juegos avanzan cada 16 ms. Las jugadas largas se piensan en el hilo de la app, con una copia del tablero y un número de jugada: si se cambia de partida, la vieja
+no vale. `tests/prueba_ajedrez.c` cuenta las jugadas legales desde posiciones conocidas (197.281, 97.862 y 674.624: correctas). `herramientas/sokoban_niveles.py` hizo los 20
+niveles y comprueba que todos tienen solución. La música es de Grieg (1875), de dominio público. Un récord se guarda por su sitio en la lista: los juegos nuevos, al final de su grupo.
+
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
 empiezan todas en el mismo instante (Decodium arranca algo tarde), y por eso solo corrige lo que se sale de −150 a +850 ms. En la
@@ -86,12 +100,14 @@ práctica solo actúa con el reloj atrasado: lo que llega más de medio segundo 
 Comprobado en el emulador: −700 ms lo corrige, +300 ms se oye sin corregir, +700 ms no se oye.
 
 ## Qué se ha comprobado (24-12-2026)
-**La 0.4 (26-12-2026), solo en el PC y en la radio emulada:** más de 60 pruebas de las siete apps, en español e inglés, y las de instalar, volver a la oficial y
+**La 0.4 (26-12-2026), en la IC-7300 real de EA2OY:** las apps funcionan (confirmado por su dueño, sin detalle por modo).
+
+**La 0.4, en el PC y en la radio emulada:** más de 60 pruebas de las siete apps, en español e inglés, y las de instalar, volver a la oficial y
 tarjetas dañadas (la app estropeada se rechaza y las otras seis se abren). Cada app aguanta además toques al azar y una SD que falla, sin colgarse.
 
 **En una IC-7300 real** (la de EA2OY, 26-12-2026, 0.3 beta sobre la 1.43 oficial): se instala por el menú, arranca (`1.43 dev` al encender) y las apps se
 abren. `SIDESW.TXT`, que escribe el cargador en la SD, confirma que corre desde la cara B con `CFW 1.43 dev.7ccc`. Primera lectura de `POWER` a los 3,8 s de
-encender: para volver a la oficial hay que tenerlo pulsado desde antes. Sin probar ahí: recepción con antena, transmisión y esa vuelta.
+encender: para volver a la oficial hay que tenerlo pulsado desde antes. Con la 0.3 no se probó ahí la recepción con antena, la transmisión ni esa vuelta.
 
 Lo de la tabla, en el PC o en la radio emulada.
 
@@ -166,7 +182,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las siete apps. Con
+`parches/sdk-voz-larga.patch` y `parches/sdk-sonido.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las nueve apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -228,7 +244,9 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_jtty.py oir|tx|menu`: cuatro estaciones, contestar y menús.
 - `herramientas/probar_tx.py olivia|sstv|wspr [llena] [para]`: transmite, descifra en el PC lo que la radio entrega a su DSP y
   comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
-- `herramientas/probar_todas.py`: las siete apps en la SD, abiertas una tras otra dos veces sin apagar.
+- `herramientas/probar_morse.py`: descifra lo que va al altavoz, lo compara con lo que la app dice que manda, y contesta bien y mal.
+- `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
+- `herramientas/probar_todas.py`: las nueve apps en la SD, abiertas una tras otra dos veces sin apagar.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.
 

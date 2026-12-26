@@ -1,0 +1,34 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.morse"
+name = "MORSE"
+short = "MORSE"
+version = "0.5.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Entrenador de morse: letras, grupos, palabras, indicativos y pile-up, con el sonido por el altavoz. No transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.play" = "on_play"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "MORSE"
+entry = "on_launch"
+stop = "on_stop"
+order = 80
+modes = ["any"]
+
+[resources]
+code_bytes = 49152
+ram_bytes = 16384
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound"]

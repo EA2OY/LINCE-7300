@@ -5,7 +5,7 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene dos páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY y NAVTEX.
+La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS.
 
 ![Lista de apps](img/lista.png)
 
@@ -291,3 +291,34 @@ también los incompletos, marcados. El mismo aviso repetido solo sale una vez.
 - **DSC**, las llamadas digitales de barcos y costeras: elige 2187,5, 4207,5, 6312, 8414,5, 12577 o 16804,5 kHz en `BANDA`. Dice quién llama, de qué país, el motivo
   y la posición, y lo guarda en `DSC.TXT`. Casi todo lo que se oye son pruebas.
 - **Solo recibe, y no sustituye al equipo de seguridad de un barco.** Si oyes un socorro real, avisa a Salvamento Marítimo.
+
+## MORSE
+
+![Entrenador de morse](img/morse.png)
+
+Aprender y practicar de oído. Suena por el altavoz y no transmite. La primera vez tarda unos segundos: crea en la SD `LINCESON.WAV`, 5 MB de silencio que la
+radio reproduce y que la app cambia por sus tonos. **No suena con el VOX puesto:** la app avisa.
+
+- **LETRAS:** para empezar de cero. Primero dos letras; con 18 aciertos de 20 llegan otras dos, hasta 40 signos. Van siempre a 15 ppm (palabras por minuto) o más: se aprende el sonido, no a contar puntos.
+- **GRUPOS DE 5, PALABRAS e INDICATIVOS:** escribe lo que oigas y pulsa `OK`. Si aciertas sube 1 ppm; si no, baja 2. Son 25 seguidos.
+  `REPITE`, u `OK` sin escribir nada, lo manda otra vez, pero vale la mitad de puntos.
+- **PILE-UP:** tres minutos con tres estaciones a la vez, cada una con su tono y su velocidad. Escribe un trozo y contesta solo quien lo lleva; escribe el indicativo entero y queda trabajada.
+- **AJUSTES:** velocidad al empezar, pausas más largas entre letras, tono, volumen e idioma.
+
+Los indicativos se inventan al azar. Los récords van en `MORSE.REC`.
+
+## JUEGOS
+
+![Seis de los juegos](img/juegos.png)
+
+Todos en una app: elige arriba el grupo y toca el juego. Antes de empezar, cada uno explica cómo se juega. Muchos se manejan también con el **mando de sintonía**, que no
+mueve la frecuencia mientras juegas.
+
+- **ACCION:** Bloques, Serpiente, Flappy Icom, Ladrillos, Pong, Invasores, Asteroides, Alunizaje, Patos, Rana, Laberinto 3D y Comecocos.
+- **MESA**, contra la radio: ajedrez (con todas las reglas; la dama corona sola), damas españolas, reversi, 4 en raya, tres en raya, hundir la flota y veintiuna.
+  El nivel se cambia con su botón. En el nivel alto de ajedrez, la radio puede pensar unos nueve segundos.
+- **PENSAR:** Buscaminas, 2048, sudoku, Sokoban, quince, Colores, Simon y Parejas.
+- **RADIO:** ahorcado, prefijos, código Q, el zorro (busca la baliza girando la antena con el dial) y Sintoniza.
+
+`NUEVA` empieza otra vez, el altavoz cambia el volumen y `SALIR`, o la tecla EXIT, vuelve a la lista. Los récords van en `JUEGOS.REC`: en Buscaminas, sudoku, quince, Colores y
+Parejas gana el número más bajo. Ningún juego transmite, y tampoco suenan con el VOX puesto.

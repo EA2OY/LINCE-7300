@@ -1,16 +1,21 @@
 # Dudas frecuentes
 
 ## Sobre LINCE
-**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y siete apps en la tarjeta. La
+**¿Es un firmware nuevo?** No del todo. Es el firmware 1.43 de Icom con un cargador de apps añadido, y nueve apps en la tarjeta. La
 radio sigue haciendo todo lo de siempre.
 
 **¿Tiene que ver con FÉNIX?** Es del mismo autor. [FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy) es un firmware completo para la
 mcHF; LINCE son apps para la IC-7300 y aprovecha parte de sus decodificadores.
 
+**¿Los juegos o el morse pueden hacer que la radio transmita?** No. Esas dos apps no tienen permiso para transmitir. El sonido sale por el altavoz como cuando
+escuchas una grabación. Con el VOX puesto se quedan calladas, para que el micrófono no recoja el altavoz: si no suenan, quita el VOX.
+
+**¿Está DOOM?** Todavía no: el original no cabe en el sitio que tiene una app. Hay un laberinto en 3D que se maneja con el dial.
+
 ## Antes de instalar
 **¿Sirve para la IC-7300 MK2?** No. Es otra radio por dentro. No lo intentes.
 
-**¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y de momento solo se ha instalado en una radio real, donde arranca y abre las apps. Lo
+**¿Puedo estropear la radio?** El riesgo existe, como en cualquier actualización, y de momento solo se ha instalado en una radio real, donde las apps funcionan. Lo
 que lo reduce: solo se escribe la mitad de memoria que no se usa, la oficial queda dentro y la radio puede volver a ella. Para eso hay que
 [grabar siempre desde la oficial](INSTALACION.md#poner-una-versión-nueva).
 

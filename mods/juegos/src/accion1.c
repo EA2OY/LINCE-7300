@@ -1,0 +1,606 @@
+/* SPDX-License-Identifier: GPL-3.0-only - EA2OY: juegos de accion (1): bloques, serpiente, Flappy Icom, ladrillos, pong e invasores */
+#include "juego.h"
+#include <string.h>
+static uint32_t acum, nivel;
+static int absi(int v) { return v < 0 ? -v : v; }
+static int lim(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
+
+/* ---- BLOQUES: diez de ancho, veinte de alto ---- */
+#define BX 180
+#define BY 28
+#define BL 12
+static uint8_t pozo[20][10];
+static int px, py, pt, pg, sig;
+static uint32_t lineas, rep_ms, rep_b;
+static const uint16_t PIEZA[7][4] = {                    /* 4 x 4, de arriba abajo */
+    { 0x0F00, 0x2222, 0x00F0, 0x4444 }, { 0x6600, 0x6600, 0x6600, 0x6600 }, { 0x4E00, 0x4640, 0x0E40, 0x4C40 }, { 0x6C00, 0x4620, 0x06C0, 0x8C40 },
+    { 0xC600, 0x2640, 0x0C60, 0x4C80 }, { 0x8E00, 0x6440, 0x0E20, 0x44C0 }, { 0x2E00, 0x4460, 0x0E80, 0xC440 } };
+static const uint32_t COL[8] = { 0xFF101418u, CIAN, AMAR, MORADO, VERDE, ROJO, AZUL, NARAN };
+/* Grieg, En la gruta del rey de la montana (1875) */
+static const Son_Nota GRUTA[] = {
+    { 247, 180 }, { 277, 180 }, { 294, 180 }, { 330, 180 }, { 370, 180 }, { 294, 180 }, { 370, 360 }, { 349, 180 }, { 277, 180 }, { 349, 360 }, { 330, 180 }, { 262, 180 }, { 330, 360 },
+    { 247, 180 }, { 277, 180 }, { 294, 180 }, { 330, 180 }, { 370, 180 }, { 294, 180 }, { 370, 180 }, { 494, 180 }, { 440, 180 }, { 370, 180 }, { 294, 180 }, { 370, 180 }, { 440, 720 },
+    { 370, 180 }, { 415, 180 }, { 466, 180 }, { 494, 180 }, { 554, 180 }, { 466, 180 }, { 554, 360 }, { 587, 180 }, { 466, 180 }, { 587, 360 }, { 554, 180 }, { 466, 180 }, { 554, 360 },
+    { 370, 180 }, { 415, 180 }, { 466, 180 }, { 494, 180 }, { 554, 180 }, { 466, 180 }, { 554, 360 }, { 587, 180 }, { 466, 180 }, { 587, 360 }, { 554, 720 }, { 0, 0 } };
+
+static void cuadro(int x, int y, uint32_t c, int hay)
+{
+    J_rect(BX + x * BL, BY + y * BL, BL, BL, NEGRO);
+    J_rect(BX + x * BL, BY + y * BL, BL - 1, BL - 1, c);
+    if (hay)
+        J_rect(BX + x * BL + 2, BY + y * BL + 2, BL - 6, 2, BLANCO);
+}
+static int cabe(int x, int y, int g)
+{
+    for (int i = 0; i < 16; i++)
+        if (PIEZA[pt][g] >> (15 - i) & 1) {
+            const int a = x + i % 4, b = y + i / 4;
+            if (a < 0 || a > 9 || b > 19 || (b >= 0 && pozo[b][a]))
+                return 0;
+        }
+    return 1;
+}
+static void pinta(int on)
+{
+    for (int i = 0; i < 16; i++)
+        if ((PIEZA[pt][pg] >> (15 - i) & 1) && py + i / 4 >= 0)
+            cuadro(px + i % 4, py + i / 4, COL[on ? pt + 1 : 0], on);
+}
+static void mueve(int x, int y, int g)
+{
+    if (!cabe(x, y, g))
+        return;
+    pinta(0);
+    px = x; py = y; pg = g;
+    pinta(1);
+}
+static void otra(void)
+{
+    pt = sig;
+    sig = (int)J_rnd(7);
+    pg = 0; px = 3; py = 0;
+    J_rect(330, 40, 60, 40, NEGRO);
+    for (int i = 0; i < 16; i++)
+        if (PIEZA[sig][0] >> (15 - i) & 1)
+            J_rect(330 + 14 * (i % 4), 42 + 14 * (i / 4), 13, 13, COL[sig + 1]);
+    J_rect(330, 100, 64, 16, NEGRO);
+    J_num(330, 100, (int32_t)lineas, 2, BLANCO);
+    J_rect(330, 140, 60, 16, NEGRO);
+    J_num(330, 140, (int32_t)nivel + 1, 2, BLANCO);
+    if (!cabe(px, py, pg)) {
+        pinta(1);
+        J_fin(0, T("SE LLENO", "GAME OVER"));
+        return;
+    }
+    pinta(1);
+}
+static void fija(void)
+{
+    for (int i = 0; i < 16; i++)
+        if ((PIEZA[pt][pg] >> (15 - i) & 1) && py + i / 4 >= 0)
+            pozo[py + i / 4][px + i % 4] = (uint8_t)(pt + 1);
+    uint32_t n = 0;
+    for (int y = 19; y >= 0; y--) {
+        int k = 0;
+        while (k < 10 && pozo[y][k])
+            k++;
+        if (k < 10)
+            continue;
+        n++;
+        memmove(pozo[1], pozo[0], (size_t)y * 10u);
+        memset(pozo[0], 0, 10);
+        y++;
+    }
+    if (n) {
+        static const uint16_t P[5] = { 0, 100, 300, 500, 800 };
+        J_suma((int32_t)(P[n] * (nivel + 1u)));
+        lineas += n;
+        nivel = lineas / 10u;
+        for (int y = 0; y < 20; y++)
+            for (int x = 0; x < 10; x++)
+                cuadro(x, y, COL[pozo[y][x]], pozo[y][x]);
+        if (n == 4) bien(); else beep(660 + 110 * n, 120);
+        Son_Musica(GRUTA, 100u + 12u * (nivel > 12u ? 12u : nivel));
+    } else {
+        beep(110, 40);
+    }
+    otra();
+}
+static void bl_ini(void)
+{
+    memset(pozo, 0, sizeof pozo);
+    lineas = nivel = acum = rep_b = 0;
+    sig = (int)J_rnd(7);
+    J_limpia(NEGRO);
+    J_marco(BX - 2, BY - 2, 10 * BL + 3, 20 * BL + 3, GRIS);
+    for (int y = 0; y < 20; y++)
+        for (int x = 0; x < 10; x++)
+            cuadro(x, y, COL[0], 0);
+    J_txt(400, 50, T("LUEGO", "NEXT"), 1, GRIS);
+    J_txt(400, 104, T("LINEAS", "LINES"), 1, GRIS);
+    J_txt(400, 144, T("NIVEL", "LEVEL"), 1, GRIS);
+    J_boton(4, 176, 82, 92, "<", 0);
+    J_boton(90, 176, 82, 92, ">", 0);
+    J_boton(308, 176, 82, 92, T("GIRA", "TURN"), 0);
+    J_boton(394, 176, 82, 92, T("CAE", "DROP"), 0);
+    Son_Musica(GRUTA, 100);
+    otra();
+}
+static void bl_toca(int x, int y, int ev)
+{
+    if (ev == EV_SUBE) { rep_b = 0; return; }
+    if (ev != EV_BAJA)
+        return;
+    rep_b = 0;
+    if (y >= 170 && x < 174) {
+        rep_b = x < 88 ? 1 : 2;
+        rep_ms = J_ms + 250u;
+        mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
+    } else if (y >= 170 && x >= 392) {
+        pinta(0);
+        while (cabe(px, py + 1, pg)) { py++; J_suma(1); }
+        pinta(1);
+        acum = 0;
+        fija();
+    } else {                                             /* en cualquier otro sitio, gira; junto a la pared, se aparta */
+        const int g = (pg + 1) & 3;
+        for (int k = 0; k < 5; k++) {
+            static const int8_t D[5] = { 0, -1, 1, -2, 2 };
+            if (cabe(px + D[k], py, g)) { mueve(px + D[k], py, g); beep(440, 20); break; }
+        }
+    }
+}
+static void bl_dial(int d) { for (; d && !J_acabado(); d += d > 0 ? -1 : 1) mueve(px + (d > 0 ? 1 : -1), py, pg); }
+static void bl_paso(uint32_t dt)
+{
+    if (rep_b && (int32_t)(J_ms - rep_ms) >= 0) {
+        rep_ms = J_ms + 70u;
+        mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
+    }
+    const uint32_t v = nivel > 13u ? 90u : 700u - 47u * nivel;
+    acum += dt;
+    if (acum < v)
+        return;
+    acum = 0;
+    if (cabe(px, py + 1, pg))
+        mueve(px, py + 1, pg);
+    else
+        fija();
+}
+const Juego g_bloques = { "BLOQUES", "BLOCKS", bl_ini, bl_paso, bl_toca, bl_dial, 0,
+    "BOTONES O DIAL: A LOS LADOS. TOCA EL POZO O GIRA PARA DARLE LA VUELTA. LLENA FILAS ENTERAS.",
+    "BUTTONS OR DIAL: SIDEWAYS. TOUCH THE WELL OR TURN TO ROTATE. FILL WHOLE ROWS." };
+
+/* ---- SERPIENTE ---- */
+#define SW 30
+#define SH 15
+static uint8_t sx[SW * SH], sy[SW * SH], hay[SH][SW];
+static uint32_t s_n, s_c;                                /* largo y donde esta la cabeza, en un anillo */
+static int sdx, sdy, ndx, ndy, cx, cy, dial_ac;
+static void celda(int x, int y, uint32_t c) { J_rect(x * 16, 28 + y * 16, 15, 15, c); }
+static void comida(void)
+{
+    do { cx = (int)J_rnd(SW); cy = (int)J_rnd(SH); } while (hay[cy][cx]);
+    J_disco(cx * 16 + 7, 28 + cy * 16 + 7, 6, ROJO);
+}
+static void se_ini(void)
+{
+    J_limpia(0xFF0C1810u);
+    memset(hay, 0, sizeof hay);
+    s_n = 4; s_c = 3; sdx = ndx = 1; sdy = ndy = 0; acum = 0; dial_ac = 0;
+    for (int i = 0; i < 4; i++) {
+        sx[i] = (uint8_t)(5 + i); sy[i] = 7;
+        hay[7][5 + i] = 1;
+        celda(5 + i, 7, VERDE);
+    }
+    comida();
+}
+static void rumbo(int x, int y) { if (x != -sdx || y != -sdy) { ndx = x; ndy = y; } }
+static void se_toca(int x, int y, int ev)
+{
+    if (ev != EV_BAJA)
+        return;
+    const int dx = x - (sx[s_c] * 16 + 8), dy = y - (28 + sy[s_c] * 16 + 8);
+    if (sdx ? 1 : 0) rumbo(0, dy > 0 ? 1 : -1);          /* va de lado: arriba o abajo de la cabeza */
+    else rumbo(dx > 0 ? 1 : -1, 0);
+}
+static void se_dial(int d)
+{
+    dial_ac += d;
+    if (absi(dial_ac) < 3)
+        return;
+    const int s = dial_ac > 0 ? 1 : -1;
+    dial_ac = 0;
+    rumbo(-sdy * s, sdx * s);
+}
+static void se_paso(uint32_t dt)
+{
+    acum += dt;
+    if (acum < (s_n > 60u ? 70u : 190u - 2u * s_n))
+        return;
+    acum = 0;
+    sdx = ndx; sdy = ndy;
+    const int x = sx[s_c] + sdx, y = sy[s_c] + sdy;
+    const uint32_t cola = (s_c + SW * SH - s_n + 1u) % (SW * SH);
+    const int come = x == cx && y == cy;
+    if (!come) {
+        hay[sy[cola]][sx[cola]] = 0;
+        celda(sx[cola], sy[cola], 0xFF0C1810u);
+    }
+    if (x < 0 || y < 0 || x >= SW || y >= SH || hay[y][x]) {
+        J_fin(0, T("CHOQUE", "CRASH"));
+        return;
+    }
+    celda(sx[s_c], sy[s_c], VERDE);
+    s_c = (s_c + 1u) % (SW * SH);
+    sx[s_c] = (uint8_t)x; sy[s_c] = (uint8_t)y;
+    hay[y][x] = 1;
+    celda(x, y, AMAR);
+    if (come) {
+        s_n++;
+        J_suma(10);
+        beep(880, 50);
+        if (s_n >= SW * SH) { J_fin(1, T("ENTERO", "PERFECT")); return; }
+        comida();
+    }
+}
+const Juego g_serpiente = { "SERPIENTE", "SNAKE", se_ini, se_paso, se_toca, se_dial, 0,
+    "TOCA AL LADO HACIA DONDE QUIERES GIRAR, O USA EL DIAL. COME Y NO CHOQUES.",
+    "TOUCH THE SIDE YOU WANT TO TURN TO, OR USE THE DIAL. EAT AND DO NOT CRASH." };
+
+/* ---- FLAPPY ICOM: un lince entre torres de antena ---- */
+static int fy, fv, f_x[3], f_h[3], f_ok[3], f_vista;
+static uint32_t f_ini;
+#define F_HUECO 92
+static const uint16_t LINCE[13] = { 0x4010, 0x6030, 0x7070, 0x7FF0, 0x7FF0, 0xFFF8, 0xDFD8, 0xFFF8, 0x7FF0, 0x3DE0, 0x1FC0, 0x0F80, 0x0000 };
+static void torre(int i, int x, int w)
+{
+    J_rect(x, Y0, w, f_h[i] - Y0, 0xFF606870u);
+    J_rect(x, f_h[i] + F_HUECO, w, 272 - f_h[i] - F_HUECO, 0xFF606870u);
+    J_rect(x, f_h[i] - 6, w, 6, ROJO);
+    J_rect(x, f_h[i] + F_HUECO, w, 6, ROJO);
+}
+static void fl_nueva(int i, int x) { f_x[i] = x * 256; f_h[i] = 44 + (int)J_rnd(116); f_ok[i] = 0; }
+static void fl_ini(void)
+{
+    J_limpia(CIELO);
+    fy = 130 * 256; fv = 0; f_vista = 130; f_ini = 1; nivel = 0;
+    for (int i = 0; i < 3; i++) { fl_nueva(i, 480 + 176 * i); }
+    J_dibujo(100, 130, LINCE, 13, 2, NARAN);
+    J_centro(0, 480, 220, T("TOCA PARA VOLAR", "TOUCH TO FLY"), 2, BLANCO);
+}
+static void salta(void)
+{
+    if (f_ini) { f_ini = 0; J_rect(0, 216, 480, 24, CIELO); }
+    fv = -1500;                                          /* 1/256 de punto por centesima */
+    beep(520, 40);
+}
+static void fl_toca(int x, int y, int ev) { (void)x; (void)y; if (ev == EV_BAJA) salta(); }
+static void fl_dial(int d) { static int a; a += absi(d); if (a >= 4) { a = 0; salta(); } }
+static void fl_paso(uint32_t dt)
+{
+    if (f_ini)
+        return;
+    fv += (int)dt * 11 / 2;
+    fy += fv * (int)dt / 16;
+    const int v = (int)(dt * (30u + (nivel > 30u ? 30u : nivel)));
+    const int y = fy / 256;
+    J_rect(100, f_vista, 32, 26, CIELO);
+    for (int i = 0; i < 3; i++) {
+        const int a = f_x[i] / 256;
+        f_x[i] -= v;
+        const int b = (f_x[i] < 0 ? f_x[i] - 255 : f_x[i]) / 256;
+        if (a != b) {
+            J_rect(b + 44, Y0, a - b + 1, f_h[i] - Y0, CIELO);
+            J_rect(b + 44, f_h[i] + F_HUECO, a - b + 1, 272 - f_h[i] - F_HUECO, CIELO);
+            torre(i, b, a - b + 2 > 44 ? 44 : a - b + 2);
+        }
+        if (b < 132 && b + 44 > 100)
+            torre(i, b, 44);
+        if (b < 128 && b + 44 > 106 && (y + 4 < f_h[i] || y + 22 > f_h[i] + F_HUECO)) {
+            J_dibujo(100, y, LINCE, 13, 2, ROJO);
+            pum();
+            J_fin(0, T("CONTRA LA TORRE", "HIT THE TOWER"));
+            return;
+        }
+        if (!f_ok[i] && b + 44 < 100) {
+            f_ok[i] = 1;
+            nivel++;
+            J_suma(1);
+            beep(1040, 60);
+        }
+        if (b < -44) {
+            J_rect(0, Y0, 2, 248, CIELO);
+            fl_nueva(i, b + 528);
+        }
+    }
+    f_vista = y;
+    if (y < Y0 - 20 || y > 252) {
+        J_fin(0, y > 200 ? T("AL SUELO", "GROUNDED") : T("MUY ALTO", "TOO HIGH"));
+        return;
+    }
+    J_dibujo(100, y, LINCE, 13, 2, NARAN);
+    J_rect(106, y + 12, 4, 2, NEGRO);
+    J_rect(118, y + 12, 4, 2, NEGRO);
+}
+const Juego g_flappy = { "FLAPPY ICOM", "FLAPPY ICOM", fl_ini, fl_paso, fl_toca, fl_dial, 0,
+    "UN TOQUE EN LA PANTALLA, O UN GIRO DEL DIAL, Y EL LINCE SUBE. PASA ENTRE LAS TORRES.",
+    "TOUCH THE SCREEN, OR FLICK THE DIAL, AND THE LYNX GOES UP. FLY BETWEEN THE TOWERS." };
+
+/* ---- LADRILLOS ---- */
+static uint16_t muro[6];
+static int bx, by, bvx, bvy, pala, pala_v, vidas, pegada, quedan;
+#define PW 70
+static void vidas_(void)
+{
+    J_rect(4, 262, 60, 8, NEGRO);
+    for (int i = 0; i < vidas; i++)
+        J_rect(4 + 14 * i, 264, 10, 4, NARAN);
+}
+static void muro_nuevo(void)
+{
+    quedan = 0;
+    for (int f = 0; f < 6; f++) {
+        muro[f] = 0;
+        for (int c = 0; c < 12; c++)
+            if ((nivel % 3u == 0) || (nivel % 3u == 1 && ((f + c) & 1)) || (nivel % 3u == 2 && c != 3 && c != 8)) {
+                muro[f] |= (uint16_t)(1u << c);
+                quedan++;
+                J_rect(1 + c * 40, 40 + f * 14, 38, 12, COL[1 + f]);
+            }
+    }
+}
+static void saque(void) { pegada = 1; bvx = (int)J_rnd(2) ? 900 : -900; bvy = -(1500 + 120 * (int)(nivel > 8u ? 8u : nivel)); }
+static void la_ini(void)
+{
+    J_limpia(NEGRO);
+    vidas = 3; nivel = 0; pala = pala_v = 205;
+    muro_nuevo(); vidas_(); saque();
+    bx = 240 * 256; by = 238 * 256;
+    J_rect(pala, 246, PW, 8, BLANCO);
+}
+static void la_toca(int x, int y, int ev)
+{
+    (void)y;
+    if (ev == EV_BAJA && pegada) { pegada = 0; beep(500, 40); }
+    pala = lim(x - PW / 2, 0, 480 - PW);
+}
+static void la_dial(int d) { pala = lim(pala + 6 * d, 0, 480 - PW); if (pegada && absi(d) > 2) pegada = 0; }
+static void pala_dibuja(int y)
+{
+    if (pala == pala_v)
+        return;
+    if (pala > pala_v) J_rect(pala_v, y, pala - pala_v < PW ? pala - pala_v : PW, 8, NEGRO);
+    else J_rect(pala + PW > pala_v ? pala + PW : pala_v, y, pala_v - pala < PW ? pala_v - pala : PW, 8, NEGRO);
+    J_rect(pala, y, PW, 8, BLANCO);
+    pala_v = pala;
+}
+static void la_paso(uint32_t dt)
+{
+    const int ox = bx / 256, oy = by / 256;
+    pala_dibuja(246);
+    if (pegada) {
+        bx = (pala + PW / 2) * 256;
+        by = 240 * 256;
+    } else for (uint32_t k = 0; k < dt; k += 4u) {       /* a pasos cortos: que no se salte un ladrillo */
+        bx += bvx * 4 / 34;
+        by += bvy * 4 / 34;
+        int x = bx / 256, y = by / 256;
+        if (x < 4) { bx = 4 * 256; bvx = absi(bvx); }
+        if (x > 475) { bx = 475 * 256; bvx = -absi(bvx); }
+        if (y < Y0 + 4) { by = (Y0 + 4) * 256; bvy = absi(bvy); }
+        if (y >= 40 && y < 124) {
+            const int f = (y - 40) / 14, c = lim(x / 40, 0, 11);
+            if (muro[f] >> c & 1) {
+                muro[f] &= (uint16_t)~(1u << c);
+                J_rect(1 + c * 40, 40 + f * 14, 38, 12, NEGRO);
+                bvy = -bvy;
+                J_suma(10 * (6 - f));
+                beep((uint32_t)(900 - 80 * f), 30);
+                if (!--quedan) {
+                    nivel++;
+                    bien();
+                    J_rect(ox - 5, oy - 5, 11, 11, NEGRO);
+                    muro_nuevo();
+                    saque();
+                    return;
+                }
+            }
+        }
+        if (bvy > 0 && y >= 242 && y < 254 && x >= pala - 4 && x <= pala + PW + 4) {
+            bvy = -absi(bvy);
+            bvx = (x - pala - PW / 2) * 52;
+            beep(330, 30);
+        }
+        if (y > 266) {
+            J_rect(ox - 5, oy - 5, 11, 11, NEGRO);
+            vidas--;
+            vidas_();
+            mal_();
+            if (!vidas) { J_fin(0, T("FIN DEL JUEGO", "GAME OVER")); return; }
+            saque();
+            return;
+        }
+    }
+    const int x = bx / 256, y = by / 256;
+    if (x == ox && y == oy)
+        return;
+    J_rect(ox - 4, oy - 4, 9, 9, NEGRO);
+    if (oy > 36 && oy < 130)                             /* lo que haya pisado del muro */
+        for (int f = lim((oy - 45) / 14, 0, 5); f <= lim((oy - 35) / 14, 0, 5); f++)
+            for (int c = lim((ox - 5) / 40, 0, 11); c <= lim((ox + 5) / 40, 0, 11); c++)
+                if (muro[f] >> c & 1)
+                    J_rect(1 + c * 40, 40 + f * 14, 38, 12, COL[1 + f]);
+    if (oy > 240) J_rect(pala, 246, PW, 8, BLANCO);
+    J_disco(x, y, 4, AMAR);
+}
+const Juego g_ladrillos = { "LADRILLOS", "BRICKS", la_ini, la_paso, la_toca, la_dial, 0,
+    "LLEVA LA PALA CON EL DEDO O CON EL DIAL. TOCA PARA SACAR. CADA MURO VA MAS RAPIDO.",
+    "MOVE THE PADDLE WITH YOUR FINGER OR THE DIAL. TOUCH TO SERVE. EACH WALL IS FASTER." };
+
+/* ---- PONG contra la radio ---- */
+static int yo, ella, yo_v, ella_v, pa, pb;
+#define PH 48
+static void marca(void)
+{
+    J_rect(180, 30, 120, 22, NEGRO);
+    J_num(192, 30, pa, 3, BLANCO);
+    J_num(270, 30, pb, 3, BLANCO);
+}
+static void po_saque(int s) { bx = 240 * 256; by = (100 + (int)J_rnd(90)) * 256; bvx = s * (1300 + 60 * (pa + pb)); bvy = (int)J_rnd(1400) - 700; }
+static void po_ini(void)
+{
+    J_limpia(NEGRO);
+    pa = pb = 0;
+    yo = yo_v = ella = ella_v = 124;
+    J_rect(10, yo, 8, PH, VERDE);
+    J_rect(462, ella, 8, PH, NARAN);
+    marca();
+    po_saque(1);
+}
+static void po_toca(int x, int y, int ev) { (void)x; (void)ev; yo = lim(y - PH / 2, Y0, 272 - PH); }
+static void po_dial(int d) { yo = lim(yo + 7 * d, Y0, 272 - PH); }
+static void palo(int x, int *v, int n, uint32_t c)
+{
+    if (*v == n)
+        return;
+    if (n > *v) J_rect(x, *v, 8, n - *v < PH ? n - *v : PH, NEGRO);
+    else J_rect(x, n + PH > *v ? n + PH : *v, 8, *v - n < PH ? *v - n : PH, NEGRO);
+    J_rect(x, n, 8, PH, c);
+    *v = n;
+}
+static void po_paso(uint32_t dt)
+{
+    const int ox = bx / 256, oy = by / 256;
+    int m = by / 256 - PH / 2 - ella;                    /* la radio: mas lista cuanto mas gana quien juega */
+    if (bvx < 0) m = (124 - ella) / 3;
+    const int vm = (int)dt * (13 + 2 * pa) / 100;
+    ella = lim(ella + lim(m, -vm, vm), Y0, 272 - PH);
+    for (uint32_t k = 0; k < dt; k += 4u) {
+        bx += bvx * 4 / 30;
+        by += bvy * 4 / 30;
+        const int x = bx / 256, y = by / 256;
+        if (y < Y0 + 4) { by = (Y0 + 4) * 256; bvy = absi(bvy); }
+        if (y > 267) { by = 267 * 256; bvy = -absi(bvy); }
+        if (bvx < 0 && x < 22 && x > 8 && y > yo - 5 && y < yo + PH + 5) { bvx = -bvx + 60; bvy += (y - yo - PH / 2) * 45; beep(440, 30); }
+        if (bvx > 0 && x > 457 && x < 472 && y > ella - 5 && y < ella + PH + 5) { bvx = -bvx - 60; bvy += (y - ella - PH / 2) * 45; beep(330, 30); }
+        bvy = lim(bvy, -1900, 1900);
+        bvx = lim(bvx, -3600, 3600);
+        if (x < 2 || x > 477) {
+            if (x < 2) pb++; else { pa++; J_suma(1); }
+            J_rect(ox - 5, oy - 5, 11, 11, NEGRO);
+            marca();
+            if (pa > 8 || pb > 8) { J_pon(pa > pb ? 10 + pa - pb : 0); J_fin(pa > pb, pa > pb ? T("GANAS", "YOU WIN") : T("GANA LA RADIO", "RADIO WINS")); return; }
+            if (x < 2) mal_(); else bien();
+            po_saque(x < 2 ? 1 : -1);
+            return;
+        }
+    }
+    J_rect(ox - 4, oy - 4, 9, 9, NEGRO);
+    for (int y = Y0 + 4; y < 272; y += 16)
+        J_rect(239, y, 2, 8, OSCURO);
+    if (oy < 58 && ox > 175 && ox < 305) marca();
+    palo(10, &yo_v, yo, VERDE);
+    palo(462, &ella_v, ella, NARAN);
+    if (ox < 26) J_rect(10, yo, 8, PH, VERDE);
+    if (ox > 453) J_rect(462, ella, 8, PH, NARAN);
+    J_disco(lim(bx / 256, 4, 475), lim(by / 256, Y0 + 4, 267), 4, BLANCO);
+}
+const Juego g_pong = { "PONG", "PONG", po_ini, po_paso, po_toca, po_dial, 0,
+    "TU PALA ES LA VERDE: DEDO O DIAL. GANA QUIEN LLEGA A NUEVE.",
+    "YOUR PADDLE IS THE GREEN ONE: FINGER OR DIAL. FIRST TO NINE WINS." };
+
+/* ---- INVASORES ---- */
+static const uint16_t BICHO[3][8] = { { 0x1818, 0x3C3C, 0x7E7E, 0xDBDB, 0xFFFF, 0x2424, 0x5A5A, 0xA5A5 }, { 0x2424, 0x2424, 0x7E7E, 0xDBDB, 0xFFFF, 0xFFFF, 0xA5A5, 0x2424 },
+                                      { 0x3C3C, 0x7E7E, 0xFFFF, 0xDBDB, 0xFFFF, 0x3C3C, 0x6666, 0xC3C3 } };
+static uint8_t viv[4];                                   /* un bit por bicho, 8 por fila */
+static int ivx, ivy, idir, nave, nave_v, tx_, ty_;
+static struct { int x, y, on; } bom[5];
+static uint32_t disp_ms, bom_ms;
+static void bicho(int f, int c, int on)
+{
+    const int x = ivx + c * 42, y = ivy + f * 24;
+    J_rect(x, y, 24, 16, NEGRO);
+    if (on)
+        for (int j = 0; j < 8; j++)
+            for (int i = 0; i < 8; i++)
+                if (BICHO[f % 3][j] >> (7 - i) & 1)
+                    J_rect(x + 3 * i, y + 2 * j, 3, 2, COL[f + 1]);
+}
+static void bichos(int on) { for (int f = 0; f < 4; f++) for (int c = 0; c < 8; c++) if (viv[f] >> c & 1) bicho(f, c, on); }
+static void nave_(uint32_t c) { J_rect(nave_v + 12, 244, 4, 6, c); J_rect(nave_v, 250, 28, 8, c); }
+static void in_ola(void) { memset(viv, 255, 4); ivx = 20; ivy = 34 + 6 * (int)(nivel > 6u ? 6u : nivel); idir = 1; quedan = 32; acum = 0; memset(bom, 0, sizeof bom); ty_ = 0; bichos(1); }
+static void in_ini(void)
+{
+    J_limpia(NEGRO);
+    nivel = 0; vidas = 3; nave = nave_v = 226;
+    vidas_(); in_ola(); nave_(VERDE);
+    disp_ms = bom_ms = J_ms;
+}
+static void in_toca(int x, int y, int ev) { (void)y; (void)ev; nave = lim(x - 14, 0, 452); }
+static void in_dial(int d) { nave = lim(nave + 6 * d, 0, 452); }
+static void in_paso(uint32_t dt)
+{
+    if (nave != nave_v) { nave_(NEGRO); nave_v = nave; nave_(VERDE); }
+    acum += dt;
+    if (acum > (uint32_t)(60 + 16 * quedan) - (nivel > 5u ? 5u : nivel) * 8u) {
+        acum = 0;
+        int a = 9, b = -1, bajo = 0;
+        for (int f = 0; f < 4; f++) for (int c = 0; c < 8; c++) if (viv[f] >> c & 1) { if (c < a) a = c; if (c > b) b = c; bajo = f; }
+        bichos(0);
+        if ((idir > 0 && ivx + b * 42 + 24 + 8 > 478) || (idir < 0 && ivx + a * 42 - 8 < 2)) { idir = -idir; ivy += 12; }
+        else ivx += 8 * idir;
+        bichos(1);
+        static uint32_t t; beep(t++ & 1u ? 90 : 110, 30);
+        if (ivy + bajo * 24 + 16 > 240) { J_fin(0, T("HAN LLEGADO", "THEY LANDED")); return; }
+    }
+    if (ty_ > 0) {
+        J_rect(tx_, ty_, 2, 10, NEGRO);
+        for (int k = (int)dt * 4 / 10; k >= 0 && ty_ > 0; k -= 6) {
+            ty_ -= k < 6 ? k : 6;
+            const int c = (tx_ - ivx) / 42, f = (ty_ - ivy) / 24;
+            if (tx_ >= ivx && ty_ >= ivy && f < 4 && c < 8 && (viv[f] >> c & 1) && (tx_ - ivx) % 42 < 24 && (ty_ - ivy) % 24 < 16) {
+                viv[f] &= (uint8_t)~(1u << c);
+                bicho(f, c, 0);
+                J_suma(10 * (4 - f));
+                pum();
+                ty_ = 0;
+                if (!--quedan) { nivel++; bien(); for (int i = 0; i < 5; i++) if (bom[i].on) J_rect(bom[i].x, bom[i].y, 3, 8, NEGRO); in_ola(); return; }
+            }
+            if (ty_ < Y0) ty_ = 0;
+        }
+        if (ty_ > 0) J_rect(tx_, ty_, 2, 10, BLANCO);
+    } else if (J_ms - disp_ms > 300u) {                  /* dispara sola */
+        disp_ms = J_ms;
+        tx_ = nave + 13; ty_ = 232;
+        beep(1400, 25);
+    }
+    if (J_ms - bom_ms > 900u - 60u * (nivel > 8u ? 8u : nivel)) {
+        bom_ms = J_ms;
+        const int c = (int)J_rnd(8);
+        for (int f = 3; f >= 0; f--)
+            if (viv[f] >> c & 1) {
+                for (int i = 0; i < 5; i++) if (!bom[i].on) { bom[i].on = 1; bom[i].x = ivx + c * 42 + 11; bom[i].y = ivy + f * 24 + 18; break; }
+                break;
+            }
+    }
+    for (int i = 0; i < 5; i++)
+        if (bom[i].on) {
+            J_rect(bom[i].x, bom[i].y, 3, 8, NEGRO);
+            bom[i].y += (int)dt / 7 + 1;
+            if (bom[i].y > 262) { bom[i].on = 0; continue; }
+            if (bom[i].y > 240 && bom[i].y < 258 && bom[i].x > nave - 3 && bom[i].x < nave + 28) {
+                bom[i].on = 0;
+                vidas--; vidas_();
+                pum();
+                nave_(ROJO);
+                if (!vidas) { J_fin(0, T("FIN DEL JUEGO", "GAME OVER")); return; }
+                nave_(VERDE);
+                continue;
+            }
+            J_rect(bom[i].x, bom[i].y, 3, 8, AMAR);
+        }
+}
+const Juego g_invasores = { "INVASORES", "INVADERS", in_ini, in_paso, in_toca, in_dial, 0,
+    "MUEVE LA NAVE CON EL DEDO O EL DIAL. DISPARA SOLA. QUE NO LLEGUEN ABAJO.",
+    "MOVE THE SHIP WITH YOUR FINGER OR THE DIAL. IT FIRES BY ITSELF. DO NOT LET THEM LAND." };

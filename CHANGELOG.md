@@ -1,7 +1,21 @@
 # Cambios
 
+## 0.5 beta (26-12-2026)
+Lo nuevo se ha probado en el PC y en la radio emulada. El resto viene de la 0.4, que ya funciona en una IC-7300 real.
+
+- **MORSE, app nueva:** entrenador por el altavoz de la radio. Letras desde cero, de dos en dos; grupos de cinco; abreviaturas; indicativos, como en un concurso; y
+  *pile-up* de hasta tres estaciones a la vez. Si aciertas, sube la velocidad; si fallas, baja. Guarda los récords.
+- **JUEGOS, app nueva:** 32 juegos en una sola app, por grupos.
+  - Acción: Bloques, Serpiente, Flappy Icom, Ladrillos, Pong, Invasores, Asteroides, Alunizaje, Patos, Rana, Laberinto 3D y Comecocos.
+  - Mesa: ajedrez, damas, reversi, 4 en raya, tres en raya, hundir la flota y veintiuna. Contra la radio, con tres niveles en casi todos.
+  - Pensar: Buscaminas, 2048, sudoku, Sokoban, quince, Colores, Simon y Parejas.
+  - Radio: ahorcado con palabras de radio, prefijos, código Q, caza del zorro y sintonizar a contrarreloj.
+- **Sonido propio por el altavoz, sin transmitir.** Con el VOX puesto no suena, para que la radio no se ponga a emitir por el micrófono.
+- **Ni MORSE ni JUEGOS pueden transmitir:** no llevan el permiso del cargador para hacerlo.
+- **El cargador cambia:** hay que grabar el `mod.dat` nuevo, volviendo antes a la versión oficial.
+
 ## 0.4 beta (26-12-2026)
-Probada en el PC y en la radio emulada; en una IC-7300 real, todavía no. La 0.3, con el mismo sistema de instalación, sí arrancó en una.
+Probada en el PC, en la radio emulada y, después de publicarla, en una IC-7300 real: las apps funcionan (26-12-2026).
 
 - **FT8, FT4 y FT2, estaciones trabajadas:** recuerda unas 8.000, por banda y modo. Antes, solo las 64 primeras del log. Salen en gris.
 - **Países nuevos** en amarillo y distancia a cada estación que manda su locator.
