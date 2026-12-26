@@ -37,7 +37,7 @@ m.run(4_000_000_000)
 a = u32(p.MS); m.run(400_000_000); vivo = u32(p.MS) > a and m.uc.mem_read(0x2039030F, 1)[0] == 1
 n, L = v("ic__log"), int(sim["ic__log"], 16)
 reg = bytes(m.uc.mem_read(L + 8, 2048)).split(b"\0")[0].decode("ascii", "replace")
-quiere = {"sin-tarjeta": 0, "sin-lista": 0, "lista-basura": 0}.get(caso, 1)
+quiere = {"sin-tarjeta": 0, "sin-lista": 0, "lista-basura": 0}.get(caso, sum(1 for _ in (p.OUT / "MODS").glob("*.ICM")) - 1)      # todas menos la estropeada
 print(caso, "arranca y sigue viva:", vivo, "apps listadas:", v("ic__sd_count"), "cargada:", v("ic__sd_loaded"))
 print("  ", " | ".join(x for x in reg.replace("\r", "").split("\n") if "loader" in x))
 ok = vivo and v("ic__sd_count") == quiere and v("ic__sd_loaded") == 0xFFFFFFFF and m.bus.gpu.total >= 9874
