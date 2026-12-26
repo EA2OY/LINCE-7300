@@ -38,7 +38,11 @@ imagenes = [stock, pa, *(da.part_image(n) for n in F.PARTS)]
 def cuenta(t, k):                               # 1, 2, 3... en 32 bits, empiece donde empiece
     n = int.from_bytes(t[k:k + 4], "little")
     return 0 < n < 65536 and t == struct.pack("<6I", *range(n - 1, n + 5))[4 - k:20 - k]
-comun = lambda t: all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef" or any(cuenta(t, k) for k in range(4))    # numeros seguidos y cifras: de nadie
+CTCSS = (670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109, 1148, 1188, 1230, 1273, 1318, 1365, 1413, 1462, 1514, 1567, 1598, 1622, 1655, 1679,
+         1713, 1738, 1773, 1799, 1835, 1862, 1899, 1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541)
+PUBLICO = (struct.pack("<50H", *CTCSS), struct.pack("<8I", 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000),      # tonos normalizados; anchos del espectro, de la guia CI-V de Icom
+           bytes(4) + b"RIFF" + bytes(4) + b"WAVE", b"You can transmit")                                                # cabecera de un WAV; una frase de la ayuda de PANELES. Mirados uno a uno el 26-12-2026
+comun = lambda t: any(t in q for q in PUBLICO) or all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef" or any(cuenta(t, k) for k in range(4))    # numeros seguidos y cifras: de nadie
 trozos = set()
 for im in imagenes:
     for d in range(0, len(im) - 15, 4):
