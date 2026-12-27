@@ -23,7 +23,7 @@ Peticiones del firmware 1.43. Las de carpeta esperan con el código 0x44; las de
 12. ANTENA: que toda la app funcione sin errores de medida. Dos idiomas en todas las apps, inglés de fábrica.
 
 ## Cómo está (27-12-2026)
-Hechos los puntos 1 a 8 y 10 a 12, probados en la radio emulada. Falta grabarlos en la radio y publicar, con el sí de EA2OY.
+Hechos los puntos 1 a 8 y 10 a 12, probados en la radio emulada. Publicada la `v0.7-beta`. Falta grabarla en la radio.
 
 **DOOM (punto 9): parece viable, sin empezar.** GBADoom (https://github.com/doomhack/GBADoom, GPL) sale de PrBoom y funciona en una consola con 256 kB de memoria. Una app de aquí tiene 152 kB para programa y datos, más 1 MB y 256 kB de memoria aparte.
 El WAD iría en la SD, leído a trozos, y lo pone cada uno; Freedoom es libre. Falta: permiso para bajar el código, pasar a Thumb-2 lo que esté en ensamblador, y ver si el programa cabe en 152 kB.

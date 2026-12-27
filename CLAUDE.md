@@ -20,9 +20,9 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los documentos se actualizan con cada cambio.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
-## Estado (26-12-2026)
+## Estado (27-12-2026)
 - Diecisiete apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. Transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
-- **0.7, sin publicar ni grabar en la radio:** lo pedido está en `docs/PENDIENTE-0.7.md`. Probada solo en el emulador. En la SD va también `COCHES.BIN`; las ROM de EMULA las pone cada uno en `ROMS`, y no van nunca a Git ni al instalador.
+- **27-12-2026: publicada la `v0.7-beta`, sin grabar aún en la radio de EA2OY.** Lo pedido está en `docs/PENDIENTE-0.7.md`. Probada solo en el emulador. En la SD va también `COCHES.BIN`; las ROM de EMULA las pone cada uno en `ROMS`, y no van nunca a Git ni al instalador.
 - **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
 - Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: decir que, si se graba encima de LINCE, se pierde la copia oficial de dentro.
