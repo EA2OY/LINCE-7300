@@ -25,6 +25,6 @@ Peticiones del firmware 1.43. Las de carpeta esperan con el código 0x44; las de
 ## Cómo está (27-12-2026)
 Hechos los puntos 1 a 8 y 10 a 12, probados en la radio emulada. Publicada la `v0.7-beta`. Falta grabarla en la radio.
 
-**DOOM (punto 9): hecho, sin publicar.** Probado con `DOOM1.WAD` en el PC y en la radio emulada. Cómo está hecho: `TECNICO.md`, DOOM.
+**DOOM (punto 9): hecho y añadido a la `v0.7-beta`.** Probado con `DOOM1.WAD` en el PC y en la radio emulada. Cómo está hecho: `TECNICO.md`, DOOM.
 
 En la radio de verdad, mirar: el toque que abre cada app, el sonido de CARRERAS, DOOM y EMULA, si DOOM va fluido, si EMULA va a su velocidad con Mega Drive, un fax de una emisora, y ANTENA con carga artificial.

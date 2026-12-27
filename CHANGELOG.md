@@ -3,6 +3,8 @@
 ## 0.7 beta (27-12-2026)
 Probada en la radio emulada. En una radio real, todavía no.
 
+El ZIP se cambió ese mismo día para añadir DOOM. Si tienes el primero, copia la carpeta `IC-7300` entera y graba el `mod.dat` nuevo.
+
 - **Idioma:** todas las apps empiezan en inglés. El botón pone `IDIOMA / LANGUAGE`, vale para todas y se queda guardado.
 - **WXFAX, app nueva:** receptor de mapas del tiempo por fax. 18 emisoras, horarios en UTC, mapas programados, ayuda para sintonizar, zoom, y centrar un mapa ya empezado. No transmite.
 - **ARCHIVOS, app nueva:** gestor de archivos de la SD. Copiar, cortar, pegar, borrar, cambiar nombres, carpetas y buscar. Abre fotos, grabaciones, registros ADIF, tablas y textos.
