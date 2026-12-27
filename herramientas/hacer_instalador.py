@@ -44,7 +44,7 @@ PUBLICO = (struct.pack("<50H", *CTCSS), struct.pack("<8I", 2500, 5000, 10000, 25
            bytes(4) + b"RIFF" + bytes(4) + b"WAVE", b"You can transmit",
            struct.pack("<32H", *(1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577, 0, 0)),   # distancias de DEFLATE (RFC 1951), para los PNG
            struct.pack("<33H", *(0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258, 0, 0, 0)),   # y sus longitudes
-           bytes((16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)),                              # y el orden de sus codigos
+           bytes((16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15, 0)),                           # y el orden de sus codigos
            bytes.fromhex("0506060606070707080808080909090a"))                                                # una rampa de la tabla de oscurecer colores de CARRERAS (coches_datos.py). Antes: cabecera de un WAV y una frase de la ayuda de PANELES. Mirados uno a uno el 26 y el 27-12-2026
 comun = lambda t: any(t in q for q in PUBLICO) or all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef" or any(cuenta(t, k) for k in range(4))    # numeros seguidos y cifras: de nadie
 trozos = set()
