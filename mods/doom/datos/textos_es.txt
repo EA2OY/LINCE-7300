@@ -1,0 +1,82 @@
+GOTARMOR|Coges la armadura.
+GOTMEGA|¡Coges la megaarmadura!
+GOTHTHBONUS|Un poco más de salud.
+GOTARMBONUS|Un poco más de armadura.
+GOTSTIM|Coges un estimulante.
+GOTMEDIKIT|Coges un botiquín.
+GOTMEDINEED|¡Un botiquín, y buena falta te hacía!
+GOTSUPER|¡Supercarga!
+GOTBLUECARD|Coges la tarjeta azul.
+GOTYELWCARD|Coges la tarjeta amarilla.
+GOTREDCARD|Coges la tarjeta roja.
+GOTBLUESKUL|Coges la calavera azul.
+GOTYELWSKUL|Coges la calavera amarilla.
+GOTREDSKULL|Coges la calavera roja.
+GOTINVUL|¡Invulnerable!
+GOTBERSERK|¡Furia!
+GOTINVIS|Casi invisible
+GOTSUIT|Traje contra la radiación
+GOTMAP|Mapa de toda la zona
+GOTVISOR|Visor nocturno
+GOTMSPHERE|¡Megaesfera!
+GOTCLIP|Coges un cargador.
+GOTCLIPBOX|Coges una caja de balas.
+GOTROCKET|Coges un cohete.
+GOTROCKBOX|Coges una caja de cohetes.
+GOTCELL|Coges una célula de energía.
+GOTCELLBOX|Coges un paquete de células.
+GOTSHELLS|Coges 4 cartuchos.
+GOTSHELLBOX|Coges una caja de cartuchos.
+GOTBACKPACK|¡Una mochila llena de munición!
+GOTBFG9000|¡La BFG9000! Madre mía.
+GOTCHAINGUN|¡La ametralladora!
+GOTCHAINSAW|¡Una motosierra! A buscar carne.
+GOTLAUNCHER|¡El lanzacohetes!
+GOTPLASMA|¡El rifle de plasma!
+GOTSHOTGUN|¡La escopeta!
+GOTSHOTGUN2|¡La superescopeta!
+PD_BLUEO|Hace falta una llave azul
+PD_REDO|Hace falta una llave roja
+PD_YELLOWO|Hace falta una llave amarilla
+PD_BLUEK|Esta puerta pide una llave azul
+PD_REDK|Esta puerta pide una llave roja
+PD_YELLOWK|Esta puerta pide una llave amarilla
+E1TEXT|Has acabado con los peces gordos y has limpiado la base de la luna. Has ganado, ¿no? ¿Y el billete de vuelta a casa? ¿Qué demonios es esto? ¡No tenía que acabar así!||Huele a carne podrida, pero parece la base perdida de Deimos. Estás atrapado a las puertas del Infierno. La única salida es seguir adelante.
+E2TEXT|¡Lo has conseguido! El horrible ciberdemonio que mandaba en la base perdida de Deimos ha caído y has vencido. Pero... ¿dónde estás? Te asomas al borde de la luna y ves la terrible verdad.||¡Deimos flota sobre el mismo Infierno! No sabes de nadie que haya escapado de allí, pero vas a hacer que esos malditos lamenten haber oído hablar de ti. Bajas deprisa por una cuerda.||Ahora, al último capítulo: Inferno.
+E3TEXT|La repugnante araña que planeó la invasión de las bases, y que causó tantas muertes, ha recibido su merecido para siempre.||Se abre una puerta oculta y entras. Has sido demasiado duro para el Infierno, que al fin juega limpio: ¡sales por la puerta y ves los campos verdes de la Tierra! Por fin en casa.||Te preguntas qué habrá pasado en la Tierra mientras luchabas. Menos mal que ningún demonio ha podido cruzar esa puerta contigo...
+E4TEXT|La araña debió de enviar a sus legiones antes de tu último combate con ella. Pero diste un paso al frente y llevaste la condena eterna a toda la horda, como haría un verdadero héroe.||Además, alguien tenía que pagar por lo que le pasó a Daisy, tu coneja.||Y ahora ves más dolor por delante: una nación de demonios anda suelta por nuestras ciudades.||Próxima parada: ¡el Infierno en la Tierra!
+C1TEXT|Has entrado hasta el fondo del puerto espacial infestado. Pero algo va mal. Los monstruos han traído su propia realidad, y su presencia está cambiando las máquinas del puerto.||Más adelante hay un puesto avanzado del Infierno, bien defendido. Si lo cruzas, llegarás al corazón embrujado de la base y al mando que tiene presa a toda la Tierra.
+C2TEXT|¡Has ganado! Gracias a ti, la humanidad ha podido dejar la Tierra y escapar de la pesadilla. Ahora eres la única persona que queda en el planeta. Tus vecinos son mutantes, alienígenas y espíritus malignos. Te sientas a esperar la muerte, en paz.||Pero llega un mensaje del espacio: "Sabemos de dónde sale la invasión. Si vas allí, quizá puedas cerrarles el paso. La base está en el centro de tu propia ciudad, cerca del puerto". Despacio y con dolor, te levantas y vuelves a la lucha.
+C3TEXT|Estás en el corazón podrido de la ciudad, rodeado de enemigos muertos. No ves cómo destruir su entrada desde este lado. Aprietas los dientes y te lanzas a través de ella.||Tiene que haber un modo de cerrarla desde el otro lado. ¿Qué más da si para llegar hay que cruzar el Infierno?
+C4TEXT|El rostro espantoso del mayor demonio que has visto se deshace ante ti, después de meterle tus cohetes en el cerebro. El monstruo se encoge y muere, y sus sacudidas arrasan kilómetros de Infierno.||Lo has conseguido. La invasión ha terminado y la Tierra está a salvo. El Infierno es una ruina. ¿Adónde irán ahora los malos cuando mueran? Te secas el sudor y empiezas el largo camino a casa. Reconstruir la Tierra será mucho más divertido que destrozarla.
+C5TEXT|¡Enhorabuena, has encontrado el nivel secreto! Parece obra de personas, no de demonios. ¿Quiénes serán los presos de este rincón del Infierno?
+C6TEXT|¡Enhorabuena, has encontrado el nivel supersecreto! Más te vale pasarlo a toda velocidad.
+P1TEXT|Contemplas satisfecho los restos humeantes del Guardián. Con su muerte, le has quitado el Acelerador a las garras del Infierno. Miras por la sala. ¡Maldición! Tenía que haber al menos un prototipo que funcionara. Se lo habrán llevado los demonios.||Tienes que encontrarlo o todo habrá sido en vano. No te pares, no dejes de luchar. Ah, y no dejes de vivir.
+P2TEXT|Ni el laberinto del archivil ha podido contigo. Has llegado al prototipo del Acelerador, que queda apagado para siempre.||Estas cosas se te dan bien.
+P3TEXT|A golpes te has abierto paso hasta el centro de la colmena. Es hora de buscar y destruir al Portero, que vomita sus crías sobre la Tierra. Sí, es malo. ¡Pero tú sabes quién es peor!||Con una sonrisa malvada, repasas tu equipo y te preparas para darle un poco de Infierno hecho por ti.
+P4TEXT|La cara del Portero está repartida por todas partes. Al caer su cuerpo se forma una puerta al revés, que se traga el último Acelerador y a los pocos demonios que quedaban. Se acabó. El Infierno vuelve a atormentar a los muertos malos, y no a los vivos buenos. Di a tus nietos que pongan un lanzacohetes en tu ataúd. Si vas al Infierno, te hará falta para acabar la limpieza...
+P5TEXT|Has encontrado el segundo nivel más difícil que tenemos. Ojalá hayas guardado la partida un nivel o dos antes. Si no, prepárate para morir muchas veces. Solo para maestros.
+P6TEXT|¿A que te preguntabas cuál era el nivel más difícil? Pues ya lo sabes. De aquí nadie sale vivo.
+T1TEXT|Has salido luchando de los laboratorios infestados. Parece que la UAC se la ha vuelto a tragar. Con tantas bajas, a la pobre le costará encontrar seguro médico para su gente.||Más adelante está la zona militar, llena de horrores enfermos con ganas de hincarte el diente. Con suerte, aún quedará algo de munición por el suelo.
+T2TEXT|Oyes máquinas pesadas más adelante. Ojalá no estén fabricando demonios nuevos, pero si hace falta acabarás con todo el rebaño. Quizá preparan un banquete de sangre, pero tú te sientes tan malo como dos mil locos juntos.||No piensas ponérselo fácil.
+T3TEXT|Lo que ves delante te suena mucho. También el olor, a excremento frito. Este sitio no te gustó la otra vez, y no te va a gustar ahora. Cuanto más lo piensas, más te enfadas. Levantas el arma y se te escapa una sonrisa malvada. Es hora de ajustar cuentas.
+T4TEXT|De pronto, todo queda en silencio. El eco del Infierno se apaga, el cielo de pesadilla se vuelve azul y los montones de monstruos se evaporan con su peste. Vaya, a lo mejor lo has conseguido. ¿De verdad has ganado?||Algo retumba a lo lejos. Una luz azul empieza a brillar dentro del cráneo en ruinas del escupedemonios.
+T5TEXT|¿Y ahora qué? Esto es muy distinto. Parece el piso de Tutankamón. Bueno, lo que haya aquí no puede ser peor que lo de siempre. ¿O sí? Quizá sea mejor dejar dormir a los dioses...
+T6TEXT|Hora de irse de vacaciones. Has reventado las tripas del Infierno y te mereces un descanso. Murmuras que la próxima vez vaya otro. Delante hay un pueblo tranquilo, con agua mansa, casas bonitas y, se supone, sin demonios.||Al bajar del transporte, oyes la pisada de hierro de un ciberdemonio.
+CC_ZOMBIE|ZOMBI
+CC_SHOTGUN|ZOMBI CON ESCOPETA
+CC_HEAVY|TIPO DE LA AMETRALLADORA
+CC_IMP|DIABLILLO
+CC_DEMON|DEMONIO
+CC_LOST|ALMA PERDIDA
+CC_CACO|CACODEMONIO
+CC_HELL|CABALLERO DEL INFIERNO
+CC_BARON|BARÓN DEL INFIERNO
+CC_ARACH|ARACNOTRÓN
+CC_PAIN|ELEMENTAL DEL DOLOR
+CC_REVEN|RESUCITADO
+CC_MANCU|MANCUBO
+CC_ARCH|ARCHIVIL
+CC_SPIDER|LA ARAÑA MAESTRA
+CC_CYBER|EL CIBERDEMONIO
+CC_HERO|NUESTRO HÉROE

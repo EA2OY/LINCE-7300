@@ -61,6 +61,7 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Letra Aileron, en casi todas las apps (`mods/comun/letra2.h` y `mods/comun/panel/letra.h`) | Sora Sagano | CC0 |
 | Ideas de pantallas para ANTENA: [NanoVNA-H4 Breeze](https://github.com/ozzysv/NanoVNA-H4-Breeze); el código y el dibujo son propios | ozzysv y otros | Solo ideas |
 | EMULA: los procesadores y las consolas son código propio; no lleva ROM ni BIOS de nadie | — | GPLv3 |
+| DOOM (`mods/doom`): motor de [GBADoom](https://github.com/doomhack/GBADoom), que sale de PrBoom, adaptado a la radio. La app no lleva niveles, dibujos ni sonidos del juego: van en el WAD, que pone cada uno | id Software; Lee Killough, Jess Haas, Nicolas Kalkhof, Colin Phipps, Florian Schulze y otros (Boom, MBF, PrBoom); doomhack; adaptación, EA2OY | GPL-2.0 o posterior; la app, GPLv3 |
 | CARRERAS: coches, paisajes, rótulos y música propios | EA2OY | GPLv3 |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |

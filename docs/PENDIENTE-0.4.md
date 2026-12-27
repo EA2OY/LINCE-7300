@@ -69,7 +69,7 @@ DOOM aparte. (El cargador deja traer trozos de código de la SD, `ic_part_load`:
 - [ ] **32. Juegos de radio** (hechos: prefijos, *pile-up*, código Q, caza del zorro y sintonizar; **faltan** concurso simulado, zona CQ y adivinar el modo): adivinar el país por el prefijo (con la tabla `CTY.BIN` de FT8), *pile-up* de morse para cazar indicativos, concurso
   simulado contra el reloj, la zona CQ en el mapa y el código Q. Caza del zorro (localizar una
   baliza en el mapa), adivinar el modo digital por su dibujo en la cascada y sintonizar una señal a contrarreloj con el dial.
-- [ ] **33. DOOM**, el reto. (Hecho el laberinto en 3D; DOOM, no: no cabe tal cual.) El motor es libre (GPL) y hay versiones para aparatos muy pequeños, pero una app solo tiene unos 795 kB de memoria y 64 kB de
+- [x] **33. DOOM**, el reto. (Hecho el 27-12-2026, a partir de GBADoom.) El motor es libre (GPL) y hay versiones para aparatos muy pequeños, pero una app solo tiene unos 795 kB de memoria y 64 kB de
   código, y los niveles se leerían de la SD (con Freedoom, que se puede repartir). Si no cabe: laberinto en 3D al estilo Wolfenstein, con el dial.
 
 - [ ] **34. Ports de juegos con código abierto**, con los niveles en la SD. Antes de empezar cada uno: mirar su licencia y si cabe.

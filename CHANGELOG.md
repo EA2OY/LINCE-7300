@@ -1,5 +1,8 @@
 # Cambios
 
+## Próxima versión (sin publicar)
+- **DOOM, app nueva:** el juego de 1993, con palanca y botones en la pantalla y con las teclas y el dial de la radio. El archivo WAD del juego lo pone cada uno en la carpeta `DOOM`: vale el de la versión de prueba, que es gratis, y los de Freedoom. Cuatro partidas por WAD, música, efectos y brillo. Probada en la radio emulada; en una radio real, todavía no.
+
 ## 0.7 beta (27-12-2026)
 Probada en la radio emulada. En una radio real, todavía no.
 

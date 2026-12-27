@@ -13,7 +13,7 @@ y luego se cambia a ella. Por eso el firmware de Icom sigue dentro después de i
 
 Hay dos cosas distintas:
 - **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez por cada versión de LINCE.
-- **`MODS`**, `JS8.BIN`, `COCHES.BIN` y `FT8\CTY.BIN`: las apps (`.ICM`), el diccionario de JS8, los dibujos de CARRERAS y los países de FT8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
+- **`MODS`**, `JS8.BIN`, `COCHES.BIN`, `DOOM.BIN` y `FT8\CTY.BIN`: las apps (`.ICM`), el diccionario de JS8, los dibujos de CARRERAS, los datos de DOOM y los países de FT8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
 
 `mod.dat` y `MODS` tienen que salir de la misma compilación o del mismo instalador.
 
@@ -126,6 +126,7 @@ Windows las junte. Debe quedar así:
 IC-7300\
    mod.dat
    COCHES.BIN
+   DOOM.BIN
    JS8.BIN
    FT8\
       CTY.BIN
@@ -133,6 +134,7 @@ IC-7300\
       LIST.TXT
       ANTENA.ICM
       ARCHIVOS.ICM
+      DOOM.ICM
       EMULA.ICM
       FT8.ICM
       IMAGEN.ICM
@@ -213,6 +215,8 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | En FT8 no salen los países | Copia `CTY.BIN` a la carpeta `IC-7300\FT8` |
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
 | CARRERAS dice que falta `COCHES.BIN` | Cópialo a la carpeta `IC-7300`, al lado de `mod.dat` |
+| DOOM dice que falta `DOOM.BIN` | Cópialo a la carpeta `IC-7300`, al lado de `mod.dat` |
+| DOOM dice que falta el archivo del juego | Copia un WAD a la carpeta `DOOM`, en la raíz de la SD. Ver [el manual](USO.md#doom) |
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | Se queda en `Mounting SD Card` | Apaga y quita la alimentación 10 segundos. Mete la SD hasta el clic, enciende y espera a que el mensaje se quite antes de abrir menús. Si sigue, prueba con otra SD formateada en la radio |
 | La app no se ve | Quita el espectro y cierra los menús |

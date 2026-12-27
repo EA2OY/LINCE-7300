@@ -21,8 +21,9 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
 ## Estado (27-12-2026)
-- Diecisiete apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. Transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
+- Dieciocho apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, DOOM, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. Transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
 - **27-12-2026: publicada la `v0.7-beta`, sin grabar aún en la radio de EA2OY.** Lo pedido está en `docs/PENDIENTE-0.7.md`. Probada solo en el emulador. En la SD va también `COCHES.BIN`; las ROM de EMULA las pone cada uno en `ROMS`, y no van nunca a Git ni al instalador.
+- 27-12-2026: hecha la app DOOM (motor GBADoom), después de la 0.7 y **sin publicar**: hace falta el permiso de EA2OY. El WAD lo pone cada uno en `DOOM`; no va nunca a Git ni al instalador, ni fotos con sus dibujos. En la SD va también `DOOM.BIN`.
 - **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
 - Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: decir que, si se graba encima de LINCE, se pierde la copia oficial de dentro.
@@ -46,5 +47,5 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 3. Cargar los canales CB cuando la radio esté conectada por USB (`docs/MEMORIAS-CB.md`).
 4. JS8 y JTTY: cruzarlos con JS8Call y WSJT-X de verdad, por radio o por cable.
 5. App CI-V para aparatos externos: conmutador de antenas con Arduino y memorias de CW desde fuera (`docs/PENDIENTE-0.4.md`, punto 35). Viable. **En espera del escrito del amigo: no programar nada antes.**
-6. Juegos que faltan, DOOM y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.
+6. Juegos que faltan y ports: `docs/PENDIENTE-0.4.md`, puntos 31 a 34.
 7. ANTENA en la radio, con carga artificial: primero `OPCIONES`, `MEDIDORES` a 5, 10, 30 y 50 W en RTTY (solo lee; guarda `ANTSONDA.CSV`); luego una medida de la app con 10 W. Con esos datos, ajustar esperas y topes de `medir.c`.

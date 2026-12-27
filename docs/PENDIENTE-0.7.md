@@ -25,7 +25,6 @@ Peticiones del firmware 1.43. Las de carpeta esperan con el código 0x44; las de
 ## Cómo está (27-12-2026)
 Hechos los puntos 1 a 8 y 10 a 12, probados en la radio emulada. Publicada la `v0.7-beta`. Falta grabarla en la radio.
 
-**DOOM (punto 9): parece viable, sin empezar.** GBADoom (https://github.com/doomhack/GBADoom, GPL) sale de PrBoom y funciona en una consola con 256 kB de memoria. Una app de aquí tiene 152 kB para programa y datos, más 1 MB y 256 kB de memoria aparte.
-El WAD iría en la SD, leído a trozos, y lo pone cada uno; Freedoom es libre. Falta: permiso para bajar el código, pasar a Thumb-2 lo que esté en ensamblador, y ver si el programa cabe en 152 kB.
+**DOOM (punto 9): hecho, sin publicar.** Probado con `DOOM1.WAD` en el PC y en la radio emulada. Cómo está hecho: `TECNICO.md`, DOOM.
 
-En la radio de verdad, mirar: el toque que abre cada app, el sonido de CARRERAS y EMULA, si EMULA va a su velocidad con Mega Drive, un fax de una emisora, y ANTENA con carga artificial.
+En la radio de verdad, mirar: el toque que abre cada app, el sonido de CARRERAS, DOOM y EMULA, si DOOM va fluido, si EMULA va a su velocidad con Mega Drive, un fax de una emisora, y ANTENA con carga artificial.

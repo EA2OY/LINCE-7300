@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `wxfax`, `morse`, `juegos`, `coches`, `emula`, `archivos`, `panel_y`, `panel_k`, `panel_x`, `antena` | Las diecisiete apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `wxfax`, `morse`, `juegos`, `coches`, `doom`, `emula`, `archivos`, `panel_y`, `panel_k`, `panel_x`, `antena` | Las dieciocho apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -185,7 +185,7 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 
 ## El armazón de las apps con pantalla propia
 `mods/comun/marco/marco.c`: lienzo de 480 x 272 en memoria, dedo, teclas, mandos, teclado, avisos, menús, listas que se arrastran y ayuda. La app solo pone las funciones `App_*`, que corren en su hilo.
-La usan ARCHIVOS, EMULA, CARRERAS y WXFAX. `SOLO_TEXTO` quita las letras grandes y ahorra unos 12 kB. `MARCO_AUDIO` pasa a la app el audio de recepción.
+La usan ARCHIVOS, EMULA, CARRERAS, DOOM y WXFAX. `SOLO_TEXTO` quita las letras grandes y ahorra unos 12 kB. `MARCO_AUDIO` pasa a la app el audio de recepción.
 
 ## EMULA
 `mods/emula`. Núcleos propios: 6502 (NES), SM83 (Game Boy), Z80 (Master System, Game Gear y el sonido de Mega Drive) y 68000 (Mega Drive). No llevan código de otros emuladores ni ROM.
@@ -197,6 +197,19 @@ La usan ARCHIVOS, EMULA, CARRERAS y WXFAX. `SOLO_TEXTO` quita las letras grandes
 `mods/coches`. La pista son tramos con curva y altura; `motor.c` pinta el suelo con perspectiva fila a fila, y los coches y objetos, que vienen ya dibujados desde siete lados en `COCHES.BIN`.
 `herramientas/coches_datos.py` hace ese archivo: coches, seis paisajes y rótulos, todo propio. La música son cuatro canciones propias, sintetizadas en `musica.c`.
 Se miraron juegos libres: Cannonball necesita las ROM del OutRun original, y las versiones con SFML son para ordenador. Ninguno valía para la radio.
+
+## DOOM
+`mods/doom`. El motor es el de GBADoom (sale de PrBoom), sin ensamblador, a 480 x 272. `motor.h` es lo que la app ve de él; `d_juego.c`, el puente.
+- **WAD:** se lee de la SD a trozos (`w_wad.c`), en su formato original: niveles, texturas y dibujos se preparan al vuelo.
+- **Memoria:** una zona de unos 905 kB (`z_zone.c`). Lo del nivel va fijo; el resto es caché, y se tira primero lo más viejo. Lo usado en el cuadro que se está pintando no se tira (`z_marca`): si no queda sitio, ese trozo no se pinta.
+  En el bloque de 256 kB van `DOOM.BIN` y la copia de la pantalla para el fundido. En los menús, esa copia guarda las fichas de las partidas.
+- **Tamaño:** quedan unos 1,4 kB libres de los 152.576 bytes. Antes de añadir algo, medir.
+- **`DOOM.BIN`:** lo hace `herramientas/doom_datos.py` con las tablas del motor y los textos en los dos idiomas (`mods/doom/datos`). No lleva nada del juego.
+- **Sonido:** efectos y música MUS con síntesis FM de dos operadores y los timbres del propio WAD, a 8 kHz (`i_sonido.c`).
+- **Partidas:** son una copia de la memoria del nivel. Si cambia la app, el nivel empieza de nuevo con las armas que tenías.
+- **Errores del motor:** `I_Error` sale con un salto a `d_juego.c`, y la app lo dice y vuelve a la lista. La radio no se para.
+- **Pruebas:** `tests/doom_pc.c` en el PC (los nueve niveles de `DOOM1.WAD`, con la misma memoria que en la radio) y `herramientas/probar_doom.py` en el emulador, con `WAD=ruta`. Sin probar: Doom II, TNT, Plutonia y Freedoom.
+- El WAD no va nunca a Git ni al instalador, ni tampoco fotos con sus dibujos.
 
 ## WXFAX
 `mods/wxfax`. El decodificador es el de IMAGEN (`imagen/src/wefax.c`). La copia de la pantalla es de 905 puntos de ancho y 16 grises; el archivo, de 1810 y 256.

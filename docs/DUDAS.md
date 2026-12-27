@@ -117,6 +117,8 @@ actual pide un ordenador moderno.
 
 **¿Dónde pongo los juegos de EMULA?** En la carpeta `ROMS`, en la raíz de la SD. LINCE no trae juegos ni dice dónde bajarlos: usa los tuyos.
 
+**¿Por qué DOOM no trae el juego?** Los niveles, los dibujos y los sonidos tienen dueño. El archivo WAD lo pones tú, en la carpeta `DOOM` de la raíz de la SD. El de la versión de prueba (`DOOM1.WAD`) es gratis, y los de Freedoom son libres.
+
 **¿Por qué no puedo pulsar dos botones a la vez en la pantalla?** La pantalla de la radio solo ve un dedo. Usa las teclas de la radio para los botones y la pantalla para la cruceta, o al revés.
 
 **WXFAX no empieza ningún mapa.** Mira en `HORARIOS` si la emisora manda algo a esa hora UTC y prueba otra frecuencia. De día suelen ir mejor las altas y de noche las bajas.
