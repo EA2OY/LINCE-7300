@@ -1,25 +1,26 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""PANELES en la radio emulada: cada boton tiene que cambiar la radio (se lee de vuelta con su CI-V), el dial sigue siendo de la radio,
+"""PANEL Y, K y X en la radio emulada: cada boton tiene que cambiar la radio (se lee de vuelta con su CI-V), el dial sigue siendo de la radio,
 el espectro (datos de mentira) se dibuja, las teclas de menu ensenan la pantalla de la radio y nada transmite.
-    base/venv/Scripts/python herramientas/probar_paneles.py y|k|x 1|2|3|4|5|6|7|8|9 [work/out] [en]      La prueba va en nueve partes (5: la rejilla FUNC, o las teclas del K; 6 y 7: las ventanas; 8 y 9, solo y, x: los niveles). Capturas en work/prueba/paneles_y1..."""
+    base/venv/Scripts/python herramientas/probar_paneles.py y|k|x 1|2|3|4|5|6|7|8|9|10 [work/out] [en]      La prueba va en nueve partes (5: la rejilla FUNC, o las teclas del K; 6 y 7: las ventanas; 8 y 9, solo y, x: los niveles; 10: los botones y mandos de la radio). Capturas en work/prueba/paneles_y1..."""
 import sys, random
 from pathlib import Path
 from radio_app import Radio
 from radio_app import run7300
 import unicorn as U
 a = [x for x in sys.argv[1:] if x != "en"]; ES, PARTE, OUT, EN = "ykx".index(a[0]), int(a[1]), (a[2] if a[2:] else "work/out"), "en" in sys.argv
-r = Radio("PANELES.ICM", "pul", "paneles_" + a[0] + a[1] + ("_en" if EN else ""), OUT, [("IC-7300/LINCE.SET", b"lang=en\r\n" if EN else b"lang=es\r\n"), ("IC-7300/PANELES.SET", b"PN1%d" % ES)])
+U_ = a[0].upper(); SET = f"IC-7300/PANEL_{U_}.SET"
+r = Radio(f"PANEL_{U_}.ICM", "ESTILO_" + U_, "paneles_" + a[0] + a[1] + ("_en" if EN else ""), OUT, [("IC-7300/LINCE.SET", b"lang=en\r\n" if EN else b"lang=es\r\n")] + ([(SET, b"PN2\x80\x80")] if PARTE == 1 else []))      # la parte 1, con el sonido puesto; las demas, como sale de fabrica
 uc = r.m.uc; tx = [0]; mal = []
 uc.hook_add(U.UC_HOOK_CODE, lambda *x: tx.__setitem__(0, tx[0] + 1), None, 0x2005FA30, 0x2005FA30)
 def debe(c, t):
     r.paso("bien:" if c else "MAL:", t)
     if not c: mal.append(t)
 import re
-CAB = (Path(__file__).resolve().parents[1] / "mods/paneles/src/panel.h").read_text(encoding="utf-8")
+CAB = (Path(__file__).resolve().parents[1] / "mods/comun/panel/panel.h").read_text(encoding="utf-8")
 N = [x.strip()[2:] for x in re.search(r"enum \{ (P_S,.*?) \};", CAB, re.S)[1].split(",")]; N[-1] = "N"
 HOJ = [x.strip()[2:] for x in re.search(r"enum \{ (H_NO.*?) \};", CAB, re.S)[1].split(",")]
 VEN = [x.strip()[2:] for x in re.search(r"enum \{ (V_NO.*?) \};", CAB, re.S)[1].split(",")]
-_t = (Path(__file__).resolve().parents[1] / "mods/paneles/src/ventanas.c").read_text(encoding="utf-8"); _t = _t[_t.index("static const Fun FUN[]"):_t.index("#define N_FUN")]
+_t = (Path(__file__).resolve().parents[1] / "mods/comun/panel/ventanas.c").read_text(encoding="utf-8"); _t = _t[_t.index("static const Fun FUN[]"):_t.index("#define N_FUN")]
 FUN = [m[0] or m[1] for m in re.findall(r'NV\(P_\w+, "([^"]*)"|\{ "([^"]*)", "[^"]*", -?\w+, A_', _t)]      # la rejilla, por su nombre en espanol
 def P(n):
     i = N.index(n); return int.from_bytes(r.mem("P", 4 * len(N))[4 * i:4 * i + 4], "little", signed=True)
@@ -89,7 +90,7 @@ if PARTE == 1:                                           # la pantalla principal
         for _ in range(4): e.append(orden("1641")[-1] + orden("1648")[-1]); dado(x, y)
         debe(e == ["00", "10", "01", "00"], f"NOTCH: {e}")
     v = lambda: r.var("X_vista"); v0 = v()
-    S = lambda: (lambda b: (b[4] & 127) | (b[5] & 63) << 7)(r.fs().read_file("IC-7300/PANELES.SET"))
+    S = lambda: (lambda b: (b[3] & 127) | (b[4] & 63) << 7)(r.fs().read_file(SET))
     for x, g, n_ in (((120, 1, "3D"), (200, 2, "MULTI")), ((377, 1, "CASCADA"),), ((140, 1, "3D"), (196, 2, "MULTI"), (252, 2048, "EXPAND")))[ES]:
         dado(x, 255); debe(v() == v0 ^ g, f"{n_}: {v()}"); onda(8); r.foto("vista_" + n_.lower()); debe(S() == v(), f"{n_}, guardado"); dado(x, 255); debe(v() == v0, f"{n_}, vuelta"); onda(3)
     if ES == 0:
@@ -101,7 +102,7 @@ if PARTE == 1:                                           # la pantalla principal
             debe(len(set(q)) == n and v() & g == q[0], f"{n_}: {q}")
     prueba((40, 103, 28)[ES], 255, "271400", "CENTER/FIX", 2)
     prueba((40, 308, 308)[ES], 255, "271700" if ES else "271400", "HOLD" if ES else "D-MODE", 2)
-    X, yy = ((262, 56), (34, 86), (48, 66))[ES]; f0 = frec()
+    X, yy = ((262, 49), (34, 86), (48, 66))[ES]; f0 = frec()
     dado(X + 38, yy); f1 = frec(); debe(f1 > f0, f"tocar una cifra: {f0} -> {f1}"); dado(X + 38, yy + (16 if ES < 2 else 20)); debe(frec() == f0, "y por debajo, vuelve")
     if ES != 1: dado((450, 300)[ES // 2], (62, 78)[ES // 2]); debe(HOJ[r.var("hoja")] == "TEC", "tocar los Hz: teclear"); dado(440, Y0 - 19, 500); r.tecla(14, 4, 90, 500); debe(r.var("hoja") == 0, "EXIT")
     dado(*((110, 60), (340, 96), (400, 80))[ES]); debe(frec() != 0, "A/B"); dado(*((110, 60), (340, 96), (400, 80))[ES]); debe(frec() == f0, "A/B, vuelta")
@@ -173,9 +174,8 @@ if PARTE == 4:                                           # memorias, barrido, ec
     menu(10, 1300); h = AL // 3
     for i, c in enumerate(("1a050002", "1a050003", "1a050012", "1a050013")): a0 = orden(c); r.arrastra((8, 246)[i // 2] + 20, Y0 + h * (i % 2) + 20, (8, 246)[i // 2] + 180, Y0 + h * (i % 2) + 20); r.ms(400); debe(a0[-2:] == "05" and orden(c)[-2:] == "08", f"ecualizador {i}: {orden(c)}")
     prueba(218, Y0 + 2 * h + 15, "1a050001", "corta bajo +"); prueba(262, Y0 + 2 * h + 15, "1a050001", "corta sobre -"); r.foto("ecualizador")
-    menu(12, 900); h = AL * 4 // 11; r.foto("ajustes"); prueba(*cel(4, 4, Y0, h), "1650", "BLOQUEO", 2); prueba(*cel(5, 4, Y0, h), "10", "PASO DEL DIAL", 9); sube(8, Y0 + 2 * h + 20, 464, "1419", "BRILLO"); dado(*cel(6, 4, Y0, h)); id0 = r.var("idioma"); dado(*cel(3, 4, Y0, h), 600); debe(r.var("idioma") != id0, "IDIOMA"); r.foto("idioma"); dado(*cel(3, 4, Y0, h), 600)
-    o = (ES + 1) % 3; dado(*cel(o, 4, Y0, h), 2500); debe(r.var("estilo") == o, "ESTILO"); r.foto("otro_estilo"); debe(b"PN1%d" % o == r.fs().read_file("IC-7300/PANELES.SET")[:4], "el estilo, guardado")
-    ES = o; HY = (118, 108, 118)[o]; Y0 = HY + 36; AL = 270 - Y0; menu(15, 900); r.foto("cerrada"); debe(r.var("m_on") == 0 and "paneles.off" in r.log(), "CERRAR APP")
+    menu(12, 900); h = AL * 4 // 11; r.foto("ajustes"); prueba(*cel(1, 3, Y0, h), "1650", "BLOQUEO", 2); prueba(*cel(2, 3, Y0, h), "10", "PASO DEL DIAL", 9); sube(8, Y0 + 2 * h + 20, 464, "1419", "BRILLO"); dado(*cel(3, 3, Y0, h)); id0 = r.var("idioma"); dado(*cel(0, 3, Y0, h), 600); debe(r.var("idioma") != id0, "IDIOMA"); r.foto("idioma"); dado(*cel(0, 3, Y0, h), 600)
+    r.tecla(14, 4, 90, 500); menu(15, 900); r.foto("cerrada"); debe(r.var("m_on") == 0 and "paneles.off" in r.log(), "CERRAR APP")
 NIVELES = (("NIV. REF.", "271900"), ("BRILLO", "1419"), ("POTENCIA", "140a"), ("MICRO", "140b"), ("NIV. PROC", "140e"), ("NIV. MONI", "1415"), ("NIV. NB", "1412"), ("NIV. DNR", "1406"), ("VOLUMEN", "1401"), ("GAN. RF", "1402"), ("SQUELCH", "1403"),
     ("VEL. CW", "140c"), ("TONO CW", "1409"), ("RET. BK", "140f"), ("GAN. VOX", "1416"), ("ANTI VOX", "1417"))
 def ventana_nivel(n, o):                                 # + y - con la ventana del nivel, y arrastrar su barra
@@ -253,8 +253,32 @@ if PARTE == 7 and ES != 1:
 if PARTE == 6 and ES == 1:                               # el espectro de tres maneras, con una ventana encima
     onda(12); dado(377, 255); onda(8); r.foto("sin_cascada"); k = abre(171, 255, "SPAN"); onda(4); r.foto("v_span"); r.tecla(14, 4, 90, 500); onda(4); r.foto("sin_ventana"); dado(377, 255); onda(8)
     k = abre(171, 255, "SPAN"); onda(6); r.foto("cascada_v"); a0 = frec(); s0 = orden("271500"); fuera(); debe(r.var("ventana") == 0 and frec() == a0 and orden("271500") == s0, "tocar fuera la cierra, y no mueve el dial"); r.foto("cascada_sin")
-    for _ in range(2): menu(12, 900); dado(*cel(7, 4, Y0, AL * 4 // 11), 600); v1 = r.var("X_vista") & 128; r.tecla(14, 4, 90, 500); onda(4); r.foto(f"vfos{v1}")
+    for _ in range(2): menu(12, 900); dado(*cel(4, 3, Y0, AL * 4 // 11), 600); v1 = r.var("X_vista") & 128; r.tecla(14, 4, 90, 500); onda(4); r.foto(f"vfos{v1}")
     debe(r.var("X_vista") & 128 == 0, "1 VFO y 2 VFO")
+if PARTE == 10:                                          # los botones y los mandos de la radio
+    def tec(n, ms=120, luego=500): r.tecla(13 + n // 8, n % 8, ms, luego)
+    def gira(b, n):                                      # un mando: su contador en la tabla del frontal
+        run7300.front_set(r.m, {b: (r.m.bus.front.table[b] + n) & 255}); r.ms(400)
+    def corta(n, o, nombre, veces):
+        a0 = orden(o); q = [a0]
+        for _ in range(veces): tec(n); q.append(orden(o))
+        debe(len(set(q[:-1])) == veces and q[-1] == a0, f"{nombre}: " + " ".join(x[len(o):] for x in q))
+    H = lambda: HOJ[r.var("hoja")]; V = lambda: VEN[r.var("ventana")]; suelto = lambda: debe(r.var("t_apr") == 0 and r.u32(r.R["ic__input_grab"]) == 0, "la entrada vuelve a la radio")
+    onda(4); corta(8, "1602", "P.AMP", 3); corta(10, "1622", "NB", 2); corta(11, "1640", "NR", 2); corta(2, "1646", "VOX", 2); suelto()
+    e = []
+    for _ in range(4): e.append(orden("1641")[-1] + orden("1648")[-1]); tec(9)
+    debe(e == ["00", "10", "01", "00"], f"NOTCH: {e}")
+    a0 = orden("11"); tec(8, 900); a1 = orden("11"); tec(8, 900); debe(a0 != a1 and orden("11") == a0, f"P.AMP larga, el atenuador: {a0} {a1}")
+    nb = orden("1622"); tec(10, 900); debe(V() == "NIV" and orden("1622") == nb, "NB larga: su nivel"); r.foto("nb"); a0 = orden("1412"); gira(29, 5); debe(orden("1412") > a0, f"MULTI: NB {a0} {orden('1412')}")
+    r.ms(3200); debe(V() == "NO", "la ventana se quita sola"); tec(26); debe(V() == "NIV", "MULTI: ensena el nivel"); v = r.var("V_niv"); tec(26); debe(r.var("V_niv") != v, "MULTI otra vez: el siguiente")
+    tec(26, 900); a0 = orden("271900"); gira(29, 3); a1 = orden("271900"); gira(29, 253); debe(a0 != a1 and orden("271900") == a0, f"MULTI: nivel de referencia {a0} {a1}"); r.foto("ref_multi")
+    tec(3); debe(H() == ("AJU", "MENU", "AJU")[ES], "MENU: " + H()); tec(3); debe(H() == "NO", "MENU otra vez: se cierra"); tec(4); debe(H() == ("MENU", "RX", "MENU")[ES], "FUNCTION: " + H()); r.foto("function"); tec(12); debe(H() == "NO", "EXIT")
+    v = r.var("X_vista"); tec(5); debe(r.var("X_vista") == v ^ 1, "M.SCOPE"); tec(5); tec(5, 900); debe(H() == "ONDA", "M.SCOPE larga"); tec(12); tec(6, 120, 900); debe(H() == "NIVEL", "QUICK: " + H()); tec(12); suelto()
+    f0 = frec(); tec(16); f1 = frec(); debe(f1 != f0, f"A/B, de la radio: {f0} {f1}"); tec(16); tec(23); debe(orden("0f") == "0f01", "SPLIT, de la radio"); r.ms(500); debe(P("SPLIT") == 1, "y el panel lo sabe"); tec(23)
+    tec(20); debe(orden("2101") == "210101", "RIT, de la radio"); a0 = orden("2100"); gira(29, 4); debe(orden("2100") != a0 and orden("271900") == "271900000000"[:len(orden("271900"))] or orden("2100") != a0, f"y con RIT, el MULTI es suyo: {a0} {orden('2100')}"); r.foto("rit"); tec(20)
+    a0 = orden("1407") + orden("1408"); gira(27, 5); debe(orden("1407") + orden("1408") != a0, "TWIN PBT, de la radio"); r.ms(300); debe(P("PBT1") == int(orden("1407")[4:]), "y el panel lo sabe")
+    f0 = frec(); run7300.dial(r.m, 30); r.ms(400); debe(frec() != f0, "el dial"); tec(3, 1000); debe(r.var("oculto") == 1, "MENU larga: la pantalla de la radio"); r.foto("radio")
+    tec(3); r.foto("menu_radio"); suelto(); tec(12); dado(300, 8, 900); debe(r.var("oculto") == 0, "y se vuelve"); tec(6, 1500, 900); r.foto("lista"); tec(12)
 no = [x for x in r.log().split("\n") if "paneles.no" in x]; debe(not no, f"la radio no ha dicho que no: {no[:6]}")
 debe(not tx[0], "no transmite")
 print("RESULTADO: PANELES", a[0], PARTE, "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))

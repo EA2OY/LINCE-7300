@@ -4,6 +4,7 @@
 #include <string.h>
 #include "antena.h"
 #include "ic705_ui.h"
+#include "../../comun/letra2_usa.h"
 #include "../../comun/ayuda.h"
 #include "../../comun/teclado.h"
 #include "ayuda_txt.h"
@@ -338,7 +339,7 @@ static void sonda(void)
         /* de acuerdo diez veces seguidas, con potencia de sobra y pasado el arranque: los medidores son los que creemos */
         if (tx && ahora - t_tx > 500u && m.forward > 60u && m.rho != SIN_RHO && v >= 0) {
             const uint32_t a = roe(m.rho), b = Roe_radio(v), d = a > b ? a - b : b - a;
-            igual = d * 100u <= a * 15u || (v > 120 && a > 280u) ? igual + 1u : 0u;
+            igual = d * 100u <= a * 15u || (a > 1000u && b > 1000u) ? igual + 1u : 0u;
             mv.igual = igual;
             if (igual >= 10u && !cfg.probada) { cfg.probada = 1; guarda = 1; cambio++; ic_log("antena.medidores"); }
         }
@@ -487,9 +488,10 @@ void on_tick(void)
     static uint32_t started, ui_ok, epoch, b0, h0, resto, seco, abierta, ay_hecha;
     if (!started) {
         started = 1;
-        ui_ok = (uint32_t)ic_overlay_open(0, 272);
         ic_log_u32("antena.hilo", ic_thread_start(worker, 0, 12288));
     }
+    if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ui_ok = (uint32_t)ic_overlay_open(0, 272);
     const uint32_t db = bloques - b0, dh = ms_hilo - h0;
     b0 += db;
     h0 += dh;

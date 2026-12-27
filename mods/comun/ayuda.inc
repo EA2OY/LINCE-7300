@@ -3,45 +3,12 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "letra2_usa.h"
 #include "datos.h"
 #define AY_ALTO 17u
 #define AY_PIE  222u
 
 static uint32_t ay_tema = 99u, ay_pag;                   /* 99: el indice */
-
-/* una letra de fuera del ASCII: la de debajo y su acento. La letra es de 5 x 7, a doble tamano */
-static char acento(uint32_t c, uint32_t *a)
-{
-    static const struct { uint8_t c; char l; uint8_t a; } A[] = {
-        { 0xE1, 'a', 1 }, { 0xE9, 'e', 1 }, { 0xED, 'i', 2 }, { 0xF3, 'o', 1 }, { 0xFA, 'u', 1 }, { 0xF1, 'n', 3 }, { 0xFC, 'u', 4 },
-        { 0xC1, 'A', 5 }, { 0xC9, 'E', 5 }, { 0xCD, 'I', 5 }, { 0xD3, 'O', 5 }, { 0xDA, 'U', 5 }, { 0xD1, 'N', 6 } };
-    for (uint32_t i = 0; i < sizeof A / sizeof *A; i++)
-        if (A[i].c == c) { *a = A[i].a; return A[i].l; }
-    return '?';
-}
-static void punto(int x, int y, uint32_t w, uint32_t c) { if (x >= 0 && y >= 0) ic_gfx_fill((uint32_t)x, (uint32_t)y, w, 2, c); }
-static void pon_acento(uint32_t a, int x, int y, uint32_t c)
-{
-    if (a == 2u) punto(x + 2, y, 6, IC_COL_BG);          /* la i pierde el punto */
-    if (a <= 2u) { punto(x + 6, y - 1, 2, c); punto(x + 4, y + 1, 2, c); }
-    else if (a == 3u) punto(x + 2, y, 6, c);
-    else if (a == 4u) { punto(x + 2, y, 2, c); punto(x + 6, y, 2, c); }
-    else if (a == 5u) punto(x + 4, y - 3, 4, c);
-    else punto(x + 2, y - 3, 6, c);
-}
-
-/* las letras que bajan de la linea: en la fuente no bajan, y se leen mal */
-static int que_baja(char l) { return l == 'g' ? 0 : l == 'p' ? 1 : l == 'q' ? 2 : l == 'y' ? 3 : l == 'j' ? 4 : -1; }
-static void baja(int k, int x, int y, uint32_t c)
-{
-    static const uint8_t F[5][8] = { { 0, 15, 17, 17, 17, 15, 1, 14 }, { 0, 30, 17, 17, 17, 30, 16, 16 }, { 0, 15, 17, 17, 17, 15, 1, 1 },
-                                     { 0, 17, 17, 17, 17, 15, 1, 14 }, { 2, 0, 6, 2, 2, 2, 18, 12 } };
-    y += k == 4 ? 0 : 2;
-    for (uint32_t f = 0; f < 8u; f++)
-        for (uint32_t i = 0; i < 5u; i++)
-            if (F[k][f] >> (4u - i) & 1u)
-                ic_gfx_fill((uint32_t)x + 2u * i, (uint32_t)y + 2u * f, 2, f == 7u && k != 4 ? 1 : 2, c);
-}
 
 /* una linea de texto; las comillas ` cambian de color. Devuelve si sigue dentro de unas */
 static uint32_t linea_ay(const char *s, uint32_t n, uint32_t tecla, int x, int y, uint32_t color, int ver)
@@ -60,24 +27,14 @@ static uint32_t linea_ay(const char *s, uint32_t n, uint32_t tecla, int x, int y
             tecla ^= 1u;
             continue;
         }
-        uint32_t a = 0;
-        char l = s[i];
-        if ((uint8_t)l >= 0xC0u && i + 1u < n) {
-            l = acento(((uint32_t)(uint8_t)l & 3u) << 6 | ((uint8_t)s[i + 1u] & 63u), &a);
-            i++;
-        }
-        const int bj = que_baja(l);
-        if (col < AY_COL) { b[k++] = bj < 0 ? l : ' '; col++; }
-        if (bj >= 0 && ver)
-            baja(bj, x + 12 * (int)(col - 1u), y, tecla ? 0xFF40C8E8u : color);
-        if (a && ver) {                                  /* la letra, ya; el acento, encima */
-            b[k] = 0;
-            ic_gfx_text((uint32_t)x + 12u * (col - k), (uint32_t)y, b, 2, tecla ? 0xFF40C8E8u : color);
-            k = 0;
-            pon_acento(a, x + 12 * (int)(col - 1u), y, tecla ? 0xFF40C8E8u : color);
-        }
+        uint32_t l = (uint8_t)s[i];                      /* el texto viene en UTF-8; la letra, en Latin-1 */
+        if (l >= 0xC0u && i + 1u < n)
+            l = (l & 3u) << 6 | ((uint8_t)s[++i] & 63u);
+        if (col < AY_COL) { b[k++] = (char)l; col++; }
     }
 }
+
+void Ay_Espanol(uint32_t x, uint32_t y, uint32_t w, uint32_t h) { linea_ay("ESPAÑOL", 8, 0, (int)(x + (w - 82u) / 2u), (int)(y + (h - 14u) / 2u) + 1, IC_COL_TEXT, 1); }
 
 #define AY_LIN 80u
 static uint8_t ay_tipo[AY_LIN];                           /* de cada linea: 1 empieza parrafo, 2 es un titulo */

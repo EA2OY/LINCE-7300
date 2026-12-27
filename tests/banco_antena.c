@@ -6,18 +6,19 @@
 #include <string.h>
 #include <math.h>
 #include "../mods/antena/src/antena.h"
-enum { NORMAL, ALTA, SUELTO, MUCHA, MICRO, LUZ, EXIT_, SD_MALA, CALIENTE, NO_OBEDECE, DIAL, NEGADA, OCUPA, QUITAN, PEGADO, SORDA, N_CASO };
-static const char *const CASOS[] = { "normal", "ROE alta", "cable suelto", "sale mas potencia", "micro del operador", "corte de luz", "EXIT", "SD rota", "caliente", "la potencia no obedece", "mueven el dial", "TX negada", "frecuencia ocupada", "quitan la app", "medidor que no baja a cero", "la radio deja de contestar" };
+enum { NORMAL, ALTA, SUELTO, MUCHA, MICRO, LUZ, EXIT_, SD_MALA, CALIENTE, NO_OBEDECE, DIAL, NEGADA, OCUPA, QUITAN, PEGADO, SORDA, BANDAS, RUIDO, N_CASO };
+static const char *const CASOS[] = { "normal", "ROE alta", "cable suelto", "sale mas potencia", "micro del operador", "corte de luz", "EXIT", "SD rota", "caliente", "la potencia no obedece", "mueven el dial", "TX negada", "frecuencia ocupada", "quitan la app", "medidor que no baja a cero", "la radio deja de contestar", "varias bandas", "ruido fuerte" };
 void on_tx(int16_t *s); int find_marca(void);
 static uint32_t caso, ms, errores, muestras, rafaga, max_raf, golpes, en_tono, sin_tono; static double julios; static uint64_t rs;
 static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 #define MAL(...) do { if (errores++ < 8) { printf("MAL [%s, %u ms]: ", CASOS[caso], ms); printf(__VA_ARGS__); puts(""); } } while (0)
 static struct R { uint32_t hz; int pot, modo, data, fil, split, xit, acop; } radio, antes;
+static int acop_b[80]; static uint32_t vieja; static uint32_t golpe_pot[64];      /* el acoplador, guardado en cada banda; la potencia de cada golpe */
 static int tx, tx_h, tx_pide, tx_fin, tx_ult = 3, tx_ms, mod_para; static uint32_t tx_t; static double deuda;
 static struct { char n[64]; uint8_t *d; uint32_t len, pos; int si; } f[16];
 static uint32_t porta(void) { return radio.hz + (radio.modo ? 1500 : -1500); }
 /* ---- la antena: un dipolo de 40 m, resonante en 7,08 MHz ---- */
-static double rho_real(uint32_t hz) { if (caso == ALTA) return 0.93; if (caso == SUELTO) return 1; const double x = 14.0 * (hz / 7.08e6 - 7.08e6 / hz) * 60, R = 60; return sqrt(((R - 50) * (R - 50) + x * x) / ((R + 50) * (R + 50) + x * x)); }
+static double rho_real(uint32_t hz) { if (caso == ALTA) return 0.93; if (caso == BANDAS && (hz < 6000000 || hz > 9000000)) return 0.9; if (caso == SUELTO) return 1; const double x = 14.0 * (hz / 7.08e6 - 7.08e6 / hz) * 60, R = 60; return sqrt(((R - 50) * (R - 50) + x * x) / ((R + 50) * (R + 50) + x * x)); }
 static double vatios(void) { double w = radio.pot / 2.55; if (radio.hz > 60000000) w /= 2; return caso == MUCHA && golpes > 1 ? 80 : w; }
 int ic_meter(struct ic_meter *m)
 {
@@ -42,13 +43,13 @@ int ic_civ(const uint8_t *c, uint32_t n, uint8_t *a, uint32_t m)
     else if (c[0] == 0x21) { if (n == 3) { radio.xit = c[2]; return 0; } r[2] = (uint8_t)radio.xit; k = 3; }
     else if (c[0] == 0x1C && c[1] == 1) { if (n == 3) { radio.acop = c[2]; return 0; } r[2] = (uint8_t)radio.acop; k = 3; }
     else if (c[0] == 0x1C) { r[2] = tx == 2; k = 3; }
-    else if (c[0] == 0x15) { const int v = c[1] == 2 ? (caso == OCUPA && radio.hz / 1000 % 3 == 0 ? 180 : 30) : c[1] == 0x11 ? (tx == 2 ? (int)(143 * sqrt(vatios() / 50)) : 0) : 120; r[2] = bc(v / 100); r[3] = bc(v % 100); k = 4; }
+    else if (c[0] == 0x15) { const int v = c[1] == 2 ? (caso == RUIDO ? 150 : caso == OCUPA ? (porta() / 1000 >= 7049 && porta() / 1000 <= 7052 ? 180 : ms - vieja < 400 ? 130 : 30) : 30) : c[1] == 0x11 ? (tx == 2 ? (int)(143 * sqrt(vatios() / 50)) : 0) : 120; r[2] = bc(v / 100); r[3] = bc(v % 100); k = 4; }
     else MAL("orden %02x", c[0]);
     r[0] = c[0]; if (n > 1) r[1] = c[1]; for (int i = 0; i < k && i < (int)m; i++) a[i] = r[i]; return k;
 }
 uint32_t ic_frequency_hz(void) { return radio.hz; }
 uint32_t ic_tx_frequency_hz(void) { return radio.hz + (radio.split ? 5000 : 0) + (radio.xit ? 120 : 0); }
-int ic_radio_tune(uint32_t hz) { if (tx) return -2; if (!rnd(9)) return -2; radio.hz = hz; return 0; }
+int ic_radio_tune(uint32_t hz) { if (tx) return -2; if (!rnd(9)) return -2; acop_b[radio.hz / 1000000] = radio.acop; if (hz / 1000000 != radio.hz / 1000000) radio.acop = acop_b[hz / 1000000]; vieja = ms; radio.hz = hz; return 0; }
 int ic_tx_state(void) { return tx == 2; }
 int ic_tx_request(const struct ic_tx_req *r)
 {
@@ -72,6 +73,7 @@ static void emisora(void)
             const int tope = (int)((VATIOS[cfg.w] * (hz > 60000000 ? 2 : 1) * 255 + 50) / 100);
             if (!CORTES[cfg.corte] && VATIOS[cfg.w] > 10) { if (radio.pot > 26 * (hz > 60000000 ? 2 : 1)) MAL("sin corte, y emite con %d", radio.pot); }
             if (radio.pot > tope) MAL("emite con potencia %d, y el tope es %d", radio.pot, tope);
+            if (golpes < 64) golpe_pot[golpes] = (uint32_t)radio.pot;
             if (golpes == 1 && radio.pot > 13 * (hz > 60000000 ? 2 : 1)) MAL("el primer golpe, con %d", radio.pot);
             if (porta() != hz && caso != DIAL) MAL("emite en %u, no en %u", porta(), hz);
             if (radio.modo > 1 || radio.data != 1) MAL("emite en modo %d %d", radio.modo, radio.data);
@@ -110,11 +112,14 @@ int main(int c, char **v)
     caso = (uint32_t)atoi(v[1]); rs = (uint64_t)atoi(v[2]) * 7919 + 3; (void)c;
     strcpy(mi_call, "EA2OY");
     radio = (struct R){ 14074000 + rnd(9000), 100 + (int)rnd(156), (int[]){ 0, 1, 3, 4 }[rnd(4)], (int)rnd(2), 1 + (int)rnd(3), (int)rnd(2), (int)rnd(2), (int)rnd(3) };
+    if (caso == BANDAS) for (int i = 0; i < 80; i++) acop_b[i] = (int)rnd(2);
+    acop_b[radio.hz / 1000000] = radio.acop == 1; int acop0[80]; memcpy(acop0, acop_b, sizeof acop0);
     antes = radio;
-    cfg.w = (uint8_t)rnd(4); cfg.corte = (uint8_t)(caso == ALTA ? 2 : caso == NORMAL ? 2 : rnd(4)); cfg.escucha = caso == OCUPA ? 1 : (uint8_t)rnd(2); cfg.acop = (uint8_t)rnd(2);
+    cfg.w = (uint8_t)rnd(4); cfg.corte = (uint8_t)(caso == ALTA || caso == BANDAS ? 2 : caso == NORMAL ? 2 : rnd(4)); cfg.escucha = caso == OCUPA || caso == RUIDO ? 1 : (uint8_t)rnd(2); cfg.acop = (uint8_t)rnd(2);
     for (int i = 0; i < 30; i++) vuelta();
-    const uint32_t banda4 = rnd(6) == 0, n = 21;
+    const uint32_t banda4 = caso != BANDAS && caso != OCUPA && rnd(6) == 0, n = 21;
     for (uint32_t i = 0; i < n; i++) { M_p[i].hz = banda4 ? 70000000 + 25000 * i : 7000000 + 10000 * i; M_p[i].banda = 3; }
+    if (caso == BANDAS) for (uint32_t i = 0; i < n; i++) { static const uint8_t B[7] = { 1, 3, 4, 5, 6, 7, 9 }; const Banda *b = &BAN[B[i / 3]]; M_p[i].hz = b->lo + (b->hi - b->lo) / 100 * (10 + 40 * (i % 3)); M_p[i].banda = B[i / 3]; }
     mi_call[0] = 0; if (M_Empieza(n)) MAL("mide sin indicativo"); strcpy(mi_call, "EA2OY");
     if (!M_Empieza(n)) { MAL("no empieza"); return 1; }
     const uint32_t cuando = 2000 + rnd(12000); uint32_t apagon = 0;
@@ -136,7 +141,7 @@ int main(int c, char **v)
     if (M_fase) MAL("se queda en la fase %u", M_fase);
     if (tx) MAL("se queda transmitiendo");
     const uint32_t fin = M_fin;
-    static const uint8_t ESPERO[N_CASO] = { FIN_BIEN, FIN_ROE, FIN_SINPOT, FIN_MUCHA, FIN_TX, FIN_DEVUELTO, FIN_PARADO, 0, FIN_TEMP, FIN_RADIO, 0, FIN_TX, FIN_BIEN, 0, FIN_BIEN, 0 };
+    static const uint8_t ESPERO[N_CASO] = { FIN_BIEN, FIN_ROE, FIN_SINPOT, FIN_MUCHA, FIN_TX, FIN_DEVUELTO, FIN_PARADO, 0, FIN_TEMP, FIN_RADIO, 0, FIN_TX, FIN_BIEN, 0, FIN_BIEN, 0, FIN_BIEN, FIN_OCUPADO };
     if (ESPERO[caso] && fin != ESPERO[caso] && !(caso != NORMAL && banda4 && fin == FIN_ROE) && !(banda4 && caso == NORMAL)) MAL("acaba con %u y no con %u (punto %u)", fin, ESPERO[caso], M_i);
     if (caso == NO_OBEDECE && golpes) MAL("emite sin que la potencia obedezca");
     if (caso == NEGADA && muestras) MAL("emite negada");
@@ -151,8 +156,12 @@ int main(int c, char **v)
     if (!M_mal && caso != QUITAN && caso != SD_MALA && find_marca()) MAL("se queda la marca");
     double peor = 0;
     for (uint32_t i = 0; i < n; i++) if (M_p[i].st == P_BIEN && caso != MUCHA) { const double r = rho_real(M_p[i].hz), a = M_p[i].rho / 4096.0; if (fabs(a - r) > peor) peor = fabs(a - r); }
+    if (caso == BANDAS) { for (uint32_t i = 3; i < 6; i++) if (M_p[i].st != P_BIEN) MAL("40 m sin medir"); for (int i = 0; i < 80; i++) if (i != 14 && (acop_b[i] == 1) != (acop0[i] == 1)) MAL("el acoplador de %d MHz no queda como estaba", i); }
+    if (caso == OCUPA) for (uint32_t i = 0; i < n; i++) if (M_p[i].st != P_BIEN) MAL("punto %u sin medir: %u", i, M_p[i].hz);
+    if (caso == RUIDO && muestras) MAL("emite encima del ruido");
+    if (caso == NORMAL && !banda4) for (uint32_t i = 3; i < golpes && i < 64; i++) if (golpe_pot[i] != golpe_pot[2] && golpe_pot[i] != 26) MAL("golpe %u con %u y no con %u", i, golpe_pot[i], golpe_pot[2]);
     if (peor > 0.03) MAL("mide mal: %.3f", peor);
-    if (caso == NORMAL && !banda4) { Medida m = { 0 }; m.n = (uint8_t)n; memcpy(m.p, M_p, sizeof m.p); uint32_t h, r; int ab; if (fin == FIN_BIEN && (Minimo(&m, &h, &r) != 1 || h < 7070000 || h > 7090000)) MAL("minimo en %u", h); (void)ab; }
+    if (caso == NORMAL && !banda4) { Medida m = { 0 }; m.n = (uint8_t)n; memcpy(m.p, M_p, sizeof m.p); uint32_t h, r; int ab; if (fin == FIN_BIEN && (Minimo(&m, &h, &r) != 1 || h < 7075000 || h > 7085000)) MAL("minimo en %u", h); (void)ab; }
     printf("%s %s: fin %u, %u golpes, el mas largo %u ms, %.0f J, %u puntos, error %.3f, %u s\n", errores ? "FAIL" : "PASS", CASOS[caso], fin, golpes, max_raf / 8, julios, hechos, peor, ms / 1000);
     return errores != 0;
 }

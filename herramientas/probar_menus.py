@@ -16,9 +16,10 @@ def debe(c, t):
 
 r = Radio(app, marca, f"menu_{caso}{'_en' if EN else ''}", out, [], idioma=False)
 pag = lambda: r.var("page") if FT8 else r.var("men_pag")
-r.pon_hora(5, 11, 30); r.espera(listo, 30000); r.ms(1500); r.foto("1_idioma"); debe(pag() == (6 if FT8 else 5), "la primera vez pregunta el idioma")
-r.toca(350 if EN else 120, 120); r.ms(1200); r.foto("2_app"); debe(pag() == 0 and r.var("idioma") == EN, "idioma elegido")
-if FT8: r.toca(240, 200); r.ms(900); r.foto("2b_panel")
+r.pon_hora(5, 11, 30); r.espera(listo, 30000); r.ms(1500)
+if FT8: r.toca(240, 200); r.ms(900)
+r.primer_idioma(debe, "page" if FT8 else "men_pag", EN, (430, 248 if FT8 else 258)); r.foto("2_app")
+if FT8: r.toca(60, 248); r.ms(700)      # FT8 vuelve a su menu
 menu = lambda: (r.toca(430, 248 if FT8 else 258), r.ms(900))
 menu(); r.foto("3_menu"); debe(pag() == (3 if FT8 else 1), "menu")
 r.toca(100, 120); r.ms(900); r.foto("4_ayuda"); r.toca(60, 248); r.ms(700)

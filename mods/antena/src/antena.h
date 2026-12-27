@@ -5,7 +5,7 @@
 #include "ic705.h"
 #include "../../comun/datos.h"
 #include "../../comun/voz.h"
-#include "../../paneles/src/lienzo.h"
+#include "../../comun/panel/lienzo.h"
 
 /* ---- medir (medir.c): lo unico que transmite ---- */
 #define TONO    1500u                                    /* la portadora sale a esto del dial, justo en la frecuencia que se mide */
@@ -14,7 +14,7 @@
 enum { P_NADA, P_BIEN, P_OCUPADA, P_NEGADA };            /* ocupada: habia alguien, y no se transmitio; negada: la radio no transmite ahi */
 typedef struct { uint32_t hz; uint16_t rho; uint8_t st, banda; } Punto;      /* rho: de 0 a 4096, lo que vuelve */
 enum { F_NADA, F_LEE, F_GUARDA, F_PON, F_VOZ, F_AFINA, F_COMPRUEBA, F_ESCUCHA, F_PIDE, F_EMITE, F_DESCANSA, F_DEVUELVE, F_BORRA };
-enum { FIN_NO, FIN_BIEN, FIN_PARADO, FIN_ROE, FIN_SINPOT, FIN_MUCHA, FIN_TEMP, FIN_TX, FIN_RADIO, FIN_SD, FIN_VOZ, FIN_FREC, FIN_TIEMPO, FIN_DEVUELTO };
+enum { FIN_NO, FIN_BIEN, FIN_PARADO, FIN_ROE, FIN_SINPOT, FIN_MUCHA, FIN_TEMP, FIN_TX, FIN_RADIO, FIN_SD, FIN_VOZ, FIN_FREC, FIN_TIEMPO, FIN_DEVUELTO, FIN_OCUPADO };
 typedef struct {
     uint8_t w, corte, escucha, acop, np, antena, banda, ancho, todas_l, todas_h, probada, libre;
 } Cfg;
@@ -77,6 +77,7 @@ void Pinta(void);                                        /* la pantalla entera, 
 typedef struct { uint32_t tx, dir, ref, rho, temp, lecturas; int32_t po, sw, vd, id; uint32_t max_dir, igual, filas; } Medidor;
 extern Medidor mv;
 uint32_t Roe_radio(int32_t v);                           /* la del medidor de la radio, x 100 */
+uint32_t W_radio(int32_t v);                             /* sus vatios */
 #define GX 26
 #define GW 316
 #define GY 32

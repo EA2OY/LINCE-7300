@@ -4,7 +4,7 @@
 
 # LINCE 7300 · apps para la Icom IC-7300
 
-**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX y DSC dentro de tu IC-7300. Y un analizador de antena, paneles al estilo de otros equipos, un entrenador de morse y 32 juegos. Sin ordenador y sin tocar un tornillo.**
+**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC y mapas del tiempo dentro de tu IC-7300. Y un analizador de antena, paneles al estilo de otros equipos, un gestor de archivos, un entrenador de morse, juegos y emuladores. Sin ordenador y sin tocar un tornillo.**
 
 Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
 
@@ -22,11 +22,11 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. Aún no se han medido la potencia ni la temperatura al transmitir.
+> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. Lo nuevo de la 0.7 solo se ha probado en la radio emulada. Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
-La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da once apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da diecisiete apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
 
@@ -52,10 +52,21 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 
 <table>
 <tr>
-<td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANELES</b><br>Maneja la radio con la cara de otros equipos. Tres estilos a elegir. Imagen dibujada en el PC, con señales de ejemplo.</td>
+<td valign="top"><img src="docs/img/paneles.png" alt="PANELES: los tres estilos, una ventana y la rejilla de funciones" width="100%"><br><b>PANEL Y, K y X</b><br>Maneja la radio con la cara de otros equipos, con el dedo o con sus botones y mandos. Imagen dibujada en el PC, con señales de ejemplo.</td>
 </tr>
 <tr>
 <td valign="top"><img src="docs/img/antena.png" alt="ANTENA: la curva de una banda, todas las bandas, el ajuste y los datos" width="100%"><br><b>ANTENA</b><br>Analizador de antena con los medidores de la radio. Imagen dibujada en el PC, con medidas de ejemplo.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/wxfax.png" alt="WXFAX: espera, mapa recibido, horarios y emisoras" width="100%"><br><b>WXFAX</b><br>Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados.</td>
+<td width="50%" valign="top"><img src="docs/img/archivos.png" alt="ARCHIVOS: portada, carpeta, foto y registro" width="100%"><br><b>ARCHIVOS</b><br>La tarjeta SD, como en un móvil. Abre fotos, grabaciones y registros.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/img/carreras.png" alt="CARRERAS: cuatro paisajes" width="100%"><br><b>CARRERAS</b><br>El dial es el volante.</td>
+<td width="50%" valign="top"><img src="docs/img/emula.png" alt="EMULA: lista, juego y ajustes" width="100%"><br><b>EMULA</b><br>Emulador de seis consolas. Los juegos los pones tú. En la imagen, programas de prueba propios.</td>
 </tr>
 </table>
 
@@ -115,13 +126,17 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🎧 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
-| 🆕 **PANELES** | La radio con la cara de otros equipos, en tres estilos: medidores, espectro, memorias, filtros y niveles | No |
-| 🆕 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
+| 🆕 **WXFAX** | Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados | No |
+| 🆕 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
+| 🎛️ **PANEL Y · K · X** | La radio con la cara de otros equipos, en tres apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
+| 📐 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
 | 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
+| 🆕 **CARRERAS** | Juego de coches: el dial es el volante. Seis paisajes, música y efectos | No |
+| 🆕 **EMULA** | Emulador de NES, Game Boy, Master System, Game Gear y Mega Drive. Los juegos los pones tú | No |
 
 Además:
 
-- 🌍 **En español o en inglés,** con el mismo menú y una ayuda completa en cada app.
+- 🌍 **En inglés o en español:** empiezan en inglés, se cambia en `IDIOMA / LANGUAGE` y se queda guardado. Con el mismo menú y una ayuda completa en cada app.
 - 🔎 **Pantalla grande y texto verde,** a elegir, en las apps de texto.
 - 🎚️ **Un botón para cada banda:** pone la frecuencia y el modo, y solo cuando lo tocas.
 - 🕐 **Se pone en hora sola.** FT8, FT4, FT2 y JS8 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
@@ -205,7 +220,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 1. **Quita el espectro** y cierra los menús: las apps usan la parte baja de la pantalla.
 2. **Mantén `QUICK`** y toca `FT8 / FT4 / FT2`.
-3. **Elige el idioma,** toca la lista y entra en `MENU`: tu indicativo, tu locator y la banda. La diferencia con UTC está en `AJUSTES`.
+3. **Toca la lista** y entra en `MENU`: `IDIOMA / LANGUAGE`, tu indicativo, tu locator y la banda. La diferencia con UTC está en `AJUSTES`.
 4. **Escucha un minuto.** Si tu reloj no va fino, en la cabecera verás la corrección (`ADJ`).
 5. **Toca dos veces un CQ** para contestarlo, o pulsa `CQ` para llamar. `PARAR TX` corta.
 
@@ -226,7 +241,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.6.** Instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`.
+**Beta 0.7.** La 0.6 está instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`. Las apps nuevas de la 0.7 solo se han probado en la radio emulada.
 
 En el PC y en la radio emulada:
 
@@ -271,10 +286,10 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 ## 🌍 English
 
-**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX and DSC inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a morse trainer and 32 games, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. What is new in 0.7 has only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |
@@ -286,11 +301,15 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🎧 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
-| 🆕 **PANELS** (`PANELES`) | The radio with the face of other rigs, in three styles: meters, scope, memories, filters and levels | No |
-| 🆕 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
-| 🎮 **GAMES** (`JUEGOS`) | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
+| 🆕 **WXFAX** | Weather maps by fax: 18 stations, schedules and timers | No |
+| 🆕 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
+| 🎛️ **PANEL Y · K · X** | The radio with the face of other rigs, in three apps, with the radio's own buttons and knobs | No |
+| 📐 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
+| 🎮 **GAMES / JUEGOS** | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
+| 🆕 **RACING** | Car game: the dial is the wheel. Six landscapes, music and effects | No |
+| 🆕 **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |
 
-FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps are in **English or Spanish**: pick one the first time. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
+FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps **start in English**; `LANGUAGE / IDIOMA` changes them to Spanish, and the choice is saved. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
 
 **Only for the original IC-7300 with firmware 1.43.** Not for the MK2.
 

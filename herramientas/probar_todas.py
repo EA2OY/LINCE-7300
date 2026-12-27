@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Las once apps juntas en la SD: se abren una tras otra desde la lista, dos vueltas, sin apagar la radio.
+"""Todas las apps juntas en la SD: se abren una tras otra desde la lista, dos vueltas, sin apagar la radio.
     base/venv/Scripts/python herramientas/probar_todas.py [work/out]
 Comprueba que cada una arranca con su memoria despues de cerrarse la anterior. Capturas en work/prueba/todas/."""
 import re, sys
+from PIL import Image
 from radio_app import Radio
 OUT = sys.argv[1] if len(sys.argv) > 1 else "work/out"
-APPS = [("ft8", "ft8.voice_ready"), ("texto", "texto.ready"), ("js8", "js8.ready"), ("imagen", "imagen.ready"), ("wspr", "wspr.ready"), ("jtty", "jtty.ready"), ("navtex", "navtex.on"), ("morse", "morse.on"), ("juegos", "juegos.on"), ("paneles", "paneles.on"), ("antena", "antena.on")]      # como salen en la lista
+MARCAS = {"ft8": "ft8.voice_ready", "navtex": "navtex.on", "morse": "morse.on", "juegos": "juegos.on", "panel_y": "paneles.on", "panel_k": "paneles.on", "panel_x": "paneles.on", "antena": "antena.on", "archivos": "marco.on", "emula": "marco.on", "coches": "marco.on", "wxfax": "marco.on"}
+import tomllib; from pathlib import Path
+def _orden(p): return tomllib.loads((p / "module.toml").read_text(encoding="utf-8"))["launcher"]["order"]
+APPS = [(p.name, MARCAS.get(p.name, p.name + ".ready")) for p in sorted((p.parent for p in (Path(__file__).resolve().parents[1] / "mods").glob("*/module.toml")), key=_orden)]      # como salen en la lista
 r = Radio("FT8.ICM", "ic__log", "todas", OUT, todas=True)
 r.pon_hora(8, 30)
 mal, primera = [], True
@@ -16,7 +20,7 @@ for vuelta in (1, 2):
     for i, (n, marca) in enumerate(APPS):
         r.lista()
         pag = lambda: r.u32(r.R["ic__launch_page"])
-        for _ in range(4):
+        for _ in range(6):
             if pag() == i // 4: break
             r.toca(449, 162)
         antes = len(r.log())
@@ -25,9 +29,14 @@ for vuelta in (1, 2):
             if marca in r.log()[antes:]: break
             r.ms(50)
         r.ms(800)
+        for _ in range(12):                                   # que ademas se vea: abajo, sin app, la pantalla es negra
+            r.foto("mira"); im = Image.open(r.dest / "mira.png").convert("L").crop((0, 152, 480, 272))
+            visto = sum(im.histogram()[60:]) > 150 or im.getextrema()[0] > 0
+            if visto: break
+            r.ms(400)
         t = r.log()[antes:]
-        ok = marca in t and not re.search(r"no_mem|sin memoria|fail|alloc.*=00000000", t, re.I)
-        r.paso("bien:" if ok else "MAL:", "vuelta", vuelta, n)
+        ok = visto and marca in t and not re.search(r"no_mem|sin.memoria|fail|alloc.*=00000000", t, re.I)
+        r.paso("bien:" if ok else "MAL:", "vuelta", vuelta, n, "" if visto else "NO SE VE")
         if not ok: mal.append((vuelta, n)); print(t)
         if vuelta == 1: r.foto(n)
 print("RESULTADO: todas", "FAIL" if mal else "PASS", mal)

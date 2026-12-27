@@ -5,6 +5,7 @@
 #include "cancion.h"
 #include "../../comun/ayuda.h"
 #include "ayuda_txt.h"
+#include "../../comun/letra2_usa.h"
 #include <string.h>
 
 typedef struct { const char *es, *en; const Juego *g[13]; } Grupo;
@@ -283,7 +284,7 @@ static void lista(void)
             J_centro(x, 154, y + 28, b, 1, AMAR);
         }
     }
-    J_boton(4, 234, 150, 34, idioma ? "ENGLISH" : "CASTELLANO", 0);
+    J_boton(4, 234, 150, 34, T("IDIOMA", "LANGUAGE"), 0);
     J_boton(160, 234, 160, 34, T("AYUDA", "HELP"), 0);
     boton_dial();
     altavoz(424);
@@ -350,9 +351,17 @@ static void apunta(int x, int y, uint32_t ev)
 void on_touch(void)
 {
     static int ux, uy;
+    static uint32_t bajo;                                /* el toque empezo aqui: el que abre la app en la lista no cuenta */
     uint32_t x = 0, y = 0;
     const uint32_t t = (uint32_t)ic_touch(&x, &y);
     if (!j_on || ic_launcher_open()) {
+        dedo = t;
+        bajo = 0;
+        return;
+    }
+    if (t && !dedo)
+        bajo = 1;
+    if (!bajo) {
         dedo = t;
         return;
     }
@@ -611,6 +620,17 @@ static void mandos(void)
     ac %= div;
     if (pausa)
         return;
+    if (jg && !jg->z && jg->mando && !ayuda && !acabada) {      /* una flecha apretada repite, como en una consola */
+        static uint32_t cual, luego;
+        static const uint8_t P[4] = { 3, 4, 18, 19 };    /* MENU, FUNCTION, y las dos de memoria: ver tecla() */
+        uint8_t b[32];
+        uint32_t k = 0;
+        const int bl = jg == &g_bloques;                 /* aqui, arriba gira: no repite */
+        if (ic_front(b))
+            for (uint32_t i = 0; i < 4u; i++) if (b[13u + P[i] / 8u] >> (P[i] & 7u) & 1u) k = i + 1u;
+        if (k != cual) { cual = k; luego = reloj + (bl ? 170u : 260u); }
+        else if (k && (int32_t)(reloj - luego) >= 0) { luego = reloj + (bl ? 50u : 110u); if (!bl || k != 3u) jg->mando((int)k - 1); }
+    }
     for (int i = 0; i < 3 && !repinta && !otra; i++) {
         if (m > i || -m > i) manda(m > 0 ? M_ABA : M_ARR);
         if (p > i || -p > i) manda(p > 0 ? M_DCHA : M_IZQ);
@@ -673,9 +693,10 @@ void on_tick(void)
     static uint32_t aviso_ms;
     if (!started) {
         started = 1;
-        ui_ok = (uint32_t)ic_overlay_open(0, 272);
         ic_log_u32("juegos.hilo", ic_thread_start(worker, 0, 16384));
     }
+    if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ui_ok = (uint32_t)ic_overlay_open(0, 272);
     static uint32_t b0, h0, resto, seco, p_ac;
     const uint32_t db = bloques - b0, dh = ms_hilo - h0;
     b0 += db;

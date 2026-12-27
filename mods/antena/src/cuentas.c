@@ -6,28 +6,40 @@ const Banda BAN[N_BAN] = {
     { "17", 18068000, 18168000 }, { "15", 21000000, 21450000 }, { "12", 24890000, 24990000 }, { "10", 28000000, 29700000 }, { "6", 50000000, 52000000 }, { "4", 70000000, 70500000 } };
 int En_banda(uint32_t hz) { for (uint32_t i = 0; i < N_BAN; i++) if (hz >= BAN[i].lo && hz <= BAN[i].hi) return 1; return 0; }
 
-/* entre los puntos medidos, una curva suave que no se sale de los dos vecinos. Con un hueco entre medias, SIN_RHO */
+static uint32_t raiz(uint32_t v) { uint32_t r = 0; for (uint32_t b = 1u << 15; b; b >>= 1) if ((r + b) * (r + b) <= v) r += b; return r; }
+/* Entre los puntos medidos. Lo que vuelve, al cuadrado, es casi una parabola alrededor de la resonancia: la curva se hace con el cuadrado, y el
+ * minimo sale en su sitio aunque caiga entre dos puntos. Un punto suelto sin medir (ocupado) se salta; dos seguidos dejan hueco */
 uint32_t Rho_en(const Medida *m, uint32_t hz)
 {
     const uint32_t n = m->n < N_PUN ? m->n : N_PUN;
-    for (uint32_t i = 0; i < n; i++) {
-        const Punto *a = &m->p[i];
-        if (a->hz == hz) return a->st == P_BIEN ? a->rho : SIN_RHO;
-        if (i + 1u >= n || hz < a->hz) return SIN_RHO;
-        const Punto *b = a + 1;
-        if (hz >= b->hz) continue;
-        if (a->st != P_BIEN || b->st != P_BIEN || b->hz <= a->hz) return SIN_RHO;
-        const int32_t t = (int32_t)((uint64_t)(hz - a->hz) * 256u / (b->hz - a->hz)), y1 = a->rho, y2 = b->rho;
-        const int32_t y0 = i && a[-1].st == P_BIEN ? a[-1].rho : 2 * y1 - y2, y3 = i + 2u < n && b[1].st == P_BIEN ? b[1].rho : 2 * y2 - y1;
-        const int32_t c1 = y2 - y0, c2 = 2 * y0 - 5 * y1 + 4 * y2 - y3, c3 = 3 * y1 - y0 - 3 * y2 + y3;
-        int32_t v = y1 + (((((c3 * t) / 256 + c2) * t) / 256 + c1) * t) / 512;
-        int32_t lo = y1 < y2 ? y1 : y2, hi = y1 < y2 ? y2 : y1;
-        lo -= 200; hi += 200;                            /* un minimo puede caer un poco por debajo de los dos */
-        if (v < lo) v = lo;
-        if (v > hi) v = hi;
-        return (uint32_t)(v < 0 ? 0 : v > 4096 ? 4096 : v);
+    const Punto *p[4] = { 0 };                           /* los dos de antes y los dos de despues */
+    uint32_t i = 0, sin = 0;
+    if (!n || hz < m->p[0].hz || hz > m->p[n - 1u].hz) return SIN_RHO;
+    for (; i < n && m->p[i].hz <= hz; i++) {
+        if (m->p[i].st == P_BIEN) { p[0] = sin > 1u ? 0 : p[1]; p[1] = &m->p[i]; sin = 0; } else sin++;
     }
-    return SIN_RHO;
+    if (!p[1]) return SIN_RHO;
+    if (p[1]->hz == hz) return p[1]->rho;
+    for (; i < n && !p[2]; i++) if (m->p[i].st == P_BIEN) p[2] = &m->p[i]; else sin++;
+    if (!p[2] || sin > 1u) return SIN_RHO;
+    for (sin = 0; i < n && !p[3] && sin < 2u; i++) if (m->p[i].st == P_BIEN) p[3] = &m->p[i]; else sin++;
+#define CU(q) ((int32_t)((uint32_t)(q)->rho * (q)->rho / 16u))
+    const int32_t y1 = CU(p[1]), y2 = CU(p[2]), dx = (int32_t)((p[2]->hz - p[1]->hz) / 16u);
+    if (dx <= 0) return p[1]->rho;
+    /* las pendientes en los dos puntos, con sus vecinos (que pueden no estar a la misma distancia), por dx */
+    const int32_t s = y2 - y1, t = (int32_t)((uint64_t)(hz - p[1]->hz) * 1024u / (p[2]->hz - p[1]->hz));
+    int32_t m1 = s, m2 = s;
+    if (p[0]) { const int32_t da = (int32_t)((p[1]->hz - p[0]->hz) / 16u); if (da > 0) { const int64_t sa = (int64_t)(y1 - CU(p[0])) * dx / da; m1 = (int32_t)((sa * dx + (int64_t)s * da) / (dx + da)); } }
+    if (p[3]) { const int32_t db = (int32_t)((p[3]->hz - p[2]->hz) / 16u); if (db > 0) { const int64_t sb = (int64_t)(CU(p[3]) - y2) * dx / db; m2 = (int32_t)((sb * dx + (int64_t)s * db) / (dx + db)); } }
+    if (!p[0]) m1 = 2 * s - m2;
+    if (!p[3]) m2 = 2 * s - m1;
+    const int64_t c2 = 3 * (int64_t)s - 2 * (int64_t)m1 - m2, c3 = (int64_t)m1 + m2 - 2 * (int64_t)s;
+    int64_t v = y1 + ((((c3 * t) / 1024 + c2) * t) / 1024 + m1) * t / 1024;
+    const int32_t lo = (y1 < y2 ? y1 : y2) / 4, hi = y1 > y2 ? y1 : y2;      /* ni se inventa un minimo mucho mejor, ni pasa del mayor */
+    if (v < lo) v = lo;
+    if (v > hi) v = hi;
+    const uint32_t r = raiz((uint32_t)v * 16u);
+    return r > 4096u ? 4096u : r;
 }
 #define PASOS 480u
 static uint32_t hz_de(const Medida *m, uint32_t i) { const uint32_t a = m->p[0].hz; return a + (uint32_t)((uint64_t)(m->p[m->n - 1u].hz - a) * i / PASOS); }
@@ -86,8 +98,24 @@ int32_t Largo(uint32_t es, uint32_t q, int vertical)
     const int64_t k = vertical ? 7125000000ll : 14250000000ll;
     return (int32_t)(k / q - k / es);
 }
-/* el medidor de ROE de la radio: 48 es 1,5; 80 es 2; 120 es 3 (guia CI-V) */
-uint32_t Roe_radio(int32_t v) { return v < 0 ? 0u : v <= 48 ? 100u + 50u * (uint32_t)v / 48u : v <= 80 ? 150u + 50u * (uint32_t)(v - 48) / 32u : v <= 120 ? 200u + 100u * (uint32_t)(v - 80) / 40u : 300u + 5u * (uint32_t)(v - 120); }
+static uint32_t tabla(const int16_t (*t)[2], uint32_t n, int32_t v)
+{
+    for (uint32_t i = 1; i < n; i++) if (v <= t[i][0]) return (uint32_t)(t[i - 1u][1] + (v - t[i - 1u][0]) * (t[i][1] - t[i - 1u][1]) / (t[i][0] - t[i - 1u][0]));
+    return (uint32_t)t[n - 1u][1];
+}
+/* el medidor de ROE de la radio, con su tabla (0x20199BBA) */
+uint32_t Roe_radio(int32_t v)
+{
+    static const int16_t T[10][2] = { { 0, 100 }, { 48, 150 }, { 80, 200 }, { 105, 250 }, { 120, 300 }, { 159, 400 }, { 195, 500 }, { 229, 1000 }, { 241, 2000 }, { 255, 9999 } };
+    return v < 0 ? 0u : tabla(T, 10, v);
+}
+/* y el de potencia: va con la tension, no con los vatios (0x20199BAE). 50 son 10 W; 143, 50 W; 213, 100 W */
+uint32_t W_radio(int32_t v)
+{
+    static const int16_t T[6][2] = { { 0, 0 }, { 5, 100 }, { 50, 316 }, { 143, 707 }, { 213, 1000 }, { 255, 1176 } };
+    const uint32_t r = v < 0 ? 0u : tabla(T, 6, v);
+    return (r * r + 5000u) / 10000u;
+}
 
 char *F_num(char *b, uint32_t v) { char t[12]; uint32_t k = 0; do t[k++] = (char)('0' + v % 10u); while ((v /= 10u)); while (k) *b++ = t[--k]; *b = 0; return b; }
 char *F_mhz(char *b, uint32_t hz)

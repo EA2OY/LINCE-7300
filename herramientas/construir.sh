@@ -14,5 +14,7 @@ grep -q "ic_gfx_copy" sdk/abi/exports.txt || git apply "$P/parches/sdk-marco.pat
 grep -q "ic_civ" sdk/abi/exports.txt || git apply "$P/parches/sdk-mando.patch" || exit 1
 # leer los medidores de transmision (ANTENA)
 grep -q "ic_meter" sdk/abi/exports.txt || git apply "$P/parches/sdk-medidor.patch" || exit 1
+# carpetas de la SD, cambiar nombres y las teclas que se tienen pulsadas (ARCHIVOS, los emuladores y los paneles)
+grep -q "ic_dir_open" sdk/abi/exports.txt || git apply "$P/parches/sdk-carpetas.patch" || exit 1
 PATH="$P/base/arm/bin:$PATH" IC_EMULATOR="$(cygpath -m "$P/base/ic705-emulator")" ../venv/Scripts/python -m tools.ic705mod build \
   --dat ../../firmware/7300_143.dat "${a[@]}" --split --sd --out "../../$o"

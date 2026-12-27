@@ -5,12 +5,22 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene tres páginas. En la primera: FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV. En la segunda: WSPR, JTTY, NAVTEX y MORSE. En la tercera: JUEGOS, PANELES y ANTENA.
+La lista tiene cinco páginas:
+
+1. FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV.
+2. WXFAX, WSPR, JTTY y NAVTEX.
+3. MORSE, JUEGOS, CARRERAS y EMULA.
+4. ARCHIVOS, PANEL Y, PANEL K y PANEL X.
+5. ANTENA.
+
+En la lista de la radio, los nombres salen en inglés: `GAMES`, `RACING`, `FILES`, `EMULATORS` y `ANTENNA`. Llevan al lado el español.
 
 ![Lista de apps](img/lista.png)
 
 ## La primera vez
-La primera app que abras pregunta el idioma: `CASTELLANO` o `ENGLISH`. El indicativo te lo pide cuando vayas a transmitir. Si tienes
+Las apps empiezan en inglés. Para ponerlas en español, toca `IDIOMA / LANGUAGE` en el menú o en los ajustes de cualquier app. Vale para todas y se queda guardado.
+
+El indicativo te lo pide cuando vayas a transmitir. Si tienes
 puesto `MY CALL` en la radio, sale ya escrito y solo tienes que pulsar `OK`. Idioma, indicativo y locator valen para todas las apps y
 se guardan en `LINCE.SET`.
 
@@ -24,7 +34,7 @@ se guardan en `LINCE.SET`.
 | `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
 | `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
-| `AYUDA` | Cómo se usa esa app, por temas. También en MORSE, JUEGOS, PANELES y ANTENA |
+| `AYUDA` | Cómo se usa esa app, por temas. La tienen todas las apps |
 | `CERRAR APP` | La cierra |
 
 ![Ayuda, por temas](img/ayuda.png)
@@ -312,20 +322,71 @@ radio reproduce y que la app cambia por sus tonos. **No suena con el VOX puesto:
 
 Los indicativos se inventan al azar. Los récords van en `MORSE.REC`.
 
+## WXFAX
+
+![Esperando un mapa, un mapa recibido, los horarios y las emisoras](img/wxfax.png)
+
+Recibe mapas del tiempo por fax. No transmite.
+
+1. Toca `EMISORAS` y una frecuencia. La app sintoniza la radio y pone USB.
+2. Espera. Cuando la emisora empieza un mapa, manda un tono. La app lo oye y empieza sola.
+3. Al acabar, el mapa se guarda en la SD: `FAX_fecha.BMP`.
+
+- **Sintonizar:** sin mapa, la pantalla enseña el sonido. El fax tiene que quedar entre `NEGRO` y `BLANCO`. Con el `DIAL` te mueves de 10 en 10 Hz.
+- **Mapa ya empezado:** toca `EMPEZAR`. Si sale partido, toca `CENTRAR` y arrástralo a los lados. El archivo queda también centrado.
+- **`HORARIOS`:** lo que manda la emisora elegida, en hora UTC. Toca un mapa para programarlo. A esa hora, cada día, la app sintoniza la emisora y lo espera. La app tiene que estar abierta.
+- **Ver:** toca el mapa para verlo en toda la pantalla y arrástralo. `ZOOM` tiene tres tamaños.
+- **`MAPAS`:** los guardados. También se abren con ARCHIVOS.
+- **`AJUSTES`:** idioma, líneas por minuto (120, 90 o 60), guardar o no, contraste, negativo y diferencia con UTC.
+
+Hay 18 emisoras de Europa, América, el Pacífico y Asia. Las frecuencias y los horarios son del documento de la NOAA de marzo de 2025. Las emisoras cambian sin avisar.
+SSTV / FAX sigue teniendo su fax.
+
+## ARCHIVOS
+
+![La portada, una carpeta, una foto y un registro ADIF](img/archivos.png)
+
+Un gestor de archivos para la tarjeta SD, como los del móvil.
+
+- **Ver:** toca `Tarjeta SD` para ir por carpetas, o un grupo (fotos, sonidos, registros, textos) para verlos todos juntos. Puedes ordenar y buscar.
+- **Elegir:** mantén el dedo en un archivo. Después toca otros.
+- **`COPIAR`, `CORTAR`, `PEGAR`, `BORRAR` y cambiar el nombre.** Si ya hay uno con ese nombre, pregunta. Lo borrado no vuelve: no hay papelera.
+- **Fotos:** BMP, PNG y JPG (los progresivos no). Ampliar, arrastrar y pasar a la siguiente.
+- **Sonido:** las grabaciones de la radio y otros WAV, con su onda. El `DIAL` avanza de segundo en segundo.
+- **Registros ADIF:** los contactos en una tabla. Toca uno para ver todos sus datos. Se puede buscar un indicativo.
+- **Tablas CSV y textos,** y cualquier otro archivo, en bytes.
+
+Ten cuidado con las carpetas de la radio y con `MODS`: si las borras, las apps dejan de abrir.
+
 ## PANELES
 
 ![Los tres estilos de PANELES, una ventana y la rejilla FUNC](img/paneles.png)
 
-Cambia la cara de la radio. Hay tres estilos, inspirados en equipos de otras marcas:
+Cambian la cara de la radio. Son tres apps, inspiradas en equipos de otras marcas:
 
-- **Y:** los dos VFO, uno al lado del otro.
-- **K:** medidor de aguja y cascada.
-- **X:** dos medidores y la frecuencia grande.
+- **PANEL Y:** los dos VFO, uno al lado del otro.
+- **PANEL K:** medidor de aguja y cascada.
+- **PANEL X:** dos medidores y la frecuencia grande.
 
-Se elige en `AJUSTES`, dentro de `MENU` (K) o de `FUNC` (Y y X). Ahí también está `VFO A LA VEZ`: con uno solo, la frecuencia sale más grande (Y y K) o el filtro ocupa más (X). Con `SPLIT` salen los dos.
-Los dibujos son propios. La app cambia ajustes de la radio, pero no transmite: hablas con el micro o el manipulador, como siempre.
+En `AJUSTES`, dentro de `MENU` (K) o de `FUNC` (Y y X), está `VFO A LA VEZ`: con uno solo, la frecuencia sale más grande (Y y K) o el filtro ocupa más (X). Con `SPLIT` salen los dos.
+Los dibujos son propios. Los paneles cambian ajustes de la radio, pero no transmiten: hablas con el micro o el manipulador, como siempre.
 
-**El dial, los mandos y las teclas de la radio funcionan igual.** En la pantalla:
+**Los botones y los mandos de la radio manejan el panel:**
+
+| Botón o mando | Un toque | Mantenido |
+|---|---|---|
+| `P.AMP` | Preamplificador | Atenuador |
+| `NB`, `NR`, `NOTCH` | Ponerlo o quitarlo | Su nivel |
+| `VOX` | VOX. En CW, `BK-IN` | Su nivel |
+| `MULTI` | Girar: cambia el nivel que ves. Apretar: pasa al siguiente | Nivel de referencia del espectro |
+| `MENU` | Los ajustes (Y y X) o el menú (K) | La pantalla de la radio |
+| `FUNCTION` | `FUNC` (Y y X) o recepción (K) | Otra página (Y y X) o los ajustes (K) |
+| `M.SCOPE` | Cambiar el espectro | Sus ajustes |
+| `QUICK` | Los niveles | La lista de apps |
+
+El dial, `TWIN PBT`, `A/B`, `SPLIT`, `RIT`, `V/M` y las flechas de memoria hacen lo mismo que en la radio, y el panel lo enseña.
+
+En la pantalla:
 
 | Toca | Para |
 |---|---|
@@ -365,12 +426,12 @@ En `MENU` (K) y en `FUNC` (Y y X) también se abren estas hojas:
 | `MEDIDORES` | Señal, potencia, ROE, ALC, compresión, corriente, tensión y aviso de saturación |
 | `ECUALIZADOR` | Graves, agudos y cortes al oír, y graves y agudos al hablar |
 | `NIVELES` | Volumen, ganancia RF, squelch, potencia, micro, NB, NR y velocidad de CW |
-| `AJUSTES` | Estilo, uno o dos VFO, idioma, bloqueo, paso del dial, decir la frecuencia en voz alta y brillo |
+| `AJUSTES` | Uno o dos VFO, idioma, bloqueo, paso del dial, decir la frecuencia en voz alta y brillo |
 
 - **Mientras transmites,** los botones no cambian nada. Las barras de nivel sí.
-- **Lo que no está aquí,** en la pantalla de la radio: temperatura, memorias de voz y de CW, mensajes de RTTY y menú `SET`. `MENU`, `FUNCTION`, `QUICK`, `M.SCOPE` o
-  `MULTI` la enseñan; para volver, toca `PANEL`, arriba.
-- Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. El estilo y lo que enseña se guardan en `PANELES.SET`.
+- **Lo que no está aquí,** en la pantalla de la radio: temperatura, memorias de voz y de CW, mensajes de RTTY y menú `SET`. Mantén `MENU` para verla;
+  para volver, toca `PANEL`, arriba.
+- Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. Lo que enseña cada panel se guarda en `PANEL_Y.SET`, `PANEL_K.SET` y `PANEL_X.SET`.
 - La IC-7300 tiene un solo receptor. No hay segundo receptor ni otras funciones de esos equipos que la radio no pueda hacer.
 
 ## ANTENA
@@ -445,6 +506,8 @@ Todo se puede jugar con el dedo, y todo, hasta elegir en la lista, sin tocar la 
 
 Se elige en la portada, con su botón o con `MENU` y `FUNCTION`. En `CONTINUO`, el pozo sigue igual al subir de nivel. En `NORMAL`, se vacía. La app recuerda lo que elijas.
 
+Las piezas bajan poco a poco, no a saltos. Cuando una toca el fondo tienes medio segundo para moverla o girarla. Cada movimiento te da otro medio segundo, hasta quince veces.
+
 ### Tu música en Bloques
 De fábrica suenan Kalinka, Troika y dos melodías de LINCE. Para poner las tuyas, copia en la carpeta `IC-7300` de la SD las que quieras; la que falte será la de fábrica.
 
@@ -458,3 +521,53 @@ De fábrica suenan Kalinka, Troika y dos melodías de LINCE. Para poner las tuya
 
 WAV sin comprimir, de 8 o 16 bits. Lo mejor es mono a 8000 Hz: es lo que da el camino al altavoz, y un archivo más grande no suena mejor. MP3 no vale. También se pueden
 escribir en `BLOQUES.TXT`, una por línea, en RTTTL, con los nombres `NIVEL1` a `NIVEL4`, `FASE` y `FIN`.
+
+## CARRERAS
+
+![El viaje por la costa, el desierto, la nieve y el menú](img/carreras.png)
+
+Un juego de coches. No transmite.
+
+- **`VIAJE`:** cinco etapas contra el reloj. Cada control da más tiempo. Pasa por la izquierda o por la derecha para elegir la etapa siguiente.
+- **`CARRERA`:** tres vueltas contra siete coches, en uno de seis circuitos: costa, desierto, Alpes, otoño, ciudad y nieve.
+
+| Para | En la pantalla | En la radio |
+|---|---|---|
+| Girar | Toca el lado izquierdo o el derecho | `DIAL`, como un volante. O `MENU` y `FUNCTION` |
+| Frenar | Toca abajo, en el centro | `QUICK` |
+| Acelerar | Lo hace solo | `M.SCOPE`, si quitas el gas automático |
+| Marchas | Automáticas | Las flechas de memoria |
+| Pausa | | `EXIT` |
+
+En `AJUSTES`: volumen general, de la música y de los efectos, cada uno por su lado. También la canción, la dificultad, el tipo de cambio, el dial y el color del coche.
+Necesita `COCHES.BIN` en la carpeta `IC-7300`. Los ajustes y los récords van en `RACING.SET`.
+
+## EMULA
+
+![La lista de juegos, un juego con los controles y los ajustes](img/emula.png)
+
+Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y Mega Drive. No transmite.
+
+**LINCE no trae juegos.** Pon los tuyos: copia los archivos en la carpeta `ROMS` de la raíz de la SD. Dentro puedes hacer carpetas.
+
+| Consola | Archivos |
+|---|---|
+| NES | `.NES` |
+| Game Boy y Color | `.GB`, `.GBC` |
+| Master System y Game Gear | `.SMS`, `.GG` |
+| Mega Drive | `.MD`, `.GEN`, `.BIN`, `.SMD`, hasta 4 MB |
+
+**Controles de fábrica.** Se cambian en `AJUSTES`.
+
+| Consola | Radio |
+|---|---|
+| Izquierda y derecha | `MENU` y `FUNCTION` |
+| Arriba y abajo | Las flechas de memoria |
+| A, B y C | `M.SCOPE`, `QUICK` y `XFC` |
+| START y SELECT | Apretar `MULTI` y apretar `TWIN PBT` |
+| Pausa | `EXIT` |
+
+- **La pantalla de la radio solo ve un dedo.** Para andar y saltar a la vez, usa la cruceta de la pantalla y las teclas de la radio para los botones. También puedes poner la cruceta en `SE QUEDA`.
+- **Partidas:** cuatro sitios por juego, con foto. Al salir se guarda sola. Van en `ROMS\SAVES`.
+- **Velocidad:** deja `Saltar cuadros` en `AUTO`. En la radio emulada, NES y Game Boy van a 60 cuadros y Mega Drive pinta unos 43. En la radio real está sin medir.
+- **No funcionan todos los juegos.** Faltan los que llevan circuitos especiales.

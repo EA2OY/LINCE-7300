@@ -3,7 +3,7 @@
 #include <string.h>
 #include "ic705.h"
 
-volatile uint32_t idioma;
+volatile uint32_t idioma = 1;                         /* de fabrica, ingles; el castellano se elige en el menu y queda guardado */
 char mi_call[12], mi_grid[8], mi_nombre[13], mi_qth[17];
 volatile uint32_t mi_nr = 1, mi_grande, mi_verde;
 int32_t mi_utc = 1;
@@ -80,8 +80,8 @@ int Dat_Carga(void)
         lee_clave(DE_FT8, "mygrid", v, 5);
     strcpy(mi_grid, Dat_Locator(v) ? v : "");
     lee_clave(PROPIO, "lang", v, sizeof v);
-    idioma = v[0] == 'e' && v[1] == 'n';
-    return v[0] != 0;
+    idioma = !(v[0] == 'e' && v[1] == 's');
+    return 1;
 }
 
 void Dat_Guarda(void)

@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""Hace mods/paneles/src/letra.h: la letra Aileron (CC0, la que trae Pillow) en mapas de bits de cuatro grises.
+"""Hace mods/comun/panel/letra.h: la letra Aileron (CC0, la que trae Pillow) en mapas de bits de cuatro grises.
     base/venv/Scripts/python herramientas/letra_panel.py"""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-S = Path(__file__).resolve().parents[1] / "mods/paneles/src/letra.h"
+S = Path(__file__).resolve().parents[1] / "mods/comun/panel/letra.h"
 TODAS = "".join(map(chr, range(32, 127)))
 o = ["/* SPDX-License-Identifier: CC0-1.0 - hecho con herramientas/letra_panel.py: Aileron, de Sora Sagano (CC0) */"]
 def hace(n, t, letras, negra):
@@ -20,6 +20,8 @@ def hace(n, t, letras, negra):
     o.append(f"static const uint8_t le{n}_b[] = {{ {', '.join(map(str, bits))} }};")
     o.append(f"static const uint16_t le{n}_p[] = {{ {', '.join(map(str, pos))} }};\nstatic const uint8_t le{n}_a[] = {{ {', '.join(map(str, an))} }};")
     return f"{{ {alto}, {ord(letras[0])}, {len(letras)}, le{n}_p, le{n}_a, le{n}_b }}"
-r = [hace(0, 12, TODAS, 1), hace(1, 16, TODAS, 1), hace(2, 24, "".join(map(chr, range(43, 58))), 1), hace(3, 50, "".join(map(chr, range(46, 58))), 1), hace(4, 38, "".join(map(chr, range(46, 58))), 1)]
-o.append("static const Letra LETRAS[] = { " + ", ".join(r) + " };")
+r = [hace(0, 12, TODAS, 1), hace(1, 16, TODAS, 1)]
+o += ["#ifdef SOLO_TEXTO                                        /* sin las cifras grandes ni la mas fina */", "static const Letra LETRAS[] = { " + ", ".join(r) + " };", "#else"]
+r += [hace(2, 24, "".join(map(chr, range(43, 58))), 1), hace(3, 50, "".join(map(chr, range(46, 58))), 1), hace(4, 38, "".join(map(chr, range(46, 58))), 1), hace(5, 11, TODAS, 0)]
+o.append("static const Letra LETRAS[] = { " + ", ".join(r) + " };\n#endif")
 S.write_text("\n".join(o) + "\n", encoding="utf-8", newline="\n"); print(S.stat().st_size, [x[:14] for x in r])

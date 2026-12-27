@@ -29,8 +29,7 @@ arch.append(("IC-7300/TEXTO.SET", b"mode=" + {"rtty": b"RTTY", "contacto": b"RTT
 r = Radio("TEXTO.ICM", "tx_saved", f"texto_{caso}{'_en' if EN else ''}", out, arch, idioma=caso != "menu")
 r.pon_hora(5, 11, 30); r.espera("texto.ready", 8000); r.ms(1200)
 if caso == "menu":
-    r.foto("1_idioma"); debe(r.var("men_pag") == 5, "la primera vez pregunta el idioma")
-    r.toca(350 if EN else 120, 120); r.ms(800); debe(r.var("men_pag") == 0 and r.var("idioma") == EN, "idioma elegido"); r.foto("2_cw")
+    r.primer_idioma(debe, "men_pag", EN); r.foto("2_cw")
     r.toca(450, 258); r.ms(700); r.foto("3_menu"); r.toca(100, 180, 120, 800); r.foto("3b_idioma"); r.toca(60, 245, 120, 800)
     r.toca(350, 60); r.ms(700); r.foto("4_indicativo"); debe(r.var("men_pag") == 6, "pide el indicativo")
     for _ in range(8): r.toca(400, 215, 80, 100)

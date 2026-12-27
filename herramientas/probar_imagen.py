@@ -111,7 +111,8 @@ else:
         debe(g.size[0] == 1810 and g.size[1] > 20, f"{n} mide {g.size}")
         debe(len(d) == 54 + 1024 + 1812 * g.size[1], f"longitud {len(d)}")
         if caso == "fax":
-            e = S.error_lineas(g, mapa); debe(g.size[1] == lineas and e < 16, f"error medio {e:.1f}/255")
+            e = S.error_lineas(g, mapa); debe(lineas - 1 <= g.size[1] <= lineas and e < 16,   # la ultima cae o no segun donde pille el tono de parada
+                                                f"error medio {e:.1f}/255")
 debe(v("im_lost") == 0 and v("im_file_err") == 0, "sin audio perdido ni errores de SD")
 r.paso(" ".join(l for l in r.log().split() if "imagen" in l or "sdk" in l))
 print("RESULTADO:", caso, "PASS" if not mal else f"FAIL {mal}")

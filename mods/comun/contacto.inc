@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: textos, corresponsal, CQ repetido y log. Se incluye detras de menu.inc. */
 #include "contacto.h"
+#include "letra2_usa.h"
 
 #define FRASES 12u
 #define F_ROT  10u
@@ -10,6 +11,7 @@ static struct { char call[12], nombre[13], rst_s[5], rst_r[5], nr_r[9]; struct i
 static char ultimo_env[241], antes[F_TXT + 1u], c_num[9], hecho[12];
 static uint32_t c_edita, c_cambia, c_suelto, c_vuelve;   /* c_edita: 1.. un texto; 21.. un campo. c_suelto: la pagina se abrio tocando un indicativo */
 static volatile uint32_t c_guarda, c_apunta;
+static uint32_t c_idioma;                                /* el de los textos que hay */
 static volatile int c_res;                               /* 1 apuntado, -1 falta el indicativo, -2 la SD */
 static volatile uint32_t rep_on, rep_van, rep_veces = 10, rep_pausa = 10, rep_en;
 static uint32_t rep_fin, rep_sale;
@@ -36,6 +38,19 @@ static void f_serie(uint32_t ing)
         strcpy(fr[i].rot, s[i][0]);
         strcpy(fr[i].t, s[i][1]);
     }
+}
+
+/* al cambiar de idioma: los textos que siguen como vinieron pasan al nuevo; los que ha escrito el operador no se tocan */
+static int f_traduce(uint32_t ing)
+{
+    const char *const (*const de)[2] = con_app.serie ? con_app.serie[ing ^ 1u] : de_serie[ing ^ 1u];
+    const char *const (*const a)[2] = con_app.serie ? con_app.serie[ing] : de_serie[ing];
+    int n = 0;
+    for (uint32_t i = 0; i < FRASES; i++) {
+        if (!strcmp(fr[i].rot, de[i][0]) && strcmp(de[i][0], a[i][0])) { strcpy(fr[i].rot, a[i][0]); n++; }
+        if (!strcmp(fr[i].t, de[i][1]) && strcmp(de[i][1], a[i][1])) { strcpy(fr[i].t, a[i][1]); n++; }
+    }
+    return n;
 }
 
 static void f_guarda(void)
@@ -100,6 +115,7 @@ void Con_Carga(void)                                     /* despues de Men_Carga
         return;
     memset(fr, 0, FRASES * sizeof *fr);
     f_serie(idioma & 1u);
+    c_idioma = idioma & 1u;
     if (!f_lee())
         c_guarda = 2;                                    /* que este en la SD, para cambiarlo en el ordenador */
     men_propia = &propia;
@@ -229,6 +245,10 @@ static int apunta(void)
 
 void Con_Hilo(void)
 {
+    if (fr && c_idioma != (idioma & 1u)) {
+        c_idioma = idioma & 1u;
+        if (f_traduce(c_idioma)) c_guarda = 1;
+    }
     if (c_guarda && fr) {
         if (c_guarda == 2u && m_elegir)                  /* la primera vez: esperar a que elija el idioma */
             return;

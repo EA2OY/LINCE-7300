@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `morse`, `juegos`, `paneles`, `antena` | Las once apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `wxfax`, `morse`, `juegos`, `coches`, `emula`, `archivos`, `panel_y`, `panel_k`, `panel_x`, `antena` | Las diecisiete apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -110,7 +110,11 @@ Los de la pantalla y los de los manuales siguen las reglas de ASD-STE100 (inglé
 
 ## La ayuda
 `comun/ayuda.h/.inc` y `src/ayuda_txt.h` de cada app; lo que es igual en varias, en `comun/ayuda_comun.h`. Hasta diez temas. El texto se parte solo en líneas y páginas.
-Los acentos y la ñ se dibujan encima de la letra de 5 x 7, que no los tiene.
+
+## La letra (0.7)
+`comun/letra2.c` sustituye a `ic_gfx_text` a doble tamaño: Aileron con cuatro grises, en la misma celda de 12 x 14, con acentos y con el cero cruzado. Basta incluir `letra2_usa.h` y compilar `letra2.c` en la app.
+Los datos (5 kB) los hace `herramientas/letra_apps.py`. Van en cada app y no en el cargador: lo que crece el cargador se lo quita a todas.
+JUEGOS va muy justa de memoria (unos 5 kB libres): las tablas grandes, con `ic_alloc`.
 
 ## Pantalla grande
 `Vis_*`, en `comun/menu.inc`. La app tapa la pantalla de la radio, pero solo retiene la entrada mientras hay un dedo puesto: así el dial y las teclas
@@ -143,13 +147,14 @@ Mirado en el programa 1.43 y probado en el emulador, no en una radio.
 - **El emulador devuelve a la radio sus propios avisos CI-V** (*transceive*): al poner DATA, el aviso vuelve y lo quita. Las pruebas lo apagan con `1A 05 00 71 00`.
 
 ## PANELES
-`mods/paneles`. `radio.c` habla con la radio desde `ui.tick`: una pregunta cada 8 ms como mucho, dos de cada tres para los medidores. Lo que solo usa una hoja se pregunta con esa hoja abierta.
+`mods/comun/panel`, lo común a las tres apps; `mods/panel_y`, `panel_k` y `panel_x` solo eligen el estilo (`PANEL_Y`...). `radio.c` habla con la radio desde `ui.tick`: una pregunta cada 8 ms como mucho, dos de cada tres para los medidores. Lo que solo usa una hoja se pregunta con esa hoja abierta.
 Las órdenes esperan en una cola de 8 y salen de una en una; tras cada una se vuelve a leer el valor de verdad. El hilo dibuja: `estilo_y.c`, `estilo_k.c` y `estilo_x.c` son listas de zonas, cada una con
 una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`), y se copia entera a la pantalla para que no parpadee. `comun.c` son las hojas, iguales en los tres estilos. `ventanas.c` son las ventanas pequeñas y la rejilla `FUNC`. `piezas.c` es lo que comparten los estilos: medidores en arco, espectro en relieve, filtro y sonido.
 - **El sonido** llega a 48 kHz por `audio.rx`, en una interrupción: solo se guarda, a 12 kHz. La FFT (512 puntos, con enteros) y el dibujo van en el hilo que pinta. Al transmitir no llega.
 - **Pantallas de cada estilo:** `Est_de()` elige la lista de zonas según `X_vista`: Y tiene tres (a los lados, en alto, uno solo); K y X, dos (normal y espectro grande).
 - **Ventanas:** antes de abrirse se guarda lo que tapan (`bajo`) y al cerrar se devuelve. Con una abierta, el relieve sigue moviéndose debajo; las cascadas y el sonido esperan, porque se mueven con lo que hay en la pantalla. Tocar fuera la cierra y, si es el espectro, no mueve el dial.
-- **`PANELES.SET`:** `PN1`, el estilo (`0` Y, `1` K, `2` X) y `X_vista` en dos octetos, con siete y seis bits.
+- **`PANEL_Y.SET`, `PANEL_K.SET`, `PANEL_X.SET`:** `PN2` y `X_vista` en dos octetos, con siete y seis bits.
+- **Botones y mandos:** `ic_front` da la tabla del frontal, con lo que está apretado (octetos 13 a 17) y los contadores de los mandos. `TEC` en `main.c` dice cuáles son del panel; las demás las atiende la radio y el panel lo enseña. Mientras una del panel está apretada, `ic_input_grab` hace que la radio no la vea. Más de 0,6 segundos es una pulsación larga.
 - **Otro estilo:** una lista de zonas nueva y su `Estilo` con los colores; las hojas salen solas. Todo un estilo tiene que caber en 250 colores: al cambiar se empieza la tabla de cero.
 - **Los mandos de la radio:** la app no se queda con las teclas ni con el dial. Solo captura la pantalla mientras hay un dedo puesto.
 - **La letra** es Aileron (CC0), en mapas de bits con `herramientas/letra_panel.py`.
@@ -168,6 +173,35 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 - **`ANTENA.TMP`:** cómo estaba la radio. Se escribe y se lee de vuelta antes de tocar nada, y se borra al devolverlo todo. Si sigue ahí al abrir la app, la devuelve.
 - **Archivos:** `ANTENA.SET` (ajustes), `ANTENA1.CSV` a `ANTENA8.CSV` y `ANTSONDA.CSV` (lo leído en `MEDIDORES`).
 - **Sin confirmar en una radio:** ver si las direcciones de los medidores dan lo esperado, cuánto tarda la directa en asentarse, y qué potencia sale de verdad con 5 y 10 W.
+
+## Carpetas, teclas apretadas y colores (0.7)
+`parches/sdk-carpetas.patch` añade al SDK:
+- **Carpetas:** `ic_dir_open/read/close/make/delete`, `ic_file_rename` e `ic_card_space`. Con `S:\\` se llega a toda la tarjeta. Van por la misma cola que los archivos. En `docs/PENDIENTE-0.7.md` están las direcciones.
+- **`ic_front`:** la tabla del frontal, para saber qué teclas están apretadas ahora. `key.filter` solo avisa al apretarlas.
+- **`ic_gfx_palette`:** cambiar los 256 colores de golpe.
+- **`ic_gfx_argb`:** el color que tiene un número, para mezclar con él.
+- **`ic_launcher_hold`:** mientras se llame cada segundo, `QUICK` necesita unos seis segundos para abrir la lista. Los juegos la usan de botón. Si la app se cuelga, caduca sola.
+- **`split.py`:** con `-O2`, un `MOVT` puede servir a varios `MOVW`. Antes el cargador no lo aceptaba.
+
+## El armazón de las apps con pantalla propia
+`mods/comun/marco/marco.c`: lienzo de 480 x 272 en memoria, dedo, teclas, mandos, teclado, avisos, menús, listas que se arrastran y ayuda. La app solo pone las funciones `App_*`, que corren en su hilo.
+La usan ARCHIVOS, EMULA, CARRERAS y WXFAX. `SOLO_TEXTO` quita las letras grandes y ahorra unos 12 kB. `MARCO_AUDIO` pasa a la app el audio de recepción.
+
+## EMULA
+`mods/emula`. Núcleos propios: 6502 (NES), SM83 (Game Boy), Z80 (Master System, Game Gear y el sonido de Mega Drive) y 68000 (Mega Drive). No llevan código de otros emuladores ni ROM.
+- **Comprobados en el PC** contra Unicorn y contra modelos en Python: `tests/test_68k.py` y `tests/test_8bit.py`. `herramientas/roms_prueba.py` hace los cartuchos de prueba, propios.
+- **Memoria:** los cartuchos de hasta 1 MB van enteros; los mayores se leen de la SD a trozos, con caché.
+- **Sin hacer:** mappers raros de NES, chips dentro del cartucho (SVP, SuperFX...), y ZIP.
+
+## CARRERAS
+`mods/coches`. La pista son tramos con curva y altura; `motor.c` pinta el suelo con perspectiva fila a fila, y los coches y objetos, que vienen ya dibujados desde siete lados en `COCHES.BIN`.
+`herramientas/coches_datos.py` hace ese archivo: coches, seis paisajes y rótulos, todo propio. La música son cuatro canciones propias, sintetizadas en `musica.c`.
+Se miraron juegos libres: Cannonball necesita las ROM del OutRun original, y las versiones con SFML son para ordenador. Ninguno valía para la radio.
+
+## WXFAX
+`mods/wxfax`. El decodificador es el de IMAGEN (`imagen/src/wefax.c`). La copia de la pantalla es de 905 puntos de ancho y 16 grises; el archivo, de 1810 y 256.
+- **Centrar:** cada línea nueva se gira al llegar. Las que ya estaban en el archivo se giran al acabar, en un archivo nuevo; el de antes no se borra hasta el final.
+- **Horarios:** `herramientas/fax_horas.py` saca `horas.h` del PDF de la NOAA pasado a texto con `pdftotext -layout`.
 
 ## Ajuste de la hora
 `mods/ft8/src/sync.c`; las reglas están explicadas en [USO.md](USO.md#la-hora) y los números, en ese archivo. En FT2 las estaciones no
@@ -258,7 +292,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch` y `parches/sdk-medidor.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las once apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch` `parches/sdk-medidor.patch` y `parches/sdk-carpetas.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las diecisiete apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -322,7 +356,8 @@ Primero, una vez: desde `base/ic705-emulator`,
   comprueba que las memorias de voz quedan como estaban. `PCBIN` es la carpeta de los programas del PC.
 - `herramientas/probar_morse.py`: descifra lo que va al altavoz, lo compara con lo que la app dice que manda, y contesta bien y mal.
 - `herramientas/probar_juegos.py 0|1|2|3 [carpeta] [en]`: abre todos los juegos de un grupo; mira por dónde sale el sonido, que no transmita y el VOX.
-- `herramientas/probar_paneles.py y|k|x 1..9 [carpeta] [en]`: PANELES, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
+- `herramientas/probar_archivos.py 1..6`, `probar_emula.py`, `probar_coches.py` y `probar_wxfax.py auto|manual|menus|hora|foto`: las cuatro apps nuevas. EMULA necesita `ROMS`, la carpeta con los cartuchos de `roms_prueba.py`.
+- `herramientas/probar_paneles.py y|k|x 1..9 [carpeta] [en]`: los paneles, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
   `REMOTE`. `tests/ver_paneles.c`, en el PC: dibuja todas las pantallas y, con `-DREVISA`, avisa de textos que no caben, se pisan o quedan tapados, y cuenta los colores (hoja 99).
 - `herramientas/probar_antena.py 1..6 [carpeta] [en]`: ANTENA, por partes. El emulador no tiene transmisor: la directa y la reflejada se inventan según la frecuencia, y se compara lo medido con lo inventado.
 - `tests/banco_antena.c`, en el PC: el motor que transmite contra una radio de mentira, con 16 averías (cable suelto, ROE alta, potencia de más, calor, lecturas que fallan, dial movido, cierre a medias...).
@@ -331,7 +366,9 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.
 - `herramientas/probar_ayuda.py APP [carpeta] [en]`: todas las páginas de la ayuda de una app. `tests/test_ayuda.c`, en el PC: que quepan, y las frases largas.
-- `herramientas/probar_todas.py`: las once apps en la SD, abiertas una tras otra dos veces sin apagar.
+- `herramientas/probar_todas.py`: todas las apps en la SD, abiertas una tras otra dos veces sin apagar. Mira también que cada una se vea.
+- `herramientas/probar_apertura.py [carpeta] [app...]`: la app que arranca con la lista de apps aún en pantalla. Ahí `ic_overlay_open` contesta 0;
+  por eso las apps la llaman en cada `on_tick` hasta que contesta 1. Hay que hacerlo así en toda app nueva.
 - `herramientas/auditar_firmware.py`: qué cambia `mod.dat` respecto al oficial, instrucción por instrucción.
 - `herramientas/probar_actualizacion.py`, `probar_vuelta.py` y `probar_tarjeta.py`: instalar, volver a la oficial y SD dañadas.
 

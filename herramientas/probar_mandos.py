@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """JUEGOS con las teclas y los mandos de la radio emulada, sin tocar la pantalla (salvo para abrir la app).
     base/venv/Scripts/python herramientas/probar_mandos.py PARTE [work/out] [carpeta con los WAV de BLOQUES]
-PARTE: bloques, patos, flechas, marco. Se pueden lanzar a la vez. Capturas en work/prueba/mandos_PARTE/."""
+PARTE: bloques, caida, patos, flechas, marco. Se pueden lanzar a la vez. Capturas en work/prueba/mandos_PARTE/."""
 import re
 import sys
 from pathlib import Path
@@ -47,7 +47,7 @@ if parte == "bloques":
         except FileNotFoundError: pass
     debe(b[:4] == b"LJ01" and b[5] & 1, "el modo queda en la SD")
     r.toca(340, 180); r.ms(300); debe(v("en_ayuda") == 1 and v("ay_tema") == 2, "AYUDA abre el tema de Bloques"); r.foto("ayuda_bloques"); r.toca(60, 246); r.ms(400); debe(v("en_ayuda") == 0 and v("ayuda") == 1, "y vuelve a la portada")
-    tecla(MSC, 300); r.ms(300); x = v("px"); g = v("pg")
+    tecla(MSC, 300); r.ms(300); r.m.uc.mem_write(r.M["pt"], bytes([2, 0, 0, 0])); x = v("px"); g = v("pg")      # el cuadrado no gira
     dial(16); debe(v("px") == x + 2, f"el dial a la derecha: {x} -> {v('px')}")
     dial(-16); debe(v("px") == x, "el dial a la izquierda")
     tecla(MENU); debe(v("px") == x - 1, "MENU a la izquierda"); tecla(FUNC); debe(v("px") == x, "FUNCTION a la derecha")
@@ -71,6 +71,23 @@ if parte == "bloques":
         tecla(PMULTI, 60)
     debe(v("acabada") == 1, "se llena"); r.ms(1200); r.foto("fin"); tecla(MSC, 400); debe(v("acabada") == 0, "M.SCOPE: otra partida")
     debe(tr[0] == 0, "nada por el camino de transmitir"); sale(); k = len(son); r.ms(300); k = len(son); r.ms(600); debe(len(son) == k, "en la lista se calla")
+elif parte == "caida":                                   # la pieza se desliza, espera en el suelo y gira junto a la pared
+    def pon(n, k): r.m.uc.mem_write(r.M[n], int(k).to_bytes(4, "little", signed=True))
+    r.toca(60, 60); r.ms(900); tecla(MSC, 300); r.ms(200)
+    q = [];
+    for i in range(40): q.append(12 * v("py") + v("baja")); r.ms(40)
+    p = [b - a for a, b in zip(q, q[1:])]; debe(min(p) >= 0 and max(p) <= 2 and sum(p) > 10, f"cae poco a poco: pasos de {min(p)} a {max(p)} puntos"); r.foto("desliza1"); r.ms(300); r.foto("desliza2")
+    def al_suelo(t, g, x):
+        r.m.uc.mem_write(r.M["pozo"], bytes(200)); pon("pt", t); pon("pg", g); pon("px", x); pon("py", 14); pon("baja", 0); pon("espera_n", 0)
+        for _ in range(400):
+            if v("suelo_ms"): break
+            r.ms(20)
+    al_suelo(2, 0, 4); y = v("py"); r.ms(300); debe(v("py") == y and v("pt") == 2 and not v("nace_ms"), "en el suelo aun no se fija"); g = v("pg"); tecla(MSC, 40); debe(v("pg") != g, "y se puede girar"); r.foto("suelo")
+    for i in range(6): tecla([FUNC, MENU][i % 2], 120)
+    debe(v("nace_ms") == 0 and v("py") > 10, "moverla le da mas tiempo"); r.ms(800); debe(v("py") < 6, "quieta medio segundo, se fija"); r.foto("fijada")
+    al_suelo(0, 1, -2); tecla(MSC, 40); debe(v("pg") == 2, "la barra gira pegada a la pared"); al_suelo(0, 3, 8); tecla(MSC, 40); debe(v("pg") == 0, "y en la otra")
+    r.m.uc.mem_write(r.M["pozo"], bytes(200)); pon("py", 0); pon("px", 6); pon("pt", 2); pon("pg", 0); r.tecla(13, 3, 600, 50); debe(v("px") == 0, f"MENU apretada: va hasta la pared ({v('px')})")
+    sale()
 elif parte == "patos":
     abre(0, 8, "patos"); r.ms(300); dial(40); multi(-2); r.foto("mira"); debe(v("mira_on") == 1, "sale la mira")
     t = v("tiros"); tecla(MSC); debe(v("tiros") == t - 1, "M.SCOPE dispara"); tecla(PMULTI, 60)

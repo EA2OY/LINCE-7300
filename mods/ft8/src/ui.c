@@ -16,6 +16,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "../../comun/letra2_usa.h"
 #include "ft8_shared.h"
 #include "../../comun/datos.h"
 
@@ -742,9 +743,9 @@ static void draw_menu_pages(void)
         ic_ui_panel();
         ic_ui_title(0, 0);
     }
-    txt(240, 2, page == 3 ? "MENU" : page == 5 ? "" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : "IDIOMA / LANGUAGE", 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    txt(240, 2, page == 3 ? "MENU" : page == 5 ? "" : page == 4 ? T("ELIGE BANDA", "CHOOSE A BAND") : T("IDIOMA", "LANGUAGE"), 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (page == 3) {
-        const char *const t[6] = { T("BANDA", "BAND"), T("INDICATIVO", "CALLSIGN"), T("AYUDA", "HELP"), T("LOCATOR", "GRID"), "IDIOMA / LANGUAGE", T("AJUSTES", "SETTINGS") };
+        const char *const t[6] = { T("BANDA", "BAND"), T("INDICATIVO", "CALLSIGN"), T("AYUDA", "HELP"), T("LOCATOR", "GRID"), T("IDIOMA", "LANGUAGE"), T("AJUSTES", "SETTINGS") };
         const char *const v[6] = { 0, ft8_cfg.mycall[0] ? ft8_cfg.mycall : "-", 0, ft8_cfg.mygrid[0] ? ft8_cfg.mygrid : "-", T("Y COLORES", "AND COLORS"), 0 };
         for (uint32_t i = 0; i < 6u; i++)
             cbutton(8u + 236u * (i & 1u), 26u + 64u * (i / 2u), 228, 58, IC_BTN_DARK, IC_STATE_NORMAL, t[i], v[i]);
@@ -774,8 +775,10 @@ static void draw_menu_pages(void)
             cbutton(20, 166, 210, 52, IC_BTN_DARK, !mi_verde ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("COLOR NORMAL", "NORMAL COLOR"), 0);
             cbutton(250, 166, 210, 52, IC_BTN_DARK, mi_verde ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("TEXTO VERDE", "GREEN TEXT"), 0);
         }
-        cbutton(20, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && !idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "CASTELLANO", 0);
-        cbutton(250, 80, 210, 80, IC_BTN_DARK, !ft8_lang_ask && idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "ENGLISH", 0);
+        cbutton(20, 80, 210, 80, IC_BTN_DARK, idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, "ENGLISH", 0);
+        cbutton(250, 80, 210, 80, IC_BTN_DARK, !idioma ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, 0, 0);
+        if (shapes())
+            Ay_Espanol(250, 80, 210, 80);
     }
     if (page != 5 && (page != 6 || !ft8_lang_ask))
         cbutton(4, BTN_Y, 144, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
@@ -795,7 +798,7 @@ static void menu_touch(uint32_t x, uint32_t y)
     if (page == 6) {
         if (y >= 70u && y < 170u) {
             const int first = (int)ft8_lang_ask;
-            ft8_cfg_lang(x >= 240u);
+            ft8_cfg_lang(x < 240u);
             if (first)
                 close_panel();
             else
@@ -1001,6 +1004,8 @@ int ft8_ui_idle(void)
 void ft8_ui_draw(void)
 {
     static uint32_t epoch_seen;
+    if (!ok)                                      /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ft8_ui_open();
     if (!ok || ic_launcher_open())
         return;
     if (ic_launcher_epoch() != epoch_seen) {      /* the list was shown over us: draw again */

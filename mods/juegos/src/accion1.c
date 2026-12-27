@@ -18,13 +18,62 @@ static const uint16_t PIEZA[7][4] = {                    /* 4 x 4, de arriba aba
     { 0xC600, 0x2640, 0x0C60, 0x4C80 }, { 0x8E00, 0x6440, 0x0E20, 0x44C0 }, { 0x2E00, 0x4460, 0x0E80, 0xC440 } };
 static const uint32_t COL[8] = { 0xFF101418u, CIAN, AMAR, MORADO, VERDE, ROJO, AZUL, NARAN };
 
-static void cuadro(int x, int y, uint32_t c, int hay)
+static uint32_t luz_ms, luz, nace_ms;                    /* filas que brillan, un bit cada una; la siguiente pieza, a punto de salir */
+static uint32_t suelo_ms, espera_n;                      /* lo que lleva en el suelo; veces que se ha recolocado alli */
+static int fant, baja, py_max;                           /* donde caeria: se ve la sombra; puntos que ya ha bajado de la fila siguiente */
+static int vx, vy, vg, vf, vb;                           /* lo pintado */
+static uint8_t tinta[8][3], t_som, t_luz;                /* cada color: normal, claro y oscuro */
+
+static uint32_t claro(uint32_t c) { return 0xFF000000u | (((c & 0xFEFEFEu) >> 1) + 0x7F7F7Fu); }
+static uint32_t oscuro(uint32_t c) { return 0xFF000000u | ((c & 0xFEFEFEu) >> 1); }
+static void tintas(void)
 {
-    J_rect(BX + x * BL, BY + y * BL, BL, BL, NEGRO);
-    J_rect(BX + x * BL, BY + y * BL, BL - 1, BL - 1, c);
-    if (hay)
-        J_rect(BX + x * BL + 2, BY + y * BL + 2, BL - 6, 2, BLANCO);
+    for (int i = 0; i < 8; i++) {
+        tinta[i][0] = (uint8_t)ic_gfx_color(COL[i]);
+        tinta[i][1] = (uint8_t)ic_gfx_color(i ? claro(COL[i]) : 0xFF1C2228u);      /* el fondo: la rejilla */
+        tinta[i][2] = (uint8_t)ic_gfx_color(i ? oscuro(COL[i]) : COL[0]);
+    }
+    t_som = (uint8_t)ic_gfx_color(0xFF788088u);
+    t_luz = (uint8_t)ic_gfx_color(BLANCO);
 }
+/* Cada fila de cuadros se compone en memoria y se copia de una vez: la pieza se desliza sin parpadear */
+static uint8_t tira[BL][10 * BL];
+static void ladrillo(int x, int y, const uint8_t *c)     /* y: respecto a la tira; se recorta */
+{
+    for (int j = y < 0 ? -y : 0; j < BL && y + j < BL; j++) {
+        uint8_t *const p = tira[y + j] + x * BL;
+        for (int i = 0; i < BL; i++)
+            p[i] = j == BL - 1 || i == BL - 1 ? tinta[0][0] : j < 2 || !i ? c[1] : j == BL - 2 || i == BL - 2 ? c[2] : c[0];
+    }
+}
+static int bits(int g, int f) { return f < 0 || f > 3 ? 0 : PIEZA[pt][g] >> (12 - 4 * f) & 15; }
+static void fila(int y, int pieza)
+{
+    for (int x = 0; x < 10; x++) {
+        const uint8_t v = pozo[y][x];
+        if (v) { ladrillo(x, 0, tinta[v]); continue; }
+        for (int j = 0; j < BL; j++) {
+            uint8_t *const p = tira[j] + x * BL;
+            memset(p, tinta[0][j == BL - 1], BL);
+            p[BL - 1] = tinta[0][1];
+        }
+    }
+    if (luz >> y & 1u) memset(tira, t_luz, sizeof tira);
+    if (pieza) {
+        const int s = bits(pg, y - fant);
+        for (int x = 0; x < 4; x++)
+            if (s >> (3 - x) & 1)
+                for (int i = 1; i < BL - 2; i++) {
+                    uint8_t *const p = &tira[0][(px + x) * BL];
+                    p[BL * 10 + i] = p[(BL - 3) * BL * 10 + i] = p[i * BL * 10 + 1] = p[i * BL * 10 + BL - 3] = t_som;
+                }
+        for (int k = 0; k < 2; k++)                      /* la fila de la pieza que empieza en esta, y la que viene de la de arriba */
+            for (int x = 0, m = bits(pg, y - k - py); x < 4; x++)
+                if (m >> (3 - x) & 1 && (!k || baja)) ladrillo(px + x, k ? baja - BL : baja, tinta[pt + 1]);
+    }
+    (void)ic_gfx_copy(BX, (uint32_t)(BY + y * BL), 10 * BL, BL, tira[0], 1);
+}
+static void filas(int a, int b, int pieza) { for (int y = a < 0 ? 0 : a; y < b && y < 20; y++) fila(y, pieza); }
 static int cabe(int x, int y, int g)
 {
     for (int i = 0; i < 16; i++)
@@ -35,31 +84,26 @@ static int cabe(int x, int y, int g)
         }
     return 1;
 }
-static int fant;                                         /* donde caeria: se ve la sombra */
-static uint32_t espera_n, luz_ms, luz;                   /* recolocaciones con la pieza en el suelo; filas que brillan, un bit cada una */
-static void pinta(int on)
+static void pinta(void)                                  /* solo las filas que cambian */
 {
-    if (on)
-        for (fant = py; cabe(px, fant + 1, pg);)
-            fant++;
-    for (int k = 0; k < 2; k++)                          /* la sombra y, encima, la pieza */
-        for (int i = 0; i < 16; i++)
-            if (PIEZA[pt][pg] >> (15 - i) & 1) {
-                const int x = px + i % 4, y = (k ? py : fant) + i / 4;
-                if (y < 0) continue;
-                cuadro(x, y, COL[on && k ? pt + 1 : 0], on && k);
-                if (on && !k) J_marco(BX + x * BL + 1, BY + y * BL + 1, BL - 3, BL - 3, 0xFF788088u);
-            }
+    for (fant = py; cabe(px, fant + 1, pg);) fant++;
+    if (fant == py) baja = 0;
+    if (px == vx && py == vy && pg == vg && fant == vf && baja == vb) return;
+    const int a = py < vy ? py : vy, b = (py > vy ? py : vy) + 5, c = fant < vf ? fant : vf, d = (fant > vf ? fant : vf) + 4;
+    const int s = px != vx || pg != vg || fant != vf;    /* la sombra, solo si cambia */
+    vx = px; vy = py; vg = pg; vf = fant; vb = baja;
+    if (s && c < b && d > a) filas(a < c ? a : c, b > d ? b : d, 1);
+    else { filas(a, b, 1); if (s) filas(c, d, 1); }
 }
 static int mueve(int x, int y, int g)
 {
     if (!cabe(x, y, g))
         return 0;
     const int suelo = !cabe(px, py + 1, pg);
-    pinta(0);
     px = x; py = y; pg = g;
-    pinta(1);
-    if (suelo && espera_n < 12u) { espera_n++; acum = 0; }      /* en el suelo aun se puede colocar, un poco */
+    if (py > py_max) { py_max = py; espera_n = 0; }      /* mas abajo que nunca: otra vez todo el margen */
+    if (suelo && espera_n < 15u) { espera_n++; suelo_ms = 0; }      /* en el suelo aun se puede colocar */
+    if (!cabe(px, py + 1, pg)) acum = 0;
     return 1;
 }
 static int saca(void)                                    /* de una bolsa con las siete: ninguna tarda demasiado */
@@ -77,23 +121,23 @@ static void otra(void)
 {
     pt = sig;
     sig = saca();
-    pg = 0; px = 3; py = 0; espera_n = 0; acum = 0;
+    pg = 0; px = 3; py = py_max = 0; espera_n = suelo_ms = acum = 0; baja = 0; vx = -99; vy = vf = 0; nace_ms = 0;
     J_rect(330, 40, 60, 40, NEGRO);
     for (int i = 0; i < 16; i++)
         if (PIEZA[sig][0] >> (15 - i) & 1)
-            J_rect(330 + 14 * (i % 4), 42 + 14 * (i / 4), 13, 13, COL[sig + 1]);
+            { const int x = 330 + 14 * (i % 4), y = 42 + 14 * (i / 4); J_rect(x, y, 13, 13, COL[sig + 1]); J_rect(x, y, 13, 2, claro(COL[sig + 1])); J_rect(x, y + 11, 13, 2, oscuro(COL[sig + 1])); }
     J_rect(330, 100, 64, 16, NEGRO);
     J_num(330, 100, (int32_t)lineas, 2, BLANCO);
     J_rect(330, 140, 60, 16, NEGRO);
     J_num(330, 140, (int32_t)nivel + 1, 2, BLANCO);
     if (!cabe(px, py, pg)) {
         fant = py;
-        for (int i = 0; i < 16; i++) if (PIEZA[pt][0] >> (15 - i) & 1) cuadro(px + i % 4, py + i / 4, COL[pt + 1], 1);
+        filas(0, 4, 1);
         J_fin(0, T("SE LLENO", "GAME OVER"));
         Can_Fin();
         return;
     }
-    pinta(1);
+    pinta();
 }
 static void fija(void)
 {
@@ -108,11 +152,12 @@ static void fija(void)
         if (k < 10)
             continue;
         luz |= 1u << y;
-        for (k = 0; k < 10; k++) cuadro(k, y, BLANCO, 0);
     }
+    baja = 0;
+    filas(0, 20, 0);
     if (luz) { luz_ms = J_ms; return; }                  /* brillan un momento; sigue en bl_paso */
     beep(110, 40);
-    otra();
+    nace_ms = J_ms | 1u;
 }
 static void quita_filas(void)
 {
@@ -131,9 +176,7 @@ static void quita_filas(void)
     const uint32_t antes = nivel;
     nivel = lineas / 10u;
     if (nivel != antes && J_normal) memset(pozo, 0, sizeof pozo);
-    for (int y = 0; y < 20; y++)
-        for (int x = 0; x < 10; x++)
-            cuadro(x, y, COL[pozo[y][x]], pozo[y][x]);
+    filas(0, 20, 0);
     if (nivel != antes) Can_Nivel(nivel, nivel == 3u || nivel == 5u ? 2 : 1);
     else if (n == 4) bien(); else beep(660 + 110 * n, 120);
     otra();
@@ -143,14 +186,13 @@ static uint32_t bl_dial_ms;
 static void bl_ini(void)
 {
     memset(pozo, 0, sizeof pozo);
-    lineas = nivel = acum = rep_b = luz = 0;
+    lineas = nivel = acum = rep_b = luz = nace_ms = 0;
     bl_mov = 2; bl_ac = 0;
     sig = saca();
     J_limpia(NEGRO);
     J_marco(BX - 2, BY - 2, 10 * BL + 3, 20 * BL + 3, GRIS);
-    for (int y = 0; y < 20; y++)
-        for (int x = 0; x < 10; x++)
-            cuadro(x, y, COL[0], 0);
+    tintas();
+    filas(0, 20, 0);
     J_txt(400, 50, T("LUEGO", "NEXT"), 1, GRIS);
     J_txt(400, 104, T("LINEAS", "LINES"), 1, GRIS);
     J_txt(400, 144, T("NIVEL", "LEVEL"), 1, GRIS);
@@ -161,24 +203,31 @@ static void bl_ini(void)
     Can_Nivel(0, 0);
     otra();
 }
-static void bl_gira(void)                                /* junto a la pared, se aparta; en el suelo, sube uno */
+/* Los giros de siempre: si no cabe, prueba al lado, y arriba o abajo (la barra tiene los suyos); al final, tres mas, para que casi siempre gire */
+static void bl_gira(void)
 {
-    static const int8_t D[6][2] = { { 0, 0 }, { -1, 0 }, { 1, 0 }, { -2, 0 }, { 2, 0 }, { 0, -1 } };
-    for (int k = 0; k < 6; k++)
-        if (mueve(px + D[k][0], py + D[k][1], (pg + 1) & 3)) { beep(440, 20); return; }
+    static const int8_t D[4][5][2] = { { { 0, 0 }, { -1, 0 }, { -1, -1 }, { 0, 2 }, { -1, 2 } }, { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, -2 }, { 1, -2 } },
+                                       { { 0, 0 }, { 1, 0 }, { 1, -1 }, { 0, 2 }, { 1, 2 } }, { { 0, 0 }, { -1, 0 }, { -1, 1 }, { 0, -2 }, { -1, -2 } } };
+    static const int8_t I[4][5][2] = { { { 0, 0 }, { -2, 0 }, { 1, 0 }, { -2, 1 }, { 1, -2 } }, { { 0, 0 }, { -1, 0 }, { 2, 0 }, { -1, -2 }, { 2, 1 } },
+                                       { { 0, 0 }, { 2, 0 }, { -1, 0 }, { 2, -1 }, { -1, 2 } }, { { 0, 0 }, { 1, 0 }, { -2, 0 }, { 1, 2 }, { -2, -1 } } };
+    static const int8_t E[3][2] = { { 1, 0 }, { -1, 0 }, { 0, -1 } };
+    if (pt == 1) { beep(440, 20); return; }
+    for (int k = 0; k < 8; k++) {
+        const int8_t *const d = k > 4 ? E[k - 5] : pt ? D[pg][k] : I[pg][k];
+        if (mueve(px + d[0], py + d[1], (pg + 1) & 3)) { beep(440, 20); return; }
+    }
 }
-static void bl_baja(void) { if (mueve(px, py + 1, pg)) { acum = 0; J_suma(1); } }
+static void bl_baja(void) { if (mueve(px, py + 1, pg)) { acum = suelo_ms = 0; baja = 0; J_suma(1); } }
 static void bl_cae(void)
 {
-    pinta(0);
+    for (fant = py; cabe(px, fant + 1, pg);) fant++;
     J_suma(2 * (fant - py));
     py = fant;
-    pinta(1);
     fija();
 }
 static void bl_mando(int m)
 {
-    if (luz) return;
+    if (luz || nace_ms) return;
     if (m == M_IZQ) mueve(px - 1, py, pg);
     else if (m == M_DCHA) mueve(px + 1, py, pg);
     else if (m == M_ABA) bl_baja();
@@ -189,12 +238,12 @@ static void bl_toca(int x, int y, int ev)
 {
     if (ev == EV_SUBE) {
         rep_b = 0;
-        if (!bl_mov && !luz) bl_gira();                  /* un toque sin arrastrar: gira */
+        if (!bl_mov && !luz && !nace_ms) bl_gira();                  /* un toque sin arrastrar: gira */
         bl_mov = 2;
         return;
     }
     if (ev == EV_MUEVE) {                                /* arrastrar dentro del pozo: la pieza sigue al dedo */
-        if (bl_mov > 1 || luz) return;
+        if (bl_mov > 1 || luz || nace_ms) return;
         for (; x - bl_dx >= 14; bl_dx += 14) { bl_mov = 1; mueve(px + 1, py, pg); }
         for (; bl_dx - x >= 14; bl_dx -= 14) { bl_mov = 1; mueve(px - 1, py, pg); }
         for (; y - bl_dy >= 14; bl_dy += 14) { bl_mov = 1; bl_baja(); }
@@ -203,10 +252,11 @@ static void bl_toca(int x, int y, int ev)
     rep_b = 0;
     bl_mov = 2;
     if (luz) return;
+    if (nace_ms && !(y >= 170 && x < 174)) return;
     if (y >= 170 && x < 174) {
         rep_b = x < 88 ? 1 : 2;
-        rep_ms = J_ms + 220u;
-        mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
+        rep_ms = J_ms + 170u;
+        if (!nace_ms) mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
     } else if (y >= 170 && x >= 392) {
         bl_cae();
     } else if (y >= 170 && x > 304) {
@@ -220,25 +270,38 @@ static void bl_dial(int d)
     if (J_ms - bl_dial_ms > 400u) bl_ac = 0;
     bl_dial_ms = J_ms;
     bl_ac += d;
-    for (; absi(bl_ac) >= 2 && !luz; bl_ac -= bl_ac > 0 ? 2 : -2) mueve(px + (bl_ac > 0 ? 1 : -1), py, pg);
+    for (; absi(bl_ac) >= 2 && !luz && !nace_ms; bl_ac -= bl_ac > 0 ? 2 : -2) mueve(px + (bl_ac > 0 ? 1 : -1), py, pg);
 }
 static void bl_paso(uint32_t dt)
 {
+    /* lo que tarda una fila en cada nivel: en centesimas, como en las consolas de 8 bits */
+    static const uint8_t V[20] = { 80, 72, 63, 55, 47, 38, 30, 22, 13, 10, 8, 8, 8, 7, 7, 7, 5, 5, 5, 3 };
     if (luz) {
-        if (J_ms - luz_ms > 160u) quita_filas();
+        if (J_ms - luz_ms > 220u) quita_filas();
+        return;
+    }
+    if (nace_ms) {
+        if (J_ms - nace_ms > 90u) otra();
         return;
     }
     if (rep_b && (int32_t)(J_ms - rep_ms) >= 0) {
-        rep_ms = J_ms + 60u;
+        rep_ms = J_ms + 50u;
         mueve(px + (rep_b == 1 ? -1 : 1), py, pg);
     }
-    const uint32_t v = nivel > 13u ? 90u : 700u - 47u * nivel;
-    const int cae = cabe(px, py + 1, pg);
-    acum += dt;
-    if (acum < (cae ? v : 450u))
-        return;
-    if (cae) { const uint32_t e = espera_n; mueve(px, py + 1, pg); espera_n = e; acum = 0; }
-    else fija();
+    const uint32_t v = 10u * V[nivel > 19u ? 19u : nivel];
+    if (cabe(px, py + 1, pg)) {
+        suelo_ms = 0;
+        for (acum += dt; acum >= v && cabe(px, py + 1, pg); acum -= v)
+            if (++py > py_max) { py_max = py; espera_n = 0; }
+        if (!cabe(px, py + 1, pg)) acum = 0;
+        baja = (int)(acum * BL / v);                     /* entre dos filas, poco a poco */
+        if (baja >= BL) baja = BL - 1;
+    } else {
+        baja = 0; acum = 0;
+        suelo_ms += dt;
+        if (suelo_ms >= 500u) { fija(); return; }        /* medio segundo en el suelo para girarla o moverla */
+    }
+    pinta();
 }
 void port_dibuja(int todo);                                /* portada.c */
 int port_toque(int x, int y);

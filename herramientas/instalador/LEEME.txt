@@ -1,6 +1,10 @@
 LINCE 7300 @VERSION@
 Apps para la Icom IC-7300 original (no MK2) con el firmware oficial 1.43
 
+ENGLISH: unofficial firmware, no warranty. Download 7300_143.zip from the Icom page below, leave it in
+Downloads and double-click Instalar.cmd. Then copy the IC-7300 folder from TARJETA-SD to the SD card.
+The apps start in English. Full guide: https://github.com/EA2OY/LINCE-7300
+
 FIRMWARE NO OFICIAL Y SIN GARANTÍA. La 0.6 funciona en una IC-7300
 real, la de EA2OY.
 Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
@@ -23,6 +27,6 @@ Aquí no hay firmware de Icom. El mod.dat que se crea en tu ordenador sí lo lle
 Código fuente de esta versión:
    https://github.com/EA2OY/LINCE-7300/tree/@COMMIT@
    Cargador y SDK: https://github.com/JJ1BBY/ic_cfw_apps/tree/@CARGADOR@
-   (con parches/sdk-voz-larga.patch y sdk-sonido.patch de LINCE)
+   (con los parches sdk-*.patch de la carpeta parches de LINCE)
 Licencias: GPL-3.0-only las apps, GPL-2.0-only el instalador, MIT el cargador. El receptor
 DSC viene de código LGPL-2.1 o posterior. Textos en LICENCIAS.

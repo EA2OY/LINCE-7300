@@ -68,6 +68,10 @@ if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pat
     Paso "Medidores para ANTENA"
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-medidor.patch"; Comprobar "no se pudo aplicar el parche de los medidores"
 }
+if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pattern "ic_dir_open")) {
+    Paso "Carpetas de la SD y teclas"
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-carpetas.patch"; Comprobar "no se pudo aplicar el parche de las carpetas"
+}
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"
     if (-not $Zip) {
@@ -95,7 +99,7 @@ Paso "Compilando (unos minutos)"
 $env:PATH = "$raiz\base\arm\bin;$env:PATH"
 $env:IC_EMULATOR = "$raiz\base\ic705-emulator"
 Set-Location "base\ic_cfw_apps"
-& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\juegos --mod ..\..\mods\paneles --mod ..\..\mods\antena --split --sd --out ..\..\work\out
+& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\juegos --mod ..\..\mods\panel_y --mod ..\..\mods\panel_k --mod ..\..\mods\panel_x --mod ..\..\mods\antena --mod ..\..\mods\wxfax --mod ..\..\mods\archivos --mod ..\..\mods\emula --mod ..\..\mods\coches --split --sd --out ..\..\work\out
 $fallo = $LASTEXITCODE
 Set-Location $raiz
 if ($fallo -ne 0) { Parar "la compilacion ha fallado; el motivo esta en las lineas de arriba" }
@@ -106,6 +110,7 @@ New-Item -ItemType Directory -Force "$sd\MODS" | Out-Null
 Copy-Item "work\out\mod.dat" "$sd\mod.dat" -Force
 Copy-Item "work\out\MODS\*" "$sd\MODS\" -Force
 Copy-Item "mods\js8\JS8.BIN" "$sd\JS8.BIN" -Force
+Copy-Item "mods\coches\COCHES.BIN" "$sd\COCHES.BIN" -Force
 New-Item -ItemType Directory -Force "$sd\FT8" | Out-Null
 Copy-Item "mods\ft8\CTY.BIN" "$sd\FT8\CTY.BIN" -Force
 Write-Host "`nListo. Copia la carpeta IC-7300 de $raiz\work\SD a la tarjeta y sigue docs\INSTALACION.md" -ForegroundColor Green

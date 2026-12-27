@@ -37,7 +37,7 @@ interfaz de la radio, que es de Icom.
 | El conjunto, las apps (`mods/`) y la documentación | [GPL-3.0-only](LICENSE) |
 | `herramientas/*.py` y `tests/*.py` marcados `GPL-2.0-only`, que usan el emulador | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
 | El instalador (`herramientas/instalador/`), que sigue el formato de [ic705-emulator](https://github.com/JJ1BBY/ic705-emulator) | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt) |
-| `parches/sdk-voz-larga.patch`, `sdk-sonido.patch` y `sdk-marco.patch` | La de los archivos que cambia, de [ic_cfw_apps](https://github.com/JJ1BBY/ic_cfw_apps) |
+| Los de `parches/` (`sdk-*.patch`) | La de los archivos que cambia, de [ic_cfw_apps](https://github.com/JJ1BBY/ic_cfw_apps) |
 
 La licencia de cada archivo está en su primera línea (`SPDX`).
 
@@ -56,10 +56,12 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | RSID: formato y números de modo, comprobados con fldigi; el código es propio | Patrick Lindecker, F6CTE; W1HKJ | Solo el formato |
 | KISS FFT, en FT8 y JS8 | Mark Borgerding | BSD-3-Clause |
 | Formato FSKID de SSTV, comprobado con MMSSTV y slowrx; el código es propio | Makoto Mori, JE3HHT; Oona Räisänen, OH2EIQ | Solo el formato |
-| Horarios de fax de fábrica | [NOAA/NWS](https://www.weather.gov/media/marine/rfax.pdf) | Dominio público |
+| Horarios de fax de fábrica, y los de WXFAX | [NOAA/NWS](https://www.weather.gov/media/marine/rfax.pdf) | Dominio público |
 | Melodías de Bloques: Kalinka (Ivan Larionov, 1860) y Troika (danza popular rusa); los arreglos y las demás son de EA2OY | — | Dominio público; arreglos, GPLv3 |
-| Letra Aileron, en PANELES y ANTENA | Sora Sagano | CC0 |
+| Letra Aileron, en casi todas las apps (`mods/comun/letra2.h` y `mods/comun/panel/letra.h`) | Sora Sagano | CC0 |
 | Ideas de pantallas para ANTENA: [NanoVNA-H4 Breeze](https://github.com/ozzysv/NanoVNA-H4-Breeze); el código y el dibujo son propios | ozzysv y otros | Solo ideas |
+| EMULA: los procesadores y las consolas son código propio; no lleva ROM ni BIOS de nadie | — | GPLv3 |
+| CARRERAS: coches, paisajes, rótulos y música propios | EA2OY | GPLv3 |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
 

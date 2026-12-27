@@ -66,7 +66,7 @@ elif caso == "tx":
     s = leer(); print(s); debe(s.count(" TX  ") == 3 and "1234 Hz  TX  EA1ABC DE EA2OY HOLA" in s, "queda apuntado, y contesta en su frecuencia")
 else:
     pag = lambda: r.var("men_pag")
-    r.foto("1_idioma"); debe(pag() == 5, "la primera vez pregunta el idioma"); r.toca(350 if EN else 120, 120); r.ms(1200); r.foto("2_app"); debe(pag() == 0 and r.var("idioma") == EN, "idioma")
+    r.primer_idioma(debe, "men_pag", EN); r.foto("2_app")
     r.toca(310, 258); r.ms(900); r.foto("3_indicativo"); debe(pag() == 6, "sin indicativo no se transmite: lo pide")
     for _ in range(8): r.toca(400, 215, 80, 100)
     escribe("EA2OY"); r.toca(430, 250); r.ms(900); r.foto("4_teclado"); debe(pag() == 0 and r.var("tec_abierto") == 1, "sigue con el teclado"); r.toca(40, 250); r.ms(700)

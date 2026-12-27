@@ -111,3 +111,14 @@ aparato. Lo que oyes tú no se sube.
 ## Lo que no hay
 **FreeDV:** no se puede hoy. El cargador no permite poner otro audio en el altavoz, y su modo
 actual pide un ordenador moderno.
+
+## Apps de la 0.7
+**¿Cómo pongo las apps en español?** Empiezan en inglés. Toca `IDIOMA / LANGUAGE` en el menú o en los ajustes de cualquier app. Se queda guardado para todas.
+
+**¿Dónde pongo los juegos de EMULA?** En la carpeta `ROMS`, en la raíz de la SD. LINCE no trae juegos ni dice dónde bajarlos: usa los tuyos.
+
+**¿Por qué no puedo pulsar dos botones a la vez en la pantalla?** La pantalla de la radio solo ve un dedo. Usa las teclas de la radio para los botones y la pantalla para la cruceta, o al revés.
+
+**WXFAX no empieza ningún mapa.** Mira en `HORARIOS` si la emisora manda algo a esa hora UTC y prueba otra frecuencia. De día suelen ir mejor las altas y de noche las bajas.
+
+**He borrado un archivo con ARCHIVOS. ¿Se puede recuperar?** En la radio, no. Copia la tarjeta al ordenador de vez en cuando.

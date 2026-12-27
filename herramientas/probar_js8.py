@@ -113,7 +113,7 @@ elif caso == "repite":                                                    # CQ r
     pon(0); r.toca(400, 248); hasta(lambda: r.var("tx_n"), 30000, 100); hasta(lambda: not r.var("tx_n"), 60000, 200); r.ms(1000); r.toca(310, 258); r.ms(12000); debe(not r.var("rep_on") and not r.var("tx_n") and r.log().count("voz.emite") == 3 * n, "PARA en la espera: no sale mas")
 else:
     pag = lambda: r.var("men_pag")
-    r.foto("1_idioma"); debe(pag() == 5, "la primera vez pregunta el idioma"); r.toca(350 if EN else 120, 120); r.ms(1200); r.foto("2_app"); debe(pag() == 0 and r.var("idioma") == EN, "idioma")
+    r.primer_idioma(debe, "men_pag", EN); r.foto("2_app")
     r.toca(310, 258); r.ms(900); r.foto("3_indicativo"); debe(pag() == 6, "sin indicativo no se transmite: lo pide")
     for _ in range(8): r.toca(400, 215, 80, 100)
     escribe("EA2OY"); r.toca(430, 250); r.ms(900); r.foto("4_locator"); debe(pag() == 7, "y el locator"); escribe("IN91"); r.toca(430, 250); r.ms(900); r.foto("5_teclado"); debe(pag() == 0 and r.var("tec_abierto") == 1, "sigue con el teclado"); r.toca(40, 250); r.ms(700)

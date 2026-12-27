@@ -5,6 +5,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "letra2_usa.h"
 
 #define TX0 4u
 #define TPX 47u
@@ -58,12 +59,20 @@ static void texto(void)
     ic_gfx_fill(8u + 12u * (c % LIN), y + 18u * (c / LIN) + 15u, 11, 2, IC_COL_ORANGE);
 }
 
+/* un boton con la letra suave: la cola de textos de la radio no da para tantas teclas seguidas */
+static void boton_t(uint32_t x, uint32_t y, uint32_t w, uint32_t h, int estilo, int estado, const char *s)
+{
+    ic_ui_button(x, y, w, h, estilo, estado, 0, 0);
+    const uint32_t an = s ? ic_gfx_text_width(s, 2) : 0u;
+    if (an) ic_gfx_text(x + (w > an ? (w - an) / 2u : 0u), y + (h - 14u) / 2u, s, 2, estado == IC_STATE_OFF ? 0xFF707070u : 0xFFF4F4F4u);
+}
+
 static void fila(uint32_t f)
 {
     char t[2] = { 0, 0 };
     for (uint32_t k = 0; k < 10u; k++) {
         t[0] = filas[t_signos][f][k];
-        ic_ui_button(TX0 + TPX * k, TY0 + TPY * f, TW, TH, IC_BTN_GREY, tec_vale && !tec_vale(t[0]) ? IC_STATE_OFF : IC_STATE_NORMAL, t, 0);
+        boton_t(TX0 + TPX * k, TY0 + TPY * f, TW, TH, IC_BTN_GREY, tec_vale && !tec_vale(t[0]) ? IC_STATE_OFF : IC_STATE_NORMAL, t);
     }
 }
 
@@ -81,18 +90,18 @@ int Tec_Dibuja(uint32_t repinta)
     }
     if (t_paso == 4u) {
         const uint32_t y = TY0 + TPY * 4u;
-        ic_ui_button(TX0, y, 138, TH, IC_BTN_GREY, IC_STATE_NORMAL, T("ESPACIO", "SPACE"), 0);
+        boton_t(TX0, y, 138, TH, IC_BTN_GREY, IC_STATE_NORMAL, T("ESPACIO", "SPACE"));
         ic_ui_button(TX0 + TPX * 3u, y, TW, TH, IC_BTN_GREY, IC_STATE_NORMAL, 0, 0);
         ic_ui_button(TX0 + TPX * 4u, y, TW, TH, IC_BTN_GREY, IC_STATE_NORMAL, 0, 0);
         const int xi = (int)(TX0 + TPX * 3u), xd = (int)(TX0 + TPX * 4u), ym = (int)y + 17;
         ic_gfx_tri(xi + 15, ym, xi + 27, ym - 7, xi + 27, ym + 7, IC_COL_TEXT);
         ic_gfx_tri(xd + 29, ym, xd + 17, ym - 7, xd + 17, ym + 7, IC_COL_TEXT);
-        ic_ui_button(TX0 + TPX * 5u, y, 91, TH, IC_BTN_GREY, t_signos ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, t_signos ? "ABC" : T("SIGNOS", "SYMBOLS"), 0);
-        ic_ui_button(TX0 + TPX * 7u, y, 138, TH, IC_BTN_GREY, IC_STATE_NORMAL, T("BORRAR", "DELETE"), 0);
-        ic_ui_button(4, 236, 84, TH, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
+        boton_t(TX0 + TPX * 5u, y, 91, TH, IC_BTN_GREY, t_signos ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, t_signos ? "ABC" : T("SIGNOS", "SYMBOLS"));
+        boton_t(TX0 + TPX * 7u, y, 138, TH, IC_BTN_GREY, IC_STATE_NORMAL, T("BORRAR", "DELETE"));
+        boton_t(4, 236, 76, TH, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"));
         for (uint32_t i = 0; t_mac && i < TEC_MACROS; i++)
-            ic_ui_button(92u + 72u * i, 236, 68, TH, IC_BTN_DARK, IC_STATE_NORMAL, t_mac[i], 0);
-        ic_ui_button(384, 236, 92, TH, IC_BTN_DARK, IC_STATE_ON_TEAL, t_ok, 0);
+            boton_t(84u + 78u * i, 236, 75, TH, IC_BTN_DARK, IC_STATE_NORMAL, t_mac[i]);
+        boton_t(398, 236, 78, TH, IC_BTN_DARK, IC_STATE_ON_TEAL, t_ok);
         texto();
         t_nuevo = 0;
         t_paso++;
@@ -103,7 +112,7 @@ int Tec_Dibuja(uint32_t repinta)
             return 1;
         fila(4u - t_filas);
         if (!--t_filas)
-            ic_ui_button(TX0 + TPX * 5u, TY0 + TPY * 4u, 91, TH, IC_BTN_GREY, t_signos ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, t_signos ? "ABC" : T("SIGNOS", "SYMBOLS"), 0);
+            boton_t(TX0 + TPX * 5u, TY0 + TPY * 4u, 91, TH, IC_BTN_GREY, t_signos ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, t_signos ? "ABC" : T("SIGNOS", "SYMBOLS"));
         return 1;
     }
     if (t_nuevo) {
@@ -131,11 +140,11 @@ void Tec_Pon(const char *s)
 int Tec_Toca(uint32_t x, uint32_t y)
 {
     if (y >= 235u) {
-        if (x < 90u)
+        if (x < 82u)
             return TEC_VOLVER;
-        if (x >= 382u)
+        if (x >= 396u)
             return TEC_OK;
-        const uint32_t i = (x - 90u) / 72u;
+        const uint32_t i = (x - 82u) / 78u;
         return t_mac && i < TEC_MACROS ? TEC_MACRO + (int)i : TEC_NADA;
     }
     const uint32_t n = (uint32_t)strlen(t_txt);

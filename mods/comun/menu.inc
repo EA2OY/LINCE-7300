@@ -3,6 +3,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "letra2_usa.h"
 #include "ayuda.inc"
 
 #define PIE   222u
@@ -102,7 +103,7 @@ static int casilla(uint32_t i, const char **t, const char **v)
         *t = T("LOCATOR", "GRID");
         *v = mi_grid[0] ? mi_grid : "-";
         return 1;
-    case 4: *t = "IDIOMA / LANGUAGE"; *v = men_app.vista ? T("Y PANTALLA", "AND SCREEN") : T("CASTELLANO", "ENGLISH"); return 1;
+    case 4: *t = T("IDIOMA", "LANGUAGE"); *v = men_app.vista ? T("Y PANTALLA", "AND SCREEN") : 0; return 1;
     default: return (*t = Men_Extra(0)) != 0;
     }
 }
@@ -119,8 +120,8 @@ static int dibuja(uint32_t repinta)
     if (m_paso == 99u)
         return 1;
     if (!m_paso++) {
-        static const char *const tit[2][6] = { { "", "MENU", "ELIGE BANDA", "ELIGE MODO", "AYUDA", "IDIOMA / LANGUAGE" },
-                                               { "", "MENU", "CHOOSE A BAND", "CHOOSE A MODE", "HELP", "IDIOMA / LANGUAGE" } };
+        static const char *const tit[2][6] = { { "", "MENU", "ELIGE BANDA", "ELIGE MODO", "AYUDA", "IDIOMA" },
+                                               { "", "MENU", "CHOOSE A BAND", "CHOOSE A MODE", "HELP", "LANGUAGE" } };
         ic_gfx_fill(0, 0, 480, 272, IC_COL_BG);
         if (p < MP_PROPIA)
             ic_gfx_text(8, 6, tit[idioma & 1u][p < 6u ? p : 0u], 2, IC_COL_TEXT_SUB);
@@ -156,15 +157,17 @@ static int dibuja(uint32_t repinta)
         return 1;
     }
     if (p == MP_IDIOMA && men_app.vista && !m_elegir) {
-        boton(20, 32, 210, 54, !idioma, "CASTELLANO", 0);
-        boton(250, 32, 210, 54, idioma, "ENGLISH", 0);
+        boton(20, 32, 210, 54, idioma, "ENGLISH", 0);
+        boton(250, 32, 210, 54, !idioma, 0, 0);
+        Ay_Espanol(250, 32, 210, 54);
         boton(20, 94, 210, 54, !mi_grande, T("PANTALLA NORMAL", "NORMAL SCREEN"), 0);
         boton(250, 94, 210, 54, mi_grande, T("PANTALLA GRANDE", "BIG SCREEN"), 0);
         boton(20, 156, 210, 54, !mi_verde, T("COLOR NORMAL", "NORMAL COLOR"), 0);
         boton(250, 156, 210, 54, mi_verde, T("TEXTO VERDE", "GREEN TEXT"), 0);
     } else if (p == MP_IDIOMA) {
-        boton(20, 80, 210, 80, !m_elegir && !idioma, "CASTELLANO", 0);
-        boton(250, 80, 210, 80, !m_elegir && idioma, "ENGLISH", 0);
+        boton(20, 80, 210, 80, idioma, "ENGLISH", 0);
+        boton(250, 80, 210, 80, !idioma, 0, 0);
+        Ay_Espanol(250, 80, 210, 80);
     }
     if (p != MP_IDIOMA || !m_elegir)
         boton(8, PIE, 150, PIE_H, 0, T("VOLVER", "BACK"), 0);
@@ -268,7 +271,7 @@ int Men_Toca(uint32_t x, uint32_t y)
     }
     if (p == MP_IDIOMA) {
         if (y >= (men_app.vista && !m_elegir ? 28u : 70u) && y < 170u) {
-            idioma = x >= 240u;
+            idioma = x < 240u;
             m_elegir = 0;
             m_guarda = 1;
             Men_Cierra();

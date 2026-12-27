@@ -10,6 +10,7 @@
 typedef struct { const char *t[2], *x[2]; } Ay_Tema;     /* titulo y texto: [0] castellano, [1] ingles */
 extern const Ay_Tema ay_temas[];                         /* hasta diez; acaba en { { 0 } } */
 enum { AY_NADA, AY_PINTA, AY_SALE };
+void Ay_Espanol(uint32_t x, uint32_t y, uint32_t w, uint32_t h);      /* ESPAÑOL, centrado en un boton: la letra de la radio no tiene la eñe */
 void Ay_Abre(void);                                      /* el indice */
 void Ay_Tema_(uint32_t i);                               /* ese tema */
 uint32_t Ay_Indice(void);                                /* cuantos temas hay en el indice; 0: se esta en un tema */

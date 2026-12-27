@@ -1,0 +1,34 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.coches"
+name = "RACING / CARRERAS"
+short = "RACING"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Car racing: a trip with six landscapes, or a race against seven cars. Touch, keys or the DIAL as the wheel. Does not transmit. / Carreras de coches, con el DIAL de volante."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.play" = "on_play"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "RACING / CARRERAS"
+entry = "on_launch"
+stop = "on_stop"
+order = 91
+modes = ["any"]
+
+[resources]
+code_bytes = 90112
+ram_bytes = 49152
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound"]

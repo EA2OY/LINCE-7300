@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: los temas de ayuda que son iguales en varias apps. Ver ayuda.h */
 #define AY_PANTALLA { { "PANTALLA E IDIOMA", "SCREEN, LANGUAGE" }, { \
-    "Abre `MENU`, `IDIOMA / LANGUAGE`.\n" \
+    "Abre `MENU`, `IDIOMA`.\n" \
     "#PANTALLA GRANDE\nCaben 13 líneas en vez de 5. La frecuencia sale arriba, en pequeño. El dial funciona igual.\n" \
     "Para volver a la normal, toca la línea de arriba.\nAl transmitir sale la normal, para ver los medidores.\n" \
     "#TEXTO VERDE\nPone el texto en verde sobre negro.", \
-    "Open `MENU`, `IDIOMA / LANGUAGE`.\n" \
+    "Open `MENU`, `LANGUAGE`.\n" \
     "#BIG SCREEN\nIt shows 13 lines instead of 5. The frequency is at the top, in small digits. The dial works as usual.\n" \
     "To go back, touch the top line.\nThe normal screen returns while you transmit, so that you can see the meters.\n" \
     "#GREEN TEXT\nIt shows the text in green on black." } }

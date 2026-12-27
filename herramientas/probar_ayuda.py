@@ -1,19 +1,19 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """La ayuda de cada app en la radio emulada: el indice, todas las paginas de todos los temas, y volver con el boton y con EXIT.
-    base/venv/Scripts/python herramientas/probar_ayuda.py ft8|texto|js8|jtty|imagen|wspr|navtex|morse|juegos|paneles|antena [carpeta] [en]   Capturas en work/prueba/ayuda_APP."""
+    base/venv/Scripts/python herramientas/probar_ayuda.py ft8|texto|js8|jtty|imagen|wspr|navtex|morse|juegos|panel_y|panel_k|panel_x|antena [carpeta] [en]   Capturas en work/prueba/ayuda_APP."""
 import sys
 from radio_app import Radio
 a = [x for x in sys.argv[2:] if x != "en"]; app, out, EN = sys.argv[1], (a[0] if a else "work/out"), "en" in sys.argv[2:]
 marca, listo = {"ft8": ("slot_seq", "ft8.voice_ready"), "texto": ("tx_saved", "texto.ready"), "js8": ("js_tramas", "js8.ready"), "jtty": ("jt_leidos", "jtty.ready"),
                 "imagen": ("im_images", "imagen.ready"), "wspr": ("ws_turns", "wspr.ready"), "navtex": ("nv_msgs", "navtex.ready"), "morse": ("n_esc", "morse.listo"),
-                "juegos": ("J_puntos", "juegos.listos"), "paneles": ("pul", "paneles.listo"), "antena": ("M_fase", "antena.lista")}[app]
+                "juegos": ("J_puntos", "juegos.listos"), "panel_y": ("ESTILO_Y", "paneles.listo"), "panel_k": ("ESTILO_K", "paneles.listo"), "panel_x": ("ESTILO_X", "paneles.listo"), "antena": ("M_fase", "antena.lista")}[app]
 r = Radio(f"{app.upper()}.ICM", marca, f"ayuda_{app}{'_en' if EN else ''}", out, [("IC-7300/LINCE.SET", b"lang=en\r\n" if EN else b"lang=es\r\n")])
 mal = []
 def debe(c, t):
     r.paso("bien:" if c else "MAL:", t)
     if not c: mal.append(t)
 def en():                                                # -1 cerrada, 0 en el indice, 1 en un tema
-    ab = {"ft8": lambda: r.var("page") == 5, "morse": lambda: r.var("pag") == 4, "paneles": lambda: r.var("pag") == 4, "antena": lambda: r.var("pag") == 4, "juegos": lambda: r.var("en_ayuda")}.get(app, lambda: r.var("men_pag") == 4)()
+    ab = {"ft8": lambda: r.var("page") == 5, "morse": lambda: r.var("pag") == 4, "panel_y": lambda: r.var("pag") == 4, "panel_k": lambda: r.var("pag") == 4, "panel_x": lambda: r.var("pag") == 4, "antena": lambda: r.var("pag") == 4, "juegos": lambda: r.var("en_ayuda")}.get(app, lambda: r.var("men_pag") == 4)()
     return -1 if not ab else 0 if r.var("ay_tema") == 99 else 1
 def abre():
     if app == "ft8":
@@ -21,7 +21,9 @@ def abre():
         r.toca(100, 120)
     elif app == "morse": r.toca(214, 18)
     elif app == "juegos": r.toca(240, 250)
-    elif app == "paneles": r.toca(370, 8); r.ms(500); r.toca(446, 258); r.ms(500); r.toca(446, 258); r.ms(500); r.toca(308, 176); r.ms(400)      # FUNC, pagina 3
+    elif app == "panel_k": r.tecla(13, 3); r.ms(300); r.toca(315, 250)                                   # MENU, AYUDA
+    elif app[:5] == "panel":                             # FUNC, pagina 3
+        y = 253 if app == "panel_y" else 230; r.tecla(13, 4); r.ms(300); r.toca(446, y); r.ms(300); r.toca(446, y); r.ms(300); r.toca(308, 178 if app == "panel_y" else 167)
     elif app == "antena": r.toca(440, 12); r.ms(500); r.toca(61, 178); r.ms(400)
     else:
         if r.var("men_pag") != 1: r.toca(450, 258); r.ms(600)

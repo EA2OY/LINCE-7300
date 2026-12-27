@@ -77,6 +77,6 @@ const Ay_Tema ay_temas[] = {
     "They are in the IC-7300 folder of the SD card.\n`FT8LOG.ADI` your log. You can put the log of another program there: the app then knows who you have worked.\n"
     "`FT8FREQ.TXT` the frequencies. You can edit it.\n`FT8VIG.TXT` watched stations.\n`FT8.SET` the settings." } },
 { { "TEXTO VERDE, IDIOMA", "GREEN TEXT, LANGUAGE" }, {
-    "Abre `MENU`, `IDIOMA / LANGUAGE`.\nToca `CASTELLANO` o `ENGLISH`.\nToca `TEXTO VERDE` para ver el texto en verde sobre negro.",
-    "Open `MENU`, `IDIOMA / LANGUAGE`.\nTouch `CASTELLANO` or `ENGLISH`.\nTouch `GREEN TEXT` to see the text in green on black." } },
+    "Abre `MENU`, `IDIOMA`.\nToca `ENGLISH` o `ESPAÑOL`.\nToca `TEXTO VERDE` para ver el texto en verde sobre negro.",
+    "Open `MENU`, `LANGUAGE`.\nTouch `ENGLISH` or `ESPAÑOL`.\nTouch `GREEN TEXT` to see the text in green on black." } },
 { { 0 }, { 0 } } };

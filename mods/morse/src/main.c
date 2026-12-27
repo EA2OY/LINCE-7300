@@ -4,6 +4,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "../../comun/letra2_usa.h"
 #include "../../comun/datos.h"
 #include "../../comun/sonido.h"
 #include "../../comun/ayuda.h"
@@ -337,7 +338,7 @@ static void menu(void)
         const int y = (int)(40u + 46u * i);
         boton(4, y, 472, 42, "", 1, 0);
         ic_gfx_text(16, (uint32_t)y + 8u, NOM[idioma][i], 2, BLANCO);
-        ic_gfx_text(16, (uint32_t)y + 28u, DICE[idioma][i], 1, GRIS);
+        ic_gfx_text(16, (uint32_t)y + 28u, DICE[idioma][i], 1, 0xFFB8C0C8u);
         if (i == LETRAS) { strcpy(b, T("LETRAS: ", "LETTERS: ")); p = cifras(b + strlen(b), g.koch); strcpy(p, " / 40"); }
         else if (g.puntos[i]) { p = cifras(b, g.puntos[i]); strcpy(p, T(" PUNTOS, ", " POINTS, ")); p = cifras(b + strlen(b), g.tope[i]); strcpy(p, T(" PPM", " WPM")); }
         else b[0] = 0;
@@ -358,7 +359,7 @@ static void ajustes(void)
         else if (i == 1) strcpy(b, g.ef ? T("SI", "YES") : "NO");
         else if (i == 2) { p = cifras(b, g.hz); strcpy(p, " HZ"); }
         else if (i == 3) cifras(b, g.vol);
-        else strcpy(b, idioma ? "ENGLISH" : "ESPANOL");
+        else strcpy(b, idioma ? "ENGLISH" : "ESPA\xD1" "OL");
         boton(270, y, 52, 42, "-", 3, 0);
         centro(324, 98, y + 14, b, 2, AMAR);
         boton(424, y, 52, 42, "+", 3, 0);
@@ -499,9 +500,10 @@ void on_tick(void)
     static uint32_t started, ui_ok, epoch, shown, b0, h0, resto, seco;
     if (!started) {
         started = 1;
-        ui_ok = (uint32_t)ic_overlay_open(0, 272);
         ic_log_u32("morse.hilo", ic_thread_start(worker, 0, 12288));
     }
+    if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ui_ok = (uint32_t)ic_overlay_open(0, 272);
     const uint32_t db = bloques - b0, dh = ms_hilo - h0;
     b0 += db;
     h0 += dh;

@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include "../mods/paneles/src/panel.h"
+#include "../mods/comun/panel/panel.h"
 volatile uint32_t idioma;
 static int cuenta;
 static uint32_t pal[4096], np = 1;
@@ -24,7 +24,8 @@ void Rev_no(const char *q, const char *s) { if (mudo) return; printf("REVISAR %s
 void Rev_txt(int x, int y, int w, int h, const char *s)
 {
     if (!*s) return;
-    if (x < 0 || y < 0 || x + w > LW || y + h > LH) Rev_no("fuera de la pantalla", s);
+    { int b = 0; for (const char *q = s; *q; q++) if (strchr("gjpqy,", *q)) b = 1; const int hh = b ? h : h - (h > 20 ? h / 5 : 3);      /* lo que de verdad pinta: sin letras que bajen, menos */
+      if (x < 0 || y < ly0 || x + w > LW || y + hh > ly1) Rev_no(x < 0 || x + w > LW ? "fuera de la pantalla" : "recortado por su zona", s); }
     for (int i = 0; i < nt; i++) if (x < tx_[i].x + tx_[i].w - 1 && tx_[i].x < x + w - 1 && y + 1 < tx_[i].y + tx_[i].h - 2 && tx_[i].y + 1 < y + h - 2) { if (!mudo) printf("%s <> ", tx_[i].s); Rev_no("se pisa", s); }
     if (nt < 200) { tx_[nt].x = x; tx_[nt].y = y; tx_[nt].w = w; tx_[nt].h = h; snprintf(tx_[nt++].s, 40, "%s", s); }
 }
@@ -52,7 +53,7 @@ int main(int c, char **v)
     static const int32_t V[P_N] = { [P_S] = 150, [P_PO] = 180, [P_ALC] = 70, [P_SWR] = 30, [P_VD] = 145, [P_MODO] = 1, [P_DATA] = 1, [P_FIL] = 2, [P_HZB] = 7074000, [P_ATT] = 0, [P_PRE] = 1, [P_AGC] = 2, [P_NB] = 1,
         [P_ANF] = 1, [P_RIT] = 1, [P_RITHZ] = -120, [P_AF] = 90, [P_RF] = 255, [P_SQL] = 0, [P_PWR] = 128, [P_MIC] = 128, [P_NBN] = 100, [P_NRN] = 70, [P_KEY] = 85, [P_ANCHO] = 28, [P_SPAN] = 25000, [P_SCOPE] = 1, [P_REF] = -550, [P_BK] = 1, [P_PBT1] = 160, [P_PBT2] = 110, [P_MN] = 0, [P_NPOS] = 90, [P_AGCT] = 8, [P_COMPN] = 128, [P_MONN] = 90, [P_VOXN] = 128, [P_AVOX] = 128, [P_PITCH] = 128, [P_BKD] = 128, [P_TONF] = 885, [P_TSQF] = 2541, [P_TONO] = 1,
         [P_PASO] = 6, [P_SCEN] = 2, [P_SBORDE] = 1, [P_BRILLO] = 200, [P_EQB] = 3, [P_EQT] = 8, [P_EQTB] = 5, [P_EQTT] = 6, [P_EQH] = 3, [P_EQL] = 20, [P_COM] = 90, [P_ID] = 120, [P_MODOB] = 0x20001, [P_VOX] = 1, [P_COMP] = 1, [P_MON] = 1, [P_TUNER] = 1 };
-    memcpy(P, V, sizeof V); const Estilo *e = Est_de((uint32_t)atoi(v[1]) % 10u); P[P_TX] = tx; P[P_SPLIT] = tx; if (tx) { P[P_HZB] = 28888888; P[P_RITHZ] = -9999; P[P_OVF] = 1; P[P_MODO] = 8; P[P_FIL] = 3; P[P_LOCK] = 1; P[P_MODOB] = 0x30108; P[P_ATT] = 32; P[P_NR] = 1; e = Est_de((uint32_t)atoi(v[1]) % 10u); }
+    memcpy(P, V, sizeof V); const Estilo *e = Est_de(); P[P_TX] = tx; P[P_SPLIT] = tx; if (tx) { P[P_HZB] = 28888888; P[P_RITHZ] = -9999; P[P_OVF] = 1; P[P_MODO] = 8; P[P_FIL] = 3; P[P_LOCK] = 1; P[P_MODOB] = 0x30108; P[P_ATT] = 32; P[P_NR] = 1; e = Est_de(); }
     R_onda.low = 14049000; R_onda.high = 14099000; R_hay_onda = !(c > 6);
     for (int k = 0; k < 40; k++) { if (k < 39) mudo = 1; else mudo = 0;
         R_ms += 60; R_onda.seq++;
@@ -64,18 +65,19 @@ int main(int c, char **v)
         }
         for (int i = 0; i < 20; i++) {                   /* una voz de mentira: 300, 900 y 2100 Hz */
             static int m; int16_t a[36]; for (int j = 0; j < 36; j++, m++) a[j] = (int16_t)(3000 * sin(m * .03927) + 1500 * sin(m * .1178) + 700 * sin(m * .2749) + rand() % 200); X_audio(a); }
-        for (int i = 0; i < e->nz; i++) e->z[i].pinta();
+        for (int i = 0; i < e->nz; i++) { ly0 = e->z[i].y; ly1 = ly0 + e->z[i].h; e->z[i].pinta(); } ly0 = 0; ly1 = LH;
     }
     for (int i = 0; i < 8; i++) { static const uint32_t F[5] = { 7074000, 14074000, 3573000, 28500000, 145000 }; R_mem[i].estado = i == 2 ? 1 : i == 6 ? 0 : 2; R_mem[i].hz = F[i % 5]; R_mem[i].modo = (uint8_t)(i == 1 ? 8 : i); strcpy(R_mem[i].nombre, i == 3 ? "WWWWWWWWWW" : "FT8 20M"); }
     R_melige = 2; if (tx) { R_mguarda = 1; R_mconf = 4; } strcpy(R_tec, "14.07400"); R_barre = 3;
     if (hoja == 99) {                                    /* cuantos colores gasta todo junto */
-        for (int k = 0; k < 6; k++) {                    /* un estilo con todas sus pantallas; en el X y el Y, con relieve y con cascada */
-            static const uint32_t VI[3][4] = { { 0, 128, 4096, 0 }, { 0, 2048, 1, 0 }, { 0, 2048, 128, 0 } };
-            np = 1; L_olvida(); const uint32_t es = (uint32_t)k % 3u;
-            for (int p = 0; p < 3; p++) for (int s = 0; s < 2; s++) { X_vista = VI[es][p] | (k > 2); P[P_TX] = s; P[P_SPLIT] = 0; const Estilo *q = Est_de(es); for (int i = 0; i < q->nz; i++) q->z[i].pinta(); }
-            const Estilo *q = Est_de(es); for (hoja = 1; hoja < H_N; hoja++) Hoja_pinta(q);
+        static const uint32_t VI[4] = { 0, 128, 4096, 2048 };      /* un panel con todas sus pantallas, con relieve y con cascada */
+        for (int k = 0; k < 2; k++) {
+            np = 1; L_olvida();
+            for (int p = 0; p < 4; p++) for (int s = 0; s < 2; s++) { X_vista = VI[p] | (uint32_t)k; P[P_TX] = s; P[P_SPLIT] = 0; const Estilo *q = Est_de(); for (int i = 0; i < q->nz; i++) q->z[i].pinta(); }
+            const Estilo *q = Est_de(); for (hoja = 1; hoja < H_N; hoja++) Hoja_pinta(q);
             for (ventana = 1; ventana < V_N; ventana++) V_pinta(q);
-            printf("COLORES hasta %s: %u\n", q->n, np);
+            printf("COLORES %s: %u\n", q->n, np);
+            hoja = 99; ventana = 0;
         }
         return 0;
     }

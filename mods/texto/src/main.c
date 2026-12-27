@@ -8,6 +8,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "../../comun/letra2_usa.h"
 #include "cwmulti.h"
 #include "olivia.h"
 #include "olivia_tx.h"
@@ -588,7 +589,7 @@ static void text_row(uint32_t i)
         char t[COLS + 1u];
         memcpy(t, lines[(first + i) % LINES], COLS);
         t[COLS] = 0;
-        ic_gfx_text(4, ROW_Y + ROW_H * i + 1u, t, 2, Col(IC_COL_TEXT));
+        ic_gfx_text(4, ROW_Y + ROW_H * i, t, 2, Col(IC_COL_TEXT));
     }
 }
 
@@ -914,9 +915,10 @@ void on_tick(void)
     comprueba();
     if (!started) {
         started = 1;
-        ui_ok = (uint32_t)ic_overlay_open(0, 272);
         ic_log_u32("texto.thread", ic_thread_start(worker, 0, 12288));
     }
+    if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ui_ok = (uint32_t)ic_overlay_open(0, 272);
     if (!tx_ready || !ui_ok || ic_launcher_open())
         return;
     if (ic_launcher_epoch() != epoch) {

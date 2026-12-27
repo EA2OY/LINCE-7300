@@ -10,7 +10,7 @@ extern volatile uint32_t mi_nr;                          /* el numero de concurs
 extern int32_t mi_utc;                                   /* horas que la radio va por delante de UTC: las de FT8 */
 extern volatile uint32_t mi_grande, mi_verde;            /* pantalla grande; texto verde sobre negro */
 uint32_t Col(uint32_t c);                                /* un color de texto de la radio, con el esquema elegido */
-int  Dat_Carga(void);                                    /* hilo: al empezar. 0 si aun no se ha elegido idioma */
+int  Dat_Carga(void);                                    /* hilo: al empezar. Sin idioma guardado, ingles */
 void Dat_Guarda(void);                                   /* hilo */
 int  Dat_Indicativo(const char *s);                      /* 1 si puede serlo */
 int  Dat_Locator(const char *s);                         /* AA00 */

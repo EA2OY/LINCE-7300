@@ -7,6 +7,7 @@
 #include <string.h>
 #include "ic705.h"
 #include "ic705_ui.h"
+#include "../../comun/letra2_usa.h"
 #include "jtty.h"
 #include "../../comun/voz.h"
 #include "../../comun/menu.h"
@@ -610,9 +611,10 @@ void on_tick(void)
     }
     if (!started) {
         started = 1;
-        ui_ok = (uint32_t)ic_overlay_open(0, 272);
         ic_log_u32("jtty.thread", ic_thread_start(worker, 0, 16384));
     }
+    if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
+        ui_ok = (uint32_t)ic_overlay_open(0, 272);
     if (!jt_ready || !ui_ok || ic_launcher_open())
         return;
     if (ic_launcher_epoch() != epoch) {

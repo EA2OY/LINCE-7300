@@ -1,0 +1,33 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.panelk"
+name = "PANEL K"
+short = "PANEL_K"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Pantallas para manejar la radio al estilo de otros equipos: medidores, espectro, bandas, modos y niveles. No transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "PANEL K"
+entry = "on_launch"
+stop = "on_stop"
+order = 101
+modes = ["any"]
+
+[resources]
+code_bytes = 98304
+ram_bytes = 40960
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control"]

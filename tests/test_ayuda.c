@@ -7,6 +7,7 @@ static uint32_t escritas, raras;
 #define IC705_UI_H
 #define IC_COL_BG 0u
 #define IC_COL_TEXT 1u
+#include "../mods/comun/letra2.h"
 #define IC_COL_TEXT_SUB 2u
 static void ic_gfx_fill(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t c) { (void)c; if (x + w > 480u || y + h > 272u) { puts("MAL: fuera de la pantalla"); raras++; } }
 static uint32_t ic_gfx_text_width(const char *s, int k) { return (uint32_t)strlen(s) * 6u * (uint32_t)k - (uint32_t)k; }
@@ -15,9 +16,10 @@ static uint32_t ic_gfx_text(uint32_t x, uint32_t y, const char *s, int k, uint32
     (void)c;
     if (x + ic_gfx_text_width(s, k) > 480u || y + 7u * (uint32_t)k > 272u) { printf("MAL: no cabe \"%s\"\n", s); raras++; }
     for (; *s; s++, escritas++)
-        if (*s < 32 || *s > 126 || (*s == '?' && s[-1] == '?')) { printf("MAL: letra %d\n", *s); raras++; }
+        if (((uint8_t)*s < 32u || (uint8_t)*s > 126u) && !memchr(l2_raras, *s, sizeof l2_raras)) { printf("MAL: letra %d\n", (uint8_t)*s); raras++; }
     return x;
 }
+#define LETRA2_USA                                      /* aqui se mide; la letra da igual */
 #include "../mods/comun/ayuda.inc"
 #include APP
 volatile uint32_t idioma;

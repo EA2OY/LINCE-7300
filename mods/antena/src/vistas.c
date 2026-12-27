@@ -58,6 +58,7 @@ static const char *por_que(uint32_t f)
     case FIN_FREC: return T("Parado: la radio no va a esa frecuencia.", "Stopped: cannot tune that frequency.");
     case FIN_TIEMPO: return T("Parado: la emisión duraba demasiado.", "Stopped: transmission too long.");
     case FIN_DEVUELTO: return T("He devuelto los ajustes de un corte de luz.", "Settings restored after a power cut.");
+    case FIN_OCUPADO: return T("Todo ocupado, o ruido de más de S9. No he emitido.", "All busy, or noise above S9. No transmission.");
     case FIN_TX: return voz_fin == IC_TX_E_INHIBIT ? T("La radio no deja transmitir ahí.", "The radio does not transmit there.") : T("Parado: se cortó la transmisión.", "Stopped: transmission cut.");
     default: return "";
     }
@@ -109,7 +110,7 @@ static void curva(const Medida *m, const Medida *eje, uint32_t color, int g)
     const uint32_t a = eje->p[0].hz, b = eje->p[eje->n - 1u].hz;
     int ax = -1, ay = 0;
     if (!m->n || b <= a) return;
-    for (int i = 0; i < GW; i += 3) {
+    for (int i = 0; i < GW; i = i + 3 >= GW && i < GW - 1 ? GW - 1 : i + 3) {
         const uint32_t r = Rho_en(m, a + (uint32_t)((uint64_t)(b - a) * (uint32_t)i / (GW - 1)));
         if (r == SIN_RHO) { ax = -1; continue; }
         const int x = (GX + i) * 16 + 8, y = y_de(roe(r)) * 16 + 8;
@@ -166,10 +167,10 @@ static void v_banda(void)
     /* a la derecha */
     bloque(28, 56, T("MÍNIMO", "MINIMUM"), VERDE);
     if (hay) {
-        F_roe(b, roe(r)); L_txt(356, 44, b, 2, de_roe(roe(r)));
-        F_mhz(b, h); L_dcha(472, 45, b, 1, TEXTO);
-        L_txt(356, 67, hay == 2 ? T("está más allá", "it is further out") : "", 0, AMBAR);
-        if (hay == 1) { p = F_dec(b, Retorno(r)); P(p, T(" dB retorno", " dB return")); L_txt(356, 67, b, 0, GRIS); }
+        F_roe(b, roe(r)); L_txt(356, 46, b, 2, de_roe(roe(r)));
+        F_mhz(b, h); L_dcha(472, 47, b, 1, TEXTO);
+        L_txt(356, 69, hay == 2 ? T("está más allá", "it is further out") : "", 0, AMBAR);
+        if (hay == 1) { p = F_dec(b, Retorno(r)); P(p, T(" dB retorno", " dB return")); L_txt(356, 69, b, 0, GRIS); }
     } else L_txt(356, 46, "--", 1, GRIS);
     bloque(88, 42, T("POR DEBAJO DE 2", "BELOW 2"), CLARO);
     if (hay) {
@@ -278,7 +279,8 @@ static void v_ajuste(void)
     L_caja(4, 138, 472, 72, PANEL);
     uint32_t h = 0, m = 0;
     const int hay = Minimo(&med, &h, &m);
-    const int dentro = med.n && obj_hz + 2000000u > med.p[0].hz && obj_hz < med.p[med.n - 1u].hz + 2000000u;
+    const uint32_t cerca = obj_hz / 10u;                 /* la cuenta de los centimetros solo vale cerca de la resonancia */
+    const int dentro = hay && h + cerca > obj_hz && h < obj_hz + cerca;
     if (!hay || !dentro) {
         L_txt(12, 144, T("¿ALARGAR O ACORTAR?", "LONGER OR SHORTER?"), 0, GRIS);
         L_txt(12, 162, T("Mide antes esta banda en BANDA.", "First measure this band in BAND."), 1, TEXTO);
@@ -456,8 +458,8 @@ static void v_medid(void)
         P(b, "--");
         if (i == 0) F_num(b, m->dir); else if (i == 1) F_num(b, m->ref);
         else if (i == 2 && m->tx && m->rho != SIN_RHO) { F_roe(b, roe(m->rho)); c = de_roe(roe(m->rho)); }
-        else if (i == 3 && m->tx && m->sw >= 0) { if (m->sw > 130) P(b, "> 3"); else F_roe(b, Roe_radio(m->sw)); }
-        else if (i == 4 && m->tx && m->po >= 0) P(F_num(b, (uint32_t)(m->po <= 143 ? m->po * 50 / 143 : 50 + (m->po - 143) * 50 / 70)), " %");
+        else if (i == 3 && m->tx && m->sw >= 0) { F_roe(b, Roe_radio(m->sw)); }
+        else if (i == 4 && m->tx && m->po >= 0) P(F_num(b, W_radio(m->po)), " W");
         else if (i == 5) P(F_num(b, m->temp * 100u / 255u), " %");
         else if (i == 6 && m->vd >= 0) P(F_dec(b, m->vd <= 13 ? m->vd * 100 / 13 : 100 + (m->vd - 13) * 60 / 228), " V");
         else if (i == 7) F_num(b, m->lecturas);

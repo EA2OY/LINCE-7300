@@ -53,7 +53,7 @@ class Radio:
             for f in (self.out / "MODS").iterdir():
                 if f.name not in (app, "LIST.TXT"):
                     fs.write_file(f"IC-7300/MODS/{f.name}", f.read_bytes())
-        if idioma and not any("LINCE.SET" in n for n, _ in archivos):     # si no, lo primero que sale es la pregunta del idioma
+        if idioma and not any("LINCE.SET" in n for n, _ in archivos):     # si no, ingles, como de fabrica
             archivos = [*archivos, ("IC-7300/LINCE.SET", b"lang=es\r\n")]
         for n, b in archivos:                   # GRANDE=1: con la pantalla grande y el texto verde, para mirar las fotos
             fs.write_file(n, b + (b"big=1\r\ngreen=1\r\n" if "LINCE.SET" in n and os.environ.get("GRANDE") else b""))
@@ -112,6 +112,12 @@ class Radio:
 
     def foto(self, n): frame(self.m).save(self.dest / f"{n}.png")
     def paso(self, *a): print(f"[{time.time() - self.t0:5.0f} s]", *a, flush=True)
+
+    def primer_idioma(self, debe, pag, en, menu=(440, 258)):
+        """la primera vez: la app sale en ingles, sin preguntar nada, y en su menu se cambia"""
+        self.foto("1_primera"); debe(self.var(pag) == 0 and self.var("idioma") == 1, "de fabrica, en ingles y sin preguntar")
+        self.toca(*menu); self.ms(900); self.toca(100, 180); self.ms(900); self.foto("1b_idioma"); self.toca(120 if en else 350, 83); self.ms(1200)
+        debe(self.var(pag) in (0, 3) and self.var("idioma") == en, "idioma elegido en el menu")
 
     def espera(self, texto, limite):
         f = self.u32(p.MS) + limite

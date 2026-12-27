@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.7 beta (sin publicar)
+Probada en la radio emulada. En una radio real, todavía no.
+
+- **Idioma:** todas las apps empiezan en inglés. El botón pone `IDIOMA / LANGUAGE`, vale para todas y se queda guardado.
+- **WXFAX, app nueva:** receptor de mapas del tiempo por fax. 18 emisoras, horarios en UTC, mapas programados, ayuda para sintonizar, zoom, y centrar un mapa ya empezado. No transmite.
+- **ARCHIVOS, app nueva:** gestor de archivos de la SD. Copiar, cortar, pegar, borrar, cambiar nombres, carpetas y buscar. Abre fotos, grabaciones, registros ADIF, tablas y textos.
+- **EMULA, app nueva:** emulador de NES, Game Boy, Game Boy Color, Master System, Game Gear y Mega Drive, con pantalla y con las teclas de la radio. Los juegos los pone cada uno en la carpeta `ROMS`.
+- **CARRERAS, app nueva:** juego de coches con el dial como volante. Viaje por etapas y carreras, seis paisajes, cuatro canciones, y volumen aparte para la música y los efectos.
+- **PANELES, ahora tres apps:** PANEL Y, PANEL K y PANEL X. Medidores con las escalas de la radio, nada cortado, botones de arriba más fáciles de tocar, y todos los botones y mandos de la radio hacen su función en el panel.
+- **ANTENA:** corregida la medida y repasada toda la app.
+- **Bloques:** las piezas bajan poco a poco y hay medio segundo para mover o girar la que ya ha tocado el fondo.
+- **Letra nueva** en los menús, la ayuda, MORSE, JUEGOS y los textos recibidos: suave, con acentos, y con el cero cruzado para no confundirlo con la O.
+- **Arreglado:** a veces una app se abría desde la lista y no se veía. También, el toque que abría una app podía pulsar algo dentro de ella.
+- **El cargador cambia:** lee carpetas y las teclas que se tienen apretadas, y en los juegos hay que mantener `QUICK` seis segundos para abrir la lista. Hay que grabar el `mod.dat` nuevo.
+
 ## 0.6 beta (26-12-2026)
 Funciona en una IC-7300 real, la de EA2OY. Aún no se ha medido la transmisión.
 

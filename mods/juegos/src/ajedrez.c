@@ -4,7 +4,11 @@
 enum { P = 1, N, A, R, D, K };                           /* las negras, con 8 mas */
 typedef struct { uint8_t b[128]; uint8_t k[2], turno, enr, ep, medio; } Pos;       /* enr: 1 K blanca, 2 Q, 4 k, 8 q. ep 255: no hay */
 static Pos p, juego, pensada;
+#ifdef __arm__
+static uint32_t *mv;                                     /* en el monton: la app va justa. Se pide una vez */
+#else
 static uint32_t mv[2400];
+#endif
 static int16_t orden[2400];
 static const int8_t DN[8] = { 33, 31, 18, 14, -33, -31, -18, -14 }, DK[8] = { 1, -1, 16, -16, 17, 15, -17, -15 };
 #define MV(f, t, c, x) ((uint32_t)(f) | (uint32_t)(t) << 8 | (uint32_t)(c) << 16 | (uint32_t)(x) << 24)   /* x: 1 al paso, 2 enroque, 3 dama */
@@ -322,6 +326,9 @@ static void botones(void)
 static void ini(void)
 {
     static const uint8_t F[8] = { R, N, A, D, K, A, N, R };
+#ifdef __arm__
+    if (!mv && !(mv = ic_alloc(2400u * sizeof *mv))) { J_limpia(NEGRO); return; }
+#endif
     memset(&juego, 0, sizeof juego);
     for (int i = 0; i < 8; i++) { juego.b[i] = F[i]; juego.b[16 + i] = P; juego.b[0x60 + i] = P | 8; juego.b[0x70 + i] = (uint8_t)(F[i] | 8); }
     juego.k[0] = 4; juego.k[1] = 0x74; juego.enr = 15; juego.ep = 255;

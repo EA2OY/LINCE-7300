@@ -1,7 +1,7 @@
 # Instalar LINCE 7300, paso a paso
 
 Para la **IC-7300 original**, no la MK2. Lee el tutorial entero antes de empezar.
-**La 0.6 funciona en una IC-7300 real, la de EA2OY.** Grabar un firmware no oficial
+**La 0.6 funciona en una IC-7300 real, la de EA2OY. Lo nuevo de la 0.7 solo se ha probado en la radio emulada.** Grabar un firmware no oficial
 puede averiar la radio o hacerte perder la garantía.
 
 > **Lo instalas por tu cuenta y riesgo, sin garantía.** Ni EA2OY ni los autores de los proyectos en que se basa responden de averías,
@@ -13,7 +13,7 @@ y luego se cambia a ella. Por eso el firmware de Icom sigue dentro después de i
 
 Hay dos cosas distintas:
 - **`mod.dat`**: el firmware 1.43 de Icom con un cargador de apps. Se graba en la radio, una vez por cada versión de LINCE.
-- **`MODS`**, `JS8.BIN` y `FT8\CTY.BIN`: las apps (`.ICM`), el diccionario de JS8 y los países de FT8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
+- **`MODS`**, `JS8.BIN`, `COCHES.BIN` y `FT8\CTY.BIN`: las apps (`.ICM`), el diccionario de JS8, los dibujos de CARRERAS y los países de FT8. Son archivos de la tarjeta SD. Quitar la tarjeta es quitar las apps.
 
 `mod.dat` y `MODS` tienen que salir de la misma compilación o del mismo instalador.
 
@@ -125,12 +125,15 @@ Windows las junte. Debe quedar así:
 ```
 IC-7300\
    mod.dat
+   COCHES.BIN
    JS8.BIN
    FT8\
       CTY.BIN
    MODS\
       LIST.TXT
       ANTENA.ICM
+      ARCHIVOS.ICM
+      EMULA.ICM
       FT8.ICM
       IMAGEN.ICM
       JS8.ICM
@@ -138,10 +141,18 @@ IC-7300\
       JUEGOS.ICM
       MORSE.ICM
       NAVTEX.ICM
-      PANELES.ICM
+      PANEL_K.ICM
+      PANEL_X.ICM
+      PANEL_Y.ICM
+      RACING.ICM
       TEXTO.ICM
       WSPR.ICM
+      WXFAX.ICM
 ```
+
+Si vienes de la 0.6, borra `MODS\PANELES.ICM`: ahora son tres apps. No molesta, pero ya no se abre.
+
+Para jugar con EMULA, haz una carpeta `ROMS` en la raíz de la tarjeta y copia ahí tus juegos.
 
 Expulsa la tarjeta desde Windows antes de sacarla.
 
@@ -159,7 +170,7 @@ Está comprobado en el emulador.
 ## 6. Primera prueba, sin transmitir
 1. Mantén pulsado `QUICK`: debe salir la lista de apps.
 2. Quita el espectro de la pantalla y cierra los menús: las apps usan la parte de abajo.
-3. Abre `CW RTTY PSK OLIVIA`, elige el idioma, y en `MENU > BANDA` una banda con telegrafía. Mira si sale texto.
+3. Abre `CW RTTY PSK OLIVIA`, pon tu idioma en `MENU > IDIOMA / LANGUAGE`, y en `MENU > BANDA` una banda con telegrafía. Mira si sale texto.
 4. Vuelve a mantener `QUICK` y toca la misma app para cerrarla.
 5. Comprueba que la radio hace lo de siempre: recibir, cambiar de banda, memorias.
 
@@ -201,6 +212,7 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | La lista de apps no sale | Mantén `QUICK` más tiempo. Mira que la SD tenga `IC-7300\MODS\LIST.TXT` |
 | En FT8 no salen los países | Copia `CTY.BIN` a la carpeta `IC-7300\FT8` |
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
+| CARRERAS dice que falta `COCHES.BIN` | Cópialo a la carpeta `IC-7300`, al lado de `mod.dat` |
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | Se queda en `Mounting SD Card` | Apaga y quita la alimentación 10 segundos. Mete la SD hasta el clic, enciende y espera a que el mensaje se quite antes de abrir menús. Si sigue, prueba con otra SD formateada en la radio |
 | La app no se ve | Quita el espectro y cierra los menús |

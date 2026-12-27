@@ -1,0 +1,433 @@
+diff --git a/core/profiles/7300-1.43.toml b/core/profiles/7300-1.43.toml
+index 89d3714..744f559 100644
+--- a/core/profiles/7300-1.43.toml
++++ b/core/profiles/7300-1.43.toml
+@@ -206,6 +206,16 @@ mode_write = 0x8400
+ mode_read = 0
+ mode_append = 0x8009
+ wait_code = 0x46
++# EA2OY: folders and names (the same request functions; the folder ones are waited for with 0x44) [V emulator: each one on a card with long
++# names, folders with and without files, and names that do not exist]
++dir_open = 0x200BC2D0
++dir_read = 0x200BC400
++dir_close = 0x200BC328
++dir_make = 0x200BC118
++dir_delete = 0x200BC170
++rename = 0x200BC560
++volumes = 0x200BC8D0
++dir_wait_code = 0x44
+ 
+ # Key codes of the key scan (the program's position-to-code table 0x2018D9A0; positions named in
+ # from the emulator and the owner's IC-7300 manual) and the SDK's code for
+diff --git a/sdk/abi/exports.txt b/sdk/abi/exports.txt
+index 2a59cce..c3e74b4 100644
+--- a/sdk/abi/exports.txt
++++ b/sdk/abi/exports.txt
+@@ -121,3 +121,14 @@
+ 116 ic_scope
+ 117 ic_gfx_color
+ 118 ic_meter
++119 ic_front
++120 ic_dir_open
++121 ic_dir_read
++122 ic_dir_close
++123 ic_dir_make
++124 ic_file_rename
++125 ic_dir_delete
++126 ic_card_space
++127 ic_gfx_palette
++128 ic_launcher_hold
++129 ic_gfx_argb
+diff --git a/sdk/include/ic705.h b/sdk/include/ic705.h
+index b02d457..e0702f0 100644
+--- a/sdk/include/ic705.h
++++ b/sdk/include/ic705.h
+@@ -187,6 +187,10 @@ int ic_touch(uint32_t *x, uint32_t *y);
+  * module holds the input (ic_input_grab), the firmware does not act on them. */
+ enum { IC_DIAL_MAIN = 0, IC_DIAL_MULTI = 1, IC_DIAL_AF = 2, IC_DIAL_PBT = 3 };
+ int ic_dial_delta(int which);
++/* permission "ui.input": the front unit's status table as it is now, read only (the IC-7300): b[13..17] the keys held, one bit per key
++ * position (position n = b[13 + n / 8] bit n % 8), b[19..23] the touch, b[24..25] the main dial, b[27], b[28] the inner and the outer PBT,
++ * b[29] MULTI, b[30], b[31] the AF and the RF/SQL knobs. 0 = this radio has none */
++int ic_front(uint8_t b[32]);
+ 
+ int ic_touch_inject(uint32_t x, uint32_t y, uint32_t polls);
+ 
+@@ -393,6 +397,9 @@ int ic_settings_save(void);                       /* worker: write all; 1 = writ
+  * draw while the list is shown, and redraw when ic_launcher_epoch() changes. */
+ int ic_launcher_open(void);
+ uint32_t ic_launcher_epoch(void);
++/* EA2OY: for about a second, the list needs QUICK held some 6 s, not 0.8: a game that uses QUICK as a
++ * button calls it all the time while it runs. If the module hangs, the normal time comes back by itself. */
++void ic_launcher_hold(void);
+ 
+ /* A module that draws a band over the lower rows (152..271), on a radio that can show its two bands
+  * there (IC-9700, SDK 0.2.2). ic_ui_two_bands (permission "radio.read"): 1 while it does (dualwatch on, or
+@@ -460,6 +467,17 @@ int ic_file_read(int handle, void *buf, uint32_t len);
+ int ic_file_write(int handle, const void *buf, uint32_t len);
+ int ic_file_seek(int handle, uint32_t offset);
+ int ic_file_close(int handle);
++/* EA2OY: folders and names. A path is as for ic_file_open, or "S:\\..." for the whole card ("S:\\" is its first folder); that also works
++ * in ic_file_open and ic_file_delete. One folder open at a time. ic_dir_read: 1 = an entry, 0 = no more, < 0 = error. "." and ".." are left out.
++ * ic_dir_delete: an empty folder. ic_file_rename: within one folder or to another; both paths whole. 0 = done */
++struct ic_dirent { char name[128], alias[16]; uint32_t size, time; uint8_t dir, attr; };      /* alias: the 8.3 name; time: seconds since 1970 */
++int ic_dir_open(const char *path);
++int ic_dir_read(struct ic_dirent *e);
++int ic_dir_close(void);
++int ic_dir_make(const char *path);
++int ic_dir_delete(const char *path);
++int ic_file_rename(const char *from, const char *to);
++int ic_card_space(uint32_t *total_kb, uint32_t *free_kb);      /* the card, in KiB */
+ int ic_file_delete(const char *path);     /* 0 = deleted (the file must not be open) */
+ 
+ /* permission "net": TCP through the radio's own WLAN.
+diff --git a/sdk/include/ic705_ui.h b/sdk/include/ic705_ui.h
+index 5e69dcf..2ebf15e 100644
+--- a/sdk/include/ic705_ui.h
++++ b/sdk/include/ic705_ui.h
+@@ -59,6 +59,9 @@ void ic_gfx_dim(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t alpha);
+ int ic_gfx_copy(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint8_t *b, int put);
+ /* EA2OY: the byte ic_gfx_copy uses for a colour (given out if new; the nearest when the 256 are used up); 0 = the plain layer */
+ uint32_t ic_gfx_color(uint32_t argb);
++/* EA2OY: change colours first..first+n-1 of the table (3..255) in place: what is drawn with them changes too, at the next ui.tick */
++int ic_gfx_palette(uint32_t first, uint32_t n, const uint32_t *argb);
++uint32_t ic_gfx_argb(uint32_t i);                             /* EA2OY: the colour with number i; alpha 0 = see through */
+ 
+ /* ---- text in the radio's own font ----
+  * The firmware draws it with its own fonts; the SDK blends it into the
+diff --git a/sdk/src/gfx.c b/sdk/src/gfx.c
+index b0e1741..b23b7ac 100644
+--- a/sdk/src/gfx.c
++++ b/sdk/src/gfx.c
+@@ -123,6 +123,22 @@ uint32_t ic_gfx_color(uint32_t argb)
+     return begin() && colour ? ic__ov_index(argb) : 0u;
+ }
+ 
++/* EA2OY: the colour of a number, to mix with it (smooth letters) */
++uint32_t ic_gfx_argb(uint32_t i)
++{
++    return ic__ov_color(i);
++}
++
++/* EA2OY: colours first..first+n-1 changed in place (emulators, fades). 0 = the plain layer, or held back */
++void ic__ov_palette(uint32_t first, uint32_t n, const uint32_t *argb);
++int ic_gfx_palette(uint32_t first, uint32_t n, const uint32_t *argb)
++{
++    if (!begin() || !colour)
++        return 0;
++    ic__ov_palette(first, n, argb);
++    return 1;
++}
++
+ /* the colour of line j of h in a top..bottom gradient, in up to 16 steps */
+ static uint32_t grad(uint32_t top, uint32_t bottom, uint32_t j, uint32_t h)
+ {
+diff --git a/sdk/src/launcher.c b/sdk/src/launcher.c
+index d4813a3..458bfd6 100644
+--- a/sdk/src/launcher.c
++++ b/sdk/src/launcher.c
+@@ -44,6 +44,7 @@ extern volatile uint32_t ic__overlay_locked;
+ uint32_t ic__overlay_print_dim(uint32_t x, uint32_t y, const char *s, int scale);
+ int ic__overlay_ready(void);
+ 
++static volatile uint32_t hold_long, hold_at;   /* EA2OY: a game uses QUICK as a button; it must keep asking */
+ #define HOLD_TICKS 1200u          /* keyscans: about 0.8 s (the emulator: ~1.5 per ms, notes) [G] */
+ #define ROW_Y 24u
+ #define BTN_Y 236u
+@@ -412,7 +413,7 @@ static void watch_quick(void)
+         quick_down = 1;
+         quick_at = ic__ticks;
+         opened_by_hold = 0;
+-    } else if (!opened_by_hold && !open_now && ic__ticks - quick_at >= HOLD_TICKS) {
++    } else if (!opened_by_hold && !open_now && ic__ticks - quick_at >= (hold_long && ic__ticks - hold_at < 1500u ? HOLD_TICKS * 7u : HOLD_TICKS)) {
+         opened_by_hold = 1;
+         if (ic__launch_count)
+             open_list();
+@@ -662,6 +663,7 @@ void ic__launcher_banner_off(void)
+ #endif
+ 
+ int ic_launcher_open(void) { return open_now || notice; }
++void ic_launcher_hold(void) { hold_at = ic__ticks; hold_long = 1; }
+ uint32_t ic_launcher_epoch(void) { return epoch; }
+ /* the overlay was set up again (overlay.c): the modules redraw theirs */
+ void ic__launcher_redraw(void) { epoch++; }
+diff --git a/sdk/src/overlay.c b/sdk/src/overlay.c
+index 3c7ae65..ca7ba53 100644
+--- a/sdk/src/overlay.c
++++ b/sdk/src/overlay.c
+@@ -392,6 +392,24 @@ uint32_t ic__ov_index(uint32_t argb)
+     return best;
+ }
+ 
++/* EA2OY: n colours of the table changed in place, from number `first` (3..255); what is drawn with them changes with
++ * them, at the next ui.tick. The numbers up to the last one count as given out. */
++void ic__ov_palette(uint32_t first, uint32_t n, const uint32_t *argb)
++{
++    if (first < PAL_FIRST || first > 256u || n > 256u - first)
++        return;
++    uint32_t change = 0;
++    for (uint32_t i = 0; i < n; i++)
++        if (pal[first + i] != argb[i]) {
++            pal[first + i] = argb[i];
++            change = 1;
++        }
++    if (first + n > pal_used)
++        pal_used = first + n;
++    if (change)
++        pal_dirty = 1;
++}
++
+ uint32_t ic__ov_color(uint32_t i)
+ {
+     return pal[i & 0xFFu];
+diff --git a/sdk/src/runtime.c b/sdk/src/runtime.c
+index 7ec2763..235a85d 100644
+--- a/sdk/src/runtime.c
++++ b/sdk/src/runtime.c
+@@ -1111,6 +1111,15 @@ static const char *sd_path(const char *p, char *buf, uint32_t size)
+ {
+     static const char root[] = IC_SD_ROOT;
+     uint32_t i = 0;
++    if (p[0] == 'S' && p[1] == ':' && p[2] == '\\') {        /* EA2OY: the whole card */
++        for (; p[i]; i++) {
++            if (i + 1u >= size || (p[i] == '.' && p[i + 1u] == '.'))
++                return 0;
++            buf[i] = i ? p[i] : 'C';
++        }
++        buf[i] = 0;
++        return buf;
++    }
+     while (root[i] && p[i] == root[i])
+         i++;
+     if (root[i]) {
+@@ -1178,7 +1187,7 @@ static int file_open(const char *path, int write, int first, int last)
+     uint32_t h = 0;
+     int slot = -1;
+ #ifdef IC_SD_ROOT
+-    char where[96];
++    char where[256];                                   /* EA2OY: was 96; the folders of a card are deeper */
+     if (!(path = sd_path(path, where, sizeof where)))
+         return -100;
+ #else
+@@ -1261,7 +1270,7 @@ int ic_file_delete(const char *path)
+ {
+     uint32_t *work = delete_work;
+ #ifdef IC_SD_ROOT
+-    char where[96];
++    char where[256];                                   /* EA2OY: was 96; the folders of a card are deeper */
+     if (!(path = sd_path(path, where, sizeof where)))
+         return -100;
+ #else
+@@ -1280,6 +1289,136 @@ int ic_file_delete(const char *path)
+     return r < 0 ? r : -r;
+ }
+ 
++#ifdef IC_FS_DIR_OPEN
++/* EA2OY: folders and names */
++static uint32_t dir_handle, dir_next, dir_is_open;
++static uint32_t *dir_work;
++static int dir_call(uint32_t fn, uint32_t a, uint32_t b, uint32_t c)
++{
++    const int id = ((fs_req4)fn)(a, b, c, 0);
++    return (int)(int8_t)((fs_wait_t)IC_FS_WAIT)(id, IC_FS_DIR_WAIT_CODE, 0);
++}
++static int dir_room(void)
++{
++    if (!dir_work)
++        dir_work = ic_alloc(256u * sizeof(uint32_t));
++    for (int i = 0; dir_work && i < 256; i++)
++        dir_work[i] = 0;
++    return dir_work != 0;
++}
++int ic_dir_open(const char *path)
++{
++    char where[256];
++    if (!(path = ic__sd_path(path, where, sizeof where)))
++        return -100;
++    if (dir_is_open)
++        ic_dir_close();
++    if (!dir_room())
++        return -102;
++    const int r = dir_call(IC_FS_DIR_OPEN, (uint32_t)path, (uint32_t)&dir_handle, (uint32_t)dir_work);
++    if (r)
++        return r < 0 ? r : -r;
++    dir_next = 0;
++    dir_is_open = 1;
++    return 0;
++}
++int ic_dir_read(struct ic_dirent *e)
++{
++    /* the firmware's own entry: +8 the name's place, +12 its room, +14 the kind (1 file, 2 folder, 3 the long name of the next one),
++     * +20 the size, +24 the time, +36 the DOS attributes, +44 where to read, +48 where the next one is */
++    uint32_t d[16];
++    int longer = 0;
++    if (!dir_is_open)
++        return -1;
++    for (;;) {
++        char *const to = longer ? e->alias : e->name;
++        const uint32_t room = longer ? sizeof e->alias : sizeof e->name;
++        for (int i = 0; i < 16; i++)
++            d[i] = 0;
++        d[2] = (uint32_t)to;
++        d[3] = room;
++        d[11] = dir_next;
++        const int r = dir_call(IC_FS_DIR_READ, dir_handle, (uint32_t)d, 0);
++        if (r)
++            return r == -21 ? 0 : r < 0 ? r : -r;        /* -21: no more entries */
++        if (d[12] <= dir_next)
++            return 0;
++        dir_next = d[12];
++        const uint32_t kind = d[3] >> 16 & 255u;
++        uint32_t n = 0;
++        while (n + 1u < room && to[n])
++            n++;
++        to[n] = 0;
++        if (kind == 3u) {
++            longer = 1;
++            continue;
++        }
++        if (to[0] == '.' && (!to[1] || (to[1] == '.' && !to[2]))) {
++            longer = 0;
++            continue;
++        }
++        if (!longer) {
++            for (n = 0; n + 1u < sizeof e->alias && e->name[n]; n++)
++                e->alias[n] = e->name[n];
++            e->alias[n] = 0;
++        }
++        e->size = d[5];
++        e->time = d[6];
++        e->dir = kind == 2u;
++        e->attr = (uint8_t)d[9];
++        return 1;
++    }
++}
++int ic_dir_close(void)
++{
++    if (!dir_is_open)
++        return 0;
++    dir_is_open = 0;
++    const int r = dir_call(IC_FS_DIR_CLOSE, dir_handle, 0, 0);
++    return r < 0 ? r : -r;
++}
++static int dir_do(uint32_t fn, const char *path, int make)
++{
++    char where[256];
++    if (!(path = ic__sd_path(path, where, sizeof where)) || !path[3])
++        return -100;
++    if (!dir_room())
++        return -102;
++    const int r = make ? dir_call(fn, (uint32_t)path, 0, (uint32_t)dir_work) : dir_call(fn, (uint32_t)path, (uint32_t)dir_work, 0);
++    return r < 0 ? r : -r;
++}
++int ic_dir_make(const char *path) { return dir_do(IC_FS_DIR_MAKE, path, 1); }
++int ic_dir_delete(const char *path) { return dir_do(IC_FS_DIR_DELETE, path, 0); }
++int ic_file_rename(const char *from, const char *to)
++{
++    char a[256], b[256];
++    if (!(from = ic__sd_path(from, a, sizeof a)) || !(to = ic__sd_path(to, b, sizeof b)))
++        return -100;
++    const int r = fs_call(IC_FS_RENAME, (uint32_t)from, (uint32_t)to, 0, 0);
++    return r < 0 ? r : -r;
++}
++int ic_card_space(uint32_t *total_kb, uint32_t *free_kb)
++{
++    uint32_t n = 0;                                    /* a record of 0x80 bytes a volume: +0x54 a cluster's bytes, +0x58 clusters, +0x60 free ones */
++    if (!dir_room())
++        return -102;
++    const int r = dir_call(IC_FS_VOLUMES, 2u, (uint32_t)dir_work, (uint32_t)&n);
++    if (r || !n)
++        return r < 0 ? r : -1;
++    *total_kb = (uint32_t)((uint64_t)dir_work[0x58 / 4] * dir_work[0x54 / 4] >> 10);
++    *free_kb = (uint32_t)((uint64_t)dir_work[0x60 / 4] * dir_work[0x54 / 4] >> 10);
++    return 0;
++}
++#else
++int ic_card_space(uint32_t *total_kb, uint32_t *free_kb) { (void)total_kb; (void)free_kb; return -1; }
++int ic_dir_open(const char *path) { (void)path; return -1; }
++int ic_dir_read(struct ic_dirent *e) { (void)e; return -1; }
++int ic_dir_close(void) { return -1; }
++int ic_dir_make(const char *path) { (void)path; return -1; }
++int ic_dir_delete(const char *path) { (void)path; return -1; }
++int ic_file_rename(const char *from, const char *to) { (void)from; (void)to; return -1; }
++#endif
++
+ int ic_file_close(int handle)
+ {
+     int r = fs_call(IC_FS_CLOSE, (uint32_t)handle, 0, 0, 0);
+@@ -1568,6 +1707,13 @@ int ic_touch_inject(uint32_t x, uint32_t y, uint32_t polls)
+  * firmware goes through one function (0x200640E4), whose two calls are the touch hook's sites: after
+  * it, the SDK hides the touch from the firmware (9999, as the function itself answers "no touch")
+  * while a module holds the input. */
++int ic_front(uint8_t b[32])
++{
++    for (int i = 0; i < 32; i++)
++        b[i] = ((const volatile uint8_t *)IC_FRONT_TABLE)[i];
++    return 1;
++}
++
+ int ic_touch(uint32_t *x, uint32_t *y)
+ {
+     const volatile uint8_t *t = (const volatile uint8_t *)IC_FRONT_TABLE;
+diff --git a/tools/ic705mod/harness.py b/tools/ic705mod/harness.py
+index 86ee432..4ae7bb0 100644
+--- a/tools/ic705mod/harness.py
++++ b/tools/ic705mod/harness.py
+@@ -46,7 +46,7 @@ PERMISSION_FUNCTIONS = {
+                    "ic_cw_busy", "ic_cw_wpm", "ic_cw_breakin"},
+     "radio.preset": {"ic_preset_active", "ic_preset_load", "ic_preset_unload"},
+     "radio.tune": {"ic_radio_tune", "ic_radio_mode"},
+-    "ui.input": {"ic_input_grab", "ic_input_grabbed", "ic_touch", "ic_touch_inject", "ic_dial_delta"},
++    "ui.input": {"ic_input_grab", "ic_input_grabbed", "ic_touch", "ic_touch_inject", "ic_dial_delta", "ic_front", "ic_launcher_hold"},
+     "audio.read": set(),
+     "dv.read": set(),        # hook "dv.slowdata": D-STAR slow data received
+     "afsk": set(),           # the AFSK library's receiving functions (libs/afsk: split.py adds them)
+@@ -64,7 +64,7 @@ PERMISSION_FUNCTIONS = {
+                 "ic_overlay_print", "ic_overlay_paint", "ic_screen_copy", "ic_screen_fill", "ic_screen_print", "ic_screen_use",
+                 # colour and the radio's parts (sdk/include/ic705_ui.h)
+                 "ic_gfx_colors", "ic_gfx_fill", "ic_gfx_vgrad", "ic_gfx_rrect", "ic_gfx_frame", "ic_gfx_line",
+-                "ic_gfx_tri", "ic_gfx_circle", "ic_gfx_text", "ic_gfx_text_width", "ic_gfx_dim", "ic_gfx_copy", "ic_gfx_color",
++                "ic_gfx_tri", "ic_gfx_circle", "ic_gfx_text", "ic_gfx_text_width", "ic_gfx_dim", "ic_gfx_copy", "ic_gfx_color", "ic_gfx_palette", "ic_gfx_argb",
+                 "ic_ui_panel", "ic_ui_title", "ic_ui_button", "ic_ui_list_row", "ic_ui_scrollbar",
+                 "ic_ui_side_buttons", "ic_ui_dialog", "ic_ui_dialog_hit",
+                 "ic_text", "ic_text_sjis", "ic_text_pending", "ic_ui_band_notice"},
+@@ -76,7 +76,7 @@ PERMISSION_FUNCTIONS = {
+     "radio.control": {"ic_civ", "ic_scope"},                              # EA2OY: the radio's own controls, never transmitting
+     "net": {"ic_net_state", "ic_net_info", "ic_net_resolve", "ic_tcp_open", "ic_tcp_send", "ic_tcp_recv",
+             "ic_tcp_close"},
+-    "sd": {"ic_file_open", "ic_file_read", "ic_file_write", "ic_file_seek", "ic_file_close", "ic_file_delete"},
++    "sd": {"ic_file_open", "ic_file_read", "ic_file_write", "ic_file_seek", "ic_file_close", "ic_file_delete", "ic_dir_open", "ic_dir_read", "ic_dir_close", "ic_dir_make", "ic_dir_delete", "ic_file_rename", "ic_card_space"},
+     "fpu": set(),            # plus every function of newlib's libm (_libm_functions)
+     "libc": {"strlen", "strcpy", "stpcpy", "strncpy", "strcmp", "strncmp", "strchr", "strrchr", "strcat",
+              "memmove", "memcmp", "memchr", "atoi", "strtol", "strtoul", "qsort", "abs", "labs"},
+@@ -211,7 +211,7 @@ PROFILE_SECTIONS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     "net": (("socket", "close", "connect", "send", "recv", "setsockopt", "resolve", "address", "mode", "status"),
+             ("refuse_own",)),
+     "fs": (("create", "open", "close", "read", "write", "seek", "delete", "wait", "mode_write", "mode_read",
+-            "mode_append", "wait_code"), ()),
++            "mode_append", "wait_code"), ("dir_open", "dir_read", "dir_close", "dir_make", "dir_delete", "rename", "volumes", "dir_wait_code")),
+     "borrow": ((), ("picture",)),
+     "mode_button": (("from", "to", "face", "cover", "text", "hit", "close"), ()),
+     "capture": (("buffer",), ()),
+@@ -1397,6 +1397,7 @@ def core_defines(profile: Profile) -> list[str]:
+         f = profile.data["fs"]
+         out += [f"-DIC_FS_{k.upper()}={f[k]:#x}u" for k in
+                 ("create", "open", "close", "read", "write", "seek", "delete", "wait", "mode_write", "mode_read", "mode_append", "wait_code")]
++        out += [f"-DIC_FS_{k.upper()}={f[k]:#x}u" for k in ("dir_open", "dir_read", "dir_close", "dir_make", "dir_delete", "rename", "volumes", "dir_wait_code") if k in f]
+     if "net" in profile.data:
+         n = profile.data["net"]
+         kind = model_of(profile).need("net")
+diff --git a/tools/ic705mod/split.py b/tools/ic705mod/split.py
+index 6ea775d..aff1a19 100644
+--- a/tools/ic705mod/split.py
++++ b/tools/ic705mod/split.py
+@@ -865,7 +865,8 @@ def relocations(elf: Path, image: bytes, base: int, area_end: int, far: tuple[in
+         for off in offs:
+             # a MOVW alone may hold a small number, not an address: only the paired ones are moved,
+             # and a lone one must not be an address in the module (the second link would show it)
+-            if off in paired:
++            # EA2OY: with -O2 one MOVT can serve several MOVWs of the same symbol and register: all of them move
++            if off in paired or any(s2 == sym and r2 == rd for _, s2, r2 in movt):
+                 hi = next((thm_imm16(image, o) for o, s2, r2 in movt if s2 == sym and r2 == rd), 0)
+                 w = where(hi << 16 | thm_imm16(image, off))
+                 out.append((off, REL_MOVW | (w or 0), 0))

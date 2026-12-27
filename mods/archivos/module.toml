@@ -1,0 +1,34 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.archivos"
+name = "FILES / ARCHIVOS"
+short = "ARCHIVOS"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "SD card files: browse, copy, move, rename, delete, folders. Opens photos, ADIF logs, recordings, texts and tables. / Gestor de archivos de la tarjeta. No transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.play" = "on_play"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "FILES / ARCHIVOS"
+entry = "on_launch"
+stop = "on_stop"
+order = 95
+modes = ["any"]
+
+[resources]
+code_bytes = 114688
+ram_bytes = 32768
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound"]
