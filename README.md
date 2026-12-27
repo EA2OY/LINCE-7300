@@ -22,7 +22,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. Lo nuevo de la 0.7 solo se ha probado en la radio emulada. Aún no se han medido la potencia ni la temperatura al transmitir.
+> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. La 0.7 arranca en esa radio y sus juegos funcionan. Lo cambiado después (EMULA más rápido y botones nuevos en los juegos) solo se ha probado en la radio emulada. Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
@@ -242,7 +242,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.7.** La 0.6 está instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`. Las apps nuevas de la 0.7 solo se han probado en la radio emulada.
+**Beta 0.7.** La 0.6 está instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`. La 0.7 (27-12-2026) arranca en ella y sus juegos funcionan, aunque EMULA iba lento. Lo cambiado después solo se ha probado en la radio emulada.
 
 En el PC y en la radio emulada:
 
@@ -290,7 +290,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 **LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. What is new in 0.7 has only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Version 0.7 starts on that radio and its games run. The later changes (faster EMULA and new game keys) have only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |

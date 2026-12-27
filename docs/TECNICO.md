@@ -211,7 +211,7 @@ Se miraron juegos libres: Cannonball necesita las ROM del OutRun original, y las
 - **WAD:** se lee de la SD a trozos (`w_wad.c`), en su formato original: niveles, texturas y dibujos se preparan al vuelo.
 - **Memoria:** una zona de unos 905 kB (`z_zone.c`). Lo del nivel va fijo; el resto es caché, y se tira primero lo más viejo. Lo usado en el cuadro que se está pintando no se tira (`z_marca`): si no queda sitio, ese trozo no se pinta.
   En el bloque de 256 kB van `DOOM.BIN` y la copia de la pantalla para el fundido. En los menús, esa copia guarda las fichas de las partidas.
-- **Tamaño:** quedan unos 1,4 kB libres de los 152.576 bytes. Antes de añadir algo, medir.
+- **Tamaño:** quedan unos 0,9 kB libres de los 152.576 bytes. Antes de añadir algo, medir.
 - **`DOOM.BIN`:** lo hace `herramientas/doom_datos.py` con las tablas del motor y los textos en los dos idiomas (`mods/doom/datos`). No lleva nada del juego.
 - **Sonido:** efectos y música MUS con síntesis FM de dos operadores y los timbres del propio WAD, a 8 kHz (`i_sonido.c`).
 - **Partidas:** son una copia de la memoria del nivel. Si cambia la app, el nivel empieza de nuevo con las armas que tenías.

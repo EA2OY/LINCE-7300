@@ -1,19 +1,18 @@
 # Cambios
 
-## Sin publicar
-Después de probar la 0.7 en la radio de EA2OY. Estos cambios solo se han probado en la radio emulada.
+## 0.7 beta (27-12-2026)
+La primera 0.7 arranca en la radio real de EA2OY y los juegos funcionan. Lo cambiado después solo se ha probado en la radio emulada.
 
+El ZIP se ha cambiado dos veces ese mismo día. La primera, para añadir DOOM y pasar `ROMS` dentro de `IC-7300`. La segunda, para mejorar los juegos. Si tienes uno anterior, copia la carpeta `IC-7300` entera y graba el `mod.dat` nuevo. Si tu carpeta `ROMS` está fuera, muévela dentro.
+
+### Lo último, después de probarla en la radio
 - **EMULA, más rápido:** en la radio los juegos iban lentos y el sonido se cortaba. Dibujar cuesta menos, se aprovechan los ratos en que el juego espera, y la app ya no descansa cuando va tarde. Si aun así falta tiempo, el sonido se estira en vez de cortarse.
 - **EMULA y DOOM, botones nuevos:** los de jugar están ahora en las teclas de la derecha del todo, para el pulgar derecho. A la izquierda, `P.AMP`, `NOTCH`, `NB` y `NR` hacen de cruceta. Si habías cambiado las teclas, se respetan.
 - **CARRERAS:** el coche salía dibujado hacia el lado contrario al girar. Corregido.
 - **CARRERAS, pedales:** `SPLIT` frena, `V/M` es el freno de mano y `A/B` acelera si quitas el gas automático. También se puede invertir el dial.
 - **El cargador cambia:** copia la imagen a la pantalla más deprisa. Hay que grabar el `mod.dat` nuevo.
 
-## 0.7 beta (27-12-2026)
-Probada en la radio emulada. En la radio real de EA2OY arranca y los juegos funcionan, pero EMULA va lento.
-
-El ZIP se cambió ese mismo día para añadir DOOM y pasar `ROMS` dentro de `IC-7300`. Si tienes el primero, mueve ahí tu carpeta `ROMS`, copia la carpeta `IC-7300` entera y graba el `mod.dat` nuevo.
-
+### Novedades de la 0.7
 - **Idioma:** todas las apps empiezan en inglés. El botón pone `IDIOMA / LANGUAGE`, vale para todas y se queda guardado.
 - **WXFAX, app nueva:** receptor de mapas del tiempo por fax. 18 emisoras, horarios en UTC, mapas programados, ayuda para sintonizar, zoom, y centrar un mapa ya empezado. No transmite.
 - **ARCHIVOS, app nueva:** gestor de archivos de la SD. Copiar, cortar, pegar, borrar, cambiar nombres, carpetas y buscar. Abre fotos, grabaciones, registros ADIF, tablas y textos.
