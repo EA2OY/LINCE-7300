@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.7 beta (sin publicar)
+## 0.7 beta (27-12-2026)
 Probada en la radio emulada. En una radio real, todavía no.
 
 - **Idioma:** todas las apps empiezan en inglés. El botón pone `IDIOMA / LANGUAGE`, vale para todas y se queda guardado.
