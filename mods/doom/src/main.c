@@ -7,7 +7,7 @@ Cfg cfg;
 static const Cfg DE = { 0x314D4F44u, 2, 4, 10, 1, 2, 0, 1, 1, 1, 1, 0, 2, { 4, 5, 3, 6, 255, 255, 18, 19, 22, 23, 17, 20 }, "" };
 const char *const TEC_N[42] = { 0, 0, "VOX", "MENU", "FUNCTION", "M.SCOPE", "QUICK", "XFC", "P.AMP", "NOTCH", "NB", "NR", 0, "AUTO TUNE", "SPEECH", "MPAD", "A/B", "V/M", "\x18", "\x19", "RIT", "\x7FTX", "CLEAR", "SPLIT", 0, 0, "MULTI", "TWIN PBT",
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "MIC DN", "MIC UP" };
-static const char SET[] = "S:\\DOOM\\SAVES\\DOOM.SET";
+static const char SET[] = "S:\\IC-7300\\DOOM\\SAVES\\DOOM.SET";
 enum { P_LISTA, P_PORTADA, P_NUEVA, P_JUEGO, P_PAUSA, P_PARTIDAS, P_AJUSTES, P_TECLAS };
 enum { A_ATRAS = 1, A_WAD, A_PORT, A_EP, A_NIV, A_DIF, A_PAUSA, A_PART, A_AJ, A_TEC, A_DEF, A_MENU };
 static uint32_t pag, vuelve, guarda, lista_ok;
@@ -26,7 +26,7 @@ void Cfg_Guarda(void) { guarda = 1; }
 static void escribe_ya(void)
 {
     if (!guarda) return;
-    ic_dir_make("S:\\DOOM"); ic_dir_make("S:\\DOOM\\SAVES");
+    ic_dir_make("S:\\IC-7300\\DOOM"); ic_dir_make("S:\\IC-7300\\DOOM\\SAVES");
     ic_file_delete(SET);
     const int f = ic_file_open(SET, 1);
     if (f >= 0) { ic_file_write(f, &cfg, sizeof cfg); ic_file_close(f); }
@@ -49,7 +49,7 @@ static void mira(void)
 {
     static struct ic_dirent e;
     nw = 0; lista_ok = 1;
-    if (ic_dir_open("S:\\DOOM") < 0) { ic_dir_make("S:\\DOOM"); return; }
+    if (ic_dir_open("S:\\IC-7300\\DOOM") < 0) { ic_dir_make("S:\\IC-7300\\DOOM"); return; }
     while (nw < N_WAD && ic_dir_read(&e) > 0) {
         const uint32_t n = (uint32_t)strlen(e.name);
         if (!e.dir && e.name[0] != '.' && n > 4u && n < sizeof wad[0] && igual(e.name + n - 4u, ".WAD")) strcpy(wad[nw++], e.name);
@@ -110,7 +110,7 @@ static void pinta_lista(void)
         L_centro(0, LW, 60, T("Falta el archivo del juego", "The game file is missing"), 1, CT);
         const char *const L[5] = { T("DOOM necesita un archivo WAD. No viene con LINCE: tiene dueño.", "DOOM needs a WAD file. It does not come with LINCE: it has an owner."),
             T("1. Consigue DOOM1.WAD, la versión de prueba, que es gratis.", "1. Get DOOM1.WAD, the shareware version. It is free."), T("   También valen DOOM.WAD, DOOM2.WAD y los de Freedoom.", "   DOOM.WAD, DOOM2.WAD and the Freedoom files work too."),
-            T("2. Copia el archivo en la carpeta DOOM de la tarjeta.", "2. Copy the file to the DOOM folder of the card."), T("3. Mete la tarjeta y toca aquí.", "3. Put the card in and touch here.") };
+            T("2. Copia el archivo en la carpeta IC-7300/DOOM.", "2. Copy the file to the IC-7300/DOOM folder."), T("3. Mete la tarjeta y toca aquí.", "3. Put the card in and touch here.") };
         for (int i = 0; i < 5; i++) L_txt(20, 100 + 22 * i, L[i], 0, i ? CT : CG);
         U_fuerte(170, 220, 140, 40, T("LEER OTRA VEZ", "READ AGAIN"), 0x2A8A50, A_WAD, 99);
         return;

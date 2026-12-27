@@ -154,7 +154,7 @@ IC-7300\
 
 Si vienes de la 0.6, borra `MODS\PANELES.ICM`: ahora son tres apps. No molesta, pero ya no se abre.
 
-Para jugar con EMULA, haz una carpeta `ROMS` en la raíz de la tarjeta y copia ahí tus juegos.
+Para jugar con EMULA, haz una carpeta `ROMS` dentro de `IC-7300` y copia ahí tus juegos.
 
 Expulsa la tarjeta desde Windows antes de sacarla.
 
@@ -216,7 +216,7 @@ Cada versión publicada lleva su propio `mod.dat`, así que siempre hay que grab
 | JS8 dice `FALTA JS8.BIN` | Copia `JS8.BIN` a la carpeta `IC-7300`, al lado de `mod.dat` |
 | CARRERAS dice que falta `COCHES.BIN` | Cópialo a la carpeta `IC-7300`, al lado de `mod.dat` |
 | DOOM dice que falta `DOOM.BIN` | Cópialo a la carpeta `IC-7300`, al lado de `mod.dat` |
-| DOOM dice que falta el archivo del juego | Copia un WAD a la carpeta `DOOM`, en la raíz de la SD. Ver [el manual](USO.md#doom) |
+| DOOM dice que falta el archivo del juego | Copia un WAD a la carpeta `IC-7300\DOOM` de la SD. Ver [el manual](USO.md#doom) |
 | Una app no abre | Las apps de la SD no son de la misma versión que el `mod.dat` **grabado en la radio**. Copia la carpeta `MODS` de esa versión, o graba la nueva como en [Poner una versión nueva](#poner-una-versión-nueva) |
 | Se queda en `Mounting SD Card` | Apaga y quita la alimentación 10 segundos. Mete la SD hasta el clic, enciende y espera a que el mensaje se quite antes de abrir menús. Si sigue, prueba con otra SD formateada en la radio |
 | La app no se ve | Quita el espectro y cierra los menús |

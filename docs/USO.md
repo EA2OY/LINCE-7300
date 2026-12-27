@@ -545,7 +545,7 @@ Necesita `COCHES.BIN` en la carpeta `IC-7300`. Los ajustes y los récords van en
 ## DOOM
 El juego de id Software, de 1993. No transmite.
 
-**LINCE no trae el juego.** Hace falta un archivo WAD, con los niveles, los dibujos y los sonidos. Cópialo en la carpeta `DOOM`, en la raíz de la SD.
+**LINCE no trae el juego.** Hace falta un archivo WAD, con los niveles, los dibujos y los sonidos. Cópialo en la carpeta `IC-7300\DOOM` de la SD.
 
 | Archivo | Qué es |
 |---|---|
@@ -572,7 +572,7 @@ Si hay más de uno, elige en la lista. La app recuerda el último.
 - **La pantalla de la radio solo ve un dedo.** Con la palanca, el arma dispara sola si tienes un monstruo delante. Se quita en `AJUSTES`.
 - **Partida nueva:** elige episodio, nivel y dificultad. Al tocar la dificultad, empieza.
 - **Mapa:** toca la mitad derecha para acercar y la izquierda para alejar. El juego no se para.
-- **Guardar:** cuatro partidas por WAD, con foto, en `DOOM\SAVES`. Al salir se guarda sola; `SEGUIR` la abre.
+- **Guardar:** cuatro partidas por WAD, con foto, en `IC-7300\DOOM\SAVES`. Al salir se guarda sola; `SEGUIR` la abre.
 - **Si mueres:** toca la pantalla y el nivel empieza de nuevo.
 - **`AJUSTES`:** idioma, volumen, música, efectos, brillo, velocidad del dial y de la palanca, y trucos.
 - **Velocidad:** en la radio emulada va a 35 cuadros por segundo, como el original. En la radio real está sin medir.
@@ -586,7 +586,7 @@ Necesita `DOOM.BIN` en la carpeta `IC-7300`.
 
 Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y Mega Drive. No transmite.
 
-**LINCE no trae juegos.** Pon los tuyos: copia los archivos en la carpeta `ROMS` de la raíz de la SD. Dentro puedes hacer carpetas.
+**LINCE no trae juegos.** Pon los tuyos: copia los archivos en la carpeta `IC-7300\ROMS` de la SD. Dentro puedes hacer carpetas.
 
 | Consola | Archivos |
 |---|---|
@@ -606,6 +606,6 @@ Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y 
 | Pausa | `EXIT` |
 
 - **La pantalla de la radio solo ve un dedo.** Para andar y saltar a la vez, usa la cruceta de la pantalla y las teclas de la radio para los botones. También puedes poner la cruceta en `SE QUEDA`.
-- **Partidas:** cuatro sitios por juego, con foto. Al salir se guarda sola. Van en `ROMS\SAVES`.
+- **Partidas:** cuatro sitios por juego, con foto. Al salir se guarda sola. Van en `IC-7300\ROMS\SAVES`.
 - **Velocidad:** deja `Saltar cuadros` en `AUTO`. En la radio emulada, NES y Game Boy van a 60 cuadros y Mega Drive pinta unos 43. En la radio real está sin medir.
 - **No funcionan todos los juegos.** Faltan los que llevan circuitos especiales.

@@ -66,7 +66,7 @@ int J_Consola(const char *n)
 static const char *base(const char *r) { const char *b = r; for (; *r; r++) if (*r == '\\') b = r + 1; return b; }
 void P_Partida(char *b, const char *r, uint32_t k)
 {
-    char *p = P_s(b, "S:\\ROMS\\SAVES\\");
+    char *p = P_s(b, "S:\\IC-7300\\ROMS\\SAVES\\");
     const char *n = base(r);
     for (uint32_t i = 0; n[i] && i < 110u; i++) *p++ = n[i];
     *p++ = '.';
@@ -75,8 +75,8 @@ void P_Partida(char *b, const char *r, uint32_t k)
 void F_Olvida(const char *r) { char b[RUTA]; for (uint32_t k = 0; k < 10u; k++) if (k < 5u || k == 9u) { P_Partida(b, r, k); ic_file_delete(b); } }
 static int escribe(const char *r, const void *a, uint32_t na, const void *b, uint32_t nb)      /* primero con otro nombre: si se corta, queda la de antes */
 {
-    static const char T_[] = "S:\\ROMS\\SAVES\\~EMULA.TMP";
-    ic_dir_make("S:\\ROMS"); ic_dir_make("S:\\ROMS\\SAVES");
+    static const char T_[] = "S:\\IC-7300\\ROMS\\SAVES\\~EMULA.TMP";
+    ic_dir_make("S:\\IC-7300\\ROMS"); ic_dir_make("S:\\IC-7300\\ROMS\\SAVES");
     ic_file_delete(T_);
     const int f = ic_file_open(T_, 1);
     if (f < 0) return 0;

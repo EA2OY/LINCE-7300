@@ -11,7 +11,7 @@ def debe(si, que):
     if not si: mal += 1
     r.paso("bien" if si else "MAL", que)
 AR = [("IC-7300/DOOM.BIN", (ra.p.RAIZ / "mods/doom/DOOM.BIN").read_bytes())]
-if PARTE != "falta": AR.append(("DOOM/DOOM1.WAD", open(os.environ["WAD"], "rb").read()))
+if PARTE != "falta": AR.append(("IC-7300/DOOM/DOOM1.WAD", open(os.environ["WAD"], "rb").read()))
 r = ra.Radio("DOOM.ICM", "j_abierto", "doom_" + PARTE + ("_en" if EN else ""), OUT, AR, idioma=not EN)
 LISTA, PORTADA, NUEVA, JUEGO, PAUSA, PARTIDAS, AJ, TECLAS = range(8)
 pag = lambda: r.var("pag")
@@ -55,7 +55,7 @@ if PARTE == "partidas":
     aprieta("func"); r.ms(1500); suelta(); r.tecla(14, 4); r.ms(400); r.toca(410, 70); r.ms(500); debe(pag() == PARTIDAS, "partidas"); r.foto("3_vacias"); r.toca(100, 90); r.ms(300); debe(hasta(PAUSA), "guarda"); r.ms(300); r.foto("4_guardada"); s1 = foto_p()
     r.toca(410, 70); r.ms(500); r.foto("5_fichas"); r.toca(20, 15); r.ms(400); r.toca(280, 230); debe(hasta(PORTADA), "portada"); r.ms(900); r.foto("6_portada"); r.toca(50, 245); debe(hasta(JUEGO), "SEGUIR"); r.ms(1500); r.foto("7_seguir")
     r.tecla(14, 4); r.ms(400); r.toca(280, 120); r.ms(500); r.foto("8_cargar"); r.toca(100, 90); debe(hasta(JUEGO), "carga la 1"); r.ms(1500); r.foto("9_cargada"); r.tecla(14, 4); r.ms(400); debe(foto_p()["mapa"] == s1["mapa"] and foto_p()["vida"] == s1["vida"], f"{s1} {foto_p()}")
-    r.toca(410, 230); r.ms(1500); print([(e.name if hasattr(e, "name") else e) for e in r.fs().listdir("DOOM/SAVES")] if hasattr(r.fs(), "listdir") else "")
+    r.toca(410, 230); r.ms(1500); print([(e.name if hasattr(e, "name") else e) for e in r.fs().listdir("IC-7300/DOOM/SAVES")] if hasattr(r.fs(), "listdir") else "")
 if PARTE == "cierra":
     r.tecla(14, 4); r.ms(400); r.lista(); r.toca(200, 50); r.ms(1500); r.foto("3_fuera"); debe("marco.off" in r.log() and "doom.guarda=00000001" in r.log(), "se cierra y guarda")
     r.lista(); r.toca(200, 50); r.ms(2500); r.foto("4_otra_vez"); debe(pag() == PAUSA, "vuelve en pausa"); r.toca(280, 70); r.ms(1500); debe(pag() == JUEGO, "sigue"); r.foto("5_sigue"); r.tecla(14, 4); r.ms(400); debe(foto_p()["seg"] >= 3 and not r.u8(0x203902CB), "la misma partida, y no transmite")

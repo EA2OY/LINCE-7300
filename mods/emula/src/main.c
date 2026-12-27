@@ -4,10 +4,10 @@
 #include "ayuda_txt.h"
 const char App_marca[] = "emula.listo";
 Cfg cfg;
-static const Cfg DE = { 0x33554D45u, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, { 0, 0 }, { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }, "S:\\ROMS" };
+static const Cfg DE = { 0x33554D45u, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, { 0, 0 }, { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }, "S:\\IC-7300\\ROMS" };
 const char *const TEC_N[40] = { 0, 0, "VOX", "MENU", "FUNCTION", "M.SCOPE", "QUICK", "XFC", "P.AMP", "NOTCH", "NB", "NR", 0, "AUTO TUNE", "SPEECH", "MPAD", "A/B", "V/M", "\x18", "\x19", "RIT", "\x7FTX", "CLEAR", "SPLIT", 0, 0, "MULTI", "TWIN PBT",
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "MIC DN", "MIC UP" };
-static const char SET[] = "S:\\ROMS\\SAVES\\EMULA.SET", LST[] = "S:\\ROMS\\SAVES\\EMULA.LST";
+static const char SET[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.SET", LST[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.LST";
 enum { P_LISTA, P_JUEGO, P_PAUSA, P_AJUSTES, P_TECLAS, P_PARTIDAS };
 enum { A_NADA, A_ATRAS, A_PEST, A_FILA, A_PUNTOS, A_MENU, A_PAUSA, A_AJ, A_TEC, A_PART, A_DEF };
 enum { M_LISTA = 1, M_FILA };
@@ -33,7 +33,7 @@ void Cfg_Guarda(void) { guarda |= 1u; }
 static void escribe_ya(void)
 {
     if (!guarda) return;
-    ic_dir_make("S:\\ROMS"); ic_dir_make("S:\\ROMS\\SAVES");
+    ic_dir_make("S:\\IC-7300\\ROMS"); ic_dir_make("S:\\IC-7300\\ROMS\\SAVES");
     if (guarda & 1u) { ic_file_delete(SET); const int f = ic_file_open(SET, 1); if (f >= 0) { ic_file_write(f, &cfg, sizeof cfg); ic_file_close(f); } }
     if (guarda & 2u) { ic_file_delete(LST); const int f = ic_file_open(LST, 1); if (f >= 0) { ic_file_write(f, rec, N_REC * RUTA); ic_file_write(f, fav, N_FAV * RUTA); ic_file_close(f); } }
     guarda = 0;
@@ -95,8 +95,8 @@ static void lee_(void)
         return;
     }
     int r = ic_dir_open(raiz(ruta));
-    if (r < 0 && cmp(ruta, "S:\\ROMS")) { strcpy(ruta, "S:\\ROMS"); r = ic_dir_open(ruta); }
-    if (r < 0) { ic_dir_make("S:\\ROMS"); return; }      /* la primera vez, se hace */
+    if (r < 0 && cmp(ruta, "S:\\IC-7300\\ROMS")) { strcpy(ruta, "S:\\IC-7300\\ROMS"); r = ic_dir_open(ruta); }
+    if (r < 0) { ic_dir_make("S:\\IC-7300\\ROMS"); return; }      /* la primera vez, se hace */
     while (ic_dir_read(&e) > 0) {
         if (e.attr & 8u || e.name[0] == '.' || !cmp(e.name, "SAVES")) continue;
         const int c = e.dir ? 0 : J_Consola(e.name);
@@ -176,7 +176,7 @@ static void pinta_lista(void)
     }
     if (!ne) {
         L_centro(0, LW, 112, pest == 1u ? T("Aún no has jugado a nada", "Nothing played yet") : pest ? T("Aún no hay favoritos", "No favourites yet") : T("Aquí no hay juegos", "No games here"), 1, CT);
-        if (!pest) { L_centro(0, LW, 144, T("Copia tus juegos en la carpeta ROMS de la tarjeta.", "Copy your games to the ROMS folder of the card."), 0, CG); L_centro(0, LW, 164, "NES  GB  GBC  SMS  GG  MD  GEN  SMD  BIN", 0, CG); }
+        if (!pest) { L_centro(0, LW, 144, T("Copia tus juegos en la carpeta IC-7300/ROMS.", "Copy your games to the IC-7300/ROMS folder."), 0, CG); L_centro(0, LW, 164, "NES  GB  GBC  SMS  GG  MD  GEN  SMD  BIN", 0, CG); }
         else L_centro(0, LW, 144, pest == 1u ? T("Los últimos salen aquí.", "The last ones come here.") : T("Toca los tres puntos de un juego para añadirlo.", "Touch the three dots of a game to add it."), 0, CG);
     }
     Li_Barra(&li, 476, y0 + 2, LH - y0 - 4);

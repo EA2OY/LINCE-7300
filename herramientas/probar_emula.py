@@ -12,8 +12,8 @@ def debe(si, que):
     global mal
     if not si: mal += 1
     r.paso("bien" if si else "MAL", que)
-arch = [(f"ROMS/{f.name}", f.read_bytes()) for f in sorted(ROMS.iterdir()) if f.suffix[1:] in ("NES", "GB", "GBC", "SMS", "GG", "MD", "BIN")]
-arch += [("ROMS/Un juego con el nombre muy largo que no cabe en la pantalla.nes", (ROMS / "PRUEBA.NES").read_bytes()), ("ROMS/MALO.NES", b"esto no es un juego" * 40), ("ROMS/COSA.ZIP", b"PK" * 100), ("ROMS/LEEME.TXT", b"hola"), ("ROMS/Otros/MIO.GB", (ROMS / "PRUEBA.GB").read_bytes())]
+arch = [(f"IC-7300/ROMS/{f.name}", f.read_bytes()) for f in sorted(ROMS.iterdir()) if f.suffix[1:] in ("NES", "GB", "GBC", "SMS", "GG", "MD", "BIN")]
+arch += [("IC-7300/ROMS/Un juego con el nombre muy largo que no cabe en la pantalla.nes", (ROMS / "PRUEBA.NES").read_bytes()), ("IC-7300/ROMS/MALO.NES", b"esto no es un juego" * 40), ("IC-7300/ROMS/COSA.ZIP", b"PK" * 100), ("IC-7300/ROMS/LEEME.TXT", b"hola"), ("IC-7300/ROMS/Otros/MIO.GB", (ROMS / "PRUEBA.GB").read_bytes())]
 r = ra.Radio("EMULA.ICM", "cuadro_n", "emula_" + PARTE + ("_en" if EN else ""), OUT, [] if PARTE == "vacia" else arch, idioma=not EN)
 r.espera("emula.listo", 8000); r.ms(600)
 LISTA, JUEGO, PAUSA, AJ, TEC, PART = range(6)
@@ -27,7 +27,7 @@ def aprieta(*n):
 def suelta(): run7300.front_set(r.m, {i: 0 for i in range(13, 18)})
 def gira(b, n): run7300.front_set(r.m, {b: (r.m.bus.front.table[b] + n) & 255}); r.ms(300)
 bot = lambda: r.var("em_botones")
-nombres = sorted([Path(n).name for n, _ in arch if n.count("/") == 1 and not n.endswith("TXT")], key=str.upper)
+nombres = sorted([Path(n).name for n, _ in arch if n.count("/") == 2 and not n.endswith("TXT")], key=str.upper)
 def abre(n):                                             # por su sitio en la lista: la carpeta va la primera
     if pag() == PAUSA: r.toca(410, 230); r.ms(700)
     i = nombres.index(n) + 1
@@ -77,7 +77,7 @@ if PARTE == "partidas":
     r.toca(280, 125); r.ms(700); r.foto("2_cargar"); r.toca(100, 90); r.ms(900); debe(pag() == JUEGO and "emula.carga" in r.log(), "cargada"); r.foto("3_sigue")
     tecla("exit"); r.toca(410, 230); r.ms(1200); debe(pag() == LISTA, "otro juego")
     abre("PRUEBA.MD"); r.foto("4_seguir"); debe(pag() == PAUSA, "pregunta si seguir"); r.toca(320, 175); r.ms(900); debe(pag() == JUEGO, "sigue")
-    print(sorted(e for e in r.fs().listdir("ROMS/SAVES")) if hasattr(r.fs(), "listdir") else "")
+    print(sorted(e for e in r.fs().listdir("IC-7300/ROMS/SAVES")) if hasattr(r.fs(), "listdir") else "")
 if PARTE == "ajustes":
     abre("PRUEBA.NES"); ventana(); tecla("exit"); r.toca(280, 180); r.ms(500); r.foto("1_ajustes"); debe(pag() == AJ, "ajustes")
     v = r.var("idioma"); r.toca(390, 54); r.ms(500); r.foto("2_idioma"); debe(r.var("idioma") != v, "idioma"); r.toca(390, 54); r.ms(400)

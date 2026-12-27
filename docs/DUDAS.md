@@ -115,9 +115,9 @@ actual pide un ordenador moderno.
 ## Apps de la 0.7
 **¿Cómo pongo las apps en español?** Empiezan en inglés. Toca `IDIOMA / LANGUAGE` en el menú o en los ajustes de cualquier app. Se queda guardado para todas.
 
-**¿Dónde pongo los juegos de EMULA?** En la carpeta `ROMS`, en la raíz de la SD. LINCE no trae juegos ni dice dónde bajarlos: usa los tuyos.
+**¿Dónde pongo los juegos de EMULA?** En la carpeta `IC-7300\ROMS` de la SD. LINCE no trae juegos ni dice dónde bajarlos: usa los tuyos.
 
-**¿Por qué DOOM no trae el juego?** Los niveles, los dibujos y los sonidos tienen dueño. El archivo WAD lo pones tú, en la carpeta `DOOM` de la raíz de la SD. El de la versión de prueba (`DOOM1.WAD`) es gratis, y los de Freedoom son libres.
+**¿Por qué DOOM no trae el juego?** Los niveles, los dibujos y los sonidos tienen dueño. El archivo WAD lo pones tú, en la carpeta `IC-7300\DOOM` de la SD. El de la versión de prueba (`DOOM1.WAD`) es gratis, y los de Freedoom son libres.
 
 **¿Por qué no puedo pulsar dos botones a la vez en la pantalla?** La pantalla de la radio solo ve un dedo. Usa las teclas de la radio para los botones y la pantalla para la cruceta, o al revés.
 

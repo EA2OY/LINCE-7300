@@ -47,7 +47,7 @@ int J_Abre(const char *w)
     char r[60];
     J_Cierra();
     if (!lee_datos()) { To_Pon(T("Falta DOOM.BIN: copia otra vez la carpeta IC-7300", "DOOM.BIN is missing: copy the IC-7300 folder again")); return 0; }
-    P_s(P_s(r, "S:\\DOOM\\"), w);
+    P_s(P_s(r, "S:\\IC-7300\\DOOM\\"), w);
     if (!D_Arranca(r, zona, zona_n, datos)) return falla();
     j_abierto = 1;
     strncpy(j_nom, w, sizeof j_nom - 1u);
@@ -59,7 +59,7 @@ int J_Abre(const char *w)
 int J_Nueva(int d, int e, int m) { return D_Nueva(d, e, m) ? 1 : falla(); }
 
 /* ---- partidas ---- */
-static void camino(char *b, uint32_t k) { char *p = P_s(P_s(b, "S:\\DOOM\\SAVES\\"), j_nom); p = P_s(p, ".DS"); P_n(p, k); }
+static void camino(char *b, uint32_t k) { char *p = P_s(P_s(b, "S:\\IC-7300\\DOOM\\SAVES\\"), j_nom); p = P_s(p, ".DS"); P_n(p, k); }
 int J_Ficha(uint32_t k, Ficha *q)
 {
     char b[80];
@@ -72,10 +72,10 @@ int J_Ficha(uint32_t k, Ficha *q)
 }
 int J_Guarda(uint32_t k)
 {
-    static const char TMP[] = "S:\\DOOM\\SAVES\\~DOOM.TMP";
+    static const char TMP[] = "S:\\IC-7300\\DOOM\\SAVES\\~DOOM.TMP";
     char b[80];
     if (!j_abierto) return 0;
-    ic_dir_make("S:\\DOOM"); ic_dir_make("S:\\DOOM\\SAVES");
+    ic_dir_make("S:\\IC-7300\\DOOM"); ic_dir_make("S:\\IC-7300\\DOOM\\SAVES");
     ic_file_delete(TMP);
     if (!D_Guarda(TMP, j_foto, sizeof *j_foto)) { ic_file_delete(TMP); return 0; }      /* primero con otro nombre: si se corta, queda la de antes */
     camino(b, k);
