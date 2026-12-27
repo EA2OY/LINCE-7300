@@ -158,6 +158,7 @@ static uint8_t zlee(uint32_t a)
 {
     if (a < 0x4000u) return M->zram[a & 0x1FFFu];
     if (a < 0x6000u) return M->y.est;
+    z_sucio = 1;
     if (a >= 0x8000u) { const uint32_t q = M->zban | (a & 0x7FFFu); if (q >= 0xA00000u && q < 0xA10000u) return 0xFF; const uint32_t w = M68_Lee16(q); return (uint8_t)(q & 1u ? w : w >> 8); }
     if ((a & 0xFF00u) == 0x7F00u && (a & 0xE0u) == 0u) { if ((a & 0x1Cu) == 4u) return (uint8_t)(a & 1u ? vestado() : vestado() >> 8); if ((a & 0x1Cu) == 8u) return (uint8_t)(a & 1u ? vhv() : vhv() >> 8); }
     return 0xFF;
@@ -234,13 +235,23 @@ void k_esc16(uint32_t a, uint32_t v)
 
 /* ---- una linea ---- */
 #define BO 16                                            /* margen a los lados, para no recortar */
-static uint8_t hay_alta[2];
+static uint8_t n_al[3];                                  /* las tejas con prioridad: del plano A, del B y de la ventana. Se apuntan al pasar y se pintan luego */
+static struct { uint16_t e; int16_t q; uint8_t f; } al_[3][48];
+#define APUNTA(k, e_, q_, f_) do { if (n_al[k] < 48u) { al_[k][n_al[k]].e = (uint16_t)(e_); al_[k][n_al[k]].q = (int16_t)(q_); al_[k][n_al[k]++].f = (uint8_t)(f_); } } while (0)
+static inline uint32_t abre4(uint32_t v) { v = (v | v << 8) & 0x00FF00FFu; return (v | v << 4) & 0x0F0F0F0Fu; }      /* 4 medios octetos en 4 octetos */
+static inline void pon4(uint8_t *d, uint32_t v, uint32_t c)
+{
+    if (!v) return;
+    const uint32_t m = (((v + 0x0F0F0F0Fu) & 0x10101010u) >> 4) * 255u;
+    P4 *const q = (P4 *)(void *)d;
+    *q = m == 0xFFFFFFFFu ? v + c : (*q & ~m) | ((v + c) & m);
+}
 static inline void pega(uint8_t *d, const uint8_t *p, uint32_t giro, uint8_t c)      /* ocho puntos; el 0 deja lo de abajo */
 {
-    const uint32_t w = __builtin_bswap32(*(const uint32_t *)(const void *)p);
+    uint32_t w = *(const uint32_t *)(const void *)p;
     if (!w) return;
-    if (giro) { for (int i = 0; i < 8; i++) { const uint32_t v = w >> (4 * i) & 15u; if (v) d[i] = (uint8_t)(c + v); } }
-    else for (int i = 0; i < 8; i++) { const uint32_t v = w >> (28 - 4 * i) & 15u; if (v) d[i] = (uint8_t)(c + v); }
+    w = giro ? __builtin_bswap32(w) : (w & 0x0F0F0F0Fu) << 4 | (w >> 4 & 0x0F0F0F0Fu);      /* el primer punto, abajo del todo */
+    pon4(d, abre4(w & 0xFFFFu), X4(c)); pon4(d + 4, abre4(w >> 16), X4(c));
 }
 static uint32_t entre;                                   /* 1: el modo de doble linea */
 static void teja(uint8_t *d, uint32_t e, uint32_t fila, uint8_t c)
@@ -248,8 +259,12 @@ static void teja(uint8_t *d, uint32_t e, uint32_t fila, uint8_t c)
     const uint8_t *const p = entre ? M->vram + ((e & 0x3FFu) * 64u + (e & 0x1000u ? 15u - fila : fila) * 4u) : M->vram + ((e & 0x7FFu) * 32u + (e & 0x1000u ? 7u - fila : fila) * 4u);
     pega(d, p, e & 0x800u, (uint8_t)(c + (e >> 9 & 0x30u)));
 }
-/* un plano: solo las tejas de esa prioridad, desde x0 hasta x1 */
-static void plano(uint8_t *d, uint32_t cual, uint32_t y, uint32_t alta, int x0, int x1, uint8_t *pr)
+static void altas(uint8_t *d, uint32_t k, uint8_t *pr)
+{
+    for (uint32_t i = 0; i < n_al[k]; i++) { if (pr) memset(pr + BO + al_[k][i].q, 1, 8); teja(d + BO + al_[k][i].q, al_[k][i].e, al_[k][i].f, 0); }
+}
+/* un plano, desde x0 hasta x1: pinta las tejas sin prioridad y apunta las otras */
+static void plano(uint8_t *d, uint32_t cual, uint32_t y, int x0, int x1)
 {
     static const uint8_t TA[4] = { 32, 64, 32, 128 };
     const uint8_t *const r = M->r, *const v = M->vram;
@@ -269,21 +284,18 @@ static void plano(uint8_t *d, uint32_t cual, uint32_t y, uint32_t alta, int x0, 
             const int q = x + 8 * (int)k;
             if (q + 8 <= x0 || q >= x1) continue;
             const uint32_t t = (f + ((col + k) & (an - 1u)) * 2u) & 0xFFFEu, e = (uint32_t)v[t] << 8 | v[t + 1u];
-            if (e >> 15 != alta) { if (!alta) hay_alta[cual] = 1; continue; }
-            if (pr && alta) memset(pr + BO + q, 1, 8);
-            teja(d + BO + q, e, fila, 0);
+            if (e >> 15) APUNTA(cual, e, q, fila); else teja(d + BO + q, e, fila, 0);
         }
     }
 }
-static void ventana(uint8_t *d, uint32_t y, uint32_t alta, int x0, int x1, uint32_t h40, uint8_t *pr)
+static void ventana(uint8_t *d, uint32_t y, int x0, int x1, uint32_t h40)
 {
     const uint8_t *const v = M->vram;
     const uint32_t f = ((uint32_t)(M->r[3] & (h40 ? 0x3Cu : 0x3Eu)) << 10) + (y >> 3) * (h40 ? 128u : 64u);
     for (int x = x0; x < x1; x += 8) {
         const uint32_t t = (f + ((uint32_t)x >> 3) * 2u) & 0xFFFEu, e = (uint32_t)v[t] << 8 | v[t + 1u];
-        if (e >> 15 != alta) { if (!alta) hay_alta[0] = 1; continue; }
-        if (pr && alta) memset(pr + BO + x, 1, 8);
-        teja(d + BO + x, e, entre ? (y & 7u) * 2u + M->impar : y & 7u, 0);
+        const uint32_t fi = entre ? (y & 7u) * 2u + M->impar : y & 7u;
+        if (e >> 15) APUNTA(2, e, x, fi); else teja(d + BO + x, e, fi, 0);
     }
 }
 static uint32_t figuras(uint8_t *d, uint32_t y, int an)  /* en su propia linea, con la prioridad en el bit 6; 1: hay alguna */
@@ -341,24 +353,24 @@ static void pinta(uint32_t y)
     memset(l, fondo, sizeof l); memset(s, 0, sizeof s);
     if (sombras) memset(pr, 0, sizeof pr);
     const uint32_t hs = figuras(s, y, an);
-    hay_alta[0] = hay_alta[1] = 0;
-#define PLANO_A(p) do { if (a1 > a0) { \
-        if (w1 > w0) { static uint8_t t[320 + 2 * BO]; memset(t, 0, sizeof t); plano(t, 0, y, p, a0, a1, sp); for (int i = a0; i < a1; i++) if (t[BO + i]) l[BO + i] = t[BO + i]; } \
-        else plano(l, 0, y, p, 0, an, sp); } if (w1 > w0) ventana(l, y, p, w0, w1, an > 256, sp); } while (0)
-    plano(l, 1, y, 0, 0, an, sp);
+    n_al[0] = n_al[1] = n_al[2] = 0;
+#define PLANO_A(p) do { if (a1 > a0 && (!(p) || n_al[0])) { \
+        if (w1 > w0) { static uint8_t t[320 + 2 * BO]; memset(t, 0, sizeof t); if (p) altas(t, 0, sp); else plano(t, 0, y, a0, a1); for (int i = a0; i < a1; i += 8) if (((const P4 *)(const void *)(t + BO + i))[0] | ((const P4 *)(const void *)(t + BO + i))[1]) for (int k = i; k < i + 8; k++) if (t[BO + k]) l[BO + k] = t[BO + k]; } \
+        else if (p) altas(l, 0, sp); else plano(l, 0, y, 0, an); } if (w1 > w0) { if (p) altas(l, 2, sp); else ventana(l, y, w0, w1, an > 256); } } while (0)
+    plano(l, 1, y, 0, an);
     PLANO_A(0);
     if (!sombras) {
-        if (hs) for (int i = BO; i < an + BO; i++) if (s[i] && !(s[i] & 64u)) l[i] = s[i];
-        if (hay_alta[1]) plano(l, 1, y, 1, 0, an, sp);
-        if (hay_alta[0]) PLANO_A(1);
-        if (hs) for (int i = BO; i < an + BO; i++) if (s[i] & 64u) l[i] = s[i] & 63u;
+        if (hs) for (int i = BO; i < an + BO; i += 4) if (*(const P4 *)(const void *)(s + i)) for (int k = i; k < i + 4; k++) if (s[k] && !(s[k] & 64u)) l[k] = s[k];
+        altas(l, 1, sp);
+        if (n_al[0] | n_al[2]) PLANO_A(1);
+        if (hs) for (int i = BO; i < an + BO; i += 4) if (*(const P4 *)(const void *)(s + i) & X4(64)) for (int k = i; k < i + 4; k++) if (s[k] & 64u) l[k] = s[k] & 63u;
         const uint32_t b = banco * 64u;
-        if (b) for (int i = 0; i < an; i++) q[i] = (uint8_t)(l[BO + i] + b); else memcpy(q, l + BO, (size_t)an);
+        if (b) for (int i = 0; i < an; i += 4) *(P4 *)(void *)(q + i) = *(const P4 *)(const void *)(l + BO + i) + X4(b); else Copia(q, l + BO, (uint32_t)an);
     } else {
         static uint8_t alt[320 + 2 * BO];                /* donde hay algo de los planos altos */
         memset(alt, 0, sizeof alt);
-        if (hay_alta[1]) plano(alt, 1, y, 1, 0, an, sp);
-        if (hay_alta[0]) { uint8_t *const t = l; static uint8_t g[320 + 2 * BO]; memcpy(g, l, sizeof g); memset(l, 0, sizeof l); PLANO_A(1); for (int i = BO; i < an + BO; i++) if (t[i]) alt[i] = t[i]; memcpy(l, g, sizeof g); }
+        altas(alt, 1, sp);
+        if (n_al[0] | n_al[2]) { uint8_t *const t = l; static uint8_t g[320 + 2 * BO]; memcpy(g, l, sizeof g); memset(l, 0, sizeof l); PLANO_A(1); for (int i = BO; i < an + BO; i++) if (t[i]) alt[i] = t[i]; memcpy(l, g, sizeof g); }
         for (int i = 0; i < an; i++) {
             const uint32_t f = s[BO + i], a = alt[BO + i], c = f & 63u;
             uint32_t v = a ? a : l[BO + i], luz = pr[BO + i] ? 0u : 1u;

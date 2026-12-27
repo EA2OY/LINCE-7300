@@ -231,7 +231,7 @@ void G_Pinta(const Vista *v)
             const int an = (int)(FOC * (int32_t)K_AN[co[i].tipo] / d);
             if (an < 2) continue;
             const int xx = (int)((xm + (int32_t)((int64_t)FOC * 16 * (co[i].x * 5) / d)) >> 4);
-            int g = (240 - xx) / 55 - (int)(vi[k].dx / 260);
+            int g = (240 - xx) / 55 + (int)(vi[k].dx / 260);
             g = g > 2 ? 2 : g < -2 ? -2 : g;
             planta_coche(co[i].tipo, g, xx, (int)(ym >> 4), an, co[i].color, bruma(d), co[i].freno, k ? (int)(vi[k].clip > (ym >> 4) ? vi[k].clip : vi[k + 1].clip) : LH);
         }

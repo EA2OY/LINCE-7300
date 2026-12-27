@@ -18,7 +18,7 @@ r = ra.Radio("EMULA.ICM", "cuadro_n", "emula_" + PARTE + ("_en" if EN else ""), 
 r.espera("emula.listo", 8000); r.ms(600)
 LISTA, JUEGO, PAUSA, AJ, TEC, PART = range(6)
 pag = lambda: r.var("pag")
-B = dict(arr=(18), aba=19, izq=3, der=4, a=5, b=6, c=7, start=26, sel=27, exit=12)
+B = dict(arr=8, aba=9, izq=10, der=11, a=16, b=23, c=17, start=18, sel=19, exit=12, menu=3, func=4, mscope=5, quick=6, multi=26, pbt=27)
 def tecla(n, dur=120, luego=400): p = B[n]; r.tecla(13 + p // 8, p % 8, dur, luego)
 def aprieta(*n):
     d = {}
@@ -56,7 +56,7 @@ if PARTE in ("consolas", "consolas2"):
         tecla("exit"); debe(pag() == PAUSA, "pausa"); r.ms(300); r.foto("p_" + n.replace(".", "_"))
 if PARTE == "mandos":
     abre("PRUEBA.NES"); ventana()
-    for k, v in dict(arr=1, aba=2, izq=4, der=8, a=16, b=32, start=1024, sel=2048).items():
+    for k, v in dict(arr=1, aba=2, izq=4, der=8, a=16, b=32, start=1024, sel=2048, menu=4, func=8, mscope=32, quick=16, multi=1024, pbt=2048).items():
         aprieta(k); r.ms(150); debe(bot() == v, f"tecla {k}: {bot()}"); suelta(); r.ms(100)
     aprieta("der", "a"); r.ms(150); debe(bot() == 24, "derecha y A a la vez"); suelta(); r.ms(100); debe(bot() == 0, "al soltar, nada")
     cx, cy = r.var("cx"), r.var("cy")
@@ -69,7 +69,7 @@ if PARTE == "mandos":
         run7300.touch(r.m, x, y, True); r.ms(150); debe(bot() == v, f"toca {n}: {bot()}"); run7300.touch(r.m, x, y, False); r.ms(120)
     r.toca(d, 20); debe(r.var("son_vol") == 3, "volumen"); r.foto("2_volumen"); r.toca(40, 20); debe(pag() == PAUSA, "el boton de menu")
     abre("PRUEBA.MD"); ventana(); d = 480 - r.var("cx")
-    for k, v in dict(a=16, b=32, c=64).items(): aprieta(k); r.ms(150); debe(bot() == v, f"MD {k}"); suelta(); r.ms(100)
+    for k, v in dict(b=16, a=32, c=64, mscope=16, quick=32).items(): aprieta(k); r.ms(150); debe(bot() == v, f"MD {k}"); suelta(); r.ms(100)
     for y, v in ((112, 64), (170, 32), (228, 16)):
         run7300.touch(r.m, d, y, True); r.ms(150); debe(bot() == v, f"MD toca {y}: {bot()}"); run7300.touch(r.m, d, y, False); r.ms(100)
 if PARTE == "partidas":

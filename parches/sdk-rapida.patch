@@ -1,0 +1,45 @@
+--- a/sdk/src/gfx.c
++++ b/sdk/src/gfx.c
+@@ -106,6 +106,14 @@
+         return 0;
+     for (uint32_t j = 0; j < h; j++) {
+         uint8_t *row = fb + (y + j) * stride + x;
++        if (put && !(((uint32_t)row | (uint32_t)b | w) & 3u)) {      /* EA2OY: a whole screen, by words: games */
++            uint32_t *d = (uint32_t *)(void *)row, *e = d + w / 4u;
++            const uint32_t *s = (const uint32_t *)(const void *)b;
++            for (; d + 4 <= e; d += 4, s += 4) { const uint32_t p = s[0], q = s[1], r = s[2], t = s[3]; d[0] = p; d[1] = q; d[2] = r; d[3] = t; }
++            while (d < e) *d++ = *s++;
++            b += w;
++            continue;
++        }
+         for (uint32_t i = 0; i < w; i++, b++)
+             if (put)
+                 row[i] = *b;
+--- a/sdk/src/runtime.c
++++ b/sdk/src/runtime.c
+@@ -54,6 +54,12 @@
+ void *memset(void *d, int c, size_t n)
+ {
+     unsigned char *p = d;
++    /* EA2OY: by words where it can: a game fills and copies a lot */
++    for (; n && ((uint32_t)p & 3u); n--)
++        *p++ = (unsigned char)c;
++    const uint32_t v = (uint32_t)(unsigned char)c * 0x01010101u;
++    for (; n >= 4u; n -= 4u, p += 4)
++        *(uint32_t *)(void *)p = v;
+     while (n--)
+         *p++ = (unsigned char)c;
+     return d;
+@@ -63,6 +69,12 @@
+ {
+     unsigned char *p = d;
+     const unsigned char *q = s;
++    if (!(((uint32_t)p ^ (uint32_t)q) & 3u)) {
++        for (; n && ((uint32_t)p & 3u); n--)
++            *p++ = *q++;
++        for (; n >= 4u; n -= 4u, p += 4, q += 4)
++            *(uint32_t *)(void *)p = *(const uint32_t *)(const void *)q;
++    }
+     while (n--)
+         *p++ = *q++;
+     return d;

@@ -4,7 +4,7 @@
 #include "ayuda_txt.h"
 const char App_marca[] = "emula.listo";
 Cfg cfg;
-static const Cfg DE = { 0x33554D45u, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, { 0, 0 }, { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }, "S:\\IC-7300\\ROMS" };
+static const Cfg DE = { 0x33554D45u, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, { 0, 0 }, { 8, 9, 10, 11, 16, 23, 17, 20, 21, 22, 18, 19 }, "S:\\IC-7300\\ROMS" };
 const char *const TEC_N[40] = { 0, 0, "VOX", "MENU", "FUNCTION", "M.SCOPE", "QUICK", "XFC", "P.AMP", "NOTCH", "NB", "NR", 0, "AUTO TUNE", "SPEECH", "MPAD", "A/B", "V/M", "\x18", "\x19", "RIT", "\x7FTX", "CLEAR", "SPLIT", 0, 0, "MULTI", "TWIN PBT",
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "MIC DN", "MIC UP" };
 static const char SET[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.SET", LST[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.LST";
@@ -44,7 +44,7 @@ static void lee_cfg(void)
     static Cfg c;
     cfg = DE;
     int f = ic_file_open(SET, 0);
-    if (f >= 0) { if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.tam < 3u && c.salto < 6u && c.vol < 5u && c.region < 4u && c.gris < 3u && c.dial < 3u && c.multi < 3u) { c.ruta[RUTA - 1u] = 0; cfg = c; } ic_file_close(f); }
+    if (f >= 0) { if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.tam < 3u && c.salto < 6u && c.vol < 5u && c.region < 4u && c.gris < 3u && c.dial < 3u && c.multi < 3u) { static const uint8_t V[N_TEC] = { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }; c.ruta[RUTA - 1u] = 0; cfg = c; if (!memcmp(c.tecla, V, sizeof V)) memcpy(cfg.tecla, DE.tecla, sizeof V); } ic_file_close(f); }
     f = ic_file_open(LST, 0);
     if (f >= 0) { ic_file_read(f, rec, N_REC * RUTA); ic_file_read(f, fav, N_FAV * RUTA); ic_file_close(f); }
     for (uint32_t i = 0; i < N_REC; i++) rec[i * RUTA + RUTA - 1u] = 0;
@@ -302,7 +302,7 @@ static void pinta_teclas(void)
         const int k = O[i], x = 6 + 158 * (i / 4), y = 42 + 48 * (i & 3);
         L_redonda(x, y, 152, 44, espera == k ? 0x1C4458 : CP2, espera == k ? 0x1C4458 : CP, foco == i || espera == k ? CC : CRA);
         L_txt(x + 8, y + 5, N[k], 0, CG);
-        if (espera == k) L_txt(x + 8, y + 24, T("APRIETA UNA TECLA", "PUSH A KEY"), 0, CAM); else tecla_t(x + 8, y + 24, cfg.tecla[k], CT);
+        if (espera == k) L_txt(x + 8, y + 24, T("APRIETA UNA TECLA", "PUSH A KEY"), 0, CAM); else tecla_t(x + 8, y + 24, cfg.tecla[J_Tecla((uint32_t)k)], CT);
         Z_pon(x, y, 152, 46, A_TEC, k);
     }
     L_centro(0, LW, 246, espera >= 0 ? T("Aprieta la tecla. Con EXIT se queda sin ninguna.", "Push the key. EXIT leaves it with none.") : T("Toca un botón y aprieta la tecla que quieras. EXIT es la pausa.", "Touch a button, then push the key you want. EXIT is the pause."), 0, CG);
@@ -315,8 +315,8 @@ static void teclas_mira(void)                            /* espera a que se suel
     for (uint32_t i = 0; i < 40u; i++) if (TEC_N[i] && f[13u + i / 8u] >> (i & 7u) & 1u) p = i;
     if (p == 255u) { tec_libre = 1; if (ahora - espera_ms > 12000u) { espera = -1; mr_cambio = 1; } return; }
     if (!tec_libre) return;
-    for (uint32_t i = 0; i < N_TEC; i++) if (cfg.tecla[i] == p) cfg.tecla[i] = cfg.tecla[espera];      /* si era de otro, se cambian */
-    cfg.tecla[espera] = (uint8_t)p;
+    for (uint32_t i = 0; i < N_TEC; i++) if (cfg.tecla[i] == p) cfg.tecla[i] = cfg.tecla[J_Tecla((uint32_t)espera)];      /* si era de otro, se cambian */
+    cfg.tecla[J_Tecla((uint32_t)espera)] = (uint8_t)p;
     espera = -1; Cfg_Guarda(); mr_cambio = 1;
 }
 
@@ -446,7 +446,7 @@ void App_Toque(int x, int y, int ev)
 int App_Tecla(uint32_t k)
 {
     if (pag == P_JUEGO) { if (k == IC_KEY_EXIT) App_Pausa(); return 1; }
-    if (pag == P_TECLAS && espera >= 0) { if (k == IC_KEY_EXIT) { cfg.tecla[espera] = 255; espera = -1; Cfg_Guarda(); mr_cambio = 1; } return 1; }
+    if (pag == P_TECLAS && espera >= 0) { if (k == IC_KEY_EXIT) { cfg.tecla[J_Tecla((uint32_t)espera)] = 255; espera = -1; Cfg_Guarda(); mr_cambio = 1; } return 1; }
     if (k == IC_KEY_EXIT) { if (pag == P_LISTA && !pest && !cmp(ruta, cfg.ruta)) return 0; if (pag == P_PAUSA) sigue(); else atras(); return 1; }
     const int ok = k == IC_KEY_MULTI || k == IC_KEY_MSCOPE;
     if (ok && foco >= 0) {

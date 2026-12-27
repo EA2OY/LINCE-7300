@@ -54,5 +54,14 @@ extern int em_seis;                                      /* mando de seis botone
 extern uint32_t em_fps100;                               /* cuadros por segundo x 100: lo pone reinicia */
 extern char em_ext[6];                                   /* extension del archivo, en mayusculas */
 /* rom de menos de una pagina o que no es multiplo: se repite */
+/* cuatro puntos de una vez: el bit alto de los cuatro, en el primer octeto */
+typedef uint32_t __attribute__((aligned(1), may_alias)) P4;
+#define X4(v) ((uint32_t)(v) * 0x01010101u)
+static inline void Copia(void *d, const void *s, uint32_t n)      /* multiplo de 4 */
+{
+    P4 *p = d; const P4 *q = s;
+    for (P4 *const e = p + n / 4u; p < e;) *p++ = *q++;
+}
+extern const uint32_t N4[32];                            /* 0 a 15, de izquierda a derecha; 16 a 31, al reves */
 #define RAPIDO __attribute__((optimize("O2")))
 #endif

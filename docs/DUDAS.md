@@ -115,6 +115,8 @@ actual pide un ordenador moderno.
 ## Apps de la 0.7
 **¿Cómo pongo las apps en español?** Empiezan en inglés. Toca `IDIOMA / LANGUAGE` en el menú o en los ajustes de cualquier app. Se queda guardado para todas.
 
+**Un juego de EMULA va lento.** Deja `Saltar cuadros` en `AUTO` y pon `Tamaño de la imagen` en `NORMAL`. Mega Drive es la consola que más pide.
+
 **¿Dónde pongo los juegos de EMULA?** En la carpeta `IC-7300\ROMS` de la SD. LINCE no trae juegos ni dice dónde bajarlos: usa los tuyos.
 
 **¿Por qué DOOM no trae el juego?** Los niveles, los dibujos y los sonidos tienen dueño. El archivo WAD lo pones tú, en la carpeta `IC-7300\DOOM` de la SD. El de la versión de prueba (`DOOM1.WAD`) es gratis, y los de Freedoom son libres.

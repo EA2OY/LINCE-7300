@@ -210,6 +210,7 @@ int J_Abre(const char *r, uint32_t tam)
 static int16_t *an; static uint16_t *xs;
 static volatile uint32_t aw, ar;
 static int32_t au_u;
+static uint32_t au_f;                                    /* por donde va entre dos muestras, de 65536 */
 static void reserva(void) { pp = ic_alloc(sizeof *pp); foto = ic_alloc(MW * MH); an = ic_alloc(AN * 2u); xs = ic_alloc(LW * 2u); }
 void Au(int32_t v) { if (aw - ar >= 1300u) return; an[aw % AN] = (int16_t)(v > 32000 ? 32000 : v < -32000 ? -32000 : v); __asm__ volatile ("" ::: "memory"); aw++; }
 int32_t Son_Grabado(void)
@@ -218,7 +219,12 @@ int32_t Son_Grabado(void)
     if (!corre) { au_u = au_u * 15 / 16; return au_u; }
     if (ar == aw) lleno = 0; else if (aw - ar > 500u) lleno = 1;
     if (!lleno) { au_u = au_u * 63 / 64; return au_u; }
-    au_u = an[ar % AN]; ar++;
+    /* si el juego se retrasa, el sonido se estira un poco en vez de cortarse */
+    const uint32_t f = aw - ar;
+    const int32_t a = an[ar % AN], b = f > 1u ? an[(ar + 1u) % AN] : a;
+    au_u = a + (b - a) * (int32_t)(au_f >> 8) / 256;
+    au_f += f > 1000u ? 68000u : f >= 320u ? 65536u : 32768u + f * 102u;
+    if (au_f >= 65536u) { au_f -= 65536u; ar++; if (au_f >= 65536u) { au_f -= 65536u; if (ar != aw) ar++; } }
     return au_u;
 }
 
@@ -232,7 +238,7 @@ static char av[64]; static uint32_t av_ms;
 void Dice(const char *s) { strncpy(av, s, sizeof av - 1u); av_ms = ahora | 1u; }
 static struct { int x, y, r; uint32_t b; const char *t; } bo[3];
 static int nb, cx, cy, cr, za;                           /* za: ancho de la zona de cada lado */
-static int fps, fps_n; static uint32_t fps_ms;
+static int fps, fps_n, vel; static uint32_t fps_ms, vel_n;      /* imagenes por segundo; y a que velocidad va el juego, en % */
 static void circulo(int x, int y, int r) { for (int i = -r; i <= r; i++) { int k = 0; while (k * k + i * i <= r * r) k++; const int q[4] = { (y + i) * LW + x - k, (y + i) * LW + x + k, (y - k) * LW + x + i, (y + k) * LW + x + i }; for (int j = 0; j < 4; j++) if (nbor < 1400u && q[j] > 0 && q[j] < LW * LH) bor[nbor++] = (uint32_t)q[j]; } }
 static void medidas(void)
 {
@@ -269,19 +275,22 @@ static void colores_j(void)
     bor_c = L_color(0xFFB0B8C0u);
     col_ok = 1; pal_v = 0xFFFFFFFFu;
 }
-static void convierte(void)
+RAPIDO static void convierte(void)
 {
     for (int y = 0; y < gh; y++) {
         uint8_t *const d = mr_fb + (gy + y) * LW + gx;
-        if (y && ys[y] == ys[y - 1]) { memcpy(d, d - LW, (uint32_t)gw); continue; }
+        if (y && ys[y] == ys[y - 1]) { Copia(d, d - LW, ((uint32_t)gw + 3u) & ~3u); continue; }
         const uint8_t *const s = em_px + ys[y] * EW;
-        if (gw == ew) for (int x = 0; x < gw; x++) d[x] = (uint8_t)(s[x] + P0); else for (int x = 0; x < gw; x++) d[x] = (uint8_t)(s[xs[x]] + P0);
+        int x = 0;                                       /* de cuatro en cuatro: escribir uno a uno sale caro */
+        if (gw == ew) for (; x + 4 <= gw; x += 4) *(P4 *)(void *)(d + x) = *(const P4 *)(const void *)(s + x) + X4(P0);
+        else for (const uint16_t *q = xs; x + 4 <= gw; x += 4, q += 4) *(P4 *)(void *)(d + x) = (s[q[0]] | (uint32_t)s[q[1]] << 8 | (uint32_t)s[q[2]] << 16 | (uint32_t)s[q[3]] << 24) + X4(P0);
+        for (; x < gw; x++) d[x] = (uint8_t)(s[xs[x]] + P0);
     }
     for (uint32_t i = 0; i < nbor; i++) mr_fb[bor[i]] = (uint8_t)bor_c;
     if (av_ms || cfg.fps) {
         lz = mr_fb; ly0 = 0; ly1 = LH;
         if (av_ms) { const int w = L_ancho(av, 0) + 20; L_caja(240 - w / 2, 238, w, 22, 0); L_centro(0, LW, 242, av, 0, CT); if ((int32_t)(ahora - av_ms) > 2000) { av_ms = 0; mr_cambio = 1; } }
-        if (cfg.fps) { char b[12]; P_n(b, (uint32_t)fps); L_caja(gx, gy, 24, 16, 0); L_txt(gx + 3, gy + 1, b, 0, CT); }
+        if (cfg.fps) { char b[24]; P_s(P_n(P_s(P_n(b, (uint32_t)fps), "  "), (uint32_t)vel), "%"); L_caja(gx, gy, 74, 16, 0); L_txt(gx + 3, gy + 1, b, 0, CT); }
     }
 }
 static void paleta(void)
@@ -387,12 +396,21 @@ void J_Mando(int c, int d)
     gira_b[k] = m == 1u ? (d > 0 ? B_DER : B_IZQ) : d > 0 ? B_ARR : B_ABA;
     gira[k] = ahora + 140u;
 }
+static int memchr_(const uint8_t *t, uint32_t p) { for (uint32_t i = 0; i < N_TEC; i++) if (t[i] == p) return 1; return 0; }
+uint32_t J_Tecla(uint32_t i) { return (maq == &m_md || maq == &m_sms) && (i == 4u || i == 5u) ? 9u - i : i; }
 static uint32_t botones(void)
 {
+    static const uint8_t OTRA[N_TEC] = { 255, 255, 3, 4, 6, 5, 7, 255, 255, 255, 26, 27 };      /* las de abajo tambien valen, si no se usan para otra cosa */
     uint8_t f[32];
     uint32_t b = dedo_b;
     if (cfg.fija && !tocando) b |= fijo;
-    if (ic_front(f)) for (uint32_t i = 0; i < N_TEC; i++) { const uint32_t p = cfg.tecla[i]; if (p < 40u && f[13u + p / 8u] >> (p & 7u) & 1u) b |= 1u << i; }
+    if (ic_front(f)) {
+#define APR(p) ((p) < 40u && f[13u + (p) / 8u] >> ((p) & 7u) & 1u)
+        for (uint32_t i = 0; i < N_TEC; i++) {
+            const uint32_t j = J_Tecla(i), p = cfg.tecla[j], o = OTRA[j];
+            if (APR(p) || (APR(o) && !memchr_(cfg.tecla, o))) b |= 1u << i;
+        }
+    }
     for (uint32_t k = 0; k < 2u; k++) if ((int32_t)(gira[k] - ahora) > 0) b |= gira_b[k];
     if ((b & 3u) == 3u) b &= ~3u;                        /* arriba y abajo a la vez cuelga algunos juegos */
     if ((b & 12u) == 12u) b &= ~12u;
@@ -409,7 +427,7 @@ void J_Corre(int si)
     if (si) {
         col_ok = 0; mr_colores = colores_j; Mr_Paleta();
         ar = aw; son_vol = cfg.vol; son_on = 1;
-        t_ini = ahora; t_n = 0; fps_ms = ahora; fps_n = 0; foto_buena = 0;
+        t_ini = ahora; t_n = 0; fps_ms = ahora; fps_n = 0; vel_n = 0; foto_buena = 0;
         medidas();
         __asm__ volatile ("" ::: "memory");
         corre = 1;
@@ -421,11 +439,13 @@ void J_Paso(void)
     ic_launcher_hold();                                  /* QUICK es un boton: que no abra la lista de apps */
     if (!corre || !maq || !col_ok) { if (corre) { t_ini = ahora; t_n = 0; } return; }
     Son_Hilo();
-    const uint32_t debe = (uint32_t)((uint64_t)(ahora - t_ini) * em_fps100 / 100000u);
+    const uint32_t debe = (uint32_t)((uint64_t)(Mr_Fino() - t_ini) * em_fps100 / 100000u);
+    mr_prisa = 1;
     if (t_n >= debe) return;                             /* aun no toca */
+    mr_prisa = 2;
     uint32_t n = debe - t_n;
     if (n > 12u) { t_ini = ahora; t_n = 0; n = 1; }      /* no da abasto: el juego va mas lento, sin acelerones */
-    uint32_t salta = cfg.salto ? cfg.salto - 1u : n - 1u;
+    uint32_t salta = cfg.salto ? cfg.salto - 1u : n > 2u ? n - 2u : 0u;      /* dos de retraso los tapa el sonido guardado */
     if (salta > 4u) salta = 4u;
     for (uint32_t i = 0; i <= salta; i++) {
         em_pinta = i == salta;
@@ -434,8 +454,8 @@ void J_Paso(void)
         maq->cuadro();
         t_n++; cuadro_n++;
     }
-    fps_n++;
-    if (ahora - fps_ms >= 1000u) { fps = (int)((uint32_t)fps_n * 1000u / (ahora - fps_ms)); fps_n = 0; fps_ms = ahora; ic_log_u32("emula.fps", (uint32_t)fps); }
+    fps_n++; vel_n += salta + 1u;
+    if (ahora - fps_ms >= 1000u) { fps = (int)((uint32_t)fps_n * 1000u / (ahora - fps_ms)); vel = (int)(vel_n * 10000u / (em_fps100 * (ahora - fps_ms) / 1000u)); vel_n = 0; fps_n = 0; fps_ms = ahora; ic_log_u32("emula.fps", (uint32_t)fps); }
     if (em_w != ew || em_h != eh) { mr_cambio = 1; return; }
     paleta();
     convierte();

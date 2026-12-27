@@ -13,6 +13,7 @@ extern int k_impar;                                      /* solo en tests/: ha p
 #endif
 #define D K->d
 #define A K->a
+static uint32_t k_sucio;                                 /* ha escrito, o ha leido algo que puede cambiar solo */
 static inline uint32_t be16(const uint8_t *p) { return __builtin_bswap16(*(const uint16_t *)(const void *)p); }
 static inline uint32_t r16(uint32_t a)
 {
@@ -20,6 +21,7 @@ static inline uint32_t r16(uint32_t a)
     a &= 0xFFFFFEu;
     if (a >= 0xE00000u) return be16(k_ram + (a & 0xFFFEu));
     if (a < rom_tam) { const uint8_t *p = rom_tabla[a >> 13]; if (!p) p = Pg(a >> 13); return be16(p + (a & 0x1FFEu)); }
+    k_sucio = 1;
     return k_lee16(a);
 }
 static inline uint32_t r8(uint32_t a)
@@ -27,11 +29,12 @@ static inline uint32_t r8(uint32_t a)
     a &= 0xFFFFFFu;
     if (a >= 0xE00000u) return k_ram[a & 0xFFFFu];
     if (a < rom_tam) { const uint8_t *p = rom_tabla[a >> 13]; if (!p) p = Pg(a >> 13); return p[a & 0x1FFFu]; }
+    k_sucio = 1;
     return k_lee8(a);
 }
 static inline uint32_t r32(uint32_t a) { const uint32_t h = r16(a); return h << 16 | r16(a + 2u); }
-static inline void w16(uint32_t a, uint32_t v) { IMPAR(a); a &= 0xFFFFFEu; if (a >= 0xE00000u) *(uint16_t *)(void *)(k_ram + (a & 0xFFFEu)) = __builtin_bswap16((uint16_t)v); else k_esc16(a, v & 0xFFFFu); }
-static inline void w8(uint32_t a, uint32_t v) { a &= 0xFFFFFFu; if (a >= 0xE00000u) k_ram[a & 0xFFFFu] = (uint8_t)v; else k_esc8(a, v & 255u); }
+static inline void w16(uint32_t a, uint32_t v) { IMPAR(a); k_sucio = 1; a &= 0xFFFFFEu; if (a >= 0xE00000u) *(uint16_t *)(void *)(k_ram + (a & 0xFFFEu)) = __builtin_bswap16((uint16_t)v); else k_esc16(a, v & 0xFFFFu); }
+static inline void w8(uint32_t a, uint32_t v) { k_sucio = 1; a &= 0xFFFFFFu; if (a >= 0xE00000u) k_ram[a & 0xFFFFu] = (uint8_t)v; else k_esc8(a, v & 255u); }
 static inline void w32(uint32_t a, uint32_t v) { w16(a, v >> 16); w16(a + 2u, v); }
 uint32_t M68_Lee16(uint32_t a) { return r16(a); }
 static inline uint32_t im16(void) { const uint32_t v = r16(K->pc); K->pc += 2u; return v; }
@@ -408,8 +411,26 @@ static void gx(uint32_t op, uint32_t g)                  /* 8 OR, 9 SUB, B CMP y
     }
     pon_d(k, v, sz);
 }
+/* Muchos juegos esperan dando vueltas a dos o tres instrucciones hasta que llega la interrupcion. Si una vuelta no ha escrito nada
+ * y deja todo como estaba, las que faltan hasta el final de esta tanda seran iguales: se descuentan de golpe, y el resultado es el mismo. */
+static uint32_t oc_pc, oc_n, oc_r[21];
+static int32_t oc_c;
+static void vueltas(void)
+{
+    if (oc_pc != K->pc) { oc_pc = K->pc; oc_n = 0; return; }
+    if (oc_n && !k_sucio && K->cic > 0) {
+        const uint32_t *const r = (const uint32_t *)(const void *)K;
+        uint32_t i = 0;
+        while (i < 21u && (oc_r[i] == r[i] || i == 16u || i == 17u)) i++;
+        if (i == 21u && K->n == oc_r[16] && K->x == oc_r[17]) { const int32_t l = oc_c - K->cic; if (l > 0) K->cic -= (K->cic - 1) / l * l; return; }
+    }
+    if (oc_n++ & 7u) return;                             /* no es una espera: se vuelve a mirar mas adelante */
+    memcpy(oc_r, K, sizeof oc_r); oc_r[16] = K->n; oc_r[17] = K->x;
+    oc_c = K->cic; k_sucio = 0;
+}
 void M68_Corre(int32_t n)
 {
+    oc_pc = 1;
     K->cic += n;
     while (K->cic > 0) {
         if (K->irq > K->im || K->irq == 7u) {
@@ -434,7 +455,7 @@ void M68_Corre(int32_t n)
             uint32_t d = S8(op);
             if (!(op & 255u)) d = S16(im16());
             if (c == 1u) { A[7] -= 4u; w32(A[7], K->pc); K->pc = b + d; CY(18); }
-            else if (!c || cond(c)) { K->pc = b + d; CY(10); }
+            else if (!c || cond(c)) { K->pc = b + d; CY(10); if (b - K->pc <= 64u) vueltas(); }
             else CY(op & 255u ? 8 : 12);
             break;
         }

@@ -43,14 +43,14 @@ typedef struct {
     int32_t z, x, v, vol_, tiempo, puntos, total, mejor, ultima, t_vuelta; int marcha, rpm, choque, fuera, gana, rec, frena; uint32_t sig[2];
 } Juego;
 extern Juego jg;
-typedef struct { int vol, gas, freno, marcha; } Mandos;  /* vol de -256 a 256 */
+typedef struct { int vol, gas, freno, marcha, mano; } Mandos;  /* vol de -256 a 256 */
 void C_Viaje(void); void C_Carrera(uint32_t etapa);
 void C_Paso(uint32_t dt, const Mandos *m);
 void C_Pinta(void);
 void C_Sigue(void);
 void C_Pista(uint32_t etapa, int cerrada);
 /* ---- ajustes ---- */
-typedef struct { uint32_t marca; uint8_t vol, mus, ef, gas_auto, mar_auto, dif, toque, dial, millas, cancion, color, x_; int32_t rec_viaje; uint32_t rec_vuelta[N_ET]; } Cfg;
+typedef struct { uint32_t marca; uint8_t vol, mus, ef, gas_auto, mar_auto, dif, toque, dial, millas, cancion, color, reves; int32_t rec_viaje; uint32_t rec_vuelta[N_ET]; } Cfg;
 extern Cfg cfg;
 extern const char *const ET_N[N_ET][2];
 char *P_tiempo(char *b, uint32_t ms);

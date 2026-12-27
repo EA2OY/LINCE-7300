@@ -12,6 +12,7 @@ void Z80_Reinicia(void);
 void Z80_Corre(int32_t n);
 /* lo que pone la maquina */
 extern uint8_t *z_lee[64];                               /* por trozos de 1 KB; 0: z80_lee */
+extern uint32_t z_sucio;                                 /* ha escrito o ha leido algo que cambia solo: z80_lee lo pone a 1 si hace falta */
 extern uint8_t (*z80_lee)(uint32_t a);
 extern void (*z80_escribe)(uint32_t a, uint8_t v);
 extern uint8_t (*z80_entra)(uint32_t p);

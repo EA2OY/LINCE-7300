@@ -4,7 +4,7 @@
 #include "ayuda_txt.h"
 const char App_marca[] = "doom.listo";
 Cfg cfg;
-static const Cfg DE = { 0x314D4F44u, 2, 4, 10, 1, 2, 0, 1, 1, 1, 1, 0, 2, { 4, 5, 3, 6, 255, 255, 18, 19, 22, 23, 17, 20 }, "" };
+static const Cfg DE = { 0x314D4F44u, 2, 4, 10, 1, 2, 0, 1, 1, 1, 1, 0, 2, { 8, 9, 3, 4, 10, 11, 23, 16, 17, 22, 21, 20 }, "" };
 const char *const TEC_N[42] = { 0, 0, "VOX", "MENU", "FUNCTION", "M.SCOPE", "QUICK", "XFC", "P.AMP", "NOTCH", "NB", "NR", 0, "AUTO TUNE", "SPEECH", "MPAD", "A/B", "V/M", "\x18", "\x19", "RIT", "\x7FTX", "CLEAR", "SPLIT", 0, 0, "MULTI", "TWIN PBT",
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "MIC DN", "MIC UP" };
 static const char SET[] = "S:\\IC-7300\\DOOM\\SAVES\\DOOM.SET";
@@ -39,7 +39,7 @@ static void lee_cfg(void)
     cfg = DE;
     const int f = ic_file_open(SET, 0);
     if (f < 0) return;
-    if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.vol < 5u && c.mus < 8u && c.ef < 16u && c.brillo < 5u && c.dial < 6u && c.multi < 2u && c.dedo < 5u) { c.wad[sizeof c.wad - 1u] = 0; cfg = c; }
+    if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.vol < 5u && c.mus < 8u && c.ef < 16u && c.brillo < 5u && c.dial < 6u && c.multi < 2u && c.dedo < 5u) { c.wad[sizeof c.wad - 1u] = 0; cfg = c; static const uint8_t V[N_TEC] = { 4, 5, 3, 6, 255, 255, 18, 19, 22, 23, 17, 20 }; if (!memcmp(c.tecla, V, sizeof V)) memcpy(cfg.tecla, DE.tecla, sizeof V); }
     ic_file_close(f);
 }
 /* ---- los WAD ---- */

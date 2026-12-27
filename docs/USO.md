@@ -534,12 +534,19 @@ Un juego de coches. No transmite.
 | Para | En la pantalla | En la radio |
 |---|---|---|
 | Girar | Toca el lado izquierdo o el derecho | `DIAL`, como un volante. O `MENU` y `FUNCTION` |
-| Frenar | Toca abajo, en el centro | `QUICK` |
-| Acelerar | Lo hace solo | `M.SCOPE`, si quitas el gas automático |
-| Marchas | Automáticas | Las flechas de memoria |
+| Frenar | Toca abajo, en el centro | `SPLIT` o `QUICK` |
+| Acelerar | Lo hace solo | `A/B` o `M.SCOPE`, si quitas el gas automático |
+| Freno de mano | | `V/M`. El coche cruza y gira más |
+| Marchas | Automáticas | Las flechas de memoria, si las pones `A MANO` |
 | Pausa | | `EXIT` |
 
-En `AJUSTES`: volumen general, de la música y de los efectos, cada uno por su lado. También la canción, la dificultad, el tipo de cambio, el dial y el color del coche.
+En `AJUSTES`: volumen general, de la música y de los efectos, cada uno por su lado. También la canción, la dificultad, el color del coche y los mandos:
+
+- **`Gas`:** `AUTOMÁTICO`, el coche acelera solo. `CON A/B`, aceleras tú.
+- **`Marchas`:** `AUTOMÁTICAS` o `A MANO`.
+- **`Volante con el DIAL`:** suave, normal o rápido.
+- **`Sentido del DIAL`:** `NORMAL` o `AL REVÉS`.
+
 Necesita `COCHES.BIN` en la carpeta `IC-7300`. Los ajustes y los récords van en `RACING.SET`.
 
 ## DOOM
@@ -559,17 +566,17 @@ Si hay más de uno, elige en la lista. La app recuerda el último.
 
 | Para | En la pantalla | En la radio |
 |---|---|---|
-| Andar | Palanca, arriba y abajo | `FUNCTION` y `M.SCOPE` |
-| Girar | Palanca, a los lados | `DIAL` |
-| Paso de lado | | `MENU` y `QUICK` |
-| Disparar | `FUEGO` | Flecha de memoria de subir |
-| Abrir puertas | `USAR` | Flecha de memoria de bajar |
-| Cambiar de arma | `ARMA`, o toca su número en la barra | `MULTI`, `CLEAR` y `SPLIT` |
-| Mapa | Esquina de la derecha | `V/M` |
+| Andar | Palanca, arriba y abajo | `P.AMP` y `NOTCH` |
+| Girar | Palanca, a los lados | `DIAL`, o `NB` y `NR` |
+| Paso de lado | | `MENU` y `FUNCTION` |
+| Disparar | `FUEGO` | `SPLIT` o `M.SCOPE` |
+| Abrir puertas | `USAR` | `A/B` o `QUICK` |
+| Cambiar de arma | `ARMA`, o toca su número en la barra | `V/M`, `CLEAR` o `MULTI` |
+| Mapa | Esquina de la derecha | `ΔTX` |
 | Andar despacio | | `RIT`, apretada |
 | Pausa | Esquina de la izquierda | `EXIT` |
 
-- **La pantalla de la radio solo ve un dedo.** Con la palanca, el arma dispara sola si tienes un monstruo delante. Se quita en `AJUSTES`.
+- **La pantalla de la radio solo ve un dedo.** Lo más cómodo: el pulgar izquierdo en la palanca y el derecho en las teclas de la derecha del todo. Con la palanca, el arma dispara sola si tienes un monstruo delante. Se quita en `AJUSTES`.
 - **Partida nueva:** elige episodio, nivel y dificultad. Al tocar la dificultad, empieza.
 - **Mapa:** toca la mitad derecha para acercar y la izquierda para alejar. El juego no se para.
 - **Guardar:** cuatro partidas por WAD, con foto, en `IC-7300\DOOM\SAVES`. Al salir se guarda sola; `SEGUIR` la abre.
@@ -599,13 +606,18 @@ Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y 
 
 | Consola | Radio |
 |---|---|
-| Izquierda y derecha | `MENU` y `FUNCTION` |
-| Arriba y abajo | Las flechas de memoria |
-| A, B y C | `M.SCOPE`, `QUICK` y `XFC` |
-| START y SELECT | Apretar `MULTI` y apretar `TWIN PBT` |
+| B y A (NES y Game Boy) | `SPLIT` y `A/B` |
+| A, B y C (Mega Drive), 1 y 2 (Master System) | `SPLIT`, `A/B` y `V/M` |
+| X, Y y Z | `RIT`, `ΔTX` y `CLEAR` |
+| START y SELECT | Las flechas de memoria: subir y bajar |
+| Izquierda y derecha | `NB` y `NR`, o `MENU` y `FUNCTION` |
+| Arriba y abajo | `P.AMP` y `NOTCH` |
 | Pausa | `EXIT` |
 
-- **La pantalla de la radio solo ve un dedo.** Para andar y saltar a la vez, usa la cruceta de la pantalla y las teclas de la radio para los botones. También puedes poner la cruceta en `SE QUEDA`.
+`M.SCOPE` y `QUICK` también son los dos botones. `MULTI` y `TWIN PBT`, apretados, son START y SELECT.
+
+- **La pantalla de la radio solo ve un dedo.** Lo más cómodo: el pulgar izquierdo en la cruceta de la pantalla y el derecho en las teclas de la derecha del todo. También puedes poner la cruceta en `SE QUEDA`.
 - **Partidas:** cuatro sitios por juego, con foto. Al salir se guarda sola. Van en `IC-7300\ROMS\SAVES`.
-- **Velocidad:** deja `Saltar cuadros` en `AUTO`. En la radio emulada, NES y Game Boy van a 60 cuadros y Mega Drive pinta unos 43. En la radio real está sin medir.
+- **Velocidad:** deja `Saltar cuadros` en `AUTO`. Si la radio no da abasto, la app dibuja menos imágenes, y el sonido se estira en vez de cortarse. Mega Drive es la que más pide.
+- **Medir la velocidad:** en `AJUSTES`, activa `Ver cuadros por segundo`. El primer número son las imágenes por segundo. El segundo, la velocidad del juego: 100 % es la buena.
 - **No funcionan todos los juegos.** Faltan los que llevan circuitos especiales.

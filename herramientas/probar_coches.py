@@ -47,6 +47,10 @@ if PARTE == "mandos":
     r.ms(2500); x = j()["x"]; r.tecla(13, 3, 500, 50); debe(j()["x"] < x - 40, f"MENU a la izquierda: {x} {j()['x']}"); x = j()["x"]; r.tecla(13, 4, 700, 50); debe(j()["x"] > x + 40, "FUNCTION a la derecha")
     x = j()["x"]; [(gira(-8), r.ms(60)) for _ in range(6)]; debe(j()["x"] < x - 30, f"DIAL a la izquierda {x} {j()['x']}"); r.foto("1_dial"); r.ms(700); debe(abs(r.var("volante", True)) < 10, "el DIAL vuelve al centro")
     v = j()["v"]; r.tecla(13, 6, 700, 50); debe(j()["v"] < v - 2000, f"QUICK frena {v} {j()['v']}"); r.tecla(14, 4); r.ms(300); debe(pag() == PAUSA, "pausa"); r.foto("2_pausa"); z = j()["z"]; r.ms(500); debe(j()["z"] == z, "parado"); r.toca(240, 66); r.ms(500); debe(pag() == JUEGO and j()["z"] > z, "sigue")
+    r.ms(2500); r.m.uc.mem_write((r.M["cfg"] + r.u32(r.R["ic__mod_delta"])) & 0xFFFFFFFF, r.mem("cfg", 7) + b"\0"); v = j()["v"]; r.ms(700); debe(j()["v"] < v, "sin gas automatico, se para solo")
+    v = j()["v"]; r.tecla(15, 0, 900, 50); debe(j()["v"] > v, f"A/B acelera {v} {j()['v']}"); v = j()["v"]; r.tecla(15, 7, 500, 50); debe(j()["v"] < v - 2000, "SPLIT frena")
+    run7300.front_set(r.m, {15: 1}); r.ms(2500); run7300.front_set(r.m, {15: 2}); x = j()["x"]; [(gira(8), r.ms(60)) for _ in range(5)]; v = j()["v"]; r.foto("2b_mano"); r.ms(300); debe(j()["v"] < v and j()["x"] > x + 40, f"V/M, freno de mano: {x} {j()['x']}"); run7300.front_set(r.m, {15: 0})
+    r.m.uc.mem_write((r.M["cfg"] + r.u32(r.R["ic__mod_delta"])) & 0xFFFFFFFF, r.mem("cfg", 7) + b"\1"); r.ms(1500)
     for _ in range(90):                                  # fuera de la carretera, hasta chocar
         dedo(60, 200, j()["x"] > -430); r.ms(120)
         if j()["choque"]: break

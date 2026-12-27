@@ -213,6 +213,16 @@ RAPIDO static void linea_pinta(int y)
     uint8_t bg[272 + 16], sp[256], sa[256];
     uint8_t *d = px + y * EW;
     N->s0 = -1;
+    if (!em_pinta && mapa != 9u && mapa != 10u) {        /* sin dibujar: solo cuentan el objeto 0 y si hay mas de ocho */
+        if (!(N->mask & 0x18u)) return;
+        const uint32_t alto = N->ctrl & 32u ? 16u : 8u;
+        if (!(N->mask & 16u)) return;
+        if ((uint32_t)(y - 1 - N->oam[0]) >= alto || !(N->mask & 8u)) {
+            uint32_t n = 0;
+            for (uint32_t i = 0; i < 64u; i++) if ((uint32_t)(y - 1 - N->oam[4u * i]) < alto && ++n > 8u) { N->stat |= 0x20u; break; }
+            return;
+        }
+    }
     if (!(N->mask & 0x18u)) { if (em_pinta) memset(d, N->pal[0], 256); return; }
     if (N->mask & 8u) {
         uint32_t v = N->v;
@@ -223,8 +233,9 @@ RAPIDO static void linea_pinta(int y)
             const uint32_t c = n[v & 0x3FFu], at = n[0x3C0u | (v >> 4 & 0x38u) | (v >> 2 & 7u)] >> ((v >> 4 & 4u) | (v & 2u)) & 3u;
             const uint32_t a = tb | c << 4 | fy;
             const uint32_t l = chr[a >> 10 & 7u][a & 1023u], h = chr[a >> 10][(a & 1023u) + 8u];
-            if (l | h) for (int b = 7; b >= 0; b--) { const uint32_t p = (l >> b & 1u) | (h >> b & 1u) << 1; *q++ = (uint8_t)(p ? p | at << 2 : 0u); }
-            else { memset(q, 0, 8); q += 8; }
+            uint32_t p = N4[l >> 4] | N4[h >> 4] << 1, r = N4[l & 15u] | N4[h & 15u] << 1;
+            p |= ((p | p >> 1) & X4(1)) * (at << 2); r |= ((r | r >> 1) & X4(1)) * (at << 2);
+            ((P4 *)(void *)q)[0] = p; ((P4 *)(void *)q)[1] = r; q += 8;
             if (mapa == 9u || mapa == 10u) { if (c == 0xFDu || c == 0xFEu) { const uint32_t k = tb ? 1u : 0u; if (N->lat[k] != (c & 1u ? 0u : 1u)) { N->lat[k] = c & 1u ? 0u : 1u; mapea(); } } }
             if ((v & 31u) == 31u) v = (v & ~31u) ^ 0x400u; else v++;
         }
@@ -261,8 +272,12 @@ RAPIDO static void linea_pinta(int y)
     const uint32_t gr = N->mask & 1u ? 0x30u : 0x3Fu;
     uint8_t P[32];
     for (int i = 0; i < 32; i++) P[i] = (uint8_t)(N->pal[i & 3 ? i : 0] & gr);
-    if (!hay) for (int x = 0; x < 256; x++) d[x] = P[g[x]];
-    else for (int x = 0; x < 256; x++) d[x] = P[sp[x] && (!sa[x] || !g[x]) ? sp[x] : g[x]];
+    if (hay) for (int x = 0; x < 256; x += 4) {          /* los objetos, encima del fondo ya mezclado */
+        if (!*(const P4 *)(const void *)(sp + x)) continue;
+        for (int k = x; k < x + 4; k++) if (sp[k] && (!sa[k] || !g[k])) bg[N->fx + k] = sp[k];
+    }
+    const uint32_t vacio = X4(P[0]);
+    for (int x = 0; x < 256; x += 4) if (!*(const P4 *)(const void *)(g + x)) *(P4 *)(void *)(d + x) = vacio; else *(P4 *)(void *)(d + x) = P[g[x]] | (uint32_t)P[g[x + 1]] << 8 | (uint32_t)P[g[x + 2]] << 16 | (uint32_t)P[g[x + 3]] << 24;
 }
 static void baja_v(void)
 {

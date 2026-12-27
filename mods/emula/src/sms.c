@@ -92,13 +92,14 @@ static void sal_(uint32_t p, uint8_t v)
 
 static void linea(int y, int alto)
 {
-    uint8_t fila[256 + 16], pr[256 + 16], *const d = fila + 8;
+    uint8_t fila[256 + 16], pre_[256 + 16], *const d = fila + 8, *const pr = pre_ + 8;
     const uint8_t *r = M->r;
     if (!(r[1] & 0x40u)) { memset(d, 16 + (r[7] & 15u), 256); goto sale; }
     {
+        if (em_pinta) {
         const int hs = y < 16 && (r[0] & 0x40u) ? 0 : r[8], fx = hs & 7;
         const uint32_t base = alto == 224 ? (uint32_t)(r[2] & 0x0Cu) << 10 | 0x700u : (uint32_t)(r[2] & 0x0Eu) << 10;
-        memset(pr, 0, sizeof pr);
+        memset(pre_, 0, sizeof pre_);
         for (int c = 0; c < 33; c++) {                   /* la columna 0 sale por fx */
             const int x = c * 8 + fx - 8, col = (c - 1 + 64 - (hs >> 3)) & 31;
             int vy = y + ((r[0] & 0x80u) && c > 24 ? 0 : r[9]);
@@ -110,7 +111,14 @@ static void linea(int y, int alto)
             const uint8_t cb = e & 0x800u ? 16 : 0, pp = e & 0x1000u ? 1 : 0;
             uint8_t *q = d + x;
             if (x < -8 || x > 255) continue;
-            for (int b = 0; b < 8; b++) { const int k = e & 0x200u ? b : 7 - b; const uint32_t v = (p[0] >> k & 1u) | (p[1] >> k & 1u) << 1 | (p[2] >> k & 1u) << 2 | (p[3] >> k & 1u) << 3; q[b] = (uint8_t)(cb + v); if (x + b >= 0) pr[x + b] = pp && v; }
+            const uint32_t *const T_ = e & 0x200u ? N4 + 16 : N4;
+            uint32_t a = e & 0x200u ? 0u : 4u;
+            for (int b = 0; b < 8; b += 4, a = 4u - a) {
+                const uint32_t v = T_[p[0] >> a & 15u] | T_[p[1] >> a & 15u] << 1 | T_[p[2] >> a & 15u] << 2 | T_[p[3] >> a & 15u] << 3;
+                *(P4 *)(void *)(q + b) = v + X4(cb);
+                *(P4 *)(void *)(pr + x + b) = pp ? (v | v >> 1 | v >> 2 | v >> 3) & X4(1) : 0u;
+            }
+        }
         }
         const uint8_t *s = M->vram + ((uint32_t)(r[5] & 0x7Eu) << 7);
         const int h = r[1] & 2u ? 16 : 8, z = r[1] & 1u ? 2 : 1;
@@ -128,6 +136,7 @@ static void linea(int y, int alto)
             uint32_t t = s[129 + 2 * i];
             if (h == 16) t &= 0xFEu;
             const uint8_t *p = M->vram + ((uint32_t)(r[6] & 4u) << 11) + t * 32u + (uint32_t)(f / z) * 4u;
+            if (!(p[0] | p[1] | p[2] | p[3])) continue;
             for (int b = 0; b < 8 * z; b++) {
                 const int k = 7 - b / z, x = sx + b;
                 const uint32_t v = (p[0] >> k & 1u) | (p[1] >> k & 1u) << 1 | (p[2] >> k & 1u) << 2 | (p[3] >> k & 1u) << 3;
@@ -141,8 +150,8 @@ static void linea(int y, int alto)
     }
 sale:
     if (!em_pinta) return;
-    if (gg) { const int a = y - (alto - 144) / 2; if (a >= 0 && a < 144) memcpy(em_px + a * EW, d + 48, 160); }
-    else if (y < EH) memcpy(em_px + y * EW, d, 256);
+    if (gg) { const int a = y - (alto - 144) / 2; if (a >= 0 && a < 144) Copia(em_px + a * EW, d + 48, 160); }
+    else if (y < EH) Copia(em_px + y * EW, d, 256);
 }
 static void cuadro(void)
 {

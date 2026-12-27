@@ -7,8 +7,8 @@ const Ay_Tema ay_temas[] = {
     "El coche acelera solo.\nToca el lado izquierdo o el derecho para girar.\nToca abajo, en el centro, para frenar.\nEn `AJUSTES` puedes girar arrastrando el dedo.",
     "The car accelerates by itself.\nTouch the left or the right side to steer.\nTouch the bottom centre to brake.\nIn `SETTINGS` you can steer when you drag the finger." } },
 { { "TECLAS Y MANDOS", "KEYS AND KNOBS" }, {
-    "`DIAL`: el volante. Si dejas de girarlo, vuelve al centro.\n`MENU` y `FUNCTION`: izquierda y derecha.\n`M.SCOPE`: gas.\n`QUICK`: freno.\nLas flechas de memoria: subir y bajar marcha.\n`EXIT`: pausa.\nEn los menús, gira el `DIAL` y aprieta `MULTI`.",
-    "`DIAL`: the wheel. When you stop, it goes back to the centre.\n`MENU` and `FUNCTION`: left and right.\n`M.SCOPE`: throttle.\n`QUICK`: brake.\nThe memory arrows: gear up and down.\n`EXIT`: pause.\nIn the menus, turn the `DIAL` and push `MULTI`." } },
+    "`DIAL`: el volante. Si dejas de girarlo, vuelve al centro.\n`SPLIT`: freno.\n`A/B`: gas, si pones `Gas` en `CON A/B` en los ajustes.\n`V/M`: freno de mano. El coche cruza y gira más.\nLas flechas de memoria: subir y bajar marcha, si pones las marchas `A MANO`.\n`MENU` y `FUNCTION`: izquierda y derecha. `M.SCOPE` y `QUICK`: gas y freno.\n`EXIT`: pausa.\nEn los menús, gira el `DIAL` y aprieta `MULTI`.",
+    "`DIAL`: the wheel. When you stop, it goes back to the centre.\n`SPLIT`: brake.\n`A/B`: throttle, if you set `Throttle` to `WITH A/B` in the settings.\n`V/M`: handbrake. The car slides and turns more.\nThe memory arrows: gear up and down, if you set the gears to `BY HAND`.\n`MENU` and `FUNCTION`: left and right. `M.SCOPE` and `QUICK`: throttle and brake.\n`EXIT`: pause.\nIn the menus, turn the `DIAL` and push `MULTI`." } },
 { { "CONSEJOS", "TIPS" }, {
     "Frena antes de las curvas con flechas rojas.\nLa curva te echa hacia fuera: entra por dentro.\nFuera de la carretera el coche casi no corre.\nSi chirrían las ruedas, vas demasiado deprisa.",
     "Brake before the curves with red arrows.\nThe curve pushes you out: take it on the inside.\nThe car is very slow off the road.\nIf the tyres squeal, you go too fast." } },

@@ -175,18 +175,20 @@ static void anda(int32_t dt, const Mandos *m)            /* el coche */
     else a = -(3 * MT + jg.v / 16);
     if (r > 270) a = -14 * MT;                           /* reducir de mas: el motor frena */
     if (fr) a = -34 * MT;
+    const int mano = m->mano && jg.v > 8 * MT;           /* freno de mano: frena menos, pero el coche cruza y gira mucho mas */
+    if (mano && !fr) a = -19 * MT;
     const int32_t cue = tr[(k + 1u) % n_tr].y - tr[k].y; a -= cue * 2;
     jg.fuera = ax > 262;
     if (jg.fuera && jg.v > 22 * MT) a -= (jg.v - 22 * MT) * 9 / 8 + 6 * MT;
     jg.v += a * dt / 1000; if (jg.v < 0) jg.v = 0;
     /* volante */
     const int32_t dv = m->vol - jg.vol_, vv = dt * 1300 / 1000; jg.vol_ += dv > vv ? vv : dv < -vv ? -vv : dv;
-    const int32_t q = jg.v > 24 * MT ? 256 : jg.v / 24, lat = jg.vol_ * q / 256 * 330 / 256, cen = (int32_t)((int64_t)cu * jg.v / MT * jg.v / MT / 760);      /* la curva echa hacia fuera, con el cuadrado de la velocidad */
+    const int32_t q = jg.v > 24 * MT ? 256 : jg.v / 24, lat = jg.vol_ * q / 256 * (mano ? 520 : 330) / 256, cen = (int32_t)((int64_t)cu * jg.v / MT * jg.v / MT / 760);      /* la curva echa hacia fuera, con el cuadrado de la velocidad */
     jg.x += (lat - cen) * dt / 1000; jg.x = jg.x > 760 ? 760 : jg.x < -760 ? -760 : jg.x;
     const int32_t car = (cen < 0 ? -cen : cen) + (jg.vol_ < 0 ? -jg.vol_ : jg.vol_) * q / 700;
-    mo_chirria = jg.fuera || jg.v < 20 * MT ? 0 : fr && jg.v > 30 * MT ? 150 : car > 235 ? (car - 235) * 3 : 0;
+    mo_chirria = jg.fuera || jg.v < 20 * MT ? 0 : mano ? 200 : fr && jg.v > 30 * MT ? 150 : car > 235 ? (car - 235) * 3 : 0;
     mo_tierra = jg.fuera ? jg.v / 60 : ax > 226 && jg.v > 10 * MT ? 90 : 0;
-    const int32_t gq = jg.vol_ * 3 / 220 * 256 + cu * 7; giro_v += (gq - giro_v) * dt / 90;
+    const int32_t gq = jg.vol_ * (mano ? 6 : 3) / 220 * 256 + cu * 7; giro_v += (gq - giro_v) * dt / 90;
     pan += (int32_t)((int64_t)cu * jg.v * dt / (MT * 330));
     jg.rpm = (int)(r > 256 ? 256 : r < 40 ? 40 : r); mo_rpm = jg.rpm; mo_gas = gas ? 256 : 90; mo_viento = jg.v / 90;
     const int32_t za = jg.z; jg.z += jg.v * dt / 1000;
@@ -260,7 +262,7 @@ void C_Pinta(void)
     Vista v;
     const uint32_t k = (uint32_t)((jg.z + CAM_) / LS) % n_tr;
     v.z = jg.z; v.x = jg.x; v.pan = pan; v.color = cfg.color; v.freno = jg.frena || jg.fase == J_CUENTA; v.alto = (int)salto; v.bota = 0;
-    v.giro = jg.choque ? (int)(jg.t_fase / 90u % 7u) - 3 : -(int)(giro_v / 256);
+    v.giro = jg.choque ? (int)(jg.t_fase / 90u % 7u) - 3 : (int)(giro_v / 256);
     v.giro = v.giro > 3 ? 3 : v.giro < -3 ? -3 : v.giro;
     v.tiembla = sacude > 0 ? (int)rnd(5) - 2 : jg.fuera && jg.v > 8 * MT ? (int)rnd(3) - 1 : jg.v > 74 * MT && !rnd(3) ? 1 : 0;
     (void)k;

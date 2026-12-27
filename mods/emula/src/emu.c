@@ -12,6 +12,11 @@ uint8_t **rom_tabla;
 int (*rom_archivo)(uint32_t, uint8_t *, uint32_t);
 void (*rom_avance)(uint32_t, uint32_t);
 
+#define N_(a) ((a) >> 3 & 1u) | ((a) >> 2 & 1u) << 8 | ((a) >> 1 & 1u) << 16 | ((a) & 1u) << 24
+#define V_(a) ((a) & 1u) | ((a) >> 1 & 1u) << 8 | ((a) >> 2 & 1u) << 16 | ((a) >> 3 & 1u) << 24
+#define Q_(F) F(0u), F(1u), F(2u), F(3u), F(4u), F(5u), F(6u), F(7u), F(8u), F(9u), F(10u), F(11u), F(12u), F(13u), F(14u), F(15u)
+const uint32_t N4[32] = { Q_(N_), Q_(V_) };
+
 static struct { uint8_t *p; uint32_t n, u; } ar[2];
 void Ar_Monta(void *a, uint32_t na, void *b, uint32_t nb) { ar[0].p = a; ar[0].n = na; ar[1].p = b; ar[1].n = nb; Ar_Vacia(); }
 void Ar_Vacia(void) { ar[0].u = ar[1].u = 0; rom_tabla = 0; rom_paginas = 0; rom_entera = rom_smd = rom_error = 0; rom_salta = 0; }

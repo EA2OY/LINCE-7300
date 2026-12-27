@@ -227,9 +227,11 @@ void J_Mando(int c, int d)
 static void ordenes(void)                                /* todo lo que se aprieta, para el treintaicincoavo que viene */
 {
     static uint32_t antes;
-    uint8_t f[32];
+    uint8_t f[32] = { 0 };
     uint32_t k = 0;
     if (ic_front(f)) for (uint32_t i = 0; i < N_TEC; i++) { const uint32_t p = cfg.tecla[i]; if (p < 42u && f[13u + p / 8u] >> (p & 7u) & 1u) k |= 1u << i; }
+    static const uint8_t OTRA[4][2] = { { 5, K_FUE }, { 6, K_USA }, { 18, K_FUE }, { 19, K_USA } };      /* tambien valen, si no se usan para otra cosa */
+    for (uint32_t i = 0; i < 4u; i++) { const uint32_t p = OTRA[i][0]; uint32_t j = 0; while (j < N_TEC && cfg.tecla[j] != p) j++; if (j == N_TEC && f[13u + p / 8u] >> (p & 7u) & 1u) k |= 1u << OTRA[i][1]; }
     const uint32_t nue = k & ~antes;
     antes = k;
     int ade = 0, lat = 0, giro = 0;
@@ -294,8 +296,10 @@ void J_Paso(void)
     ic_launcher_hold();                                  /* QUICK es un boton: que no abra la lista de apps */
     if (!corre || !col_ok) { t_ini = ahora; t_n = 0; return; }
     Son_Hilo();
-    const uint32_t debe = (ahora - t_ini) * 35u / 1000u;
+    const uint32_t debe = (Mr_Fino() - t_ini) * 35u / 1000u;
+    mr_prisa = 1;
     if (t_n >= debe) return;
+    mr_prisa = 2;
     uint32_t n = debe - t_n;
     if (n > 5u) { t_ini = ahora; t_n = 0; n = 3u; } else t_n += n;      /* no da abasto: mas despacio, sin saltos */
     for (; n; n--) { ordenes(); if (!D_Paso()) { falla(); return; } }

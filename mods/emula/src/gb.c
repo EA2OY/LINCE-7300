@@ -57,11 +57,10 @@ static void pal_gb(void)
 /* ---- pantalla ---- */
 static void linea(int y)
 {
-    uint8_t *d = em_px + y * EW, pr[168];                /* pr: 0 fondo color 0, 1 fondo, 2 fondo con preferencia */
+    uint8_t fila[8 + 160 + 16], pre_[8 + 160 + 16], *const d = fila + 8, *const pr = pre_ + 8;      /* pr: 0 fondo color 0, 1 fondo, 2 fondo con preferencia */
     const uint32_t lc = IO(0x40);
     if (!em_pinta) { if ((lc & 0x20u) && y >= IO(0x4A) && IO(0x4B) < 167u && (cgb || (lc & 1u))) G->win++; return; }
-    memset(pr, 0, sizeof pr);
-    if (!(lc & 1u) && !cgb) memset(d, 0, 160);
+    if (!(lc & 1u) && !cgb) { memset(d, 0, 160); memset(pr, 0, 160); }
     else {
         for (int ven = 0; ven < 2; ven++) {
             int x, yy, x0 = 0;
@@ -70,16 +69,20 @@ static void linea(int y)
             else {
                 if (!(lc & 0x20u) || y < IO(0x4A) || IO(0x4B) > 166u) break;
                 x0 = IO(0x4B) - 7; x = 0; yy = G->win++; mapb = lc & 0x40u ? 0x1C00u : 0x1800u;
-                if (x0 < 0) { x = -x0; x0 = 0; }
             }
             const uint8_t *m = G->vram + mapb + (uint32_t)(yy >> 3 & 31) * 32u;
-            for (int px = x0; px < 160;) {
+            for (int px = x0 - (x & 7); px < 160; px += 8, x += 8) {
                 const uint32_t col = (uint32_t)(x >> 3 & 31), t = m[col], at = cgb ? m[col + 8192u] : 0u;
                 uint32_t f = (uint32_t)yy & 7u;
                 if (at & 0x40u) f = 7u - f;
                 const uint8_t *p = G->vram + (at & 8u ? 8192u : 0u) + (lc & 16u ? t * 16u : (uint32_t)(0x1000 + (int8_t)t * 16)) + 2u * f;
                 const uint32_t l = p[0], h = p[1], base = (at & 7u) * 4u, pre = at & 0x80u ? 2u : 1u;
-                for (int b = x & 7; b < 8 && px < 160; b++, px++, x++) { const int k = at & 0x20u ? b : 7 - b; const uint32_t c = (l >> k & 1u) | (h >> k & 1u) << 1; d[px] = (uint8_t)(base + c); pr[px] = (uint8_t)(c ? pre : at & 0x80u ? 4u : 0u); }
+                const uint32_t *const T_ = at & 0x20u ? N4 + 16 : N4;
+                const uint32_t a = at & 0x20u ? 0u : 4u, i = T_[l >> a & 15u] | T_[h >> a & 15u] << 1, j = T_[l >> (4u - a) & 15u] | T_[h >> (4u - a) & 15u] << 1;
+                P4 *const D = (P4 *)(void *)(d + px), *const R = (P4 *)(void *)(pr + px);
+                const uint32_t u = (i | i >> 1) & X4(1), w = (j | j >> 1) & X4(1), z = at & 0x80u ? 4u : 0u;
+                D[0] = i + X4(base); D[1] = j + X4(base);
+                R[0] = u * pre + (u ^ X4(1)) * z; R[1] = w * pre + (w ^ X4(1)) * z;
             }
         }
     }
@@ -106,6 +109,7 @@ static void linea(int y)
             }
         }
     }
+    Copia(em_px + y * EW, d, 160);
 }
 
 /* ---- sonido ---- */

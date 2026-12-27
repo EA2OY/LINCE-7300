@@ -80,12 +80,12 @@ static void pinta_pausa(void)
     const char *const N[5] = { T("SEGUIR", "CONTINUE"), T("EMPEZAR DE NUEVO", "START AGAIN"), T("AJUSTES", "SETTINGS"), T("AYUDA", "HELP"), T("SALIR AL MENÚ", "QUIT TO MENU") };
     for (int i = 0; i < 5; i++) boton(130, 50 + 42 * i, 220, 36, N[i], i == 4 ? CRO : i ? CC : CV, A_PA, i, foco == i);
 }
-#define N_AJ 13
+#define N_AJ 14
 static const char *aj_n(int i)
 {
     switch (i) {
     case 0: return T("Idioma / Language", "Language / Idioma"); case 1: return T("Volumen general", "Main volume"); case 2: return T("Volumen de la música", "Music volume"); case 3: return T("Volumen de los efectos", "Sound effects volume"); case 4: return T("Música", "Music");
-    case 5: return T("Dificultad", "Difficulty"); case 6: return T("Gas", "Throttle"); case 7: return T("Marchas", "Gears"); case 8: return T("Volante en la pantalla", "Steering on the screen"); case 9: return T("Volante con el DIAL", "Steering with the DIAL"); case 10: return T("Velocidad en", "Speed in"); case 11: return T("Color del coche", "Car colour"); default: return T("Borrar los récords", "Delete the records");
+    case 5: return T("Dificultad", "Difficulty"); case 6: return T("Gas", "Throttle"); case 7: return T("Marchas", "Gears"); case 8: return T("Volante en la pantalla", "Steering on the screen"); case 9: return T("Volante con el DIAL", "Steering with the DIAL"); case 10: return T("Velocidad en", "Speed in"); case 11: return T("Color del coche", "Car colour"); case 12: return T("Sentido del DIAL", "DIAL direction"); default: return T("Borrar los récords", "Delete the records");
     }
 }
 static const char *aj_v(int i)
@@ -95,9 +95,9 @@ static const char *aj_v(int i)
     switch (i) {
     case 0: return T("ESPAÑOL", "ENGLISH"); case 1: case 2: case 3: if (!n) return T("SIN SONIDO", "MUTE"); P_n(b, n); return b;
     case 4: return !cfg.cancion ? T("LA DE CADA ETAPA", "ONE PER STAGE") : cfg.cancion == 5u ? T("NINGUNA", "NONE") : T(MU_N[cfg.cancion - 1u][0], MU_N[cfg.cancion - 1u][1]);
-    case 5: return cfg.dif == 0u ? T("FÁCIL", "EASY") : cfg.dif == 1u ? T("NORMAL", "NORMAL") : T("DIFÍCIL", "HARD"); case 6: return cfg.gas_auto ? T("AUTOMÁTICO", "AUTOMATIC") : T("CON M.SCOPE", "WITH M.SCOPE"); case 7: return cfg.mar_auto ? T("AUTOMÁTICAS", "AUTOMATIC") : T("A MANO", "BY HAND");
+    case 5: return cfg.dif == 0u ? T("FÁCIL", "EASY") : cfg.dif == 1u ? T("NORMAL", "NORMAL") : T("DIFÍCIL", "HARD"); case 6: return cfg.gas_auto ? T("AUTOMÁTICO", "AUTOMATIC") : T("CON A/B", "WITH A/B"); case 7: return cfg.mar_auto ? T("AUTOMÁTICAS", "AUTOMATIC") : T("A MANO", "BY HAND");
     case 8: return cfg.toque ? T("ARRASTRAR", "DRAG") : T("TOCAR LOS LADOS", "TOUCH THE SIDES"); case 9: return cfg.dial == 0u ? T("SUAVE", "GENTLE") : cfg.dial == 1u ? T("NORMAL", "NORMAL") : T("RÁPIDO", "FAST"); case 10: return cfg.millas ? "MPH" : "KM/H";
-    case 11: { static const char *const C_[6][2] = { { "ROJO", "RED" }, { "AZUL", "BLUE" }, { "AMARILLO", "YELLOW" }, { "VERDE", "GREEN" }, { "BLANCO", "WHITE" }, { "NARANJA", "ORANGE" } }; return T(C_[cfg.color][0], C_[cfg.color][1]); } default: return T("BORRAR", "DELETE");
+    case 11: { static const char *const C_[6][2] = { { "ROJO", "RED" }, { "AZUL", "BLUE" }, { "AMARILLO", "YELLOW" }, { "VERDE", "GREEN" }, { "BLANCO", "WHITE" }, { "NARANJA", "ORANGE" } }; return T(C_[cfg.color][0], C_[cfg.color][1]); } case 12: return cfg.reves ? T("AL REVÉS", "REVERSED") : T("NORMAL", "NORMAL"); default: return T("BORRAR", "DELETE");
     }
 }
 static void aj_da(int i, int d)
@@ -105,7 +105,7 @@ static void aj_da(int i, int d)
 #define VU(c, n) c = (uint8_t)((c + (n) + (uint32_t)(d + (int)(n))) % (n))
     switch (i) {
     case 0: idioma = !idioma; Dat_Guarda(); break; case 1: VU(cfg.vol, 5u); break; case 2: VU(cfg.mus, 9u); break; case 3: VU(cfg.ef, 9u); aplica(); Mu_Efecto(3); break; case 4: VU(cfg.cancion, 6u); Mu_Pon(cancion()); break;
-    case 5: VU(cfg.dif, 3u); break; case 6: cfg.gas_auto = !cfg.gas_auto; break; case 7: cfg.mar_auto = !cfg.mar_auto; break; case 8: cfg.toque = !cfg.toque; break; case 9: VU(cfg.dial, 3u); break; case 10: cfg.millas = !cfg.millas; break; case 11: VU(cfg.color, 6u); break;
+    case 5: VU(cfg.dif, 3u); break; case 6: cfg.gas_auto = !cfg.gas_auto; break; case 7: cfg.mar_auto = !cfg.mar_auto; break; case 8: cfg.toque = !cfg.toque; break; case 9: VU(cfg.dial, 3u); break; case 10: cfg.millas = !cfg.millas; break; case 11: VU(cfg.color, 6u); break; case 12: cfg.reves = !cfg.reves; break;
     default: Di_Abre(1, T("Borrar los récords", "Delete the records"), T("El del viaje y los de cada circuito.", "The trip and every track."), T("CANCELAR", "CANCEL"), T("BORRAR", "DELETE"), 0, 1); return;
     }
     aplica(); mr_cambio = 1;
@@ -259,7 +259,7 @@ int App_Tecla(uint32_t k)
 }
 void App_Mando(int c, int d)
 {
-    if (pag == P_JUEGO) { if (c == MA_DIAL) { static const uint8_t K[3] = { 34, 56, 90 }; volante += d * K[cfg.dial]; volante = volante > 256 ? 256 : volante < -256 ? -256 : volante; volante_ms = ahora; } return; }
+    if (pag == P_JUEGO) { if (c == MA_DIAL) { static const uint8_t K[3] = { 34, 56, 90 }; volante += (cfg.reves ? -d : d) * K[cfg.dial]; volante = volante > 256 ? 256 : volante < -256 ? -256 : volante; volante_ms = ahora; } return; }
     if (c == MA_AF || pag == P_FALTA) return;
     const int n = pag == P_MENU ? 6 : pag == P_ETAPA ? 6 : pag == P_PAUSA ? 5 : N_AJ;
     if (c == MA_PBT && pag == P_AJ && foco >= 0) { aj_da(foco, d > 0 ? 1 : -1); return; }
@@ -270,11 +270,12 @@ void App_Mando(int c, int d)
 static void manda(Mandos *m, uint32_t dt)
 {
     int v = 0;
-    m->gas = cfg.gas_auto; m->freno = 0; m->marcha = marcha_p; marcha_p = 0;
+    m->gas = cfg.gas_auto; m->freno = 0; m->mano = Mr_Apretada(17);      /* V/M */
+    m->marcha = marcha_p; marcha_p = 0;
     if (Mr_Apretada(3)) v -= 256;
     if (Mr_Apretada(4)) v += 256;
-    if (Mr_Apretada(5)) m->gas = 1;
-    if (Mr_Apretada(6)) m->freno = 1;
+    if (Mr_Apretada(5) || Mr_Apretada(16)) m->gas = 1;      /* M.SCOPE o A/B */
+    if (Mr_Apretada(6) || Mr_Apretada(23)) m->freno = 1;    /* QUICK o SPLIT */
     const int x = dedo_x, y = dedo_y;
     if (x >= 0) {
         if (cfg.toque) { v += (x - d0x) * 256 / 80; if (y > 236 && x > 180 && x < 300) m->freno = 1; }
@@ -291,9 +292,10 @@ void App_Paso(void)
     if (pag == P_FALTA) return;
     Son_Hilo();
     if (Mr_Encima()) { ult = ahora; return; }
-    uint32_t dt = ahora - ult;
-    if (dt < 12u) return;
-    ult = ahora;
+    const uint32_t fino = Mr_Fino();
+    uint32_t dt = fino - ult;
+    if (dt < 12u || dt > 0x7FFFFFFFu) { mr_prisa = pag == P_JUEGO; return; }
+    ult = fino;
     if (dt > 120u) dt = 120u;
     if (pag == P_AJ) Li_Paso(&la);
     if (pag != P_JUEGO) {

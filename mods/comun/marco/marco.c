@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: ver marco.h */
 #include <string.h>
 #include "marco.h"
-volatile uint32_t ahora, mr_cambio = 1;
+volatile uint32_t ahora, mr_cambio = 1, mr_prisa;
 uint8_t *mr_fb;
 void (*mr_colores)(void);
 static volatile uint32_t m_on, listo, bloques, ms_hilo, olvida, pintado, pintando, pal_pide, pal_hecha, abrir, dormido;
@@ -473,13 +473,26 @@ static void hilo(void *a)
             else { App_Pinta(); if (en == EN_DIA) di_pinta(); else if (en == EN_MENU) me_pinta(); to_pinta(); }
             if (!pal_hecha && ic_gfx_copy(0, 0, LW, LH, mr_fb, 1)) pintado = 1; else mr_cambio = 1;
             pintando = 0;
-        } else ic_sleep_ms(dormido ? 40 : 5);
-        ms_hilo += 5u;
+            ms_hilo += 5u;
+        } else {
+            const uint32_t p = abierta ? mr_prisa : 0u;
+            mr_prisa = 0;
+            if (p < 2u) ic_sleep_ms(dormido ? 40 : p ? 1 : 5);
+            ms_hilo += p ? 1u : 5u;
+        }
     }
+}
+static volatile uint32_t b0;                             /* los bloques de sonido ya sumados a `ahora` */
+uint32_t Mr_Fino(void)
+{
+    uint32_t a, b;
+    do { a = ahora; b = b0; __asm__ volatile ("" ::: "memory"); } while (a != ahora || b != b0);
+    const uint32_t d = (bloques - b) * 3u / 4u;
+    return a + (d < 60u ? d : 60u);
 }
 void on_tick(void)
 {
-    static uint32_t empezado, ui_ok, epoch, b0, h0, resto, seco, shown, abierta;
+    static uint32_t empezado, ui_ok, epoch, h0, resto, seco, shown, abierta;
     if (!empezado) {
         empezado = 1;
         ic_thread_start(hilo, 0, 16384);

@@ -9,6 +9,7 @@
 #define RUTA 200u
 #define CAB 34
 #define N_TEC 12u
+uint32_t J_Tecla(uint32_t i);                             /* en que sitio de cfg.tecla esta el boton i: en las Sega, A va a la izquierda de B */
 /* ---- lo que se guarda en EMULA.SET ---- */
 typedef struct {
     uint32_t marca;

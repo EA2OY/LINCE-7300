@@ -35,6 +35,8 @@ void Mr_Cierra(void);
 void Mr_Reserva(void);                                   /* los colores de las piezas del armazon, antes que los de una foto */
 int  Mr_Apretada(uint32_t pos);                          /* si esa tecla esta apretada ahora (posicion del frontal) */
 int  Mr_Pide(void);                                      /* hay un toque o una tecla esperando */
+extern volatile uint32_t mr_prisa;                       /* lo pone App_Paso cada vez: 0 descanso normal (5 ms), 1 corto (1 ms), 2 ninguno: va tarde */
+uint32_t Mr_Fino(void);                                  /* como `ahora`, pero al milisegundo */
 int  Mr_Ahora(int y0, int y1);                           /* lleva ya esas filas a la pantalla */
 /* colores */
 #define CF  0x0B0F14u

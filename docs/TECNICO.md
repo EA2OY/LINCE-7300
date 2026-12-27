@@ -185,12 +185,20 @@ una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`
 
 ## El armazón de las apps con pantalla propia
 `mods/comun/marco/marco.c`: lienzo de 480 x 272 en memoria, dedo, teclas, mandos, teclado, avisos, menús, listas que se arrastran y ayuda. La app solo pone las funciones `App_*`, que corren en su hilo.
-La usan ARCHIVOS, EMULA, CARRERAS, DOOM y WXFAX. `SOLO_TEXTO` quita las letras grandes y ahorra unos 12 kB. `MARCO_AUDIO` pasa a la app el audio de recepción.
+La usan ARCHIVOS, EMULA, CARRERAS, DOOM y WXFAX. `mr_prisa` dice cuánto descansa el hilo en cada vuelta: 5 ms, 1 ms o nada si el juego va tarde. `Mr_Fino()` es el reloj al milisegundo.
+`parches/sdk-rapida.patch` copia la imagen y la memoria de cuatro en cuatro octetos.
+`SOLO_TEXTO` quita las letras grandes y ahorra unos 12 kB. `MARCO_AUDIO` pasa a la app el audio de recepción.
 
 ## EMULA
 `mods/emula`. Núcleos propios: 6502 (NES), SM83 (Game Boy), Z80 (Master System, Game Gear y el sonido de Mega Drive) y 68000 (Mega Drive). No llevan código de otros emuladores ni ROM.
 - **Comprobados en el PC** contra Unicorn y contra modelos en Python: `tests/test_68k.py` y `tests/test_8bit.py`. `herramientas/roms_prueba.py` hace los cartuchos de prueba, propios.
 - **Memoria:** los cartuchos de hasta 1 MB van enteros; los mayores se leen de la SD a trozos, con caché.
+- **Velocidad:** las líneas se dibujan de cuatro en cuatro puntos (`N4` en `emu.c`). `vueltas()` detecta cuando el 68000 o el Z80 dan vueltas esperando y descuenta de golpe las que faltan: el resultado es exactamente el mismo. En Mega Drive, las tejas con prioridad se apuntan en la primera pasada.
+- **Si no da abasto:** se dejan de dibujar hasta cuatro imágenes seguidas, y `Son_Grabado` lee más despacio cuando queda poco sonido guardado.
+- **Al tocar el dibujo o los procesadores:** pasar los mismos juegos por la versión de antes y la nueva con `tests/emula_pc.c`, y comparar puntos y sonido de todos los cuadros.
+- **Para imitar una radio más lenta:** bajar `INSNS_PER_TICK` del emulador de 12 a 5. Así salió el fallo del sonido que vio EA2OY; con 12 no se nota.
+- **Teclas:** `J_Tecla` cambia A y B de sitio en las Sega, para que queden en orden.
+- **Tamaño:** queda algo más de 1 kB libre. Antes de añadir algo, medir.
 - **Sin hacer:** mappers raros de NES, chips dentro del cartucho (SVP, SuperFX...), y ZIP.
 
 ## CARRERAS
@@ -305,7 +313,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch` `parches/sdk-medidor.patch` y `parches/sdk-carpetas.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las diecisiete apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch` y `parches/sdk-carpetas.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las diecisiete apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para

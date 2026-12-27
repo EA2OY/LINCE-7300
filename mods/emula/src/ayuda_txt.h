@@ -13,14 +13,18 @@ const Ay_Tema ay_temas[] = {
 { { "JUGAR EN LA PANTALLA", "PLAY ON THE SCREEN" }, {
     "La cruceta está a la izquierda y los botones a la derecha.\nTocar entre `A` y `B` aprieta los dos.\n"
     "#UN SOLO DEDO\nLa pantalla de la radio solo ve un dedo. Para andar y saltar a la vez hay tres maneras:\n"
-    "1. Usa la cruceta de la pantalla y las teclas `M.SCOPE` y `QUICK` para los botones.\n2. En `AJUSTES`, pon `Cruceta de la pantalla` en `SE QUEDA`. Sigue andando al soltar. Toca el centro para parar.\n3. Prueba `Dos dedos`. No va bien en todas las radios.",
+    "1. Lo más cómodo: el pulgar izquierdo en la cruceta de la pantalla y el derecho en las teclas de la derecha del todo.\n2. En `AJUSTES`, pon `Cruceta de la pantalla` en `SE QUEDA`. Sigue andando al soltar. Toca el centro para parar.\n3. Prueba `Dos dedos`. No va bien en todas las radios.",
     "The pad is on the left and the buttons are on the right.\nTouch between `A` and `B` to push both.\n"
     "#ONLY ONE FINGER\nThe radio screen sees only one finger. There are three ways to walk and jump at the same time:\n"
-    "1. Use the pad on the screen and the keys `M.SCOPE` and `QUICK` for the buttons.\n2. In `SETTINGS`, set `Touch pad` to `STAYS`. It continues when you lift the finger. Touch the centre to stop.\n3. Try `Two fingers`. It does not work well on every radio." } },
+    "1. The easiest way: the left thumb on the screen pad and the right thumb on the keys at the far right.\n2. In `SETTINGS`, set `Touch pad` to `STAYS`. It continues when you lift the finger. Touch the centre to stop.\n3. Try `Two fingers`. It does not work well on every radio." } },
 { { "TECLAS Y MANDOS", "KEYS AND KNOBS" }, {
-    "`MENU` y `FUNCTION`: izquierda y derecha.\nLas flechas de memoria: arriba y abajo.\n`M.SCOPE`: botón A.\n`QUICK`: botón B.\n`XFC`: botón C.\nApretar `MULTI`: START.\nApretar `TWIN PBT`: SELECT.\n`EXIT`: pausa.\n"
+    "#A LA DERECHA DEL TODO\n`SPLIT` y `A/B`: botones B y A. En las Sega, A y B.\n`V/M`: botón C.\n`RIT`, `\x7FTX` y `CLEAR`: X, Y y Z.\nFlechas de memoria: la de subir es START y la de bajar, SELECT.\n"
+    "#A LA IZQUIERDA\n`NB` y `NR`: izquierda y derecha. `P.AMP` y `NOTCH`: arriba y abajo.\n"
+    "#ABAJO\n`MENU` y `FUNCTION`: izquierda y derecha. `M.SCOPE` y `QUICK`: B y A. `EXIT`: pausa.\n"
     "#CAMBIARLAS\nToca `TECLAS`, toca un botón del juego y aprieta la tecla que quieras.\nEl `DIAL` y `MULTI` también pueden mover: míralo en `AJUSTES`.",
-    "`MENU` and `FUNCTION`: left and right.\nThe memory arrows: up and down.\n`M.SCOPE`: button A.\n`QUICK`: button B.\n`XFC`: button C.\nPush `MULTI`: START.\nPush `TWIN PBT`: SELECT.\n`EXIT`: pause.\n"
+    "#FAR RIGHT\n`SPLIT` and `A/B`: buttons B and A. On Sega, A and B.\n`V/M`: button C.\n`RIT`, `\x7FTX` and `CLEAR`: X, Y and Z.\nMemory arrows: up is START and down is SELECT.\n"
+    "#ON THE LEFT\n`NB` and `NR`: left and right. `P.AMP` and `NOTCH`: up and down.\n"
+    "#BELOW\n`MENU` and `FUNCTION`: left and right. `M.SCOPE` and `QUICK`: B and A. `EXIT`: pause.\n"
     "#CHANGE THEM\nTouch `KEYS`, touch a game button and push the key you want.\nThe `DIAL` and `MULTI` can move too: see `SETTINGS`." } },
 { { "GUARDAR Y CARGAR", "SAVE AND LOAD" }, {
     "Aprieta `EXIT` para hacer una pausa.\n`GUARDAR` tiene cuatro sitios por juego, cada uno con su foto.\nAl salir, la app guarda la partida sola. La próxima vez pregunta si quieres seguir.\n"
