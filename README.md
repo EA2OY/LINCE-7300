@@ -132,7 +132,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | 📐 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
 | 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
 | 🆕 **CARRERAS** | Juego de coches: el dial es el volante. Seis paisajes, música y efectos | No |
-| 🆕 **DOOM** | El juego de 1993, con la pantalla, las teclas y el dial. El archivo WAD lo pones tú. En la próxima versión | No |
+| 🆕 **DOOM** | El juego de 1993, con la pantalla, las teclas y el dial. El archivo WAD lo pones tú. | No |
 | 🆕 **EMULA** | Emulador de NES, Game Boy, Master System, Game Gear y Mega Drive. Los juegos los pones tú | No |
 
 Además:
@@ -308,7 +308,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | 📐 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
 | 🎮 **GAMES / JUEGOS** | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
 | 🆕 **RACING** | Car game: the dial is the wheel. Six landscapes, music and effects | No |
-| 🆕 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. In the next version | No |
+| 🆕 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. | No |
 | 🆕 **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps **start in English**; `LANGUAGE / IDIOMA` changes them to Spanish, and the choice is saved. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.

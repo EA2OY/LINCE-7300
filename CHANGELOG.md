@@ -1,8 +1,5 @@
 # Cambios
 
-## Próxima versión (sin publicar)
-- **DOOM, app nueva:** el juego de 1993, con palanca y botones en la pantalla y con las teclas y el dial de la radio. El archivo WAD del juego lo pone cada uno en la carpeta `DOOM`: vale el de la versión de prueba, que es gratis, y los de Freedoom. Cuatro partidas por WAD, música, efectos y brillo. Probada en la radio emulada; en una radio real, todavía no.
-
 ## 0.7 beta (27-12-2026)
 Probada en la radio emulada. En una radio real, todavía no.
 
@@ -11,6 +8,7 @@ Probada en la radio emulada. En una radio real, todavía no.
 - **ARCHIVOS, app nueva:** gestor de archivos de la SD. Copiar, cortar, pegar, borrar, cambiar nombres, carpetas y buscar. Abre fotos, grabaciones, registros ADIF, tablas y textos.
 - **EMULA, app nueva:** emulador de NES, Game Boy, Game Boy Color, Master System, Game Gear y Mega Drive, con pantalla y con las teclas de la radio. Los juegos los pone cada uno en la carpeta `ROMS`.
 - **CARRERAS, app nueva:** juego de coches con el dial como volante. Viaje por etapas y carreras, seis paisajes, cuatro canciones, y volumen aparte para la música y los efectos.
+- **DOOM, app nueva:** el juego de 1993, con palanca y botones en la pantalla y con las teclas y el dial de la radio. El archivo WAD del juego lo pone cada uno en la carpeta `DOOM`: vale el de la versión de prueba, que es gratis, y los de Freedoom. Cuatro partidas por WAD, música, efectos y brillo. Probada en la radio emulada; en una radio real, todavía no.
 - **PANELES, ahora tres apps:** PANEL Y, PANEL K y PANEL X. Medidores con las escalas de la radio, nada cortado, botones de arriba más fáciles de tocar, y todos los botones y mandos de la radio hacen su función en el panel.
 - **ANTENA:** corregida la medida y repasada toda la app.
 - **Bloques:** las piezas bajan poco a poco y hay medio segundo para mover o girar la que ya ha tocado el fondo.
