@@ -24,7 +24,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Dieciocho apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, DOOM, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. Transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
 - **27-12-2026: publicada la `v0.7-beta`, sin grabar aún en la radio de EA2OY.** Lo pedido está en `docs/PENDIENTE-0.7.md`. Probada solo en el emulador. En la SD va también `COCHES.BIN`; las ROM de EMULA las pone cada uno en `IC-7300\ROMS`, y no van nunca a Git ni al instalador.
 - 27-12-2026: hecha la app DOOM (motor GBADoom), **sigue siendo la 0.7** (EA2OY no quiere subir la versión por DOOM). El mismo día se cambió el ZIP de la `v0.7-beta` por uno con DOOM, con su permiso, y se movió la etiqueta. El WAD lo pone cada uno en `IC-7300\DOOM`; no va nunca a Git ni al instalador, ni fotos con sus dibujos. En la SD va también `DOOM.BIN`.
-- 27-12-2026: puesta en la SD de EA2OY la 0.7 con DOOM (compilación suya), con `DOOM1.WAD` y sus ROM. Falta que grabe `mod.dat` y la pruebe.
+- 27-12-2026: puesta en la SD de EA2OY la 0.7 con DOOM (la misma del ZIP publicado), con `DOOM1.WAD` y sus ROM. Falta que grabe `mod.dat` y la pruebe.
 - **26-12-2026: EA2OY confirma que la 0.4 funciona en su IC-7300 real.** Da por buenas las versiones siguientes; aun así, decir siempre qué se ha probado en radio y qué solo en el emulador.
 - Publicada la `v0.4-beta` en GitHub: todo lo de `docs/PENDIENTE-0.4.md` hasta el punto 29. En la SD van también `JS8.BIN` y `FT8\CTY.BIN`.
 - En las notas de cada versión: decir que, si se graba encima de LINCE, se pierde la copia oficial de dentro.
@@ -37,7 +37,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - **26-12-2026: la 0.6 funciona en la radio de EA2OY, y el gesto de `POWER` para volver a la oficial, también.** No ha dicho si ha medido una antena con ANTENA. Publicada la `v0.6-beta`.
 - Se puede grabar encima de LINCE. Volver antes a la oficial solo sirve para conservar su copia dentro de la radio: recomendarlo, no exigirlo.
 - 26-12-2026: al ir a grabar la 0.6, la radio se quedó en `Mounting SD Card`. La SD estaba bien y en el emulador no se repite. Luego grabó sin problema; causa sin saber.
-- La radio de EA2OY lleva una compilación suya, no la del ZIP publicado: las apps de una no abren con el `mod.dat` de la otra.
+- La radio de EA2OY llevaba con la 0.6 una compilación suya, no la del ZIP publicado: las apps de una no abren con el `mod.dat` de la otra.
 - Nuevo en la 0.6: pantalla grande, texto verde, ayuda en cada app (`mods/comun/ayuda.inc`) y Bloques con portada y modos.
 - También en la 0.6: PANELES (manejar la radio al estilo de otros equipos: tres estilos, ventanas y rejilla `FUNC`; cómo son los de verdad, en `docs/PANELES-DISENO.md`), con `ic_civ` e `ic_scope` en el cargador (`parches/sdk-mando.patch`): hay que grabar `mod.dat`.
 - También en la 0.6: ANTENA (analizador; **transmite para medir**), con `ic_meter` en el cargador (`parches/sdk-medidor.patch`). Autorizada por EA2OY.
