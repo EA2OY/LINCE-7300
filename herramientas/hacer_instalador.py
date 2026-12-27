@@ -41,7 +41,9 @@ def cuenta(t, k):                               # 1, 2, 3... en 32 bits, empiece
 CTCSS = (670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109, 1148, 1188, 1230, 1273, 1318, 1365, 1413, 1462, 1514, 1567, 1598, 1622, 1655, 1679,
          1713, 1738, 1773, 1799, 1835, 1862, 1899, 1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541)
 PUBLICO = (struct.pack("<50H", *CTCSS), struct.pack("<8I", 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000),      # tonos normalizados; anchos del espectro, de la guia CI-V de Icom
-           bytes(4) + b"RIFF" + bytes(4) + b"WAVE", b"You can transmit")                                                # cabecera de un WAV; una frase de la ayuda de PANELES. Mirados uno a uno el 26-12-2026
+           bytes(4) + b"RIFF" + bytes(4) + b"WAVE", b"You can transmit",
+           struct.pack("<32H", *(1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577, 0, 0)),   # distancias de DEFLATE (RFC 1951), para los PNG
+           bytes.fromhex("0506060606070707080808080909090a"))                                                # una rampa de la tabla de oscurecer colores de CARRERAS (coches_datos.py). Antes: cabecera de un WAV y una frase de la ayuda de PANELES. Mirados uno a uno el 26 y el 27-12-2026
 comun = lambda t: any(t in q for q in PUBLICO) or all(y - x == 1 for x, y in zip(t, t[1:])) or t.lower() == b"0123456789abcdef" or any(cuenta(t, k) for k in range(4))    # numeros seguidos y cifras: de nadie
 trozos = set()
 for im in imagenes:
