@@ -62,6 +62,7 @@ static void trama(const uint8_t *b, uint32_t n, int corr)
     ic_log_u32("aprs.trama", tramas);
     char *p = P_n2(lin, hh); *p++ = ':'; p = P_n2(p, mm); *p++ = ' ';
     n_lin = (uint32_t)(p - lin) + aprs_tnc2(&x, p, 600);
+    { char bus[116]; strncpy(bus, p, 115); bus[115] = 0; for (char *q = bus; *q; q++) if (*q == '\r' || *q == '\n') *q = 0; ic_bus_say(bus); }
     aprs_call_text(&x.a[1], de);
     if (!strcmp(de, mio)) { eco_t = ahora | 1u; return; }
     aprs_parse(x.dest6, x.info, x.info_len, &in);

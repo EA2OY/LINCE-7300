@@ -252,6 +252,7 @@ static void on_tty(char c)
 static void on_tty_linea(uint32_t ch, int hz, const char *t)
 {
     (void)ch;
+    ic_bus_say(t);
     olv_close();
     stamp(hz);
     card_text(nombre[tx_mode]);
@@ -917,6 +918,7 @@ void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
     Rl_Tick(tx_on);
+    Tec_Bus(tx_on);
     emision();
     comprueba();
     if (!started) {

@@ -108,8 +108,10 @@ static int f_lee(void)
 
 static const Men_Propia propia;
 
+static void con_tecla(int k);
 void Con_Carga(void)                                     /* despues de Men_Carga: hace falta saber el idioma */
 {
+    tec_fuera = con_tecla;
     fr = (Frase *)ic_alloc(FRASES * sizeof *fr);
     if (!fr)
         return;
@@ -391,6 +393,16 @@ static void escribe(const char *t, int datos)            /* abre el teclado del 
     m_apertura++;
 }
 
+static void con_tecla(int k)                             /* el teclado USB con el de la pantalla cerrado: escribir lo abre; F1 a F12, los textos */
+{
+    if (Men_Abierto()) return;
+    if (k >= IC_BUS_F1 && k < IC_BUS_F1 + (int)FRASES) { if (fr && fr[k - IC_BUS_F1].t[0]) escribe(fr[k - IC_BUS_F1].t, 1); return; }
+    if (k < 33 || k > 126) return;
+    con_app.teclado();
+    if (!tec_abierto || men_pag) return;
+    const char s[2] = { (char)k, 0 };
+    Tec_Pon(s);
+}
 int Con_Macro(uint32_t i)
 {
     if (i == 1u) {

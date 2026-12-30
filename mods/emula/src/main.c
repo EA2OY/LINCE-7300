@@ -65,7 +65,7 @@ static void lee_cfg(void)
     static Cfg c;
     cfg = DE;
     int f = ic_file_open(SET, 0);
-    if (f >= 0) { if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.tam < 3u && c.salto < 6u && c.vol < 5u && c.region < 4u && c.gris < 3u && c.dial < 3u && c.multi < 3u) { static const uint8_t V[N_TEC] = { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }; c.ruta[RUTA - 1u] = 0; cfg = c; if (!memcmp(c.tecla, V, sizeof V)) memcpy(cfg.tecla, DE.tecla, sizeof V); } ic_file_close(f); }
+    if (f >= 0) { if (ic_file_read(f, &c, sizeof c) == (int)sizeof c && c.marca == DE.marca && c.tam < 4u && c.salto < 6u && c.vol < 5u && c.region < 4u && c.gris < 3u && c.dial < 3u && c.multi < 3u) { static const uint8_t V[N_TEC] = { 18, 19, 3, 4, 5, 6, 7, 255, 255, 255, 26, 27 }; c.ruta[RUTA - 1u] = 0; cfg = c; if (!memcmp(c.tecla, V, sizeof V)) memcpy(cfg.tecla, DE.tecla, sizeof V); } ic_file_close(f); }
     f = ic_file_open(LST, 0);
     if (f >= 0) { ic_file_read(f, rec, N_REC * RUTA); ic_file_read(f, fav, N_FAV * RUTA); ic_file_close(f); }
     for (uint32_t i = 0; i < N_REC; i++) rec[i * RUTA + RUTA - 1u] = 0;
@@ -268,7 +268,7 @@ static const char *aj_v(uint32_t i)
     static const char *const D[5] = { "0", "1", "2", "3", "4" };
     const char *const si = T("SÍ", "YES"), *const no = "NO";
     switch (i) {
-    case 0: return T("ESPAÑOL", "ENGLISH"); case 1: return cfg.tam == 0u ? T("NORMAL", "NORMAL") : cfg.tam == 1u ? T("GRANDE", "LARGE") : T("COMPLETA", "FULL"); case 2: return cfg.vol ? D[cfg.vol] : T("SIN SONIDO", "MUTE"); case 3: return cfg.salto ? D[cfg.salto - 1u] : "AUTO";
+    case 0: return T("ESPAÑOL", "ENGLISH"); case 1: return cfg.tam == 0u ? T("NORMAL", "NORMAL") : cfg.tam == 1u ? T("GRANDE", "LARGE") : cfg.tam == 3u ? "4:3" : T("COMPLETA", "FULL"); case 2: return cfg.vol ? D[cfg.vol] : T("SIN SONIDO", "MUTE"); case 3: return cfg.salto ? D[cfg.salto - 1u] : "AUTO";
     case 4: return T("CAMBIAR", "CHANGE"); case 5: case 6: { const uint32_t v = i == 5u ? cfg.dial : cfg.multi; return !v ? no : v == 1u ? T("IZQ - DER", "LEFT - RIGHT") : T("ABAJO - ARRIBA", "DOWN - UP"); }
     case 7: return cfg.fija ? T("SE QUEDA", "STAYS") : T("NORMAL", "NORMAL"); case 8: return cfg.dedos ? si : no; case 9: return cfg.turbo[0] ? si : no; case 10: return cfg.turbo[1] ? si : no; case 11: return cfg.autog ? si : no; case 12: return cfg.fps ? si : no; case 13: return cfg.pistola ? si : no;
     case 14: return cfg.gris == 0u ? T("VERDE", "GREEN") : cfg.gris == 1u ? T("GRIS", "GREY") : T("CREMA", "CREAM"); case 15: return cfg.seis ? T("6 BOTONES", "6 BUTTONS") : T("3 BOTONES", "3 BUTTONS");
@@ -281,7 +281,7 @@ static void aj_da(uint32_t i, int d)
     i = aj_i(i);
     switch (i) {
     case 0: idioma = !idioma; Dat_Guarda(); break;
-    case 1: VUELTA(cfg.tam, 3u); break; case 2: VUELTA(cfg.vol, 5u); break; case 3: VUELTA(cfg.salto, 5u); break;
+    case 1: VUELTA(cfg.tam, 4u); break; case 2: VUELTA(cfg.vol, 5u); break; case 3: VUELTA(cfg.salto, 5u); break;
     case 4: vuelve = P_AJUSTES; ve(P_TECLAS); return;
     case 5: VUELTA(cfg.dial, 3u); break; case 6: VUELTA(cfg.multi, 3u); break;
     case 7: cfg.fija = !cfg.fija; break; case 8: cfg.dedos = !cfg.dedos; break; case 9: cfg.turbo[0] = !cfg.turbo[0]; break; case 10: cfg.turbo[1] = !cfg.turbo[1]; break;

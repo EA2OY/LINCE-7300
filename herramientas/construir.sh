@@ -20,5 +20,7 @@ grep -q "ic_dir_open" sdk/abi/exports.txt || git apply "$P/parches/sdk-carpetas.
 grep -q "by words: games" sdk/src/gfx.c || git apply "$P/parches/sdk-rapida.patch" || exit 1
 # hasta 48 apps en la lista, y el titulo de LINCE
 grep -q "MAX_MODS 48u" sdk/src/loader.c || git apply "$P/parches/sdk-lista.patch" || exit 1
+# teclado, raton, mandos y la tarjeta desde fuera, por CI-V (LINCE-BUS)
+[ -f sdk/src/bus.c ] || git apply "$P/parches/sdk-bus.patch" || exit 1
 PATH="$P/base/arm/bin:$PATH" IC_EMULATOR="$(cygpath -m "$P/base/ic705-emulator")" ../venv/Scripts/python -m tools.ic705mod build \
   --dat ../../firmware/7300_143.dat "${a[@]}" --split --sd --out "../../$o"

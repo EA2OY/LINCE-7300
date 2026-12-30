@@ -6,7 +6,12 @@ typedef struct { uint8_t alto, primera, n; const uint16_t *p; const uint8_t *a, 
 uint8_t *lz;
 int ly0, ly1 = LH;
 static uint32_t rgb_de[256];
-#define NC 1024u
+#ifdef SOLO_TEXTO                                        /* EMULA, DOOM: pocos colores y sitio justo */
+#define NB 7
+#else
+#define NB 10
+#endif
+#define NC (1u << NB)
 static uint32_t c_k[NC];                                 /* rgb + 1 */
 static uint8_t c_v[NC];
 
@@ -14,7 +19,7 @@ void L_olvida(void) { memset(c_k, 0, sizeof c_k); memset(rgb_de, 0, sizeof rgb_d
 uint8_t C(uint32_t rgb)
 {
     rgb &= 0xFFFFFFu;
-    const uint32_t h = (rgb * 2654435761u) >> 22;
+    const uint32_t h = (rgb * 2654435761u) >> (32 - NB);
     if (c_k[h] != rgb + 1u) {
         c_v[h] = L_color(0xFF000000u | rgb);
         if (!c_v[h]) { c_k[h] = 0; return 0; }           /* la pantalla esta ocupada: no vale */

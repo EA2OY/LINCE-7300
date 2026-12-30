@@ -42,20 +42,22 @@ static const uint8_t *tabla(uint32_t c)
 static void de_nuevo(void) { memset(cmap, 0, 4096); memset(vieja, 1, sizeof vieja); ncol = 0; lleno = 0; }
 
 /* ---- lo que ve el 68000 fuera del cartucho y de su memoria ---- */
-static uint32_t mando(void)
+static uint32_t mando(uint32_t b)
 {
-    const uint32_t b = em_botones;
     return (b & B_ARR ? 1u : 0) | (b & B_ABA ? 2u : 0) | (b & B_IZQ ? 4u : 0) | (b & B_DER ? 8u : 0) | (b & B_A ? 16u : 0) | (b & B_B ? 32u : 0) | (b & B_C ? 64u : 0) | (b & B_X ? 128u : 0);
 }
 #define R8(a) E->ram[(a) & 0xFFFFu]
 static void entradas(void)                               /* SYSTEM_IO: lo que la BIOS deja escrito en cada cuadro */
 {
-    const uint32_t p = mando(), a = R8(0xFD96), c = p & ~a, s = (em_botones & B_START ? 1u : 0) | (em_botones & B_SEL ? 2u : 0), sc = s & ~(uint32_t)R8(0xFDAC);
+    const uint32_t p = mando(em_botones), a = R8(0xFD96), c = p & ~a, s = (em_botones & B_START ? 1u : 0) | (em_botones & B_SEL ? 2u : 0) | (em_bot2 & B_START ? 4u : 0) | (em_bot2 & B_SEL ? 8u : 0), sc = s & ~(uint32_t)R8(0xFDAC);
     R8(0xFD94) = 1; R8(0xFD95) = (uint8_t)a; R8(0xFD96) = (uint8_t)p; R8(0xFD97) = (uint8_t)c;
     if (c) { R8(0xFD98) = (uint8_t)c; R8(0xFD99) = 16; } else if (p && !--R8(0xFD99)) { R8(0xFD98) = (uint8_t)p; R8(0xFD99) = 8; } else R8(0xFD98) = 0;
+    const uint32_t p2 = mando(em_bot2), a2 = R8(0xFD9C); /* el jugador 2: lo mismo, seis mas alla */
+    R8(0xFD9A) = 1; R8(0xFD9B) = (uint8_t)a2; R8(0xFD9C) = (uint8_t)p2; R8(0xFD9D) = (uint8_t)(p2 & ~a2);
+    if (p2 & ~a2) { R8(0xFD9E) = (uint8_t)(p2 & ~a2); R8(0xFD9F) = 16; } else if (p2 && !--R8(0xFD9F)) { R8(0xFD9E) = (uint8_t)p2; R8(0xFD9F) = 8; } else R8(0xFD9E) = 0;
     R8(0xFDAC) = (uint8_t)s; R8(0xFDAD) = (uint8_t)sc;
     E->salta = 0;
-    if ((sc & 1u) && R8(0xFDAF) != 2u) { R8(0xFDB4) = 1; E->salta = 1; }      /* PLAYER_START */
+    if ((sc & 5u) && ((sc & 4u) || R8(0xFDAF) != 2u)) { R8(0xFDB4) = (uint8_t)((sc & 1u) | (sc >> 1 & 2u)); E->salta = 1; }      /* PLAYER_START */
 }
 static void letras_fuera(void)                           /* FIX_CLEAR: la capa fija, vacia; los bordes, con su dibujo negro */
 {
@@ -81,9 +83,10 @@ uint32_t k_lee16(uint32_t a)
         const int32_t h = K->cic < 0 ? 0 : K->cic > TROZO ? TROZO : K->cic;
         return a == 6u ? ((E->linea + (uint32_t)(TROZO - h) / 758u + 0xF8u) << 7 & 0xFF80u) | (E->anima & 7u) : a == 4u ? E->mod : E->vram[E->dir % 0x8800u];
     }
-    if (a >= 0x300000u && a < 0x320000u) return (~mando() & 255u) << 8 | 0xFFu;
+    if (a >= 0x300000u && a < 0x320000u) return (~mando(em_botones) & 255u) << 8 | 0xFFu;
+    if (a >= 0x340000u && a < 0x360000u) return (~mando(em_bot2) & 255u) << 8 | 0xFFu;
     if (a >= 0x320000u && a < 0x340000u) return (E->son | 0x80u) << 8 | 0x3Fu;
-    if (a >= 0x380000u && a < 0x3A0000u) return (0xFFu & ~((em_botones & B_START ? 1u : 0) | (em_botones & B_SEL ? 2u : 0))) << 8 | 0xFFu;
+    if (a >= 0x380000u && a < 0x3A0000u) return (0xFFu & ~((em_botones & B_START ? 1u : 0) | (em_botones & B_SEL ? 2u : 0) | (em_bot2 & B_START ? 4u : 0) | (em_bot2 & B_SEL ? 8u : 0))) << 8 | 0xFFu;
     return 0xFFFFu;
 }
 uint32_t k_lee8(uint32_t a) { const uint32_t v = k_lee16(a & ~1u); return a & 1u ? v & 255u : v >> 8; }

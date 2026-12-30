@@ -700,6 +700,7 @@ void on_tick(void)
 {
     static uint32_t cal_seen;
     Rl_Tick(ws_on);
+    Tec_Bus(ws_on);
     if (ws_on)
         sintoniza();
     emision();

@@ -4,6 +4,7 @@
 #include <stdint.h>
 extern volatile uint32_t idioma;                         /* 0 castellano, 1 ingles */
 #define T(es, en) (idioma ? (en) : (es))
+void Dat_Bus(void);
 extern char mi_call[12], mi_grid[8];                     /* "" si no se sabe */
 extern char mi_nombre[13], mi_qth[17];                    /* para los textos; "" si no se han puesto */
 extern volatile uint32_t mi_nr;                          /* el numero de concurso del proximo contacto */

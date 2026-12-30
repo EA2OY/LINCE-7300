@@ -184,3 +184,27 @@ int Tec_Toca(uint32_t x, uint32_t y)
     }
     return TEC_NADA;
 }
+
+/* ---- el teclado USB (LINCE-BUS): cada tecla hace lo mismo que el dedo en la suya ---- */
+void (*tec_fuera)(int k);
+static void t_bus(int k)
+{
+    if (k >= 'a' && k <= 'z') k -= 32;
+    if (!tec_abierto) { if (tec_fuera) tec_fuera(k); return; }
+    if (k == IC_BUS_ENTER) ic_bus_tap(440, 255);
+    else if (k == IC_BUS_BKSP) Tec_Toca(TX0 + 8u * TPX, TY0 + 4u * TPY);
+    else if (k == IC_BUS_LEFT || k == IC_BUS_RIGHT) Tec_Toca(TX0 + (k == IC_BUS_LEFT ? 3u : 4u) * TPX, TY0 + 4u * TPY);
+    else if (k == IC_BUS_HOME) { t_pos = 0; t_nuevo = 1; }
+    else if (k == IC_BUS_END) { t_pos = (uint32_t)strlen(t_txt); t_nuevo = 1; }
+    else if (k == IC_BUS_DEL) { const uint32_t n = (uint32_t)strlen(t_txt); if (t_pos < n) memmove(t_txt + t_pos, t_txt + t_pos + 1u, n - t_pos); t_nuevo = 1; }
+    else if (k >= ' ' && k < 127) { const char s[2] = { (char)k, 0 }; Tec_Pon(s); }
+}
+void Tec_Bus(uint32_t abierta)
+{
+    char t[64];
+    if (!abierta) return;
+    Dat_Bus();
+    const int k = ic_bus_key();
+    if (k) { t_bus(k); return; }
+    if (ic_bus_told(t, sizeof t)) for (const char *p = t; *p; p++) t_bus(*p);      /* desde el ordenador: se escribe; transmitir, con ENTER */
+}

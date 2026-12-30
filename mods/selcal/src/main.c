@@ -68,6 +68,7 @@ static void codigo(const char *c, int corr)
     ic_clock(&t);
     l.h = t.hour; l.m = t.min; l.s = t.sec; l.n++; l.corr = (int8_t)corr; l.hz = dl_hz;
     for (uint32_t k = 0; k < 4u; k++) if (strchr("TUVWXYZ123456789", c[k])) l.nuevo = 1;
+    ic_bus_say(c);
     lg[0] = l; aviso_t = ahora | 1u; apunta = 1; mr_cambio = 1;
     static const Son_Nota N[] = { { 880, 110 }, { 0, 40 }, { 1320, 160 }, { 0, 0 } };
     if (cfg.son) { son_on = 1; Son_Notas(N, SON_SENO); }

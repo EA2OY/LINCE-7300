@@ -492,6 +492,7 @@ void on_tick(void)
     }
     if (!ui_ok)                               /* con la lista de apps aun en pantalla dice que no: se pide otra vez */
         ui_ok = (uint32_t)ic_overlay_open(0, 272);
+    Tec_Bus(tec_abierto);
     const uint32_t db = bloques - b0, dh = ms_hilo - h0;
     b0 += db;
     h0 += dh;

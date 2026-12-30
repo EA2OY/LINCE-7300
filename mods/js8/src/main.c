@@ -115,6 +115,7 @@ static void guarda(const Msg *m)
     static char b[LARGO + 120u];
     struct ic_clock t;
     char *p = b;
+    if (!m->propio) ic_bus_say(m->txt);
     if (!cfg_log)
         return;
     ic_clock(&t);
@@ -898,6 +899,7 @@ void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
     Rl_Tick(js_on);
+    Tec_Bus(js_on);
     if (js_ready && js_mem_ok) {
         emision();                                                   /* antes que reloj(): la primera hora buena puede ser justo el principio del turno */
         if (js_on)

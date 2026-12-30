@@ -9,7 +9,7 @@ static uint32_t *mv;                                     /* en el monton: la app
 #else
 static uint32_t mv[2400];
 #endif
-static int16_t orden[2400];
+static int16_t *orden;                                   /* 2400, tras las jugadas */
 static const int8_t DN[8] = { 33, 31, 18, 14, -33, -31, -18, -14 }, DK[8] = { 1, -1, 16, -16, 17, 15, -17, -15 };
 #define MV(f, t, c, x) ((uint32_t)(f) | (uint32_t)(t) << 8 | (uint32_t)(c) << 16 | (uint32_t)(x) << 24)   /* x: 1 al paso, 2 enroque, 3 dama */
 
@@ -327,7 +327,8 @@ static void ini(void)
 {
     static const uint8_t F[8] = { R, N, A, D, K, A, N, R };
 #ifdef __arm__
-    if (!mv && !(mv = ic_alloc(2400u * sizeof *mv))) { J_limpia(NEGRO); return; }
+    if (!mv && (mv = ic_alloc(2400u * (sizeof *mv + sizeof *orden)))) orden = (int16_t *)(void *)(mv + 2400);
+    if (!mv) { J_limpia(NEGRO); return; }
 #endif
     memset(&juego, 0, sizeof juego);
     for (int i = 0; i < 8; i++) { juego.b[i] = F[i]; juego.b[16 + i] = P; juego.b[0x60 + i] = P | 8; juego.b[0x70 + i] = (uint8_t)(F[i] | 8); }

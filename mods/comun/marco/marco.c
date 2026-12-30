@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only - EA2OY: ver marco.h */
+#include "../../comun/datos.h"
 #include <string.h>
 #include "marco.h"
 volatile uint32_t ahora, mr_cambio = 1, mr_prisa;
@@ -381,6 +382,16 @@ static int tecla_en(uint32_t k)                          /* con algo encima: EXI
     else if (k == IC_KEY_EXIT) ay_atras();
     return 1;
 }
+static void te_usb(int k)                                /* el teclado USB (LINCE-BUS) */
+{
+    if (en != EN_TEC) return;
+    if (k == IC_BUS_ENTER) te_cierra(1);
+    else if (k == IC_BUS_BKSP) te_da(TK_BOR);
+    else if (k == IC_BUS_LEFT) te_da(TK_IZQ);
+    else if (k == IC_BUS_RIGHT) te_da(TK_DER);
+    else if (k > ' ' && k < 127) te_da(k);
+    else if (k == ' ') te_da(TK_ESP);
+}
 static void mando(int cual, int d)
 {
     static int ac;
@@ -435,6 +446,26 @@ uint32_t on_key(uint32_t k)
 }
 int Mr_Apretada(uint32_t p) { uint8_t b[32]; return ic_front(b) && b[13u + p / 8u] >> (p & 7u) & 1u; }
 void Mr_Cierra(void) { m_on = 0; }
+__attribute__((weak)) int App_Jugando(void) { return 0; }
+static void usb(void)                                    /* mandos y teclado USB: con el teclado abierto, letras; si no, arriba, abajo, elegir y salir */
+{
+    static uint32_t antes, luego;
+    const int k = ic_bus_key(), tec = en == EN_TEC;
+    const uint32_t p = tec ? 0u : ic_bus_pad(0, 0, 0), n = p & ~antes, r = ic_bus_pad(2, 0, 0);
+    if (!nuestro()) { antes = p; return; }
+    Dat_Bus();
+    if (k && tec) mete(k, 0, 4);
+    if (n & 0x4000u) mete(IC_KEY_EXIT, 0, 3);
+    if (!App_Jugando() && !tec) {
+        if (n) luego = ahora + 400u;
+        const uint32_t q = p && (int32_t)(ahora - luego) >= 0 ? (luego = ahora + 90u, p & 15u) : n;
+        if (q & 3u) gi[MA_MULTI] += q & 1u ? -1 : 1;
+        if (q & 12u) gi[MA_PBT] += q & 4u ? -1 : 1;
+        if (n & 0x1010u && k != ' ' && !(k > ' ' && k < 127)) mete(IC_KEY_MULTI, 0, 3);
+        if (n & r & 32u) mete(IC_KEY_EXIT, 0, 3);
+    }
+    antes = p;
+}
 void Mr_Reserva(void)
 {
     static const uint32_t F[8] = { CF, CP, CP2, 0x1C3A4C, 0x1C4458, 0x222C38, 0x2E5468, 0x24303E }, L[4] = { CT, CG, CC, CAM };
@@ -465,6 +496,7 @@ static void hilo(void *a)
             const uint32_t i = qr % 32u;
             const int x = q[i].x, y = q[i].y, ev = q[i].ev;
             qr++;
+            if (ev == 4) { te_usb(x); continue; }
             if (ev == 3) { if (!tecla_en((uint32_t)x) && !App_Tecla((uint32_t)x) && x == IC_KEY_EXIT) Mr_Cierra(); continue; }
             if (ev == EV_BAJA) { dx = (uint32_t)x; dy = (uint32_t)y; t_baja = ahora | 1u; quieto = 1; }
             if (ev == EV_MUEVE && quieto) { const int p = x - (int)dx, r = y - (int)dy; if (p * p + r * r > 80) quieto = 0; }
@@ -529,6 +561,7 @@ void on_tick(void)
     ahora += dt;
     if (!listo || !ui_ok) return;
     App_Tick(ahora, (int)m_on);
+    usb();
     if (ic_launcher_open()) return;
     if (ic_launcher_epoch() != epoch) { epoch = ic_launcher_epoch(); shown = 0; if (m_on) abrir = 1; }
     if (!m_on) {

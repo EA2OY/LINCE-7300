@@ -35,3 +35,26 @@ static void Ca_Cierra(void)                              /* en on_stop */
 {
     for (int i = 0; i < 20 && ca_puesto; i++) if (ca_quita()) ca_puesto = 0;
 }
+/* con el juego abierto, fuera lo que no se ve ni se oye: el espectro, que lo dibuja la CPU, y NR, NB y el notch automatico. Al salir, como estaba:
+ * si la radio esta ocupada se repite hasta que lo acepte */
+static uint8_t cm_mio, cm_visto, cm_paso, cm_veces;
+static int cm_pon(uint32_t i, uint8_t v)
+{
+    static const uint8_t Q[4][2] = { { 0x27, 0x10 }, { 0x16, 0x40 }, { 0x16, 0x22 }, { 0x16, 0x41 } };
+    uint8_t c[4] = { Q[i][0], Q[i][1], v, 0 };
+    if (v < 2u) return !ic_civ(c, 3, 0, 0);
+    return ic_civ(Q[i], 2, c, sizeof c) >= 3 ? 1 + c[2] : 0;      /* 0 no contesta, 1 quitado, 2 puesto */
+}
+static void Cm_Tick(uint32_t abierta)                    /* en cada ui.tick */
+{
+    static uint32_t t;
+    if (abierta == cm_visto || t++ % 16u) return;
+    if (abierta) {
+        const int r = cm_pon(cm_paso, 2);
+        if ((!r || (r == 2 && !cm_pon(cm_paso, 0))) && ++cm_veces < 60u) return;
+        if (r == 2 && cm_veces < 60u) cm_mio |= (uint8_t)(1u << cm_paso);
+    } else if (cm_mio >> cm_paso & 1u) { if (!cm_pon(cm_paso, 1)) return; cm_mio &= (uint8_t)~(1u << cm_paso); }
+    cm_veces = 0;
+    if (++cm_paso == 4u) { cm_paso = 0; cm_visto = (uint8_t)abierta; ic_log_u32("radio.calma", cm_mio); }
+}
+static void Cm_Cierra(void) { for (uint32_t k = 0; k < 80u && cm_mio; k++) if (cm_mio >> (k & 3u) & 1u && cm_pon(k & 3u, 1)) cm_mio &= (uint8_t)~(1u << (k & 3u)); }      /* en on_stop */

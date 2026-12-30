@@ -20,6 +20,7 @@ typedef struct {
     uint8_t lin, linr, tsec, dc, dcr[4], dbits, dbuf, dhay, dsil, bitsn; uint16_t lfsr, daddr, dlen; int32_t dcnt;
     uint8_t snd_on, fc, fcp; int32_t fcc, ac; int32_t hp;
 } Nes;
+static uint32_t nes_b2;                                  /* el mando 2 */
 static Nes *N;
 static uint8_t *prg[4], *chr[16], *nt[4];               /* chr: solo 8 */
 static uint32_t n_prg8, n_chr1, mapa, chr_es_ram, pila, vrc_a0, vrc_a1;
@@ -407,7 +408,7 @@ static uint8_t cpu_lee(uint32_t a)
     }
     if (a == 0x4016u) { if (N->strobe) return 0x40u | ((em_botones & B_A) != 0); const uint8_t v = 0x40u | (N->bot & 1u); N->bot = N->bot >> 1 | 0x80u; return v; }
     if (a == 0x4017u) {
-        uint8_t v = 0x40u;
+        uint8_t v = 0x40u | (nes_b2 & 1u); if (!N->strobe) nes_b2 >>= 1;
         if (em_zapper) {                                 /* luz: si lo que apunta se acaba de pintar claro */
             const int y = em_zy, l = N->linea;
             int luz = 0;
@@ -437,8 +438,9 @@ static void cpu_escribe(uint32_t a, uint8_t v)
     if (a == 0x4014u) { for (uint32_t i = 0; i < 256u; i++) N->oam[(N->oamad + i) & 255u] = cpu_lee((uint32_t)v << 8 | i); N->cic -= 513; return; }
     if (a == 0x4016u) {
         if (N->strobe && !(v & 1u)) {
-            const uint32_t b = em_botones;
-            N->bot = (b & B_A ? 1u : 0u) | (b & B_B ? 2u : 0u) | (b & B_SEL ? 4u : 0u) | (b & B_START ? 8u : 0u) | (b & B_ARR ? 16u : 0u) | (b & B_ABA ? 32u : 0u) | (b & B_IZQ ? 64u : 0u) | (b & B_DER ? 128u : 0u);
+            for (uint32_t j = 0; j < 2u; j++) {
+            const uint32_t b = j ? em_bot2 : em_botones;
+            *(j ? &nes_b2 : &N->bot) = (b & B_A ? 1u : 0u) | (b & B_B ? 2u : 0u) | (b & B_SEL ? 4u : 0u) | (b & B_START ? 8u : 0u) | (b & B_ARR ? 16u : 0u) | (b & B_ABA ? 32u : 0u) | (b & B_IZQ ? 64u : 0u) | (b & B_DER ? 128u : 0u); }
         }
         N->strobe = v & 1u;
         return;

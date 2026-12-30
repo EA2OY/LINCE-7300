@@ -12,7 +12,7 @@ extern int em_w, em_h;                                   /* lo que se usa */
 extern uint32_t em_pal[256];                             /* RGB */
 extern int em_npal;
 extern volatile int em_pal_n;                            /* cambia cuando cambia algun color */
-extern uint32_t em_botones;
+extern uint32_t em_botones, em_bot2;                    /* el segundo, solo con mandos USB */
 extern int em_pinta;                                     /* 0: esta vuelta no hace falta dibujar */
 extern int em_zapper, em_zx, em_zy, em_zt;               /* la pistola: puesta, donde apunta y si dispara */
 void Au(int32_t v);                                      /* una muestra, a 8 kHz */

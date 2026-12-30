@@ -758,6 +758,7 @@ uint32_t on_key(uint32_t k)
 void on_tick(void)
 {
     Rl_Tick(nv_on);
+    Tec_Bus(nv_on);
     if (!started) {
         started = 1;
         ic_log_u32("navtex.thread", ic_thread_start(worker, 0, 16384));

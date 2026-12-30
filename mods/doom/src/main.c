@@ -425,7 +425,7 @@ void App_Mando(int c, int d)
     if (c == MA_PBT) {
         if (pag == P_AJUSTES && foco >= 0) aj_da((uint32_t)foco, d > 0 ? 1 : -1);
         if (pag == P_NUEVA) accion(A_NIV, d > 0 ? 1 : -1);
-        return;
+        if (pag == P_AJUSTES || pag == P_NUEVA) return;
     }
     if (foco < 0) foco = pag == P_NUEVA ? 4 : pag == P_PORTADA && !hay[0]; else foco += d;
     if (foco < a0) foco = a0;

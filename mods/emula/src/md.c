@@ -130,7 +130,7 @@ static uint32_t vhv(void)
 /* ---- mandos ---- */
 static uint32_t mando(uint32_t j)
 {
-    const uint32_t b = j ? 0u : em_botones, d = M->io[1u + j], c = M->io[4u + j], th = c & 0x40u ? d & 0x40u : 0x40u;
+    const uint32_t b = j ? em_bot2 : em_botones, d = M->io[1u + j], c = M->io[4u + j], th = c & 0x40u ? d & 0x40u : 0x40u;
     uint32_t v;
     const uint32_t n = em_seis && !j ? M->seis_n[0] : 0u;
 #define X(q, w) (b & (q) ? 0u : (w))

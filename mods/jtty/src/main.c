@@ -89,6 +89,7 @@ static void guarda(const Msg *m)
     static char b[JTTY_MSG_MAX + 100u];
     struct ic_clock t;
     char *p = b;
+    if (!m->propio) ic_bus_say(m->txt);
     if (!cfg_log)
         return;
     ic_clock(&t);
@@ -608,6 +609,7 @@ void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
     Rl_Tick(jt_on);
+    Tec_Bus(jt_on);
     if (jt_ready && jt_mem_ok) {
         emision();
         Con_Tick(wr / 8000u, saliendo(), voz_fin && voz_fin != IC_TX_DONE);

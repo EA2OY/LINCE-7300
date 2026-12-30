@@ -621,6 +621,14 @@ static void mandos(void)
     ac += ic_dial_delta(IC_DIAL_MAIN);
     const int d = ac / div;
     ac %= div;
+    {   /* mando o teclado USB (LINCE-BUS) */
+        static uint32_t antes; const uint32_t w = ic_bus_pad(0, 0, 0), n = w & ~antes;
+        static const uint8_t M[6] = { M_ARR, M_ABA, M_IZQ, M_DCHA, M_OK, M_FUERTE };
+        antes = w;
+        if (n & 0x1000u && jg && !ayuda && !acabada) pausa_(!pausa);
+        else for (uint32_t i = 0; i < 6u && !pausa && !repinta && !otra; i++) if (n >> i & 1u) manda(M[i]);
+        while (ic_bus_key()) { }
+    }
     if (pausa)
         return;
     if (jg && !jg->z && jg->mando && !ayuda && !acabada) {      /* una flecha apretada repite, como en una consola */
@@ -631,6 +639,8 @@ static void mandos(void)
         const int bl = jg == &g_bloques;                 /* aqui, arriba gira: no repite */
         if (ic_front(b))
             for (uint32_t i = 0; i < 4u; i++) if (b[13u + P[i] / 8u] >> (P[i] & 7u) & 1u) k = i + 1u;
+        static const uint8_t Q[4] = { 3, 4, 1, 2 };      /* la cruceta USB, en el mismo orden */
+        for (uint32_t i = 0; i < 4u; i++) if (ic_bus_pad(0, 0, 0) >> i & 1u) k = Q[i];
         if (k != cual) { cual = k; luego = reloj + (bl ? 170u : 260u); }
         else if (k && (int32_t)(reloj - luego) >= 0) { luego = reloj + (bl ? 50u : 110u); if (!bl || k != 3u) jg->mando((int)k - 1); }
     }
@@ -723,6 +733,7 @@ void on_tick(void)
         semilla = 1;
     Son_Tick(reloj);
     Ca_Tick(j_on && mi_callar);
+    Cm_Tick(!!j_on);
     Can_Tick();
     if (!listo || !ui_ok || ic_launcher_open())
         return;
@@ -849,7 +860,7 @@ void on_launch(void)
 void on_stop(void)
 {
     j_on = son_on = 0;
-    Ca_Cierra();
+    Ca_Cierra(); Cm_Cierra();
     Son_Calla();
     ic_sound_stop();
     ic_input_grab(0);

@@ -6,6 +6,7 @@
  * hand the list to the QSO logic and the display.
  * The mode can be switched at run time (panel [MODE]): the monitor is set up
  * again in the memory of the FT8 set-up (glue.c), which is the larger one. */
+#include "../../comun/datos.h"
 #include <stdint.h>
 #include <string.h>
 #include "ic705.h"
@@ -291,6 +292,7 @@ static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, in
     seen[nseen++] = *msg;
     ic_log_u32("ft8.hz", (uint32_t)(hz + 0.5f));
     ic_log(text);
+    ic_bus_say(text);
     if (work->n < FT8_MAX_DECODES) {
         struct ft8_decode *d = &work->d[work->n++];
         d->hz = (uint16_t)(hz + 0.5f);
@@ -775,6 +777,7 @@ static void minute(struct ic_clock *t, int d)
 
 void on_tick(void)
 {
+    Dat_Bus();
     struct ic_clock c;
     ic_clock(&c);
     uint32_t now = wr;

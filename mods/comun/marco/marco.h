@@ -38,6 +38,8 @@ extern uint8_t *mr_fb;                                   /* LW x LH */
 void Mr_Paleta(void);                                    /* empezar con los 256 colores libres */
 extern void (*mr_colores)(void);                         /* al empezar una paleta: la app reserva los suyos */
 void Mr_Cierra(void);
+int App_Jugando(void);                                   /* 1: hay un juego en marcha y los mandos son suyos (si no esta, 0) */
+int Tec_De(int k);
 void Mr_Reserva(void);                                   /* los colores de las piezas del armazon, antes que los de una foto */
 int  Mr_Apretada(uint32_t pos);                          /* si esa tecla esta apretada ahora (posicion del frontal) */
 int  Mr_Pide(void);                                      /* hay un toque o una tecla esperando */

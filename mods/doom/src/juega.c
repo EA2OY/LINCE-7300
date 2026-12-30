@@ -226,6 +226,7 @@ void J_Mando(int c, int d)
     if (gir_d > 40000) gir_d = 40000;
     if (gir_d < -40000) gir_d = -40000;
 }
+int App_Jugando(void) { return corre && !Mr_Encima(); }
 static void ordenes(void)                                /* todo lo que se aprieta, para el treintaicincoavo que viene */
 {
     static uint32_t antes;
@@ -234,6 +235,11 @@ static void ordenes(void)                                /* todo lo que se aprie
     if (ic_front(f)) for (uint32_t i = 0; i < N_TEC; i++) { const uint32_t p = cfg.tecla[i]; if (p < 42u && f[13u + p / 8u] >> (p & 7u) & 1u) k |= 1u << i; }
     static const uint8_t OTRA[4][2] = { { 5, K_FUE }, { 6, K_USA }, { 18, K_FUE }, { 19, K_USA } };      /* tambien valen, si no se usan para otra cosa */
     for (uint32_t i = 0; i < 4u; i++) { const uint32_t p = OTRA[i][0]; uint32_t j = 0; while (j < N_TEC && cfg.tecla[j] != p) j++; if (j == N_TEC && f[13u + p / 8u] >> (p & 7u) & 1u) k |= 1u << OTRA[i][1]; }
+    {   /* mando o teclado USB (LINCE-BUS): cruceta, disparar, usar, arma, mapa, correr, a los lados */
+        static const uint8_t P[12] = { K_ADE, K_ATR, K_GIZ, K_GDE, K_FUE, K_USA, K_ARM, K_COR, K_ARA, K_MAP, K_LIZ, K_LDE };
+        const uint32_t w = ic_bus_pad(0, 0, 0);
+        for (uint32_t i = 0; i < 12u; i++) if (w >> i & 1u) k |= 1u << P[i];
+    }
     const uint32_t nue = k & ~antes;
     antes = k;
     int ade = 0, lat = 0, giro = 0;

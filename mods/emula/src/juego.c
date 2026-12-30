@@ -265,6 +265,7 @@ static void medidas(void)
     const int peq = ew <= 160;
     if (cfg.tam == 0u) { gw = peq ? ew * 3 / 2 : ew; gh = peq ? eh * 3 / 2 : eh; }
     else if (cfg.tam == 1u) { gh = LH; gw = ew * LH / eh; if (gw > LW) gw = LW; }
+    else if (cfg.tam == 3u) { gh = LH; gw = peq ? ew * LH / eh : LH * 4 / 3; }      /* como en la tele; las de mano, con su forma */
     else { gw = LW; gh = LH; }
     gx = (LW - gw) / 2; gy = (LH - gh) / 2;
     for (int i = 0; i < gw; i++) xs[i] = (uint16_t)(i * ew / gw);
@@ -429,11 +430,13 @@ void J_Mando(int c, int d)
 }
 static int memchr_(const uint8_t *t, uint32_t p) { for (uint32_t i = 0; i < N_TEC; i++) if (t[i] == p) return 1; return 0; }
 uint32_t J_Tecla(uint32_t i) { return ES_SEGA && (i == 4u || i == 5u) ? 9u - i : i; }
+int App_Jugando(void) { return corre && !Mr_Encima(); }
+static uint32_t de_pad(uint32_t j) { const uint32_t w = ic_bus_pad(j, 0, 0); return (w & 255u) | (w >> 1 & 0x380u) | (w >> 2 & 0xC00u); }      /* de LINCE-BUS a los nuestros */
 static uint32_t botones(void)
 {
     static const uint8_t OTRA[N_TEC] = { 255, 255, 3, 4, 6, 5, 7, 255, 255, 255, 26, 27 };      /* las de abajo tambien valen, si no se usan para otra cosa */
     uint8_t f[32];
-    uint32_t b = dedo_b;
+    uint32_t b = dedo_b | de_pad(0);
     if (cfg.fija && !tocando) b |= fijo;
     if (ic_front(f)) {
 #define APR(p) ((p) < 40u && f[13u + (p) / 8u] >> ((p) & 7u) & 1u)
@@ -480,7 +483,7 @@ void J_Paso(void)
     if (salta > 4u) salta = 4u;
     for (uint32_t i = 0; i <= salta; i++) {
         em_pinta = i == salta;
-        em_botones = botones();
+        em_botones = botones(); em_bot2 = de_pad(1);
         Rom_Descansa();
         maq->cuadro();
         t_n++; cuadro_n++;

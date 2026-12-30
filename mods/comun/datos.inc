@@ -139,3 +139,8 @@ int Dat_Locator(const char *s)
 {
     return strlen(s) >= 4u && s[0] >= 'A' && s[0] <= 'R' && s[1] >= 'A' && s[1] <= 'R' && s[2] >= '0' && s[2] <= '9' && s[3] >= '0' && s[3] <= '9';
 }
+void Dat_Bus(void)                                       /* la cuadricula de un GPS, por LINCE-BUS: vale mientras la app esta abierta */
+{
+    char g[8] = { 0 };
+    if (ic_bus_grid(g) && Dat_Locator(g) && strcmp(g, mi_grid)) strcpy(mi_grid, g);
+}

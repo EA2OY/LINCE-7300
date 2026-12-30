@@ -270,7 +270,7 @@ void Son_Hilo(void)
 {
     static const uint8_t cab[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 1, 0,
                                      0x40, 0x1F, 0, 0, 0x80, 0x3E, 0, 0, 2, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0 };
-    static uint8_t b[2048];
+    static uint8_t b[512];                               /* se escribe una sola vez: sitio antes que prisa */
     const uint32_t n = SON_S * 16000u;
     if (s_hay || !son_on)
         return;

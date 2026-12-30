@@ -1189,6 +1189,7 @@ static void del_menu(int r)
 void on_tick(void)
 {
     Rl_Tick(im_on);
+    Tec_Bus(im_on);
     emision();
     if (!started) {
         started = 1;

@@ -268,6 +268,7 @@ void App_Mando(int c, int d)
     if (pag == P_AJ) Li_Ver(&la, foco * 40, 40);
     mr_cambio = 1;
 }
+int App_Jugando(void) { return pag == P_JUEGO && !Mr_Encima(); }
 static void manda(Mandos *m, uint32_t dt)
 {
     int v = 0;
@@ -277,6 +278,17 @@ static void manda(Mandos *m, uint32_t dt)
     if (Mr_Apretada(4)) v += 256;
     if (Mr_Apretada(5) || Mr_Apretada(16)) m->gas = 1;      /* M.SCOPE o A/B */
     if (Mr_Apretada(6) || Mr_Apretada(23)) m->freno = 1;    /* QUICK o SPLIT */
+    {   /* mando o teclado USB (LINCE-BUS): el palo gira de a poco, como un volante */
+        static uint32_t antes; int32_t lx; const uint32_t w = ic_bus_pad(0, &lx, 0), n = w & ~antes;
+        antes = w;
+        if (lx > 12 || lx < -12) v += (lx > 0 ? lx - 12 : lx + 12) * 256 / 115;
+        if (w & 4u) v -= 256;
+        if (w & 8u) v += 256;
+        if (w & 0x11u) m->gas = 1;                       /* A, o arriba */
+        if (w & 0x22u) m->freno = 1;
+        if (w & 0x40u) m->mano = 1;
+        if (n & 0x800u) m->marcha = 1; else if (n & 0x400u) m->marcha = -1;
+    }
     const int x = dedo_x, y = dedo_y;
     if (x >= 0) {
         if (cfg.toque) { v += (x - d0x) * 256 / 80; if (y > 236 && x > 180 && x < 300) m->freno = 1; }

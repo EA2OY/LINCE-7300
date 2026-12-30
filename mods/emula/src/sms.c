@@ -63,8 +63,8 @@ static uint8_t ent_(uint32_t p)
         return v;
     }
     if (p >= 0xC0u) {
-        if (p & 1u) return (uint8_t)(0x3Fu | (M->p3f & 0x20u ? 0x40u : 0u) | (M->p3f & 0x80u ? 0x80u : 0u)) ^ (em_region == 2 ? 0xC0u : 0u);      /* TH: asi miran si la consola es japonesa */
-        return (uint8_t)~((b & B_ARR ? 1u : 0u) | (b & B_ABA ? 2u : 0u) | (b & B_IZQ ? 4u : 0u) | (b & B_DER ? 8u : 0u) | (b & B_A ? 16u : 0u) | (b & B_B ? 32u : 0u));
+        if (p & 1u) return (uint8_t)((0x3Fu & ~(em_bot2 >> 2 & 15u)) | (M->p3f & 0x20u ? 0x40u : 0u) | (M->p3f & 0x80u ? 0x80u : 0u)) ^ (em_region == 2 ? 0xC0u : 0u);      /* TH: asi miran si la consola es japonesa */
+        return (uint8_t)~((b & B_ARR ? 1u : 0u) | (b & B_ABA ? 2u : 0u) | (b & B_IZQ ? 4u : 0u) | (b & B_DER ? 8u : 0u) | (b & B_A ? 16u : 0u) | (b & B_B ? 32u : 0u) | (em_bot2 & 3u) << 6);
     }
     return 0xFF;
 }
