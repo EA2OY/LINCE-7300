@@ -209,6 +209,10 @@ int Tr_Emisor(const char *t, char out[12])
         if (k > 1u && es_locator(w[k]))
             k--;
         c = w[k > 2u ? 2u : k];
+#ifdef LQ
+    } else if (n == 4u && !strcmp(w[3], "73")) {         /* 73 a dos: A B QUIEN 73 */
+        c = w[2];
+#endif
     } else if (!Tr_EsCall(w[0]) && strcmp(w[0], "...")) {
         return 0;                                        /* texto libre */
     }
@@ -363,7 +367,11 @@ int Adif_Banda(const Adif *a)
 
 uint32_t Adif_Modo(const Adif *a)
 {
+#ifdef LQ
+    static const char n[3][4] = { "LQ8", "LQ4", "LQ2" };
+#else
     static const char n[3][4] = { "FT8", "FT4", "FT2" };
+#endif
     for (uint32_t i = 0; i < 3u; i++)
         if (!strcmp(a->mode, n[i]) || !strcmp(a->sub, n[i]))
             return i;

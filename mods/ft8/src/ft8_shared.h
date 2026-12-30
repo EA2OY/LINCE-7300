@@ -8,6 +8,16 @@
 #include "trabajados.h"
 #include "hueco.h"
 #include "vigila.h"
+/* EA2OY: mods/lq compila estos mismos archivos con LQ definido: LQ8 / LQ4 / LQ2, misma senal con otros grupos de Costas y otros mensajes */
+#ifdef LQ
+#define APP_N "LQ"
+#define INF_MIN (-26)                    /* informes que admite el modo */
+#define INF_MAX 5
+#else
+#define APP_N "FT8"
+#define INF_MIN (-30)
+#define INF_MAX 49
+#endif
 
 /* country: of the station that sends, from CTY.BIN (ctyfile.c); "" = none. flag: its flag's number + 1
  * (ft8_flag_pixels), 0 = none */
@@ -113,7 +123,11 @@ struct ft8_cfg {
     int32_t utc_offset, tx_hz, retries, max_tx, log, preset, mode, sync, tx_auto, cq_a, cq_turno, automatico, auto_dx, auto_max, auto_fallos, hound, ap;
 };
 extern struct ft8_cfg ft8_cfg;
+#ifdef LQ
+#define FT8_CFG_ITEMS 17                 /* sin HOUND ni ayuda (AP) */
+#else
 #define FT8_CFG_ITEMS 19
+#endif
 extern const char *const ft8_cq_a[];      /* "", "DX", "EU"... */
 void ft8_cfg_load(void);                 /* worker start */
 void ft8_cfg_poll(void);                 /* worker loop: save / default */

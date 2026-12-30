@@ -15,12 +15,21 @@
 #include "ic705.h"
 #include "ft8_shared.h"
 
-static const char PATH[] = "C:\\IC-705\\FT8FREQ.TXT";
+static const char PATH[] = "C:\\IC-705\\" APP_N "FREQ.TXT";
 
 /* FT8 y FT4: las habituales de WSJT-X. FT2: models/FrequencyList.cpp de Decodium 4 (IU8LMC), commit dff682c,
  * diciembre de 2026. Solo bandas de la IC-7300. Cambian con el tiempo: el archivo de la tarjeta se puede editar. */
 static const char DEFAULT[] =
     "# modo, dial kHz, nombre (10 caracteres)\r\n"
+#ifdef LQ                                    /* las de lq8.org para LQ8; LQ4 y LQ2 no tienen aun las suyas */
+    "LQ8 7084 40m\r\n"
+    "LQ8 10146 30m\r\n"
+    "LQ8 14084 20m\r\n"
+    "LQ8 18106 17m\r\n"
+    "LQ8 21084 15m\r\n"
+    "LQ8 24925 12m\r\n"
+    "LQ8 28084 10m\r\n";
+#else
     "FT8 1840 160m\r\n"
     "FT8 3573 80m\r\n"
     "FT4 3575 80m\r\n"
@@ -55,6 +64,7 @@ static const char DEFAULT[] =
     "FT2 28184 10m\r\n"
     "FT2 50316 6m\r\n"
     "FT2 70157 4m\r\n";
+#endif
 
 static struct ft8_freq *table;             /* FT8_FREQ_MAX entries from the heap (the SD builds' module area is full) */
 static volatile uint32_t count;            /* entries in table; set after they are filled */
@@ -68,7 +78,7 @@ static int parse_line(const char *s, uint32_t n, struct ft8_freq *e)
         i++;
     if (i + 3 > n || s[i] == '#')
         return 0;
-    if (s[i] != 'F' || s[i + 1] != 'T' || (s[i + 2] != '8' && s[i + 2] != '4' && s[i + 2] != '2'))
+    if (s[i] != APP_N[0] || s[i + 1] != (APP_N[1] == 'Q' ? 'Q' : 'T') || (s[i + 2] != '8' && s[i + 2] != '4' && s[i + 2] != '2'))
         return 0;
     e->mode = s[i + 2] == '4' ? M_FT4 : s[i + 2] == '2' ? M_FT2 : M_FT8;
     i += 3;

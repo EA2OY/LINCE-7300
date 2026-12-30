@@ -115,7 +115,7 @@ int ft8_log_qso(const struct ft8_log_entry *e)
     char *p = rec;
     p = field(p, "CALL", e->call);
     p = field(p, "GRIDSQUARE", e->grid);
-    if (e->mode) {                                /* ADIF: FT4 is a submode of MFSK; FT2 as Decodium writes it */
+    if (e->mode || APP_N[0] == 'L') {                                /* ADIF: FT4 is a submode of MFSK; FT2 as Decodium writes it */
         p = field(p, "MODE", "MFSK");
         p = field(p, "SUBMODE", ft8_mode_name((int)e->mode));
     } else {

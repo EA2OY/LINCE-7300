@@ -24,7 +24,7 @@
 
 extern struct { uint32_t magic, head; char data[RING_BYTES]; } ic__log;
 
-static const char PATH[] = "C:\\IC-705\\FT8EVT.TXT";
+static const char PATH[] = "C:\\IC-705\\" APP_N "EVT.TXT";
 static char *out;                         /* from the heap, at the start */
 static uint32_t done, written, last_flush, n_out, full;
 static int last_err;
@@ -157,7 +157,7 @@ static int flush(const char *what)
     if (written >= SESSION_MAX) {
         full = 1;
         n_out = 0;
-        static const char msg[] = "(FT8EVT.TXT: the limit for one start reached)\r\n";
+        static const char msg[] = "(" APP_N "EVT.TXT: the limit for one start reached)\r\n";
         add(msg, sizeof msg - 1);
         write_out();
     }

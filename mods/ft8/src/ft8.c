@@ -152,7 +152,13 @@ static int32_t run_adj;                    /* that of the slot being processed *
 
 const char *ft8_mode_name(int m)
 {
-    return m == M_FT2 ? "FT2" : m == M_FT4 ? "FT4" : "FT8";
+    static const char n[3][4] =
+#ifdef LQ
+        { "LQ8", "LQ4", "LQ2" };
+#else
+        { "FT8", "FT4", "FT2" };
+#endif
+    return n[m == M_FT2 ? 2 : m == M_FT4];
 }
 
 int32_t ft8_time_adj_ms(void)
@@ -200,7 +206,7 @@ static void diag(const char *tag, const char *const *names, const uint32_t *vals
     }
     *p++ = '\r';
     *p++ = '\n';
-    static const char path[] = "C:\\IC-705\\FT8DIAG.TXT";
+    static const char path[] = "C:\\IC-705\\" APP_N "DIAG.TXT";
     int h = ic_file_open(path, 2);
     if (h < 0)
         h = ic_file_open(path, 1);
@@ -221,6 +227,10 @@ static uint32_t ids[32];                   /* and who sends them (sync.c) */
  * those of a standard message, then come ten bits of the Fox's hash and five of the report */
 static int zorro(const ftx_message_t *m, char *out)
 {
+#ifdef LQ
+    (void)m; (void)out;
+    return 0;
+#else
     const uint8_t *const b = m->payload;
 #define BIT(i) (b[(i) >> 3] >> (7 - ((i) & 7)) & 1u)
     if (BIT(74) | BIT(75) | BIT(76) | BIT(71) | BIT(72) | !BIT(73))
@@ -260,6 +270,7 @@ static int zorro(const ftx_message_t *m, char *out)
     *p++ = (char)('0' + a % 10);
     *p = 0;
     return 1;
+#endif
 }
 
 /* one decoded message: into the list, unless it is there already; 0 = already there */

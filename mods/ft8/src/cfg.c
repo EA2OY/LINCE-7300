@@ -19,8 +19,8 @@ static struct ft8_cfg draft;
 static volatile uint32_t save_req, default_req, lang_req;
 volatile uint32_t ft8_lang_ask;                /* no language chosen yet: ui.c asks for it at the first start */
 
-static const char SET_PATH[] = "C:\\IC-705\\FT8.SET";   /* module.toml [module] short = "FT8" */
-static const char CFG_PATH[] = "C:\\IC-705\\FT8.CFG";   /* the earlier file: carried over once */
+static const char SET_PATH[] = "C:\\IC-705\\" APP_N ".SET";   /* module.toml [module] short = "FT8" */
+static const char CFG_PATH[] = "C:\\IC-705\\" APP_N ".CFG";   /* the earlier file: carried over once */
 
 enum { K_TEXT, K_INT, K_BOOL, K_MODE, K_CQ, K_TURNO, K_TOPE };
 
@@ -50,8 +50,10 @@ static const struct item {
     { "AUTODX", "auto_dx",    "ANSWER CQ DX", "CONTESTAR CQ DX", K_BOOL, 0, 0, 1, 1 },
     { "AUTOMAX","auto_max",   "STOP AFTER TX", "PARAR TRAS TX", K_TOPE, 0, 0, 999, 1 },
     { "AUTOTRY","auto_fallos","GIVE UP AFTER", "DEJARLA TRAS FALLOS", K_INT, 0, 1, 9, 1 },
+#ifndef LQ
     { "HOUND",  "hound",      "HOUND (DXPED)", "HOUND (EXPED.)", K_BOOL, 0, 0, 1, 1 },          /* off when the app starts */
     { "AP",     "ap",         "ASSISTED DECODE", "LEER CON AYUDA", K_BOOL, 0, 0, 1, 1 },
+#endif
 };
 
 static char *text_of(struct ft8_cfg *c, int i)
@@ -122,7 +124,9 @@ static void defaults(struct ft8_cfg *c)
     c->auto_max = IC_CFG_AUTO_MAX;
     c->auto_fallos = IC_CFG_AUTO_FALLOS;
     c->hound = 0;
+#ifndef LQ
     c->ap = IC_CFG_AP ? 1 : 0;
+#endif
 }
 
 static int32_t parse_int(const char *s, int *ok)

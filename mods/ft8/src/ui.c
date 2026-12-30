@@ -421,7 +421,7 @@ static void draw_settings_plain(void)
     ic_overlay_background(0xFF000000u);
     ic_overlay_clear();
     ic_overlay_paint(0, 0, 480, 16, 1);
-    ic_overlay_print(4, 0, ft8_cfg_busy() ? "FT8 SETTINGS  SAVING..." : "FT8 SETTINGS", 2, 0);
+    ic_overlay_print(4, 0, ft8_cfg_busy() ? APP_N " SETTINGS  SAVING..." : APP_N " SETTINGS", 2, 0);
     for (uint32_t k = 0; k < SET_N && set_item[set_pag][k] != 0xFF; k++) {
         const int i = set_item[set_pag][k];
         uint32_t y = SET_Y + k * SET_ROW;
@@ -686,7 +686,7 @@ static void draw_settings_colour(void)
         ic_ui_panel();
         ic_ui_title(0, 0);
     }
-    txt(240, 2, T("AJUSTES DE FT8", "FT8 SETTINGS"), 14, IC_COL_TEXT, IC_TEXT_CENTRE);
+    txt(240, 2, T("AJUSTES DE " APP_N, APP_N " SETTINGS"), 14, IC_COL_TEXT, IC_TEXT_CENTRE);
     if (ft8_cfg_busy())
         txt(469, 2, T("GUARDANDO...", "SAVING..."), 14, IC_COL_TEXT, IC_TEXT_RIGHT);
     for (uint32_t k = 0; k < SET_N && set_item[set_pag][k] != 0xFF; k++) {
@@ -998,7 +998,7 @@ static void draw_slot_button(void)
         ic_screen_copy(R73_X, R73_RET_Y, R73_W, R73_H, R73_X, R73_Y);
         for (uint32_t x = R73_FACE + 2u; x < R73_X + R73_W - 4u; x++)
             ic_screen_copy(R73_FACE, R73_Y, 1, R73_H, x, R73_Y);
-        ic_screen_print(R73_X + (R73_W - 34u) / 2u, R73_Y + (R73_H - 14u) / 2u, "FT8", 2,
+        ic_screen_print(R73_X + (R73_W - 34u) / 2u, R73_Y + (R73_H - 14u) / 2u, APP_N, 2,
                         launched ? 0x87F0u : 0xFFFFu);
         return;
     }
@@ -1006,7 +1006,7 @@ static void draw_slot_button(void)
     for (uint32_t x = 0; x < LABEL_W; x++)
         ic_screen_copy(FACE_COL, BTN_TOP, 1, BTN_H, LABEL_X0 + 100u + x, BTN_TOP);
     uint32_t w = 3u * 6u * 2u - 2u;                /* "FT8" at scale 2 */
-    ic_screen_print(LABEL_X0 + 100u + (LABEL_W - w) / 2u, 183u, "FT8", 2, launched ? 0x87F0u : 0xFFFFu);
+    ic_screen_print(LABEL_X0 + 100u + (LABEL_W - w) / 2u, 183u, APP_N, 2, launched ? 0x87F0u : 0xFFFFu);
 }
 
 /* worker: nothing is waiting to be drawn or queued */
@@ -1481,7 +1481,19 @@ static void confirm(void)
         const int inf = (last[0] == '-' || last[0] == '+') && strlen(last) == 3u;
         if (!inf && !grid4(last))
             return;                                /* RR73, 73, R-07: that contact is already on its way or over */
+#ifdef LQ
+        if (!inf)
+            return;                                /* the report always comes, with or without the grid before it */
+        char g[12];
+        word(t, word(t, 0, g) - 2, g);
+        ft8_qso_call(call, grid4(g) ? g : "", parity, d.snr, d.hz, last);
+    } else if (last[0] == '-' || last[0] == '+') {
+        char g[12];
+        word(t, word(t, 0, g) - 2, g);
+        ft8_qso_call(call, grid4(g) ? g : "", parity, d.snr, d.hz, 0);
+#else
         ft8_qso_call(call, inf ? "" : last, parity, d.snr, d.hz, inf ? last : "");
+#endif
     } else {
         ft8_qso_call(call, grid4(last) && strcmp(last, "RR73") ? last : "", parity, d.snr, d.hz, 0);
     }
