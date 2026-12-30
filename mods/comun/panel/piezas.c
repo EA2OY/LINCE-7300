@@ -12,7 +12,7 @@ volatile uint32_t X_vista;                               /* 1 cascada; 2 sin el 
 void X_toca(int g)
 {
     const uint32_t v = X_vista;
-    X_vista = g == 4 ? (v >> 2 & 3u) > 1u ? v & ~12u : v + 4u : g == 32 ? (v >> 5 & 3u) == 3u ? v & ~96u : v + 32u : v ^ (uint32_t)g;
+    X_vista = g == 16384 ? (v >> 14 & 3u) > 1u ? v & ~49152u : v + 16384u : g == 4 ? (v >> 2 & 3u) > 1u ? v & ~12u : v + 4u : g == 32 ? (v >> 5 & 3u) == 3u ? v & ~96u : v + 32u : v ^ (uint32_t)g;
 }
 
 /* ---- el sonido: audio.rx, 48 kHz, a 12 kHz ---- */
@@ -114,6 +114,25 @@ void Pz_aguja(int ox, const Arco *a, const Arco *b, int v, int g)
     const int x0 = arco_x(a, v), x1 = arco_x(b, v), y0 = arco_y(a, x0) - 5 * 16, y1 = arco_y(b, x1) + 3 * 16;
     L_linea((ox + x0) * 16 + 8, y0, (ox + x1) * 16 + 8, y1, g, ROJO);
 }
+#ifdef PANEL_I
+void Pz_segmentos(int x, int y, int w, uint32_t q, int v, int top, int viva)
+{
+    const int x0 = x + 26, an = w - 32, n = an / 4;
+    const uint32_t c = viva ? 0xE0E4E8 : 0x606468, r = viva ? 0xF05040 : 0x703028;
+    L_txt(x, y + 8, ESC[q].n, 5, c);
+    for (int i = 0; i < ESC[q].k; i++) {                 /* las cifras, y una raya hasta la barra */
+        const int p = ESC[q].p[i], xx = x0 + an * p / 1000, a = L_ancho(ESC[q].t[i], 5), rj = p > ESC[q].rojo || (p == ESC[q].rojo && q != E_S && q != E_ID);
+        int tx = xx - a / 2;
+        if (tx + a > x + w + 4) tx = x + w + 4 - a;
+        L_txt(tx, y, ESC[q].t[i], 5, rj ? r : c);
+    }
+    for (int i = 0; i < n; i++) {
+        const int m = i * 1000 / n, rj = m >= ESC[q].rojo, on = m < v;
+        L_caja(x0 + 4 * i, y + 10, 3, 8, on ? rj ? 0xF03020 : q == E_S ? 0x48C8F8 : 0x30C050 : rj ? 0x381410 : 0x182028);
+    }
+    if (top > 0) L_caja(x0 + 4 * (top * (n - 1) / 1000), y + 10, 3, 8, 0xF8F8F8);
+}
+#endif
 void Pz_dec1(char *b, int v, const char *u) { F_num(b, v / 10); const uint32_t k = (uint32_t)strlen(b); b[k] = '.'; b[k + 1u] = (char)('0' + v % 10); strcpy(b + k + 2u, u); }
 static int va[3];
 int Pz_cae(int i, int v) { va[i] += v > va[i] ? (v - va[i] + 2) / 3 : -((va[i] - v + 6) / 7); return va[i]; }
@@ -442,6 +461,8 @@ const Estilo *Est_de(void)
 #ifdef PANEL_X
     V_equis = 1;
     return X_vista & 2048u ? &ESTILO_XG : &ESTILO_X;
+#elif defined PANEL_I
+    return X_vista & 2048u ? &ESTILO_IG : UNO ? &ESTILO_I1 : &ESTILO_I;
 #elif defined PANEL_K
     return X_vista & 2048u ? &ESTILO_KG : &ESTILO_K;
 #else

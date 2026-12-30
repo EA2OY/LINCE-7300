@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """PANEL Y, K y X en la radio emulada: cada boton tiene que cambiar la radio (se lee de vuelta con su CI-V), el dial sigue siendo de la radio,
 el espectro (datos de mentira) se dibuja, las teclas de menu ensenan la pantalla de la radio y nada transmite.
-    base/venv/Scripts/python herramientas/probar_paneles.py y|k|x 1|2|3|4|5|6|7|8|9|10 [work/out] [en]      La prueba va en nueve partes (5: la rejilla FUNC, o las teclas del K; 6 y 7: las ventanas; 8 y 9, solo y, x: los niveles; 10: los botones y mandos de la radio). Capturas en work/prueba/paneles_y1..."""
+    base/venv/Scripts/python herramientas/probar_paneles.py y|k|x|i 1|2|3|4|5|6|7|8|9|10|11 [work/out] [en]      La prueba va en nueve partes (5: la rejilla FUNC, o las teclas del K; 6 y 7: las ventanas; 8 y 9, solo y, x: los niveles; 10: los botones y mandos de la radio). Capturas en work/prueba/paneles_y1..."""
 import sys, random
 from pathlib import Path
 from radio_app import Radio
 from radio_app import run7300
 import unicorn as U
-a = [x for x in sys.argv[1:] if x != "en"]; ES, PARTE, OUT, EN = "ykx".index(a[0]), int(a[1]), (a[2] if a[2:] else "work/out"), "en" in sys.argv
+a = [x for x in sys.argv[1:] if x != "en"]; PI = a[0] == "i"; ES, PARTE, OUT, EN = 0 if PI else "ykx".index(a[0]), int(a[1]), (a[2] if a[2:] else "work/out"), "en" in sys.argv
 U_ = a[0].upper(); SET = f"IC-7300/PANEL_{U_}.SET"
 r = Radio(f"PANEL_{U_}.ICM", "ESTILO_" + U_, "paneles_" + a[0] + a[1] + ("_en" if EN else ""), OUT, [("IC-7300/LINCE.SET", b"lang=en\r\n" if EN else b"lang=es\r\n")] + ([(SET, b"PN2\x80\x80")] if PARTE == 1 else []))      # la parte 1, con el sonido puesto; las demas, como sale de fabrica
 uc = r.m.uc; tx = [0]; mal = []
@@ -81,7 +81,7 @@ r.espera("paneles.listo", 8000); orden("1a05007100"); r.ms(2200)      # sin avis
 frente = "MODO DATA FIL HZB ATT PRE AGC NB NR ANF MN SPLIT RIT ANCHO LOCK SCOPE SPAN OVF".split()
 debe(all(P(n) >= 0 for n in frente), "lee la radio: " + " ".join(f"{n}={P(n)}" for n in frente))
 modo = lambda: orden("2600")[4:]
-if PARTE == 1:                                           # la pantalla principal
+if PARTE == 1 and not PI:                                           # la pantalla principal
     r.foto("sin_datos"); onda(26); r.foto("panel"); debe(orden("2710") == "271001", "el espectro, encendido")
     if ES == 1:
         B = [(447, 18), (447, 54), (447, 90), (447, 124), (447, 156), (447, 188)]
@@ -90,7 +90,7 @@ if PARTE == 1:                                           # la pantalla principal
         for _ in range(4): e.append(orden("1641")[-1] + orden("1648")[-1]); dado(x, y)
         debe(e == ["00", "10", "01", "00"], f"NOTCH: {e}")
     v = lambda: r.var("X_vista"); v0 = v()
-    S = lambda: (lambda b: (b[3] & 127) | (b[4] & 63) << 7)(r.fs().read_file(SET))
+    S = lambda: (lambda b: (b[3] & 127) | (b[4] & 127) << 7 | (b[5] & 3) << 14)(r.fs().read_file(SET))
     for x, g, n_ in (((120, 1, "3D"), (200, 2, "MULTI")), ((377, 1, "CASCADA"),), ((140, 1, "3D"), (196, 2, "MULTI"), (252, 2048, "EXPAND")))[ES]:
         dado(x, 255); debe(v() == v0 ^ g, f"{n_}: {v()}"); onda(8); r.foto("vista_" + n_.lower()); debe(S() == v(), f"{n_}, guardado"); dado(x, 255); debe(v() == v0, f"{n_}, vuelta"); onda(3)
     if ES == 0:
@@ -132,7 +132,7 @@ if PARTE == 2:                                           # bandas, teclear, modo
     for i, v in ((0, 2500), (3, 25000), (7, 500000), (4, 50000)): dado(*cel(i, 8, Y0, h)); s = orden("271500")[6:]; debe(sum(int(s[2 * q:2 * q + 2]) * 100 ** q for q in range(5)) == v, f"ancho {v}: {s}")
     prueba(*cel(0, 4, Y0 + h, h), "271400", "FIJO", 2); prueba(*cel(1, 4, Y0 + h, h), "271700", "CONGELAR", 2); prueba(262, Y0 + h + 20, "271900", "nivel -"); prueba(455, Y0 + h + 20, "271900", "nivel +"); r.foto("espectro")
     dado(356, Y0 - 19, 900); h = AL // 2; debe(HOJ[r.var("hoja")] == "ONDA2", "MAS")
-    for i, c, t, n in ((0, "271a00", "VELOCIDAD", 3), (1, "271d00", "VBW", 2), (2, "271c", "CENTRO", 3), (3, "271600", "BORDES", 3), (4, "271b", "VER EN TX", 2), (5, "271400", "MODO", 2)): prueba(*cel(i, 3, Y0, h), c, t, n)
+    for i, c, t, n in ((0, "271a00", "VELOCIDAD", 3), (1, "271d00", "VBW", 2), (2, "271c", "CENTRO", 3), (3, "271600", "BORDES", 3), (4, "271b", "VER EN TX", 2), (5, "271400", "MODO", 2)): prueba(*cel(i, 4, Y0, h), c, t, n)
     r.foto("espectro2")
 if PARTE == 3:                                           # recepcion, transmision, CW, FM, split
     menu(0, 1300); h = AL * 30 // 115; hs = (AL - 2 * h) // 2; ys = Y0 + 2 * h
@@ -183,7 +183,7 @@ def ventana_nivel(n, o):                                 # + y - con la ventana 
     debe(a0 != a1 or a2 != a3, f"{n}: " + " ".join(x[len(o):] for x in (a0, a1, a2, a3)))
     if o != "271900": r.arrastra(160, y, 240, y); r.ms(400); s = int(orden(o)[len(o):]); debe(abs(s - 127) < 14, f"{n}, la barra a la mitad: {s}")
 if PARTE == 5 and ES != 1:                               # la rejilla de funciones, celda a celda
-    debe(len(FUN) == 62, f"{len(FUN)} funciones"); onda(10)
+    debe(len(FUN) == 65, f"{len(FUN)} funciones"); onda(10)
     for n, o, k in (("ATT", "11", 2), ("IPO", "1602", 3), ("AGC", "1612", 3), ("NB", "1622", 2), ("DNR", "1640", 2), ("SPLIT", "0f", 2), ("PROC", "1644", 2), ("VOX", "1646", 2), ("ACOPL.", "1c01", 2), ("MONI", "1645", 2), ("RIT", "2101", 2), ("XIT", "2102", 2), ("BK-IN", "1647", 3), ("TONO TX", "1642", 2),
         ("TSQL", "1643", 2), ("IP+", "1665", 2), ("FORMA", "1656", 2), ("TWIN PK", "164f", 2), ("PASO", "10", 9), ("BLOQUEO", "1650", 2)):
         if n == "TONO TX": orden("0605")
@@ -201,7 +201,7 @@ if PARTE == 5 and ES != 1:                               # la rejilla de funcion
     run7300.dial(r.m, 40); r.ms(500); f0 = frec(); fun("A/B"); f1 = frec(); fun("A/B"); debe(frec() == f0 and f1 != f0, f"A/B: {f0} {f1}"); fun("A=B"); debe(orden("2501")[4:] == orden("2500")[4:], "A=B")
     for n, h in (("BANDA", "BANDA"), ("TECLEAR", "TEC"), ("MEDIDOR.", "MED"), ("BARRIDO", "SCAN")): fun(n); debe(HOJ[r.var("hoja")] == h, f"FUNC {n}")
     for n, w in (("VELOC.", "VEL"), ("MODO", "MODO"), ("FILTRO", "DSP")): fun(n); debe(VEN[r.var("ventana")] == w and r.var("hoja") == 0, f"FUNC {n}: su ventana")
-    v0 = r.var("X_vista"); fun("PANTALLA"); debe(r.var("X_vista") != v0, "PANTALLA"); fun("PANTALLA"); fun("DECIR"); fun("RIT A 0"); debe(orden("2100")[4:8] == "0000", "RIT A 0")
+    v0 = r.var("X_vista"); fun("VISTA"); debe(r.var("X_vista") != v0, "VISTA"); fun("VISTA"); fun("DECIR"); fun("RIT A 0"); debe(orden("2100")[4:8] == "0000", "RIT A 0")
     fun("NB"); dado(377, (258, 0, 230)[ES], 400); debe(r.var("hoja") == 0, "VOLVER")
 if PARTE in (8, 9) and ES != 1:                          # los niveles, uno a uno
     for n, o in NIVELES[8 * (PARTE - 8):][:8]:
@@ -214,11 +214,11 @@ if PARTE == 5 and ES == 1:                               # las teclas de abajo, 
     for x, h in ((103, "BANDA"), (171, "MODO"), (308, "SCAN"), (377, "MEM")): dado(x, 255, 700); debe(HOJ[r.var("hoja")] == h, h); r.tecla(14, 4, 90, 500); debe(r.var("hoja") == 0, "EXIT")
     dado(445, 255, 700); debe(r.var("X_vista") & 2048, "EXTEND"); onda(30); r.foto("extend"); f0 = frec(); dado(72, 50); debe(frec() > f0, "con EXTEND, las cifras"); dado(72, 66); debe(frec() == f0, "y por debajo"); onda(3); dado(130, 120); debe(frec() != f0, "y el espectro")
     dado(34, 255); elige(171, 255, "SPAN", 4, ((3, bcd(50000)), (4, bcd(25000))), "271500"); onda(10); r.foto("extend2"); dado(34, 255); dado(445, 255, 700); debe(not r.var("X_vista") & 2048, "EXTEND, fuera"); onda(10); r.foto("normal"); dado(34, 255); debe(r.var("V_mas") == 0, "MORE, vuelta")
-if PARTE in (6, 7) and ES != 1:                          # las ventanas
+if PARTE in (6, 7) and ES != 1 and not PI:                          # las ventanas
     onda(12)
     if ES == 0: dado(280, 255, 500); dado(280, 255, 700)      # un solo VFO: sus celdas
     y = (98, 0, 106)[ES]; X = {0: (23, 69, 115, 161, 207, 253), 2: (34, 103, 445, 240, 309, 377)}[ES]; sp = ((360, 255), 0, (84, 255))[ES]; m = ((445, 26), 0, (25, 85))[ES]
-if PARTE == 6 and ES != 1:
+if PARTE == 6 and ES != 1 and not PI:
     elige(X[0], y, "ATT", 2, ((1, "20"), (0, "00")), "11"); elige(X[1], y, "PRE", 3, ((2, "02"), (0, "00"), (1, "01")), "1602"); elige(X[3], y, "AGC", 3, ((0, "01"), (2, "03"), (1, "02")), "1612")
     for i, e in ((1, "10"), (2, "01"), (0, "00")): k = abre(X[2], y, "NOTCH"); dado(*k(i, 3), 600); e1 = orden("1641")[-1] + orden("1648")[-1]; debe(e1 == e and r.var("ventana") == 0, f"NOTCH {i}: {e1}")
     prueba(X[4], y, "1622", "NB", 2); prueba(X[5], y, "1640", "DNR", 2)
@@ -227,7 +227,7 @@ if PARTE == 6 and ES != 1:
     for i, w in enumerate((0, 1, 3, 7, 2, 5, 4, 8)): k = abre(*m, "MODO"); dado(*k(i, 4), 600); debe(modo()[:2] == f"{w:02x}" and r.var("ventana") == 0, f"modo {w}: {modo()}")
     k = abre(*m, "MODO"); dado(*k(1, 4), 600); k = abre(*m, "MODO"); r.foto("v_modo"); dado(*k(8, 4), 600); debe(modo()[2:4] == "01", f"DATA: {modo()}"); k = abre(*m, "MODO"); dado(*k(8, 4), 600); debe(modo()[2:4] == "00", "DATA, fuera")
     for i in (0, 2, 1): k = abre(*m, "MODO"); dado(*k(9 + i, 4), 600); debe(modo()[4:] == f"0{i + 1}", f"FIL{i + 1}")
-if PARTE == 7 and ES != 1:
+if PARTE == 7 and ES != 1 and not PI:
     elige(*sp, "SPAN", 4, ((0, bcd(500000)), (7, bcd(2500)), (2, bcd(100000)), (4, bcd(25000))), "271500")
     onda(4); k = abre(*sp, "SPAN"); r.foto("v_span"); dado(*sp, 500); debe(r.var("ventana") == 0, "la misma tecla la cierra"); abre(*sp, "SPAN"); a0 = frec(); s0 = orden("271500"); fuera(); debe(r.var("ventana") == 0 and frec() == a0 and orden("271500") == s0, "tocar fuera la cierra, y no mueve el dial"); abre(*sp, "SPAN"); r.tecla(14, 4, 90, 500); debe(r.var("ventana") == 0, "EXIT la cierra")
     if ES == 0:
@@ -273,12 +273,49 @@ if PARTE == 10:                                          # los botones y los man
     r.ms(3200); debe(V() == "NO", "la ventana se quita sola"); tec(26); debe(V() == "NIV", "MULTI: ensena el nivel"); v = r.var("V_niv"); tec(26); debe(r.var("V_niv") != v, "MULTI otra vez: el siguiente")
     tec(26, 900); a0 = orden("271900"); gira(29, 3); a1 = orden("271900"); gira(29, 253); debe(a0 != a1 and orden("271900") == a0, f"MULTI: nivel de referencia {a0} {a1}"); r.foto("ref_multi")
     tec(3); debe(H() == ("AJU", "MENU", "AJU")[ES], "MENU: " + H()); tec(3); debe(H() == "NO", "MENU otra vez: se cierra"); tec(4); debe(H() == ("MENU", "RX", "MENU")[ES], "FUNCTION: " + H()); r.foto("function"); tec(12); debe(H() == "NO", "EXIT")
-    v = r.var("X_vista"); tec(5); debe(r.var("X_vista") == v ^ 1, "M.SCOPE"); tec(5); tec(5, 900); debe(H() == "ONDA", "M.SCOPE larga"); tec(12); tec(6, 120, 900); debe(H() == "NIVEL", "QUICK: " + H()); tec(12); suelto()
+    v = r.var("X_vista"); tec(5); debe(r.var("X_vista") == v ^ (2048 if PI else 1), "M.SCOPE"); tec(5); tec(5, 900); debe(H() == "ONDA", "M.SCOPE larga"); tec(12); tec(6, 120, 900); debe(H() == "NIVEL", "QUICK: " + H()); tec(12); suelto()
     f0 = frec(); tec(16); f1 = frec(); debe(f1 != f0, f"A/B, de la radio: {f0} {f1}"); tec(16); tec(23); debe(orden("0f") == "0f01", "SPLIT, de la radio"); r.ms(500); debe(P("SPLIT") == 1, "y el panel lo sabe"); tec(23)
     tec(20); debe(orden("2101") == "210101", "RIT, de la radio"); a0 = orden("2100"); gira(29, 4); debe(orden("2100") != a0 and orden("271900") == "271900000000"[:len(orden("271900"))] or orden("2100") != a0, f"y con RIT, el MULTI es suyo: {a0} {orden('2100')}"); r.foto("rit"); tec(20)
     a0 = orden("1407") + orden("1408"); gira(27, 5); debe(orden("1407") + orden("1408") != a0, "TWIN PBT, de la radio"); r.ms(300); debe(P("PBT1") == int(orden("1407")[4:]), "y el panel lo sabe")
     f0 = frec(); run7300.dial(r.m, 30); r.ms(400); debe(frec() != f0, "el dial"); tec(3, 1000); debe(r.var("oculto") == 1, "MENU larga: la pantalla de la radio"); r.foto("radio")
     tec(3); r.foto("menu_radio"); suelto(); tec(12); dado(300, 8, 900); debe(r.var("oculto") == 0, "y se vuelve"); tec(6, 1500, 900); r.foto("lista"); tec(12)
+if PI and PARTE == 1:                                    # las tres pantallas, las teclas de abajo y las cifras
+    S = lambda: (lambda b: (b[3] & 127) | (b[4] & 127) << 7 | (b[5] & 3) << 14)(r.fs().read_file(SET)); v = lambda: r.var("X_vista"); v0 = v()
+    r.foto("sin_datos"); onda(26); r.foto("panel"); debe(orden("2710") == "271001", "el espectro, encendido")
+    for x, g, n_ in ((330, 2, "AUDIO"), (390, 128, "DUAL"), (450, 2048, "EXPD")): dado(x, 255); debe(v() == v0 ^ g, f"{n_}: {v()}"); onda(8); r.foto("vista_" + n_.lower()); debe(S() == v(), f"{n_}, guardado"); dado(x, 255); debe(v() == v0, f"{n_}, vuelta"); onda(3)
+    for g in (1, 2, 0): dado(270, 255); onda(4); debe(v() >> 14 & 3 == g and S() == v(), f"GAIN {g}"); r.foto(f"gain{g}")
+    dado(100, 80); debe(v() & 8192, "la S, en dBm"); onda(2); r.foto("dbm"); dado(100, 80); debe(not v() & 8192, "y en S")
+    prueba(90, 255, "271400", "CENT/FIX", 2); prueba(150, 255, "271700", "HOLD", 2)
+    f0 = frec(); dado(48, 46); f1 = frec(); debe(f1 > f0, f"tocar una cifra: {f0} -> {f1}"); dado(48, 66); debe(frec() == f0, "y por debajo, vuelve"); dado(205, 56); debe(HOJ[r.var("hoja")] == "TEC", "tocar los Hz: teclear"); r.tecla(14, 4, 90, 500)
+    for x, y in ((360, 56), (360, 32)): dado(x, y); f1 = frec(); dado(x, y); debe(frec() == f0 and f1 != f0, f"A/B: {f1}")
+    onda(3); dado(130, 160); f1 = frec(); debe(f1 != f0, f"tocar el espectro: {f0} -> {f1}"); run7300.dial(r.m, 40); r.ms(500); debe(frec() != f1, "el dial es el de la radio")
+    dado(390, 255); onda(5); f0 = frec(); dado(64, 46); debe(frec() > f0, "un VFO: las cifras"); dado(64, 68); debe(frec() == f0, "y por debajo"); dado(290, 32); debe(frec() != f0, "un VFO: A/B"); dado(290, 32)
+    for i, o, n_, n in ((0, "1602", "P.AMP", 3), (1, "11", "ATT", 2), (4, "1622", "NB", 2), (5, "1640", "NR", 2), (7, "2101", "RIT", 2)): prueba(358 + 80 * (i & 1), 34 + 24 * (i >> 1), o, "un VFO: " + n_, n)
+    r.foto("uno"); dado(390, 255); menu(13); debe(r.var("oculto") == 1, "VER LA RADIO"); r.foto("escondido"); dado(300, 8, 900); debe(r.var("oculto") == 0, "PANEL: vuelve"); menu(14, 900); debe(r.var("pag") == 4, "la ayuda"); r.foto("ayuda"); dado(60, 246, 900); debe(r.var("pag") == 0, "vuelve de la ayuda")
+if PI and PARTE == 6:                                    # los ajustes y sus ventanas
+    onda(12); y = 103; X = lambda i: 30 + 60 * i
+    prueba(X(0), y, "1602", "P.AMP", 3); prueba(X(1), y, "11", "ATT", 2); prueba(X(4), y, "1622", "NB", 2); prueba(X(5), y, "1640", "NR", 2); prueba(X(6), y, "0f", "SPLIT", 2); prueba(X(7), y, "2101", "RIT", 2)
+    elige(X(2), y, "AGC", 3, ((0, "01"), (2, "03"), (1, "02")), "1612")
+    for i, e in ((1, "10"), (2, "01"), (0, "00")): k = abre(X(3), y, "NOTCH"); dado(*k(i, 3), 600); e1 = orden("1641")[-1] + orden("1648")[-1]; debe(e1 == e and r.var("ventana") == 0, f"NOTCH {i}: {e1}")
+    m = (30, 32)
+    for i, w in enumerate((0, 1, 3, 7, 2, 5, 4, 8)): k = abre(*m, "MODO"); dado(*k(i, 4), 600); debe(modo()[:2] == f"{w:02x}" and r.var("ventana") == 0, f"modo {w}: {modo()}")
+    k = abre(*m, "MODO"); dado(*k(1, 4), 600); k = abre(*m, "MODO"); r.foto("v_modo"); dado(*k(8, 4), 600); debe(modo()[2:4] == "01", f"DATA: {modo()}"); r.foto("data")
+if PI and PARTE == 7:
+    onda(12); sp = (30, 255)
+    elige(*sp, "SPAN", 4, ((0, bcd(500000)), (7, bcd(2500)), (4, bcd(25000))), "271500"); onda(4); k = abre(*sp, "SPAN"); onda(4); r.foto("v_span"); a0 = frec(); fuera(); debe(r.var("ventana") == 0 and frec() == a0, "tocar fuera la cierra"); onda(2); r.foto("sin_ventana")
+    for i, e in ((0, "02"), (1, "01"), (2, "00")): k = abre(210, 255, "VEL"); dado(*k(i, 4), 600); debe(orden("271a00")[6:] == e, f"SPEED {i}")
+    for i in range(6): k = abre(360, 80, "MED"); dado(*k(i, 3), 500); debe(r.var("X_vista") >> 8 & 7 == i and r.var("ventana") == 0, f"medidor {i}"); r.foto(f"medidor{i}")
+    abre(95, 32, "DSP"); r.foto("v_dsp"); fuera(); dado(435, 8, 500); ventana_nivel("el nivel de arriba", "271900"); dado(20, 200, 500)
+    dado(450, 255, 600); onda(30); r.foto("expd"); f0 = frec(); dado(48, 46); debe(frec() > f0, "con EXPD, las cifras"); dado(48, 66); debe(frec() == f0, "y por debajo"); run7300.dial(r.m, 400); r.ms(300); onda(6); r.foto("expd_dial"); k = abre(*sp, "SPAN"); dado(*k(3, 4), 600); onda(4); r.foto("expd_span")
+if PARTE == 11:                                          # el sonido al hablar
+    orden("2600010002"); r.ms(500); menu(1, 900); dado(340, Y0 - 19, 1300); debe(HOJ[r.var("hoja")] == "AUD", "SONIDO"); h = AL // 4; r.foto("sonido")
+    for i, n in ((1, "MID"), (2, "NAR"), (0, "WIDE")): dado(*cel(i, 5, Y0, h), 900); debe(orden("1658") == f"16580{i}", f"{n}: {orden('1658')}"); debe(P("TBC") == int(orden(f"1a05001{4 + i}")[-2:]), f"sus cortes: {P('TBC')}")
+    prueba(*cel(3, 5, Y0, h), "1644", "COMP", 2); prueba(*cel(4, 5, Y0, h), "1645", "MONITOR", 2); y = Y0 + h + 14
+    for x, q, n in ((218, "31", "corta bajo +"), (24, "30", "corta bajo -"), (262, "20", "corta sobre -"), (455, "30", "corta sobre +")): dado(x, y, 500); debe(orden("1a050014")[-2:] == q, f"{n}: {orden('1a050014')}")
+    for x, c, n in ((8, "1a050012", "graves"), (168, "1a050013", "agudos")): a0 = orden(c); r.arrastra(x + 72, Y0 + 2 * h + 18, x + 120, Y0 + 2 * h + 18); r.ms(400); debe(orden(c) != a0, f"{n}: {a0} {orden(c)}")
+    sube(328, Y0 + 2 * h + 18, 144, "140b", "MICRO"); sube(8, Y0 + 3 * h + 18, 226, "140e", "COMPRESOR"); sube(246, Y0 + 3 * h + 18, 226, "1415", "MONITOR")
+    orden("1a05001412"); orden("164401"); orden("165801"); r.ms(1500); dado(340, Y0 - 19, 1200); debe((orden("1658"), orden("1a050014"), orden("1644")) == ("165800", "1a05001430", "164400"), f"ESSB: {orden('1658')} {orden('1a050014')} {orden('1644')}"); r.foto("essb")
+    orden("2600050001"); r.ms(1500); r.foto("en_fm"); a0 = orden("1a050014"); dado(218, y); debe(orden("1a050014") == a0, "en FM no cambia los cortes de SSB")
 no = [x for x in r.log().split("\n") if "paneles.no" in x]; debe(not no, f"la radio no ha dicho que no: {no[:6]}")
 debe(not tx[0], "no transmite")
 print("RESULTADO: PANELES", a[0], PARTE, "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))

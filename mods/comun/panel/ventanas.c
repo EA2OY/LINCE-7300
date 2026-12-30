@@ -29,6 +29,8 @@ void V_valor(int p, char *b)
     const int32_t v = P[p];
     if (p == P_REF) { const int32_t a = v < 0 ? -v : v; char *q = b; if (v) *q++ = v < 0 ? '-' : '+'; un_dec(q, (int)a / 10, " dB"); return; }
     if (p == P_RITHZ) { char *q = b; if (v > 0) *q++ = '+'; F_num(q, v); return; }
+    if (p == P_GAN) { strcpy(b, (X_vista >> 14 & 3u) == 1u ? "x2" : (X_vista >> 14 & 3u) == 2u ? "x4" : "x1"); return; }
+    if (p == P_DBM) { strcpy(b, X_vista & 8192u ? "dBm" : "S"); return; }
     if (v < 0) { strcpy(b, "--"); return; }
     switch (p) {
     case P_ATT: strcpy(b, v ? "20 dB" : "OFF"); break;
@@ -193,7 +195,7 @@ static const Fun FUN[] = {
     { "TSQL", "TSQL", P_TSQL, A_TSQL, 0 }, { "IP+", "IP+", P_IPP, A_IPP, 0 }, { "FORMA", "FIL SHAPE", P_FORMA, A_FORMA, 0 }, { "TWIN PK", "TWIN PK", P_PICO, A_PICO, 0 }, { "PASO", "STEP", P_PASO, A_PASO, 0 }, { "BLOQUEO", "LOCK", P_LOCK, A_LOCK, 0 },
     { "BARRIDO", "SCAN", -1, A_HOJA, H_SCAN }, { "MEMORIAS", "MEM LIST", -1, A_HOJA, H_MEM }, { "DECIR", "SPEAK", -1, A_HABLA, 0 },
     { "RECEP.", "RECEIVE", -1, A_HOJA, H_RX }, { "TRANSM.", "TRANSMIT", -1, A_HOJA, H_TX }, { "CW", "CW", -1, A_HOJA, H_CW }, { "FM", "FM", -1, A_HOJA, H_FM }, { "SPL/RIT", "SPL/RIT", -1, A_HOJA, H_SPLIT }, { "ESPECTRO", "SCOPE", -1, A_HOJA, H_ONDA },
-    { "MEDIDOR.", "METERS", -1, A_HOJA, H_MED }, { "ECUALIZ.", "EQUALIZ.", -1, A_HOJA, H_EQ }, { "NIVELES", "LEVELS", -1, A_HOJA, H_NIVEL }, { "PANTALLA", "DISP", -1, A_DISP, 0 }, { "AJUSTES", "SETTINGS", -1, A_HOJA, H_AJU },
+    { "MEDIDOR.", "METERS", -1, A_HOJA, H_MED }, { "ECUALIZ.", "EQUALIZ.", -1, A_HOJA, H_EQ }, { "VOZ TX", "TX AUDIO", -1, A_HOJA, H_AUD }, { "SEÑALES", "SIGNALS", P_GAN, A_VISTA, 16384 }, { "MEDID. S", "S METER", P_DBM, A_VISTA, 8192 }, { "NIVELES", "LEVELS", -1, A_HOJA, H_NIVEL }, { "VISTA", "DISP", -1, A_DISP, 0 }, { "AJUSTES", "SETTINGS", -1, A_HOJA, H_AJU },
     { "VER RADIO", "SEE RADIO", -1, A_RADIO, 0 }, { "AYUDA", "HELP", -1, A_AYUDA, 0 }, { "CERRAR", "CLOSE", -1, A_CIERRA, 0 } };
 #define N_FUN (int)(sizeof FUN / sizeof *FUN)
 void V_funciones(const Estilo *e)

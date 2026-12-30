@@ -9,6 +9,8 @@
 #include "ayuda_txt.h"
 #ifdef PANEL_X
 #define EST "X"
+#elif defined PANEL_I
+#define EST "I"
 #elif defined PANEL_K
 #define EST "K"
 #else
@@ -154,20 +156,20 @@ static void pinta(void)
 uint32_t ahora_ms(void) { return R_ms; }
 static void carga(void)                                  /* "PN2" y X_vista en dos octetos, de siete bits */
 {
-    uint8_t b[5] = { 0 };
+    uint8_t b[6] = { 0 };
     X_vista = 2;                                         /* de fabrica, sin el sonido: el espectro, a toda altura */
     const int f = ic_file_open(F_SET, 0);
     if (f < 0) return;
-    const int n = ic_file_read(f, b, 5);
+    const int n = ic_file_read(f, b, 6);
     ic_file_close(f);
-    if (n == 5 && b[0] == 'P' && b[1] == 'N' && b[2] == '2') X_vista = (b[3] & 127u) | (b[4] & 63u) << 7;
+    if (n >= 5 && b[0] == 'P' && b[1] == 'N' && b[2] == '2') X_vista = (b[3] & 127u) | (b[4] & 127u) << 7 | (n > 5 ? (b[5] & 3u) << 14 : 0u);
 }
 static void salva(void)
 {
-    const uint8_t b[5] = { 'P', 'N', '2', (uint8_t)(X_vista | 128u), (uint8_t)(128u | (X_vista >> 7 & 63u)) };
+    const uint8_t b[6] = { 'P', 'N', '2', (uint8_t)(X_vista | 128u), (uint8_t)(128u | (X_vista >> 7 & 127u)), (uint8_t)(128u | (X_vista >> 14 & 3u)) };
     ic_file_delete(F_SET);
     const int f = ic_file_open(F_SET, 1);
-    int ok = f >= 0 && ic_file_write(f, b, 5) == 5;
+    int ok = f >= 0 && ic_file_write(f, b, 6) == 6;
     if (f >= 0) ok = ic_file_close(f) == 0 && ok;
     ic_log_u32("paneles.guardado", (uint32_t)ok);
 }
@@ -296,9 +298,13 @@ static void haz(const Sitio *s, int x)
     case A_DSP: V_pest = (uint32_t)s->g; break;
     case A_MED: X_vista = V_equis ? (X_vista & ~96u) | (uint32_t)s->g << 5 : (X_vista & ~0x700u) | (uint32_t)s->g << 8; ventana = V_NO; guarda = 1; break;
     case A_DISP:                                         /* X: un VFO o dos; Y: dos a los lados, dos en alto, uno */
+#ifdef PANEL_I
+        if (X_vista & 2048u) X_vista &= ~2048u; else X_vista ^= 128u;
+#else
         if (V_equis) X_vista ^= 128u; else X_vista = X_vista & 128u ? X_vista & ~(128u | 4096u) : X_vista & 4096u ? (X_vista & ~4096u) | 128u : X_vista | 4096u;
+#endif
         hoja = H_NO; guarda = 1; break;
-    case A_VISTA: X_toca(s->g); guarda = 1; break;
+    case A_VISTA: X_toca(s->g); guarda = 1; if (s->g == 8192) todo = 1; break;
     case A_RADIO: t_menu = 1; break;
     case A_AYUDA: hoja = H_NO; ventana = V_NO; Ay_Abre(); pag = 4; break;
     case A_IDIOMA: idioma = !idioma; guarda_idioma = 1; todo = 1; break;
@@ -331,7 +337,7 @@ static void hace(uint32_t i, int larga)
     case T_MENU: if (larga) t_menu = 1; else pide(A_HOJA, H_AJU); break;
     case T_FUNC: if (larga) V_pag++; else pide(A_HOJA, H_MENU); break;
 #endif
-    case T_SCOPE: if (larga) pide(A_HOJA, H_ONDA); else pide(A_VISTA, 1); break;
+    case T_SCOPE: if (larga) pide(A_HOJA, H_ONDA); else pide(A_VISTA, *EST == 'I' ? 2048 : 1); break;
     case T_QUICK: pide(A_HOJA, H_NIVEL); break;          /* larga: la lista de apps, del cargador */
     case T_PRE: pide(larga ? A_ATT : A_PRE, 0); break;
     case T_NOTCH: if (larga) { V_pest = 2; pide(A_VENT, V_DSP); } else pide(A_NOTCH, 0); break;

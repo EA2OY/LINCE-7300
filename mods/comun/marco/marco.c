@@ -123,6 +123,14 @@ static void to_pinta(void)
     L_centro(240 - w / 2, w, 197, to_t, 0, CT);
 }
 
+/* ---- la radio sigue mandando: con MARCO_RADIO, el dial y las teclas que la app no pide son de la radio. La pantalla, solo mientras se toca ---- */
+#ifdef MARCO_RADIO
+volatile uint32_t mr_todo;                               /* 1: la app se queda tambien con el dial y las teclas */
+static volatile uint32_t mio, tk;                        /* un dedo o una tecla nuestra */
+#define COGE() (mio || tk || mr_todo || Mr_Encima())
+#else
+#define COGE() 1
+#endif
 /* ---- encima de la app: nada, teclado, aviso, menu, ayuda ---- */
 enum { EN_NADA, EN_TEC, EN_DIA, EN_MENU, EN_AYU };
 static uint32_t en;
@@ -150,6 +158,9 @@ static void te_pinta(void)
     char b[2] = { 0, 0 };
     L_caja(0, 0, LW, LH, CF);
     L_txt(10, 5, te.tit, 0, CG);
+#ifdef MARCO_RADIO
+    { uint32_t c = CG; const char *const p = App_Pista(te.id, te.t, &c); if (p) L_dcha(470, 5, p, 0, c); }
+#endif
     L_redonda(8, 22, 464, 32, CP2, CP, CC);
     int x = 16, ini = 0;
     char v[130];
@@ -254,7 +265,7 @@ void Me_Abre(int id, int x, int y, const char *r)
     int w = 120, n = 0;
     me.id = id; me.r = r; me.sel = -1;
     for (const char *p = r;; n++) { uint32_t k = 0; while (*p && *p != '|') { if (k < 62u) b[k++] = *p; p++; } b[k] = 0; const int a = L_ancho(b, 1) + 40; if (a > w) w = a; if (!*p++) { n++; break; } }
-    me.n = n; me.w = w; me.h = n > 7 ? 28 : 34;
+    me.n = n; me.w = w; me.h = n > 9 ? 26 : n > 7 ? 28 : 34;
     if (x + w > 476) x = 476 - w;
     if (y + n * me.h + 8 > 268) y = 268 - n * me.h - 8;
     me.x = x < 4 ? 4 : x; me.y = y < 2 ? 2 : y;
@@ -400,6 +411,10 @@ void on_touch(void)
     const uint32_t t = (uint32_t)ic_touch(&x, &y);
     if (!nuestro()) { dedo = t; bajo = 0; return; }
     if (t && !dedo) bajo = 1;
+#ifdef MARCO_RADIO
+    if (t && !dedo) { mio = 1; ic_input_grab(1); }
+    if (!t) mio = 0;
+#endif
     if (!bajo) { dedo = t; return; }
     if (t) { if (!dedo || (int)x != ux || (int)y != uy) { if (!dedo || qw - qr < 20u) mete((int)x, (int)y, dedo ? EV_MUEVE : EV_BAJA); ux = (int)x; uy = (int)y; } }
     else if (dedo) { mete(ux, uy, EV_SUBE); bajo = 0; }
@@ -409,6 +424,11 @@ uint32_t on_key(uint32_t k)
 {
     static uint32_t prev;
     if (!m_on) return k;
+#ifdef MARCO_RADIO
+    if (!k) tk = 0;
+    if (k && k != prev && nuestro() && !mr_todo && !Mr_Encima()) { if (k != IC_KEY_EXIT && !App_Quiere(k)) { prev = k; return k; } tk = 1; ic_input_grab(1); }
+    else if (k && k == prev && !COGE()) return k;
+#endif
     if (k && k != prev && nuestro()) mete((int)k, 0, 3);
     prev = k;
     return 0;
@@ -518,7 +538,15 @@ void on_tick(void)
     if (!abierta) { abierta = 1; abrir = 1; ic_input_grab(1); ic_log("marco.on"); }
     static uint32_t pulso, pulso_ms;
     if (pulso != ms_hilo) { pulso = ms_hilo; pulso_ms = ahora; }
-    if (shown && !ic_input_grabbed()) {                  /* EXIT dos veces: el cargador suelta la pantalla. Aqui EXIT es volver atras: solo se cierra si la app se ha quedado parada */
+#ifdef MARCO_RADIO
+    static uint32_t cogia;                               /* al cogerlo todo, el dial empieza a contar; al soltarlo, es de la radio */
+    const uint32_t coge = COGE() != 0;
+    if (shown && coge != cogia) { cogia = coge; ic_input_grab((int)coge); }
+    if (shown && !coge && ahora - pulso_ms > 3000u) { m_on = 0; return; }
+    if (shown && coge && !ic_input_grabbed()) {
+#else
+    if (shown && !ic_input_grabbed()) {
+#endif                  /* EXIT dos veces: el cargador suelta la pantalla. Aqui EXIT es volver atras: solo se cierra si la app se ha quedado parada */
         if (ahora - pulso_ms > 3000u) { m_on = 0; return; }
         ic_input_grab(1);
     }
@@ -535,7 +563,7 @@ void on_tick(void)
         return;
     }
     static const int G[4] = { IC_DIAL_MAIN, IC_DIAL_MULTI, IC_DIAL_PBT, IC_DIAL_AF };
-    for (int i = 0; i < 4; i++) { const int d = ic_dial_delta(G[i]); if (d) gi[i] += d; }
+    for (int i = 0; i < 4; i++) { const int d = ic_dial_delta(G[i]); if (d && COGE()) gi[i] += d; }
     if (pintado && !shown) { ic_overlay_show(1); shown = 1; }
 }
 void on_launch(void) { m_on = !m_on; }

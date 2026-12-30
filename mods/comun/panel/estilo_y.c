@@ -89,8 +89,9 @@ static void medidor(int ox, int y, int sub)
     const uint32_t c = sub || tx ? 0x686868 : BLANCO, w = (sub ? tx : vivo) ? BLANCO : 0x686868;
     L_caja(ox, y, 168, M_ALTO, FONDO);
     Pz_escala(ox, &A, E_S, c, sub || tx ? 0x383E70 : LILA);
-    Pz_escala(ox, &W, q, w, (sub ? tx : vivo) ? 0xF05040 : 0x602820);
-    if (!sub || tx) Pz_aguja(ox, &A, &W, s, 24);
+    if (!sub && !tx && X_vista & 8192u && q != 3u) { M_s(P[P_S], b); L_centro(ox, 168, y + 24, b, 1, BLANCO); }
+    else Pz_escala(ox, &W, q, w, (sub ? tx : vivo) ? 0xF05040 : 0x602820);
+    if (!sub || tx) Pz_aguja(ox, &A, !sub && !tx && X_vista & 8192u && q != 3u ? &A : &W, s, 24);
     barra(ox + 2, y + 43, sub ? "PWR" : "VOL", P[sub ? P_PWR : P_AF]);
     if (sub) Z_pon(ox, y, 168, M_ALTO, A_HOJA, H_MED); else Z_pon(ox, y, 168, M_ALTO, A_VENT, V_MED);
 }

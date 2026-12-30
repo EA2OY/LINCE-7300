@@ -1,0 +1,33 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.dxmap"
+name = "DX MAP / MAPA"
+short = "DXMAP"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "World map with the grey line, or centred on you for the antenna: bearing, distance, local time and your contacts. / Mapa del mundo con la linea gris y tus contactos. No transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "DX MAP / MAPA"
+entry = "on_launch"
+stop = "on_stop"
+order = 84
+modes = ["any"]
+
+[resources]
+code_bytes = 81920
+ram_bytes = 24576
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control", "sound"]

@@ -26,6 +26,11 @@ void App_Tick(uint32_t ms, int abierta);                              /* en ui.t
 void App_Texto(int id, int ok);                          /* se cerro el teclado */
 void App_Dialogo(int id, int boton);                     /* que se toco en el aviso: 0, 1, 2; -1 EXIT */
 void App_Menu(int id, int i);                            /* que se eligio; -1 nada */
+#ifdef MARCO_RADIO                                       /* apps que se usan con la radio en marcha: el dial y sus teclas siguen siendo suyos */
+int  App_Quiere(uint32_t k);                             /* desde un gancho: 1 si esa tecla es de la app. EXIT lo es siempre */
+const char *App_Pista(int id, const char *t, uint32_t *color);   /* lo que se dice arriba del teclado mientras se escribe, o 0 */
+extern volatile uint32_t mr_todo;                        /* 1: todo para la app */
+#endif
 /* ---- lo que da el armazon ---- */
 extern volatile uint32_t ahora;                          /* ms */
 extern volatile uint32_t mr_cambio;                      /* pintar otra vez */

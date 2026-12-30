@@ -16,6 +16,7 @@ int ic_scope(struct ic_scope *s) { (void)s; return 0; }
 int ic_tx_state(void) { return 0; }
 uint32_t ic_frequency_hz(void) { return 14074000; }
 void ic_clock(struct ic_clock *c) { c->year = 2026; c->month = 12; c->day = 26; c->hour = 14; c->min = 32; }
+void *ic_alloc(uint32_t n) { return calloc(1, n); }
 void ic_log_u32(const char *l, uint32_t v) { (void)l; (void)v; }
 static struct { int x, y, w, h; char s[40]; } tx_[200];
 static int nt; static const char *donde = "";
@@ -46,13 +47,13 @@ int main(int c, char **v)
     (void)c;
     static char sal[1 << 16]; setvbuf(stdout, sal, _IOFBF, sizeof sal);      /* varios a la vez no mezclan sus lineas */
     X_vista = (uint32_t)atoi(v[1]) / 10u;
-    hoja = (uint32_t)atoi(v[2]); cuenta = hoja == 99;    /* 0 a 17 hojas; 20 y mas, ventanas; 40 y mas, paginas de FUNC; 99, contar colores */
+    hoja = (uint32_t)atoi(v[2]); cuenta = hoja == 99;    /* 0 a 18 hojas; 20 y mas, ventanas; 40 y mas, paginas de FUNC; 99, contar colores */
     if (hoja >= 40 && hoja < 50) { V_pag = hoja - 40; hoja = H_MENU; } else if (hoja >= 20 && hoja < 40) { ventana = hoja - 20; if (ventana >= V_NIV + 1) { V_pest = ventana - V_NIV; ventana = V_DSP; } hoja = H_NO; } const int tx = atoi(v[3]); idioma = (uint32_t)atoi(v[4]);
     lz = calloc(LW, LH); donde = v[5];
     R_abre(); R_paso(); R_hz = 14074000;
     static const int32_t V[P_N] = { [P_S] = 150, [P_PO] = 180, [P_ALC] = 70, [P_SWR] = 30, [P_VD] = 145, [P_MODO] = 1, [P_DATA] = 1, [P_FIL] = 2, [P_HZB] = 7074000, [P_ATT] = 0, [P_PRE] = 1, [P_AGC] = 2, [P_NB] = 1,
         [P_ANF] = 1, [P_RIT] = 1, [P_RITHZ] = -120, [P_AF] = 90, [P_RF] = 255, [P_SQL] = 0, [P_PWR] = 128, [P_MIC] = 128, [P_NBN] = 100, [P_NRN] = 70, [P_KEY] = 85, [P_ANCHO] = 28, [P_SPAN] = 25000, [P_SCOPE] = 1, [P_REF] = -550, [P_BK] = 1, [P_PBT1] = 160, [P_PBT2] = 110, [P_MN] = 0, [P_NPOS] = 90, [P_AGCT] = 8, [P_COMPN] = 128, [P_MONN] = 90, [P_VOXN] = 128, [P_AVOX] = 128, [P_PITCH] = 128, [P_BKD] = 128, [P_TONF] = 885, [P_TSQF] = 2541, [P_TONO] = 1,
-        [P_PASO] = 6, [P_SCEN] = 2, [P_SBORDE] = 1, [P_BRILLO] = 200, [P_EQB] = 3, [P_EQT] = 8, [P_EQTB] = 5, [P_EQTT] = 6, [P_EQH] = 3, [P_EQL] = 20, [P_COM] = 90, [P_ID] = 120, [P_MODOB] = 0x20001, [P_VOX] = 1, [P_COMP] = 1, [P_MON] = 1, [P_TUNER] = 1 };
+        [P_PASO] = 6, [P_SCEN] = 2, [P_SBORDE] = 1, [P_BRILLO] = 200, [P_EQB] = 3, [P_EQT] = 8, [P_EQTB] = 5, [P_EQTT] = 6, [P_EQH] = 3, [P_EQL] = 20, [P_COM] = 90, [P_ID] = 120, [P_MODOB] = 0x20001, [P_VOX] = 1, [P_COMP] = 1, [P_MON] = 1, [P_TUNER] = 1, [P_TBC] = 30 };
     memcpy(P, V, sizeof V); const Estilo *e = Est_de(); P[P_TX] = tx; P[P_SPLIT] = tx; if (tx) { P[P_HZB] = 28888888; P[P_RITHZ] = -9999; P[P_OVF] = 1; P[P_MODO] = 8; P[P_FIL] = 3; P[P_LOCK] = 1; P[P_MODOB] = 0x30108; P[P_ATT] = 32; P[P_NR] = 1; e = Est_de(); }
     R_onda.low = 14049000; R_onda.high = 14099000; R_hay_onda = !(c > 6);
     for (int k = 0; k < 40; k++) { if (k < 39) mudo = 1; else mudo = 0;

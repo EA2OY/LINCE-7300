@@ -362,13 +362,14 @@ Ten cuidado con las carpetas de la radio y con `MODS`: si las borras, las apps d
 
 ![Los tres estilos de PANELES, una ventana y la rejilla FUNC](img/paneles.png)
 
-Cambian la cara de la radio. Son tres apps, inspiradas en equipos de otras marcas:
+Cambian la cara de la radio. Son cuatro apps, inspiradas en equipos de otras marcas:
 
 - **PANEL Y:** los dos VFO, uno al lado del otro.
 - **PANEL K:** medidor de aguja y cascada.
 - **PANEL X:** dos medidores y la frecuencia grande.
+- **PANEL I:** dos VFO, medidores de barras, casillas para los ajustes y ocho teclas para el espectro.
 
-En `AJUSTES`, dentro de `MENU` (K) o de `FUNC` (Y y X), está `VFO A LA VEZ`: con uno solo, la frecuencia sale más grande (Y y K) o el filtro ocupa más (X). Con `SPLIT` salen los dos.
+En `AJUSTES`, dentro de `MENU` (K) o de `FUNC` (Y, X e I), está `VFO A LA VEZ`: con uno solo, la frecuencia sale más grande (Y y K) o el filtro ocupa más (X). Con `SPLIT` salen los dos.
 Los dibujos son propios. Los paneles cambian ajustes de la radio, pero no transmiten: hablas con el micro o el manipulador, como siempre.
 
 **Los botones y los mandos de la radio manejan el panel:**
@@ -391,7 +392,7 @@ En la pantalla:
 | Toca | Para |
 |---|---|
 | Una cifra de la frecuencia | Arriba sube, abajo baja. Si mantienes el dedo, sigue |
-| Los Hz (Y y X) | Escribir la frecuencia |
+| Los Hz (Y, X e I) | Escribir la frecuencia |
 | La frecuencia pequeña | Cambiar entre VFO A y B |
 | El espectro | Ir a esa señal |
 | El medidor | En el K, ver todos. En el Y y el X, el de la derecha elige la segunda escala y el de la izquierda los enseña todos |
@@ -399,23 +400,27 @@ En la pantalla:
 | ATT, IPO, AGC, notch... (X, e Y con un VFO) | Elegir en una ventana. NB y DNR se ponen y se quitan con un toque |
 | Los botones de la derecha (K) | Cambiar el valor con cada toque |
 | El dibujo del filtro (Y y X) | Moverlo (`SHIFT`), estrecharlo (`WIDTH`), quitar un pitido (`NOTCH`) o mover un solo borde (`INNER`) |
+| `AUDIO`, `DUAL`, `EXPD` (I) | Enseñar el sonido, uno o dos VFO, y el espectro más grande |
+| `GAIN` (I), `SEÑALES` (`ESPECTRO`, `MAS`) | Señales por 2 o por 4 en el espectro. El ruido se queda donde está. Es solo el dibujo |
+| `MEDIDOR S` (`FUNC`, o `ESPECTRO`, `MAS`). En el I, el medidor S | La señal en S o en dBm. Es aproximado: sale del medidor de la radio |
 | `SPAN`, `SPEED` | Ancho y velocidad del espectro. `STOP` lo congela |
 | `3D` (Y y X) o `CASCADA` (K) | Cambiar cómo se ve el espectro |
 | `MULTI` (Y y X) | Enseñar el sonido: su onda y sus tonos. Toca cada dibujo para cambiar su escala |
-| `PANTALLA` (Y) | Dos VFO a los lados, dos en alto o uno solo |
+| `PANTALLA` (Y) o `VISTA` (`FUNC`) | Dos VFO a los lados, dos en alto o uno solo |
 | `EXPAND` (X), `EXTEND` (K, con `MORE`) | El espectro, más grande |
 | `MORE` (K) | Cambiar las teclas de abajo: espectro, o bandas, modo, split, barrido y memorias |
 
 Las ventanas se cierran al elegir. Para cerrarlas sin cambiar nada, toca fuera o pulsa `EXIT`.
 
-**`FUNC` (Y y X)** enseña todas las funciones con su valor, en tres páginas. Las que están puestas llevan marco. Si tocas un nivel, sale una ventana con `-`, `+` y una barra que se arrastra. Ese nivel se queda en la casilla naranja, para volver a él con un toque.
+**`FUNC` (Y, X e I)** enseña todas las funciones con su valor, en tres páginas. Las que están puestas llevan marco. Si tocas un nivel, sale una ventana con `-`, `+` y una barra que se arrastra. Ese nivel se queda en la casilla naranja, para volver a él con un toque.
 
-En `MENU` (K) y en `FUNC` (Y y X) también se abren estas hojas:
+En `MENU` (K) y en `FUNC` (Y, X e I) también se abren estas hojas:
 
 | Menú | Qué hay |
 |---|---|
 | `RECEPCION` | PBT, notch y su ancho, IP+, tiempo del AGC, forma del filtro, *twin peak*, monitor, y un dibujo de lo que deja pasar el filtro |
 | `TRANSMISION` | Compresor, ancho, monitor, VOX, acoplador, potencia y micro |
+| `SONIDO` (en `TRANSMISION`) o `VOZ TX` (en `FUNC`) | Cómo sale tu voz: ancho, cortes, graves, agudos, micro y compresor. `ESSB` pone lo más ancho que da la radio, de 100 a 2900 Hz, sin compresor |
 | `CW` | BK-IN y su retardo, velocidad y tono |
 | `FM Y TONOS` | Tono para repetidores, TSQL y squelch |
 | `SPLIT Y RIT` | Split a +1, +5 o -5 kHz, RIT y XIT, y dónde recibes y transmites |
@@ -431,7 +436,7 @@ En `MENU` (K) y en `FUNC` (Y y X) también se abren estas hojas:
 - **Mientras transmites,** los botones no cambian nada. Las barras de nivel sí.
 - **Lo que no está aquí,** en la pantalla de la radio: temperatura, memorias de voz y de CW, mensajes de RTTY y menú `SET`. Mantén `MENU` para verla;
   para volver, toca `PANEL`, arriba.
-- Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. Lo que enseña cada panel se guarda en `PANEL_Y.SET`, `PANEL_K.SET` y `PANEL_X.SET`.
+- Al abrir, la app enciende el espectro. Al cerrar, lo deja como estaba. Lo que enseña cada panel se guarda en `PANEL_Y.SET`, `PANEL_K.SET`, `PANEL_X.SET` y `PANEL_I.SET`.
 - La IC-7300 tiene un solo receptor. No hay segundo receptor ni otras funciones de esos equipos que la radio no pueda hacer.
 
 ## ANTENA

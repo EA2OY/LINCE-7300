@@ -11,7 +11,7 @@ Para quien quiera compilar, cambiar algo o entender por qué está hecho así. U
 
 | Carpeta | Contenido |
 |---|---|
-| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `wxfax`, `morse`, `juegos`, `coches`, `doom`, `emula`, `archivos`, `panel_y`, `panel_k`, `panel_x`, `antena` | Las dieciocho apps |
+| `mods/ft8`, `navtex`, `imagen`, `texto`, `js8`, `jtty`, `wspr`, `wxfax`, `morse`, `juegos`, `coches`, `doom`, `emula`, `archivos`, `panel_y`, `panel_k`, `panel_x`, `panel_i`, `antena` | Las apps |
 | `mods/comun` | Transmisión por memoria de voz (`voz.inc`) y teclado (`teclado.inc`) |
 | `parches` | Cambios al cargador |
 | `memorias` | Los 40 canales CB, por USB |
@@ -147,13 +147,16 @@ Mirado en el programa 1.43 y probado en el emulador, no en una radio.
 - **El emulador devuelve a la radio sus propios avisos CI-V** (*transceive*): al poner DATA, el aviso vuelve y lo quita. Las pruebas lo apagan con `1A 05 00 71 00`.
 
 ## PANELES
-`mods/comun/panel`, lo común a las tres apps; `mods/panel_y`, `panel_k` y `panel_x` solo eligen el estilo (`PANEL_Y`...). `radio.c` habla con la radio desde `ui.tick`: una pregunta cada 8 ms como mucho, dos de cada tres para los medidores. Lo que solo usa una hoja se pregunta con esa hoja abierta.
-Las órdenes esperan en una cola de 8 y salen de una en una; tras cada una se vuelve a leer el valor de verdad. El hilo dibuja: `estilo_y.c`, `estilo_k.c` y `estilo_x.c` son listas de zonas, cada una con
-una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`), y se copia entera a la pantalla para que no parpadee. `comun.c` son las hojas, iguales en los tres estilos. `ventanas.c` son las ventanas pequeñas y la rejilla `FUNC`. `piezas.c` es lo que comparten los estilos: medidores en arco, espectro en relieve, filtro y sonido.
+`mods/comun/panel`, lo común a las cuatro apps; `mods/panel_y`, `panel_k`, `panel_x` y `panel_i` solo eligen el estilo (`PANEL_Y`...). `radio.c` habla con la radio desde `ui.tick`: una pregunta cada 8 ms como mucho, dos de cada tres para los medidores. Lo que solo usa una hoja se pregunta con esa hoja abierta.
+Las órdenes esperan en una cola de 8 y salen de una en una; tras cada una se vuelve a leer el valor de verdad. El hilo dibuja: `estilo_y.c`, `estilo_k.c`, `estilo_x.c` y `estilo_i.c` son listas de zonas, cada una con
+una clave de lo que enseña; se pinta solo la que cambia, en memoria (`lienzo.c`), y se copia entera a la pantalla para que no parpadee. `comun.c` son las hojas, iguales en los cuatro estilos. `ventanas.c` son las ventanas pequeñas y la rejilla `FUNC`. `piezas.c` es lo que comparten los estilos: medidores en arco, espectro en relieve, filtro y sonido.
 - **El sonido** llega a 48 kHz por `audio.rx`, en una interrupción: solo se guarda, a 12 kHz. La FFT (512 puntos, con enteros) y el dibujo van en el hilo que pinta. Al transmitir no llega.
-- **Pantallas de cada estilo:** `Est_de()` elige la lista de zonas según `X_vista`: Y tiene tres (a los lados, en alto, uno solo); K y X, dos (normal y espectro grande).
+- **Pantallas de cada estilo:** `Est_de()` elige la lista de zonas según `X_vista`: Y tiene tres (a los lados, en alto, uno solo); I, otras tres (dos VFO, uno solo, espectro grande); K y X, dos (normal y espectro grande).
 - **Ventanas:** antes de abrirse se guarda lo que tapan (`bajo`) y al cerrar se devuelve. Con una abierta, el relieve sigue moviéndose debajo; las cascadas y el sonido esperan, porque se mueven con lo que hay en la pantalla. Tocar fuera la cierra y, si es el espectro, no mueve el dial.
-- **`PANEL_Y.SET`, `PANEL_K.SET`, `PANEL_X.SET`:** `PN2` y `X_vista` en dos octetos, con siete y seis bits.
+- **`PANEL_Y.SET`, `PANEL_K.SET`, `PANEL_X.SET`, `PANEL_I.SET`:** `PN2` y `X_vista` en tres octetos, con siete bits cada uno. Los de dos octetos, de la 0.7, también valen.
+- **Señales por 2 o por 4:** `R_paso` guarda en `R_onda` una copia del barrido. Se busca el ruido (el valor que deja debajo un tercio de los puntos) y se estira solo lo que sobresale.
+- **dBm:** sale del medidor S, con S9 = -73 dBm. Es aproximado: el medidor de la radio no está calibrado.
+- **Cortes al hablar:** `1A 05 00 14`, `15` y `16` (WIDE, MID, NAR), un octeto: arriba, el corte alto (0 a 3: 2500, 2700, 2800, 2900 Hz); abajo, el bajo (0 a 3: 100, 200, 300, 500 Hz). Comprobado en el emulador.
 - **Botones y mandos:** `ic_front` da la tabla del frontal, con lo que está apretado (octetos 13 a 17) y los contadores de los mandos. `TEC` en `main.c` dice cuáles son del panel; las demás las atiende la radio y el panel lo enseña. Mientras una del panel está apretada, `ic_input_grab` hace que la radio no la vea. Más de 0,6 segundos es una pulsación larga.
 - **Otro estilo:** una lista de zonas nueva y su `Estilo` con los colores; las hojas salen solas. Todo un estilo tiene que caber en 250 colores: al cambiar se empieza la tabla de cero.
 - **Los mandos de la radio:** la app no se queda con las teclas ni con el dial. Solo captura la pantalla mientras hay un dedo puesto.

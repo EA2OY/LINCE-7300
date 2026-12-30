@@ -78,7 +78,7 @@ static void cab(const Estilo *e, int x, int w, const char *t, int on, int a, int
 }
 uint32_t Hoja_clave(void)
 {
-    uint32_t h = K_(K_(7u + hoja + idioma * 64u, (int32_t)V_pag), (int32_t)V_niv);
+    uint32_t h = K_(K_(K_(7u + hoja + idioma * 64u, (int32_t)V_pag), (int32_t)V_niv), (int32_t)(X_vista >> 13));
     for (int i = P_MODO; i < P_N; i++) if (i != P_HZB || hoja == H_SPLIT) h = K_(h, P[i]);
     if (hoja == H_BANDA) h = K_(h, banda_de(R_hz));
     if (hoja == H_SPLIT || hoja == H_TEC) h = K_(h, (int32_t)R_hz);
@@ -221,6 +221,7 @@ static void h_tx(const Estilo *e, int y0, int alto)
     const int h = alto * 30 / 115, hs = (alto - h) / 3;
     char b[16];
     titulo(e, T("TRANSMISION", "TRANSMIT"));
+    cab(e, 300, 88, T("SONIDO", "AUDIO"), 0, A_HOJA, H_AUD);
     const Tecla t[5] = { { "COMP", SN(P_COMP), P[P_COMP] > 0, A_COMP, 0 }, { T("ANCHO TX", "TBW"), DE(P_TBW, TB, 3), 0, A_TBW, 0 }, { "MONITOR", SN(P_MON), P[P_MON] > 0, A_MON, 0 }, { "VOX", SN(P_VOX), P[P_VOX] > 0, A_VOX, 0 },
         { T("ACOPLADOR", "TUNER"), SN(P_TUNER), P[P_TUNER] > 0, A_TUNER, 0 } };
     rejilla(e, t, 5, 5, y0, h);
@@ -229,6 +230,27 @@ static void h_tx(const Estilo *e, int y0, int alto)
         if (i == 2 && v >= 0) F_num(b, (v * 10 + 127) / 255);
         desliza(e, i < 3 ? 8 : 246, y0 + h + hs * (i % 3), 226, hs, N[i], i == 2 && v >= 0 ? b : por(b, v), NP[i], 255, 0, A_NIVEL);
     }
+}
+/* como sale la voz: el ancho, los cortes, los tonos, el compresor y lo que se oye de uno mismo */
+static void h_aud(const Estilo *e, int y0, int alto)
+{
+    static const char *const LO[4] = { "100 Hz", "200 Hz", "300 Hz", "500 Hz" }, *const HI[4] = { "2500 Hz", "2700 Hz", "2800 Hz", "2900 Hz" };
+    const int h = alto / 4, ssb = P[P_MODO] == 0 || P[P_MODO] == 1;
+    const int32_t c = ssb ? P[P_TBC] : -1;
+    char b[16];
+    titulo(e, T("SONIDO AL HABLAR", "TRANSMIT AUDIO"));
+    cab(e, 300, 88, "ESSB", c == 30 && P[P_TBW] == 0 && P[P_COMP] == 0, ssb ? A_ESSB : A_NADA, 0);
+#define TB_(n, v) { n, 0, ssb && P[P_TBW] == (v), ssb ? A_PON : A_NADA, P_TBW << 8 | (v) }
+    const Tecla t[5] = { TB_("WIDE", 0), TB_("MID", 1), TB_("NAR", 2), { P[P_COMP] < 0 ? "COMP --" : P[P_COMP] ? T("COMP SI", "COMP ON") : T("COMP NO", "COMP OFF"), 0, P[P_COMP] > 0, A_COMP, 0 }, { P[P_MON] < 0 ? "MONI --" : P[P_MON] ? T("MONI SI", "MONI ON") : T("MONI NO", "MONI OFF"), 0, P[P_MON] > 0, A_MON, 0 } };
+    rejilla(e, t, 5, 5, y0, h);
+    ajuste(e, 8, y0 + h, 226, h - 4, T("CORTA BAJO", "CUT BELOW"), c < 0 || c % 10 > 3 ? ssb ? "--" : T("SOLO SSB", "SSB ONLY") : LO[c % 10], A_TBL, 1);
+    ajuste(e, 246, y0 + h, 226, h - 4, T("CORTA SOBRE", "CUT ABOVE"), c < 0 || c / 10 > 3 ? ssb ? "--" : T("SOLO SSB", "SSB ONLY") : HI[c / 10], A_TBH, 1);
+    desliza(e, 8, y0 + 2 * h, 144, h, T("GRAVES", "BASS"), P[P_EQTB] < 0 ? "--" : signo(b, P[P_EQTB] - 5), P_EQTB, 10, 1, A_EQ);
+    desliza(e, 168, y0 + 2 * h, 144, h, T("AGUDOS", "TREBLE"), P[P_EQTT] < 0 ? "--" : signo(b, P[P_EQTT] - 5), P_EQTT, 10, 1, A_EQ);
+    desliza(e, 328, y0 + 2 * h, 144, h, T("MICRO", "MIC GAIN"), por(b, P[P_MIC]), P_MIC, 255, 0, A_NIVEL);
+    if (P[P_COMPN] < 0) strcpy(b, "--"); else F_num(b, (P[P_COMPN] * 10 + 127) / 255);
+    desliza(e, 8, y0 + 3 * h, 226, h, T("COMPRESOR", "COMP LEVEL"), b, P_COMPN, 255, 0, A_NIVEL);
+    desliza(e, 246, y0 + 3 * h, 226, h, "MONITOR", por(b, P[P_MONN]), P_MONN, 255, 0, A_NIVEL);
 }
 static void h_cw(const Estilo *e, int y0, int alto)
 {
@@ -359,10 +381,12 @@ static void h_onda2(const Estilo *e, int y0, int alto)
     char b[4] = { P[P_SBORDE] < 1 ? '-' : (char)('0' + P[P_SBORDE]), 0 };
     titulo(e, T("ESPECTRO: MAS AJUSTES", "SCOPE: MORE SETTINGS"));
     cab(e, 326, 64, T("ANCHO", "SPAN"), 0, A_HOJA, H_ONDA);
-    const Tecla t[6] = { { T("VELOCIDAD", "SWEEP SPEED"), idioma ? DE(P_SVEL, VI, 3) : DE(P_SVEL, VE, 3), 0, A_SVEL, 0 }, { T("DETALLE (VBW)", "VIDEO BW"), P[P_SVBW] < 0 ? "--" : P[P_SVBW] ? T("ANCHO", "WIDE") : T("ESTRECHO", "NARROW"), 0, A_SVBW, 0 },
-        { T("CENTRO EN", "CENTER ON"), idioma ? DE(P_SCEN, CI, 3) : DE(P_SCEN, CE, 3), 0, A_SCEN, 0 }, { T("BORDES FIJOS", "FIXED EDGES"), b, 0, A_SBORDE, 0 }, { T("VER AL TRANSMITIR", "SHOW ON TX"), SN(P_STX), P[P_STX] > 0, A_STX, 0 },
-        { T("MODO", "MODE"), P[P_SFIJO] > 0 ? T("FIJO", "FIXED") : T("CENTRADO", "CENTER"), 0, A_SFIJO, 0 } };
-    rejilla(e, t, 6, 3, y0, alto / 2);
+    static const char *const GA[4] = { "x1", "x2", "x4", "x1" };
+    const Tecla t[8] = { { T("VELOCIDAD", "SWEEP SPEED"), idioma ? DE(P_SVEL, VI, 3) : DE(P_SVEL, VE, 3), 0, A_SVEL, 0 }, { T("DETALLE (VBW)", "VIDEO BW"), P[P_SVBW] < 0 ? "--" : P[P_SVBW] ? T("ANCHO", "WIDE") : T("ESTRECHO", "NARROW"), 0, A_SVBW, 0 },
+        { T("CENTRO EN", "CENTER ON"), idioma ? DE(P_SCEN, CI, 3) : DE(P_SCEN, CE, 3), 0, A_SCEN, 0 }, { T("BORDES FIJOS", "FIXED EDGES"), b, 0, A_SBORDE, 0 }, { T("VER EN TX", "SHOW ON TX"), SN(P_STX), P[P_STX] > 0, A_STX, 0 },
+        { T("MODO", "MODE"), P[P_SFIJO] > 0 ? T("FIJO", "FIXED") : T("CENTRADO", "CENTER"), 0, A_SFIJO, 0 },
+        { T("SEÑALES", "SIGNALS"), GA[X_vista >> 14 & 3u], (X_vista >> 14 & 3u) != 0, A_VISTA, 16384 }, { T("MEDIDOR S", "S METER"), X_vista & 8192u ? "dBm" : "S", 0, A_VISTA, 8192 } };
+    rejilla(e, t, 8, 4, y0, alto / 2);
 }
 static void bar(const Estilo *e, int x, int y, const char *t, const char *v, int por1000, int rojo)
 {
@@ -446,7 +470,7 @@ static void h_menu(const Estilo *e, int y0, int alto)
 }
 void Hoja_pinta(const Estilo *e)
 {
-    static void (*const F[H_N])(const Estilo *, int, int) = { 0, h_banda, h_modo, h_nivel, h_onda, h_menu, h_rx, h_tx, h_cw, h_fm, h_split, h_mem, h_scan, h_med, h_eq, h_tec, h_aju, h_onda2 };
+    static void (*const F[H_N])(const Estilo *, int, int) = { 0, h_banda, h_modo, h_nivel, h_onda, h_menu, h_rx, h_tx, h_cw, h_fm, h_split, h_mem, h_scan, h_med, h_eq, h_tec, h_aju, h_onda2, h_aud };
     const int y0 = e->hoja_y + 36;
     if (hoja && hoja < H_N) F[hoja](e, y0, LH - y0 - 2);
 }

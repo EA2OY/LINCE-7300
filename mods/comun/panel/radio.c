@@ -11,22 +11,22 @@ enum { F_B, F_N, F_F, F_M, F_RIT, F_SP, F_REF_, F_TON, F_H, F_L, F_M2 };        
 typedef struct { uint8_t p, f, n, c[4]; uint32_t h; } Preg;     /* h: solo con esas hojas abiertas; 0, siempre */
 static const Preg LENTAS[] = {
     { P_MODO, F_M, 2, { 0x26, 0 }, 0 }, { P_MODOB, F_M2, 2, { 0x26, 1 }, HJ(H_NO) }, { P_HZB, F_F, 2, { 0x25, 1 }, 0 }, { P_ATT, F_B, 1, { 0x11 }, 0 }, { P_PRE, F_B, 2, { 0x16, 0x02 }, 0 }, { P_AGC, F_B, 2, { 0x16, 0x12 }, 0 },
-    { P_NB, F_B, 2, { 0x16, 0x22 }, 0 }, { P_NR, F_B, 2, { 0x16, 0x40 }, 0 }, { P_ANF, F_B, 2, { 0x16, 0x41 }, 0 }, { P_MN, F_B, 2, { 0x16, 0x48 }, 0 }, { P_COMP, F_B, 2, { 0x16, 0x44 }, HJ(H_TX) | HJ(H_NO) },
+    { P_NB, F_B, 2, { 0x16, 0x22 }, 0 }, { P_NR, F_B, 2, { 0x16, 0x40 }, 0 }, { P_ANF, F_B, 2, { 0x16, 0x41 }, 0 }, { P_MN, F_B, 2, { 0x16, 0x48 }, 0 }, { P_COMP, F_B, 2, { 0x16, 0x44 }, HJ(H_AUD) | HJ(H_TX) | HJ(H_NO) },
     { P_VOX, F_B, 2, { 0x16, 0x46 }, HJ(H_TX) | HJ(H_NO) }, { P_BK, F_B, 2, { 0x16, 0x47 }, HJ(H_NO) | HJ(H_CW) }, { P_SPLIT, F_B, 1, { 0x0F }, 0 }, { P_RIT, F_B, 2, { 0x21, 1 }, 0 }, { P_RITHZ, F_RIT, 2, { 0x21, 0 }, 0 },
-    { P_AF, F_N, 2, { 0x14, 0x01 }, HJ(H_NIVEL) | HJ(H_NO) }, { P_RF, F_N, 2, { 0x14, 0x02 }, HJ(H_NIVEL) | HJ(H_RX) }, { P_SQL, F_N, 2, { 0x14, 0x03 }, HJ(H_NIVEL) | HJ(H_FM) | HJ(H_SCAN) }, { P_PWR, F_N, 2, { 0x14, 0x0A }, HJ(H_NIVEL) | HJ(H_NO) | HJ(H_TX) | HJ(H_CW) }, { P_MIC, F_N, 2, { 0x14, 0x0B }, HJ(H_NIVEL) | HJ(H_TX) },
+    { P_AF, F_N, 2, { 0x14, 0x01 }, HJ(H_NIVEL) | HJ(H_NO) }, { P_RF, F_N, 2, { 0x14, 0x02 }, HJ(H_NIVEL) | HJ(H_RX) }, { P_SQL, F_N, 2, { 0x14, 0x03 }, HJ(H_NIVEL) | HJ(H_FM) | HJ(H_SCAN) }, { P_PWR, F_N, 2, { 0x14, 0x0A }, HJ(H_NIVEL) | HJ(H_NO) | HJ(H_TX) | HJ(H_CW) }, { P_MIC, F_N, 2, { 0x14, 0x0B }, HJ(H_AUD) | HJ(H_NIVEL) | HJ(H_TX) },
     { P_NBN, F_N, 2, { 0x14, 0x12 }, HJ(H_NIVEL) }, { P_NRN, F_N, 2, { 0x14, 0x06 }, HJ(H_NIVEL) }, { P_KEY, F_N, 2, { 0x14, 0x0C }, HJ(H_NIVEL) | HJ(H_CW) }, { P_ANCHO, F_B, 2, { 0x1A, 0x03 }, 0 }, { P_TUNER, F_B, 2, { 0x1C, 1 }, HJ(H_NO) | HJ(H_TX) },
     { P_LOCK, F_B, 2, { 0x16, 0x50 }, 0 }, { P_VD, F_N, 2, { 0x15, 0x15 }, 0 }, { P_SCOPE, F_B, 2, { 0x27, 0x10 }, 0 }, { P_SFIJO, F_B, 3, { 0x27, 0x14, 0 }, 0 }, { P_SPAN, F_SP, 3, { 0x27, 0x15, 0 }, 0 },
     { P_HOLD, F_B, 3, { 0x27, 0x17, 0 }, HJ(H_ONDA) | HJ(H_NO) }, { P_REF, F_REF_, 3, { 0x27, 0x19, 0 }, HJ(H_ONDA) },
     { P_OVF, F_B, 2, { 0x15, 0x07 }, 0 },
     { P_IPP, F_B, 2, { 0x16, 0x65 }, HJ(H_RX) }, { P_AGCT, F_B, 2, { 0x1A, 0x04 }, HJ(H_RX) }, { P_PBT1, F_N, 2, { 0x14, 0x07 }, HJ(H_RX) | HJ(H_NO) }, { P_PBT2, F_N, 2, { 0x14, 0x08 }, HJ(H_RX) | HJ(H_NO) },
     { P_NPOS, F_N, 2, { 0x14, 0x0D }, HJ(H_RX) | HJ(H_NO) }, { P_NANCHO, F_B, 2, { 0x16, 0x57 }, HJ(H_RX) | HJ(H_NO) }, { P_FORMA, F_B, 2, { 0x16, 0x56 }, HJ(H_RX) }, { P_PICO, F_B, 2, { 0x16, 0x4F }, HJ(H_RX) },
-    { P_TBW, F_B, 2, { 0x16, 0x58 }, HJ(H_TX) }, { P_COMPN, F_N, 2, { 0x14, 0x0E }, HJ(H_TX) }, { P_MON, F_B, 2, { 0x16, 0x45 }, HJ(H_NO) | HJ(H_TX) | HJ(H_RX) }, { P_MONN, F_N, 2, { 0x14, 0x15 }, HJ(H_TX) },
+    { P_TBW, F_B, 2, { 0x16, 0x58 }, HJ(H_TX) | HJ(H_AUD) }, { P_TBC, F_B, 4, { 0x1A, 5, 0, 0x14 }, HJ(H_AUD) }, { P_COMPN, F_N, 2, { 0x14, 0x0E }, HJ(H_TX) | HJ(H_AUD) }, { P_MON, F_B, 2, { 0x16, 0x45 }, HJ(H_AUD) | HJ(H_NO) | HJ(H_TX) | HJ(H_RX) }, { P_MONN, F_N, 2, { 0x14, 0x15 }, HJ(H_TX) | HJ(H_AUD) },
     { P_VOXN, F_N, 2, { 0x14, 0x16 }, HJ(H_TX) }, { P_AVOX, F_N, 2, { 0x14, 0x17 }, HJ(H_TX) }, { P_PITCH, F_N, 2, { 0x14, 0x09 }, HJ(H_CW) | HJ(H_NO) }, { P_BKD, F_N, 2, { 0x14, 0x0F }, HJ(H_CW) },
     { P_TONO, F_B, 2, { 0x16, 0x42 }, HJ(H_FM) }, { P_TSQL, F_B, 2, { 0x16, 0x43 }, HJ(H_FM) }, { P_TONF, F_TON, 2, { 0x1B, 0 }, HJ(H_FM) }, { P_TSQF, F_TON, 2, { 0x1B, 1 }, HJ(H_FM) },
     { P_DTX, F_B, 2, { 0x21, 2 }, HJ(H_NO) | HJ(H_SPLIT) }, { P_PASO, F_B, 1, { 0x10 }, HJ(H_TEC) | HJ(H_AJU) }, { P_BRILLO, F_N, 2, { 0x14, 0x19 }, HJ(H_AJU) },
     { P_SVEL, F_B, 3, { 0x27, 0x1A, 0 }, HJ(H_ONDA2) | HJ(H_NO) }, { P_STX, F_B, 2, { 0x27, 0x1B }, HJ(H_ONDA2) }, { P_SCEN, F_B, 2, { 0x27, 0x1C }, HJ(H_ONDA2) }, { P_SVBW, F_B, 3, { 0x27, 0x1D, 0 }, HJ(H_ONDA2) },
     { P_SBORDE, F_B, 3, { 0x27, 0x16, 0 }, HJ(H_ONDA2) },
-    { P_EQB, F_B, 4, { 0x1A, 5, 0, 2 }, HJ(H_EQ) }, { P_EQT, F_B, 4, { 0x1A, 5, 0, 3 }, HJ(H_EQ) }, { P_EQTB, F_B, 4, { 0x1A, 5, 0, 0x12 }, HJ(H_EQ) }, { P_EQTT, F_B, 4, { 0x1A, 5, 0, 0x13 }, HJ(H_EQ) },
+    { P_EQB, F_B, 4, { 0x1A, 5, 0, 2 }, HJ(H_EQ) }, { P_EQT, F_B, 4, { 0x1A, 5, 0, 3 }, HJ(H_EQ) }, { P_EQTB, F_B, 4, { 0x1A, 5, 0, 0x12 }, HJ(H_EQ) | HJ(H_AUD) }, { P_EQTT, F_B, 4, { 0x1A, 5, 0, 0x13 }, HJ(H_EQ) | HJ(H_AUD) },
     { P_EQH, F_H, 4, { 0x1A, 5, 0, 1 }, HJ(H_EQ) }, { P_EQL, F_L, 4, { 0x1A, 5, 0, 1 }, HJ(H_EQ) } };
 #define N_LENTAS (sizeof LENTAS / sizeof *LENTAS)
 static const Preg OYE[] = { { P_S, F_N, 2, { 0x15, 0x02 }, 0 }, { P_TX, F_B, 2, { 0x1C, 0 }, 0 } };
@@ -59,6 +59,10 @@ static int pregunta(const Preg *q)
     if (q->p >= P_EQB && q->p <= P_EQL) {
         c[3] = eq_punto(q->p);
         if (!c[3]) { P[q->p] = -1; return 1; }
+    }
+    if (q->p == P_TBC) {                                 /* los cortes de WIDE, MID o NAR: el que este puesto */
+        if (P[P_TBW] < 0 || P[P_TBW] > 2) { P[P_TBC] = -1; return 1; }
+        c[3] = (uint8_t)(0x14 + P[P_TBW]);
     }
     const int n = ic_civ(c, q->n, a, sizeof a), k = q->n;
     if (n == IC_CIV_E_BUSY) return 0;
@@ -200,6 +204,7 @@ static void pon(int p, int32_t v)
         manda3(P_ANF, 0x16, 0x41, v == 1);
         manda3(P_MN, 0x16, 0x48, v == 2);
         break;
+    case P_TBW: manda3(P_TBW, 0x16, 0x58, v); P[P_TBC] = -1; break;
     case P_SVEL: onda3(P_SVEL, 0x1A, v); if (P[P_HOLD] > 0) onda3(P_HOLD, 0x17, 0); break;
     default: break;
     }
@@ -269,6 +274,18 @@ void R_haz(int a, int g)
     case A_NANCHO: CICLO(P_NANCHO, 0x16, 0x57, 2); break;
     case A_FORMA: CICLO(P_FORMA, 0x16, 0x56, 1); break;
     case A_TBW: CICLO(P_TBW, 0x16, 0x58, 2); break;
+    case A_TBL: case A_TBH: {                            /* los cortes: decenas, el de arriba (2500, 2700, 2800, 2900); unidades, el de abajo (100, 200, 300, 500) */
+        const int32_t v = P[P_TBC], h = v / 10 + (a == A_TBH ? g : 0), l = v % 10 + (a == A_TBL ? g : 0);
+        if (v < 0 || P[P_MODO] > 1 || P[P_TBW] < 0 || h < 0 || h > 3 || l < 0 || l > 3) break;
+        const uint8_t c[5] = { 0x1A, 5, 0, (uint8_t)(0x14 + P[P_TBW]), (uint8_t)(h << 4 | l) };
+        manda(P_TBC, c, 5); P[P_TBC] = h * 10 + l;
+        break;
+    }
+    case A_ESSB: {                                       /* lo mas ancho que da la radio, y sin compresor */
+        static const uint8_t c[5] = { 0x1A, 5, 0, 0x14, 0x30 };
+        manda3(P_TBW, 0x16, 0x58, 0); manda(P_TBC, c, 5); P[P_TBC] = 30; manda3(P_COMP, 0x16, 0x44, 0);
+        break;
+    }
     case A_PICO: CICLO(P_PICO, 0x16, 0x4F, 1); break;
     case A_MON: CICLO(P_MON, 0x16, 0x45, 1); break;
     case A_TONO: CICLO(P_TONO, 0x16, 0x42, 1); if (P[P_TONO] > 0) P[P_TSQL] = 0; break;
@@ -360,6 +377,21 @@ void R_deja(void)
     abierto = 0;
 }
 static uint32_t onda_ms;
+/* las senales, por 2 o por 4: se estira lo que sale del ruido, y el ruido se queda donde esta. Es solo el dibujo: la radio no cambia */
+static void amplia(const struct ic_scope *s)
+{
+    const uint32_t g = X_vista >> 14 & 3u;
+    int suelo = 0;
+    if (g) {                                             /* el ruido: por debajo esta un tercio de los puntos */
+        uint16_t c[161] = { 0 };
+        for (int i = 0; i < 475; i++) c[s->level[i] > 160 ? 160 : s->level[i]]++;
+        for (int n = c[0]; n < 158 && suelo < 160; n += c[++suelo]) {}
+    }
+    for (int i = 0; i < 475; i++) {
+        const int v = s->level[i] > 160 ? 160 : s->level[i], n = v <= suelo ? v : suelo + (v - suelo) * (g == 2u ? 4 : g ? 2 : 1);
+        R_onda.level[i] = (uint8_t)(n > 160 ? 160 : n);
+    }
+}
 static int mem_lee(void)                                 /* una memoria de la pagina; 1: ha preguntado */
 {
     for (int i = 0; i < 8; i++) {
@@ -391,8 +423,10 @@ void R_paso(void)
     if (R_barre && R_ms - barre_ms > 6000u) R_barre = 0;      /* parado: se acabo, o hay una senal */
     ic_clock(&R_hora);
     const uint32_t hubo = R_onda.seq;
-    struct ic_scope *const s = &R_onda;
-    if (ic_scope(s) && s->seq != hubo) { onda_ms = R_ms; R_hay_onda = 1; }
+    static struct ic_scope cruda;                        /* como viene; R_onda, con las senales por 2 o por 4 */
+    const int hay = ic_scope(&cruda);
+    if (hay) { R_onda.low = cruda.low; R_onda.high = cruda.high; }
+    if (hay && cruda.seq != hubo) { amplia(&cruda); R_onda.seq = cruda.seq; onda_ms = R_ms; R_hay_onda = 1; }
     else if (R_ms - onda_ms > 2500u) R_hay_onda = 0;
     if (cr != cw) {
         const int r = ic_civ(cola[cr % 8u].c, cola[cr % 8u].n, 0, 0);
@@ -499,8 +533,10 @@ int M_s(int32_t v, char *b)                              /* 0000 S0, 0120 S9, 02
 {
     if (v < 0) v = 0;
     char *p = b;
-    *p++ = 'S';
-    if (v <= 120) F_num(p, v * 9 / 120);
+    if (X_vista & 8192u) strcpy(F_num(b, v <= 120 ? -127 + (v * 54 + 60) / 120 : -73 + ((v > 241 ? 121 : v - 120) * 60 + 60) / 121), " dBm");      /* S9 son -73 dBm en onda corta; sale del medidor S: aproximado */
+    else *p++ = 'S';
+    if (X_vista & 8192u) {}
+    else if (v <= 120) F_num(p, v * 9 / 120);
     else { *p++ = '9'; *p++ = '+'; F_num(p, (v - 120) * 60 / 121); }
     return v > 241 ? 1000 : v * 1000 / 241;
 }

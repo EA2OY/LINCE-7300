@@ -15,6 +15,12 @@ Sacado de sus manuales (26-12-2026). Los dibujos de la app son propios, sin marc
 - Teclas: CENTER, SPAN, 3D, MONO, MULTI, EXPAND, HOLD y, a la derecha, lo que mueve el mando MULTI. `EXPAND` encoge los medidores y agranda el espectro.
 - `FUNC`: rejilla de 8 por 4 sobre el espectro (aquí, de 7, para que quepan los nombres); las teclas de abajo siguen a la vista. Modo, ATT, IPO, AGC...: ventanas, como en el Y.
 
+## Estilo I (disposición del Icom IC-7610, con la letra y los dibujos propios)
+- **Dos VFO lado a lado,** el que recibe en blanco y el otro apagado, cada uno con su medidor de segmentos: cifras encima, parte roja y pico.
+- **Fila de ocho casillas** (`P.AMP ATT AGC NOTCH NB NR SPLIT RIT`), nombre y valor; las que están puestas, en azul.
+- **Ocho teclas abajo:** `SPAN CENT HOLD SPEED GAIN AUDIO DUAL EXPD`. Con `DUAL` apagado, un VFO grande y las casillas a la derecha. `EXPD` deja más sitio al espectro.
+- Aquel tiene dos receptores; esta radio, uno. El segundo VFO solo enseña su frecuencia, su modo y la transmisión.
+
 ## Estilo K (manual del Kenwood TS-990S, páginas 4-3 a 4-5)
 - Siete teclas a la derecha (nombre y estado) y siete abajo que cambian según lo que haya abierto: con el espectro, MORE, CTR/FIX, SPAN, REF.LEV, PAUSE...; sin él, SCAN, M>V, M.LIST...
 - `EXTEND` comprime los medidores y agranda el espectro.
