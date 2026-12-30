@@ -67,6 +67,12 @@ base/venv/Scripts/python.exe herramientas/probar_logbook.py 2 work/out en
 - Quien audite no arregla: apunta lo que vea en `docs/AUDITORIA-0.8.md`, con los pasos y la foto.
 - No van a Git: firmware, `mod.dat`, ROM, WAD, grabaciones, ni fotos con dibujos de esos juegos.
 
+## Lo que ya se ha pasado (30-12-2026, compilación final)
+Todas con `PASS`: las treinta apps, dos vueltas, y su apertura con la lista en pantalla; contactos completos en FT8 y en los tres LQ; transmisión de Olivia, SSTV, WSPR, JS8 y JTTY; las doce apps nuevas; paneles, ANTENA, EMULA, DOOM, JUEGOS y CARRERAS; y arranque con tarjetas malas.
+En esa ronda salió un fallo de verdad, ya corregido: DOOM se quedaba sin memoria y no encontraba el WAD.
+
+**Sin repetir en la 0.8:** instalador en Windows 7 de verdad, grabar y volver a la oficial (`probar_actualizacion.py`, `probar_vuelta.py`), y todas las partes de WXFAX, ARCHIVOS, JUEGOS y PANEL Y, K y X.
+
 ## Límites que ya se saben
 - **LQ:** la ayuda de dentro es todavía la de FT8.
 - **EMULA NEO:** sin sonido. No arrancan los juegos con chip de protección ni los que comprueban el sonido (visto en Metal Slug 3, 5 y X, Garou y KOF 98).

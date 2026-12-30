@@ -28,7 +28,7 @@ class Niega(Radio):
 
 mal = []
 for a in sys.argv[2:] or sorted(p.parent.name for p in (R / "mods").glob("*/module.toml")):
-    icm = {"coches": "RACING"}.get(a, a.upper()) + ".ICM"
+    icm = {"coches": "RACING", "neogeo": "EMUNEO"}.get(a, a.upper()) + ".ICM"
     r = Niega(icm, "ic__mod_delta", f"apertura_{a}", str(OUT))
     r.ms(5000); r.foto("despues")
     im = Image.open(r.dest / "despues.png").convert("L").crop((0, 152, 480, 272))
