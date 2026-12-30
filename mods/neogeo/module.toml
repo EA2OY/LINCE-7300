@@ -1,0 +1,34 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.neogeo"
+name = "EMULA NEO"
+short = "EMULA NEO"
+version = "0.8.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Emulator of the AES/MVS console (68000 and picture, no sound yet). You copy your own .NEO games to the ROMS folder of the card. Does not transmit. / Emulador, sin sonido por ahora. Los juegos los pones tu."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.play" = "on_play"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "EMULA NEO (TEST)"
+entry = "on_launch"
+stop = "on_stop"
+order = 93
+modes = ["any"]
+
+[resources]
+code_bytes = 131072
+ram_bytes = 21504
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound", "radio.control"]

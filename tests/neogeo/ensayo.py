@@ -30,7 +30,7 @@ def llama(f, mide=False):
 
 L = lambda n: struct.unpack("<I", u.mem_read(S[n], 4))[0]
 llama("prepara"); N, cada = int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 300
-med = []; ses = {k: [OrderedDict(), 0] for k in (4000, 7000)}
+med = []; ses = {k: [OrderedDict(), 0] for k in (512, 1024, 2048, 4096, 8192)}      # 700 KB de dibujos, en trozos de esos octetos
 for q in range(1, N + 1):
     en = q % cada < 6
     if en: h = u.hook_add(UC_HOOK_BLOCK, lambda uc, a, n, x: cuenta.__setitem__(0, cuenta[0] + n // 4)); u.ctl_flush_tb()
@@ -39,14 +39,14 @@ for q in range(1, N + 1):
     if b or q % 2 == 0:
         n = L("n_tile"); us = np.frombuffer(bytes(u.mem_read(S["usados"], n * 2)), "<u2").tolist()
         for k, (o, _) in ses.items():
-            for i in us:
+            for i in dict.fromkeys(j * 128 // k for j in us):
                 if i in o: o.move_to_end(i)
                 else:
                     ses[k][1] += 1; o[i] = 1
-                    if len(o) > k: o.popitem(last=False)
+                    if len(o) > 716800 // k: o.popitem(last=False)
     if en: med.append((q, a, b, n))
     if q % cada == 0:
         im = np.frombuffer(bytes(u.mem_read(S["px"], 224 * 352)), np.uint8).reshape(224, 352)[:, 16:336]; Image.fromarray(im).save(W / f"n{q:05d}.png")
         cp = u.mem_read(S["cpu"] + 64, 4); f = {k: v[1] for k, v in ses.items()}
         for v in ses.values(): v[1] = 0
-        print(q, "pc", hex(struct.unpack("<I", cp)[0]), "fase", L("fase"), "| 68000", round(np.mean([m[1] for m in med]) / 1e6, 2), "M, dibujo", round(np.mean([m[2] for m in med]) / 1e6, 2), "M, dibujos", n, "| faltas en la SD", f, flush=True); med = []
+        print(q, "pc", hex(struct.unpack("<I", cp)[0]), "fase", L("fase"), "| 68000", round(np.mean([m[1] for m in med]) / 1e6, 2), "M, dibujo", round(np.mean([m[2] for m in med]) / 1e6, 2), "M, dibujos", n, "| lecturas de la SD por trozo", f, flush=True); med = []

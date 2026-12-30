@@ -3,6 +3,13 @@
 #pragma GCC optimize("O2")
 #include "app.h"
 const Maquina *maq;
+#ifdef NEO
+#define MAYOR (110u << 20)
+#define ES_SEGA 0
+#else
+#define MAYOR 4194304u
+#define ES_SEGA (maq == &m_md || maq == &m_sms)
+#endif
 char j_ruta[RUTA], j_nom[96];
 uint32_t cuadro_n;
 static uint32_t j_id, corre, col_ok, pal_v;
@@ -58,7 +65,11 @@ static int fin_es(const char *n, const char *e)
 }
 int J_Consola(const char *n)
 {
+#ifdef NEO
+    static const struct { char e[4]; uint8_t c; } E[] = { { "NEO", 5 }, { "ZIP", 6 }, { "7Z", 6 } };
+#else
     static const struct { char e[4]; uint8_t c; } E[] = { { "NES", 0 }, { "GB", 1 }, { "GBC", 2 }, { "SMS", 3 }, { "GG", 4 }, { "MD", 5 }, { "GEN", 5 }, { "SMD", 5 }, { "BIN", 5 }, { "ZIP", 6 }, { "7Z", 6 } };
+#endif
     for (uint32_t i = 0; i < sizeof E / sizeof *E; i++) if (fin_es(n, E[i].e)) return E[i].c;
     return -1;
 }
@@ -75,7 +86,7 @@ void P_Partida(char *b, const char *r, uint32_t k)
 void F_Olvida(const char *r) { char b[RUTA]; for (uint32_t k = 0; k < 10u; k++) if (k < 5u || k == 9u) { P_Partida(b, r, k); ic_file_delete(b); } }
 static int escribe(const char *r, const void *a, uint32_t na, const void *b, uint32_t nb)      /* primero con otro nombre: si se corta, queda la de antes */
 {
-    static const char T_[] = "S:\\IC-7300\\ROMS\\SAVES\\~EMULA.TMP";
+    static const char T_[] = "S:\\IC-7300\\ROMS\\SAVES\\~" APP_N ".TMP";
     ic_dir_make("S:\\IC-7300\\ROMS"); ic_dir_make("S:\\IC-7300\\ROMS\\SAVES");
     ic_file_delete(T_);
     const int f = ic_file_open(T_, 1);
@@ -162,7 +173,11 @@ void J_Cierra(void)
 }
 int J_Abre(const char *r, uint32_t tam)
 {
+#ifdef NEO
+    static const Maquina *const Q[7] = { [5] = &m_neo };
+#else
     static const Maquina *const Q[7] = { &m_nes, &m_gb, &m_gb, &m_sms, &m_sms, &m_md, 0 };
+#endif
     static uint8_t cab[512];
     const int c = J_Consola(base(r));
     if (c == 6) { To_Pon(T("Descomprime el juego en el ordenador", "Unzip the game on a computer")); return 0; }
@@ -178,7 +193,9 @@ int J_Abre(const char *r, uint32_t tam)
     memset(em_px, 0, EW * EH); memset(em_pal, 0, sizeof em_pal);
     rom_tam = tam;
     em_region = cfg.region; em_seis = cfg.seis; em_zapper = cfg.pistola && c == 0;
+#ifndef NEO
     Gb_Gris(cfg.gris);
+#endif
     const uint32_t q = tam < sizeof cab ? tam : (uint32_t)sizeof cab;
     if (!q || !rom_lee(0, cab, q)) { To_Pon(T("No se puede leer el juego", "The game cannot be read")); return 0; }
     j_id = 2166136261u ^ tam;
@@ -188,11 +205,13 @@ int J_Abre(const char *r, uint32_t tam)
     if (k != 1) {
         static char b[64];
         if (k < 0) { char *p = P_s(b, T("Cartucho NES que no conozco: tipo ", "NES cartridge not supported: type ")); P_n(p, (uint32_t)(-k - 1)); To_Pon(b); }
-        else To_Pon(rom_tam > 4194304u ? T("El juego es demasiado grande", "The game is too large") : T("No parece un juego válido", "This is not a valid game"));
+        else To_Pon(rom_tam > MAYOR ? T("El juego es demasiado grande", "The game is too large") : T("No parece un juego válido", "This is not a valid game"));
         return 0;
     }
     maq = Q[c]; cuadro_n = 0; foto_buena = 0;
+#ifndef NEO
     if (c == 5 && memcmp(Pg(0) + 0x100, "SEGA", 4)) { maq = 0; To_Pon(T("No es un juego de Mega Drive", "Not a Mega Drive game")); return 0; }
+#endif
     uint32_t n;
     uint8_t *const p = maq->pila(&n);
     if (n || c >= 3) {                                   /* las de Master System no dicen si tienen pila: se mira si hay archivo */
@@ -236,7 +255,7 @@ static uint8_t ys[LH];
 static uint32_t nbor, bor_c;
 static char av[64]; static uint32_t av_ms;
 void Dice(const char *s) { strncpy(av, s, sizeof av - 1u); av_ms = ahora | 1u; }
-static struct { int x, y, r; uint32_t b; const char *t; } bo[3];
+static struct { int x, y, r; uint32_t b; const char *t; } bo[4];
 static int nb, cx, cy, cr, za;                           /* za: ancho de la zona de cada lado */
 static int fps, fps_n, vel; static uint32_t fps_ms, vel_n;      /* imagenes por segundo; y a que velocidad va el juego, en % */
 static void circulo(int x, int y, int r) { for (int i = -r; i <= r; i++) { int k = 0; while (k * k + i * i <= r * r) k++; const int q[4] = { (y + i) * LW + x - k, (y + i) * LW + x + k, (y - k) * LW + x + i, (y + k) * LW + x + i }; for (int j = 0; j < 4; j++) if (nbor < 1400u && q[j] > 0 && q[j] < LW * LH) bor[nbor++] = (uint32_t)q[j]; } }
@@ -253,7 +272,12 @@ static void medidas(void)
     za = gx > 112 ? gx : 112;
     cr = 52; cx = gx >= 100 ? gx / 2 : 56; cy = 186;
     if (gx >= 70 && gx < 100) { cx = gx / 2; cr = 38; }
-    const int d = LW - cx;
+    const int d = LW - cx; (void)d;
+#ifdef NEO
+    static const char *const NB[4] = { "A", "B", "C", "D" }; static const uint16_t BB[4] = { B_A, B_B, B_C, B_X };
+    nb = 4;
+    for (int i = 0; i < 4; i++) { const int c = gx >= 70 ? LW - gx / 2 : LW - 50; bo[i].x = c + (i & 1 ? 20 : -20); bo[i].y = 130 + (i >> 1) * 56 + (i & 1 ? 0 : 22); bo[i].r = 18; bo[i].b = BB[i]; bo[i].t = NB[i]; }
+#else
     if (maq == &m_md) {
         nb = 3;
         for (int i = 0; i < 3; i++) { bo[i].x = LW - (gx >= 70 ? gx / 2 : 34) + (i == 1 ? 6 : -4); bo[i].y = 112 + 58 * i; bo[i].r = 25; }
@@ -266,6 +290,7 @@ static void medidas(void)
         bo[0].b = B_A; bo[1].b = B_B;
         if (maq == &m_sms) { bo[0].b = B_B; bo[1].b = B_A; bo[0].t = "2"; bo[1].t = "1"; } else { bo[0].t = "A"; bo[1].t = "B"; }
     }
+#endif
     nbor = 0;
     if (gx < 70) { circulo(cx, cy, cr); circulo(cx, cy, 14); for (int i = 0; i < nb; i++) circulo(bo[i].x, bo[i].y, bo[i].r); }
 }
@@ -333,11 +358,15 @@ void J_Pinta(void)
     if (gx >= 70) {
         const int w = gx - 12, x = LW - gx + 6;
         PIL(6, 6, w, T("MENÚ", "MENU"), 0x1C4458);
+#ifdef NEO
+        (void)v; PIL(x, 44, w, "START", 0x3A4654); PIL(6, 44, w, "SELECT", 0x3A4654);
+#else
         char *p = P_s(v, "VOL "); P_n(p, cfg.vol); PIL(x, 6, w, v, 0x1C4458);
         if (maq != &m_sms) PIL(x, 44, w, "START", 0x3A4654);
         else if (em_ext[0] == 'G') PIL(x, 44, w, "START", 0x3A4654);
         else PIL(x, 44, w, "PAUSE", 0x3A4654);
         if (maq == &m_nes || maq == &m_gb) PIL(6, 44, w, "SELECT", 0x3A4654);
+#endif
         pinta_mandos();
     }
     if (col_ok) convierte();
@@ -378,7 +407,9 @@ void J_Toque(int x, int y, int ev)
     if (ev == EV_BAJA) {
         t0x = x; t0y = y;
         if (y <= 40 && x < za) { App_Pausa(); return; }
+#ifndef NEO
         if (y <= 40 && x >= LW - za) { cfg.vol = (uint8_t)((cfg.vol + 1u) % 5u); son_vol = cfg.vol; mr_cambio = 1; return; }
+#endif
         if (cfg.fija && x < za && y > 84 && (x - cx) * (x - cx) + (y - cy) * (y - cy) < 196) fijo = 0;      /* el centro la suelta */
         tocando = 1;
     }
@@ -397,7 +428,7 @@ void J_Mando(int c, int d)
     gira[k] = ahora + 140u;
 }
 static int memchr_(const uint8_t *t, uint32_t p) { for (uint32_t i = 0; i < N_TEC; i++) if (t[i] == p) return 1; return 0; }
-uint32_t J_Tecla(uint32_t i) { return (maq == &m_md || maq == &m_sms) && (i == 4u || i == 5u) ? 9u - i : i; }
+uint32_t J_Tecla(uint32_t i) { return ES_SEGA && (i == 4u || i == 5u) ? 9u - i : i; }
 static uint32_t botones(void)
 {
     static const uint8_t OTRA[N_TEC] = { 255, 255, 3, 4, 6, 5, 7, 255, 255, 255, 26, 27 };      /* las de abajo tambien valen, si no se usan para otra cosa */

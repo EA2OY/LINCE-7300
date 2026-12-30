@@ -1,13 +1,34 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * EA2OY - EMULA: los juegos de la tarjeta, por carpetas, recientes y favoritos; pausa, partidas, ajustes y teclas. No transmite. */
 #include "app.h"
+#ifdef NEO
+#include "../../neogeo/src/ayuda_txt.h"
+#else
 #include "ayuda_txt.h"
+#endif
+#ifdef NEO
+#define FORMATOS "NEO"
+#define ES_NES 0
+#define GRIS(v) ((void)0)
+#define XD "D"
+#define MD_N "NEO"
+#else
+#define FORMATOS "NES  GB  GBC  SMS  GG  MD  GEN  SMD  BIN"
+#define ES_NES (maq == &m_nes)
+#define GRIS(v) Gb_Gris(v)
+#define XD "X"
+#define MD_N "MD"
+#endif
+#ifdef NEO
+const char App_marca[] = "neogeo.listo";
+#else
 const char App_marca[] = "emula.listo";
+#endif
 Cfg cfg;
 static const Cfg DE = { 0x33554D45u, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, { 0, 0 }, { 8, 9, 10, 11, 16, 23, 17, 20, 21, 22, 18, 19 }, "S:\\IC-7300\\ROMS" };
 const char *const TEC_N[40] = { 0, 0, "VOX", "MENU", "FUNCTION", "M.SCOPE", "QUICK", "XFC", "P.AMP", "NOTCH", "NB", "NR", 0, "AUTO TUNE", "SPEECH", "MPAD", "A/B", "V/M", "\x18", "\x19", "RIT", "\x7FTX", "CLEAR", "SPLIT", 0, 0, "MULTI", "TWIN PBT",
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "MIC DN", "MIC UP" };
-static const char SET[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.SET", LST[] = "S:\\IC-7300\\ROMS\\SAVES\\EMULA.LST";
+static const char SET[] = "S:\\IC-7300\\ROMS\\SAVES\\" APP_N ".SET", LST[] = "S:\\IC-7300\\ROMS\\SAVES\\" APP_N ".LST";
 enum { P_LISTA, P_JUEGO, P_PAUSA, P_AJUSTES, P_TECLAS, P_PARTIDAS };
 enum { A_NADA, A_ATRAS, A_PEST, A_FILA, A_PUNTOS, A_MENU, A_PAUSA, A_AJ, A_TEC, A_PART, A_DEF };
 enum { M_LISTA = 1, M_FILA };
@@ -147,7 +168,7 @@ static void cabecera(const char *t, int atras)
 }
 static void pinta_lista(void)
 {
-    static const char *const CN[7] = { "NES", "GB", "GBC", "SMS", "GG", "MD", "ZIP" };
+    static const char *const CN[7] = { "NES", "GB", "GBC", "SMS", "GG", MD_N, "ZIP" };
     static const uint32_t K[7] = { 0xC83C3C, 0x5E8A3C, 0x8048B0, 0x3070C0, 0x2A9098, 0x505868, 0x685848 };
     char b[110], *p;
     const int y0 = 68;
@@ -176,7 +197,7 @@ static void pinta_lista(void)
     }
     if (!ne) {
         L_centro(0, LW, 112, pest == 1u ? T("Aún no has jugado a nada", "Nothing played yet") : pest ? T("Aún no hay favoritos", "No favourites yet") : T("Aquí no hay juegos", "No games here"), 1, CT);
-        if (!pest) { L_centro(0, LW, 144, T("Copia tus juegos en la carpeta IC-7300/ROMS.", "Copy your games to the IC-7300/ROMS folder."), 0, CG); L_centro(0, LW, 164, "NES  GB  GBC  SMS  GG  MD  GEN  SMD  BIN", 0, CG); }
+        if (!pest) { L_centro(0, LW, 144, T("Copia tus juegos en la carpeta IC-7300/ROMS.", "Copy your games to the IC-7300/ROMS folder."), 0, CG); L_centro(0, LW, 164, FORMATOS, 0, CG); }
         else L_centro(0, LW, 144, pest == 1u ? T("Los últimos salen aquí.", "The last ones come here.") : T("Toca los tres puntos de un juego para añadirlo.", "Touch the three dots of a game to add it."), 0, CG);
     }
     Li_Barra(&li, 476, y0 + 2, LH - y0 - 4);
@@ -185,8 +206,8 @@ static void pinta_lista(void)
     for (int i = 0; i < 3; i++) { if ((int)pest == i) { L_redonda(4 + 158 * i, 37, 156, 28, 0x2A7A9A, 0x205C76, CC); L_centro(4 + 158 * i, 156, 44, N[i], 0, 0xFFFFFF); } else U_boton(4 + 158 * i, 37, 156, 28, N[i], CG, 0, 0); Z_pon(4 + 158 * i, 34, 158, 34, A_PEST, i); }
     const int sube = !pest && ruta[2];
     p = b; *p = 0;
-    if (!pest) { p = P_s(p, cmp(ruta, cfg.ruta) ? base(ruta) : "EMULA"); if (!ruta[2]) P_s(b, T("Tarjeta SD", "SD card")); }
-    cabecera(pest ? "EMULA" : b, sube);
+    if (!pest) { p = P_s(p, cmp(ruta, cfg.ruta) ? base(ruta) : APP_T); if (!ruta[2]) P_s(b, T("Tarjeta SD", "SD card")); }
+    cabecera(pest ? APP_T : b, sube);
     puntos_v(458, 17);
     Z_pon(420, 0, 60, 34, A_MENU, 0);
 }
@@ -225,7 +246,13 @@ static void pinta_partidas(void)
 }
 
 /* ---- ajustes ---- */
+#ifdef NEO                                               /* sin sonido ni lo que es de las otras maquinas */
+#define N_AJ 14u
+static uint32_t aj_i(uint32_t f) { static const uint8_t I[N_AJ] = { 0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17, 18 }; return I[f < N_AJ ? f : N_AJ - 1u]; }
+#else
 #define N_AJ 19u
+#define aj_i(f) (f)
+#endif
 static const char *aj_n(uint32_t i)
 {
     switch (i) {
@@ -251,14 +278,15 @@ static const char *aj_v(uint32_t i)
 static void aj_da(uint32_t i, int d)
 {
 #define VUELTA(c, n) c = (uint8_t)((c + (n) + (uint32_t)(d + (int)(n))) % (n))
+    i = aj_i(i);
     switch (i) {
     case 0: idioma = !idioma; Dat_Guarda(); break;
     case 1: VUELTA(cfg.tam, 3u); break; case 2: VUELTA(cfg.vol, 5u); break; case 3: VUELTA(cfg.salto, 5u); break;
     case 4: vuelve = P_AJUSTES; ve(P_TECLAS); return;
     case 5: VUELTA(cfg.dial, 3u); break; case 6: VUELTA(cfg.multi, 3u); break;
     case 7: cfg.fija = !cfg.fija; break; case 8: cfg.dedos = !cfg.dedos; break; case 9: cfg.turbo[0] = !cfg.turbo[0]; break; case 10: cfg.turbo[1] = !cfg.turbo[1]; break;
-    case 11: cfg.autog = !cfg.autog; break; case 12: cfg.fps = !cfg.fps; break; case 13: cfg.pistola = !cfg.pistola; em_zapper = cfg.pistola && maq == &m_nes; break;
-    case 14: VUELTA(cfg.gris, 3u); Gb_Gris(cfg.gris); break; case 15: cfg.seis = !cfg.seis; em_seis = cfg.seis; break; case 16: VUELTA(cfg.region, 4u); break; case 17: mi_callar = !mi_callar; Dat_Guarda(); break;
+    case 11: cfg.autog = !cfg.autog; break; case 12: cfg.fps = !cfg.fps; break; case 13: cfg.pistola = !cfg.pistola; em_zapper = cfg.pistola && ES_NES; break;
+    case 14: VUELTA(cfg.gris, 3u); GRIS(cfg.gris); break; case 15: cfg.seis = !cfg.seis; em_seis = cfg.seis; break; case 16: VUELTA(cfg.region, 4u); break; case 17: mi_callar = !mi_callar; Dat_Guarda(); break;
     default: { char r[RUTA]; strcpy(r, cfg.ruta); cfg = DE; strcpy(cfg.ruta, r); To_Pon(T("Ajustes de fábrica puestos", "Factory settings restored")); break; }
     }
     Cfg_Guarda();
@@ -274,8 +302,8 @@ static void pinta_ajustes(void)
         if (y >= LH) break;
         if (foco == (int)i) { L_caja(0, y, 474, 39, 0x24303E); L_marco(0, y, 474, 39, CC); }
         L_caja(8, y + 39, 466, 1, CP2);
-        U_corta(b, aj_n(i), 300, 1); L_txt(12, y + 10, b, 1, CT);
-        U_boton(320, y + 4, 148, 32, aj_v(i), CC, 0, 0);
+        U_corta(b, aj_n(aj_i(i)), 300, 1); L_txt(12, y + 10, b, 1, CT);
+        U_boton(320, y + 4, 148, 32, aj_v(aj_i(i)), CC, 0, 0);
         Z_pon(0, y < CAB ? CAB : y, 474, 40, A_AJ, (int)i);
     }
     Li_Barra(&la, 476, CAB + 2, LH - CAB - 4);
@@ -294,7 +322,7 @@ static void tecla_t(int x, int y, uint32_t p, uint32_t c)
 static void pinta_teclas(void)
 {
     static const uint8_t O[N_TEC] = { 0, 1, 2, 3, 4, 5, 10, 11, 6, 7, 8, 9 };
-    const char *const N[N_TEC] = { T("ARRIBA", "UP"), T("ABAJO", "DOWN"), T("IZQUIERDA", "LEFT"), T("DERECHA", "RIGHT"), "A", "B", "C", "X", "Y", "Z", "START", "SELECT" };
+    const char *const N[N_TEC] = { T("ARRIBA", "UP"), T("ABAJO", "DOWN"), T("IZQUIERDA", "LEFT"), T("DERECHA", "RIGHT"), "A", "B", "C", XD, "Y", "Z", "START", "SELECT" };
     L_caja(0, 0, LW, LH, CF);
     cabecera(T("Teclas de la radio", "Radio keys"), 1);
     U_boton(348, 2, 126, 30, T("DE FÁBRICA", "DEFAULT"), CT, A_DEF, 0);

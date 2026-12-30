@@ -15,6 +15,30 @@ extern int k_impar;                                      /* solo en tests/: ha p
 #define A K->a
 static uint32_t k_sucio;                                 /* ha escrito, o ha leido algo que puede cambiar solo */
 static inline uint32_t be16(const uint8_t *p) { return __builtin_bswap16(*(const uint16_t *)(const void *)p); }
+#ifdef NEO                                               /* mods/neogeo: el cartucho viene con los octetos cambiados de dos en dos, y tiene un banco en 200000 */
+extern uint32_t neo_pag[4];
+static inline uint32_t r16(uint32_t a)
+{
+    IMPAR(a);
+    a &= 0xFFFFFEu;
+    const uint32_t t = a >> 20;
+    if (t == 1u) return be16(k_ram + (a & 0xFFFEu));
+    if (t < 3u) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return *(const uint16_t *)(const void *)(p + (a & 0x1FFEu)); }
+    k_sucio = 1;
+    return k_lee16(a);
+}
+static inline uint32_t r8(uint32_t a)
+{
+    a &= 0xFFFFFFu;
+    const uint32_t t = a >> 20;
+    if (t == 1u) return k_ram[a & 0xFFFFu];
+    if (t < 3u) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return p[(a & 0x1FFFu) ^ 1u]; }
+    k_sucio = 1;
+    return k_lee8(a);
+}
+#define ES_RAM(a) ((a) >> 20 == 1u)
+#else
+#define ES_RAM(a) ((a) >= 0xE00000u)
 static inline uint32_t r16(uint32_t a)
 {
     IMPAR(a);
@@ -32,9 +56,10 @@ static inline uint32_t r8(uint32_t a)
     k_sucio = 1;
     return k_lee8(a);
 }
+#endif
 static inline uint32_t r32(uint32_t a) { const uint32_t h = r16(a); return h << 16 | r16(a + 2u); }
-static inline void w16(uint32_t a, uint32_t v) { IMPAR(a); k_sucio = 1; a &= 0xFFFFFEu; if (a >= 0xE00000u) *(uint16_t *)(void *)(k_ram + (a & 0xFFFEu)) = __builtin_bswap16((uint16_t)v); else k_esc16(a, v & 0xFFFFu); }
-static inline void w8(uint32_t a, uint32_t v) { k_sucio = 1; a &= 0xFFFFFFu; if (a >= 0xE00000u) k_ram[a & 0xFFFFu] = (uint8_t)v; else k_esc8(a, v & 255u); }
+static inline void w16(uint32_t a, uint32_t v) { IMPAR(a); k_sucio = 1; a &= 0xFFFFFEu; if (ES_RAM(a)) *(uint16_t *)(void *)(k_ram + (a & 0xFFFEu)) = __builtin_bswap16((uint16_t)v); else k_esc16(a, v & 0xFFFFu); }
+static inline void w8(uint32_t a, uint32_t v) { k_sucio = 1; a &= 0xFFFFFFu; if (ES_RAM(a)) k_ram[a & 0xFFFFu] = (uint8_t)v; else k_esc8(a, v & 255u); }
 static inline void w32(uint32_t a, uint32_t v) { w16(a, v >> 16); w16(a + 2u, v); }
 uint32_t M68_Lee16(uint32_t a) { return r16(a); }
 static inline uint32_t im16(void) { const uint32_t v = r16(K->pc); K->pc += 2u; return v; }
@@ -418,7 +443,11 @@ static int32_t oc_c;
 static void vueltas(void)
 {
     if (oc_pc != K->pc) { oc_pc = K->pc; oc_n = 0; return; }
+#ifdef NEO                                               /* sus esperas llevan una cuenta en memoria: vale con que en tres vueltas no cambien los registros */
+    if (oc_n && (!k_sucio || oc_n > 2u) && K->cic > 0) {
+#else
     if (oc_n && !k_sucio && K->cic > 0) {
+#endif
         const uint32_t *const r = (const uint32_t *)(const void *)K;
         uint32_t i = 0;
         while (i < 21u && (oc_r[i] == r[i] || i == 16u || i == 17u)) i++;

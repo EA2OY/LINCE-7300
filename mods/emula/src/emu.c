@@ -61,9 +61,10 @@ int Rom_Prepara(void)
     if (!rom_paginas) return 0;
     rom_tabla = Ar_Pide(rom_paginas * sizeof *rom_tabla);
     hueco = Ar_Pide(rom_paginas * 2u);
-    dentro = Ar_Pide(rom_paginas * 2u); vista = Ar_Pide(rom_paginas * 4u); hp = Ar_Pide(rom_paginas * sizeof *hp);
+    const uint32_t mh = rom_paginas < 180u ? rom_paginas : 180u;      /* en memoria no caben mas */
+    dentro = Ar_Pide(mh * 2u); vista = Ar_Pide(mh * 4u); hp = Ar_Pide(mh * sizeof *hp);
     if (!rom_tabla || !hueco || !dentro || !vista || !hp) return 0;
-    for (nh = 0; nh < rom_paginas; nh++) if (!(hp[nh] = pide(PG))) break;
+    for (nh = 0; nh < mh; nh++) if (!(hp[nh] = pide(PG))) break;
     rom_entera = nh == rom_paginas;
     turno = reloj = 0; rom_error = 0;
     if (nh < 24u && !rom_entera) return 0;

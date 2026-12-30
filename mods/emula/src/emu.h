@@ -43,7 +43,7 @@ typedef struct {
     void *(*estado)(uint32_t *n);                        /* lo que hay que guardar */
     void *(*pila)(uint32_t *n);                          /* la memoria con pila del cartucho; n 0: no tiene */
 } Maquina;
-extern const Maquina m_nes, m_gb, m_sms, m_md;
+extern const Maquina m_nes, m_gb, m_sms, m_md, m_neo;                 /* m_neo: en mods/neogeo */
 extern uint32_t rom_salta;                               /* octetos de cabecera que no son del cartucho: lo pone carga antes de pedir paginas */
 extern int rom_smd;                                      /* el cartucho viene mezclado (.SMD) */
 int Rom_Trozo(uint32_t a, uint8_t *d, uint32_t n);        /* lee del principio, ya sin mezclar (hasta una pagina), antes de repartir */
