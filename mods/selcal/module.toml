@@ -1,0 +1,33 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.selcal"
+name = "SELCAL"
+short = "SELCAL"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "HF aviation selective calling decoder, 16 and 32 tones, with log and alert. / Llamadas selectivas de la aviacion en HF. Solo recibe."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "SELCAL"
+entry = "on_launch"
+stop = "on_stop"
+order = 72
+modes = ["any"]
+
+[resources]
+code_bytes = 81920
+ram_bytes = 73728
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control", "radio.tune", "sound"]

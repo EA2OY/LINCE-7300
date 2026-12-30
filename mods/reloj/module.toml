@@ -1,0 +1,33 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.reloj"
+name = "TIME CHECK / RELOJ"
+short = "RELOJ"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "Checks the radio clock against CHU and WWV. Shows the error; never sets the clock. / Compara el reloj de la radio con CHU y WWV. Solo recibe."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "TIME CHECK / RELOJ"
+entry = "on_launch"
+stop = "on_stop"
+order = 88
+modes = ["any"]
+
+[resources]
+code_bytes = 81920
+ram_bytes = 49152
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control", "radio.tune", "sound"]
