@@ -725,7 +725,7 @@ Lo recibido queda en `LOG\APRS.TXT`.
 Cuaderno para fonía, CW y activaciones. No transmite.
 
 - Toca `ESCRIBIR`, pon el indicativo y toca `APUNTAR`. La frecuencia, el modo y la hora salen de la radio.
-- Todo en una línea: `EA5EX 59 57 ES-0123 Juan`. Primero el indicativo; el resto, en cualquier orden.
+- Todo en una línea: `EA5TEST 59 57 ES-0123 Juan`. Primero el indicativo; el resto, en cualquier orden.
 - Avisa si está repetido, y enseña el país y el rumbo.
 - **Activaciones:** toca arriba a la izquierda y escribe `MI REFERENCIA`. La barra cuenta los que faltan: 10 en POTA, 4 en SOTA, 25 en WWBOTA y 44 en WWFF.
 - `SACAR EL ARCHIVO ADIF` lo deja en `LOG`, con el nombre que pide POTA. Súbelo tú a la web.

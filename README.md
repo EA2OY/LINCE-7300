@@ -4,7 +4,7 @@
 
 # LINCE 7300 · apps para la Icom IC-7300
 
-**FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC y mapas del tiempo dentro de tu IC-7300. Y un analizador de antena, paneles al estilo de otros equipos, un gestor de archivos, un entrenador de morse, juegos y emuladores. Sin ordenador y sin tocar un tornillo.**
+**FT8, LQ, JS8, JTTY, APRS, SSTV, WSPR, RTTY, PSK31, Olivia, Feld-Hell, CW, NAVTEX, DSC y mapas del tiempo dentro de tu IC-7300. Y un cuaderno de contactos, mapa de DX, grabadora de voz, analizador de antena, paneles al estilo de otros equipos, un entrenador de morse, juegos y emuladores. Sin ordenador y sin tocar un tornillo.**
 
 Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a descifrar.
 
@@ -17,7 +17,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 [![Estado: beta, probada en una IC-7300 real](https://img.shields.io/badge/estado-beta%20·%20probada%20en%20radio%20real-2ea44f)](#-estado)
 [![Licencia GPL v3](https://img.shields.io/badge/licencia-GPL%20v3-blue)](LICENSE)
 
-[Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
+[Lo nuevo](#-lo-nuevo-de-la-08) · [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
 
 </div>
 
@@ -29,6 +29,31 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da treinta apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
+
+## 🆕 Lo nuevo de la 0.8
+
+- **Doce apps más:** LQ8/LQ4/LQ2/LQ16, FELD-HELL, APRS, FONÍA, LOGBOOK, DX MAP, ESCÁNER, SELCAL, RELOJ, AUDIO LAB, PANEL I y EMULA NEO.
+- **Juegos para dos** en la misma radio: uno con cada mano, en dieciséis juegos.
+- **Paneles:** la señal en dBm, espectro ampliado y ajustes de tu voz al transmitir.
+- **ANTENA:** corregido el fallo por el que podía no transmitir al medir, y la parada por temperatura antes de tiempo.
+- **FT8:** avisa cuando guarda el contacto. El locator y la distancia ya no se montan.
+- **Modos digitales:** quitan solos el espectro que tapaba la app, y avisan si está puesto DATA.
+- **Juegos:** pueden callar el sonido de la radio.
+- **LINCE-BUS:** la radio ya entiende teclado, ratón y mandos por CI-V. Falta el aparato que va en medio. [El protocolo](docs/LINCE-BUS.md) está abierto, por si quieres hacerlo.
+
+Hay que grabar el `mod.dat` nuevo. [Todos los cambios y arreglos](CHANGELOG.md).
+
+<table>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08a.png" alt="LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER" width="100%"><br>LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08b.png" alt="PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB" width="100%"><br>PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/juegos_dos.png" alt="Seis juegos para dos jugadores" width="100%"><br>Dos jugadores: Bloques, Ladrillos, Invasores, Pong, ajedrez y hundir la flota.</td>
+</tr>
+</table>
 
 ## 📺 Así se ve
 
@@ -67,15 +92,6 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 <tr>
 <td width="50%" valign="top"><img src="docs/img/carreras.png" alt="CARRERAS: cuatro paisajes" width="100%"><br><b>CARRERAS</b><br>El dial es el volante.</td>
 <td width="50%" valign="top"><img src="docs/img/emula.png" alt="EMULA: lista, juego y ajustes" width="100%"><br><b>EMULA</b><br>Emulador de seis consolas. Los juegos los pones tú. En la imagen, programas de prueba propios.</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td valign="top"><img src="docs/img/nuevas_08a.png" alt="LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER" width="100%"><br><b>Lo nuevo de la 0.8</b><br>LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER.</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/img/nuevas_08b.png" alt="PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB" width="100%"><br><b>Y más</b><br>PANEL I, APRS, SELCAL, RELOJ y FELD-HELL.</td>
 </tr>
 </table>
 
@@ -135,7 +151,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🎧 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
-| 🆕 **LQ8 · LQ4 · LQ2** | Los modos de HB9IPH, con la pantalla de FT8 | Contesta, llama y apunta el QSO |
+| 🆕 **LQ8 · LQ4 · LQ2 · LQ16** | Los modos de HB9IPH, con la pantalla de FT8. LQ16 es el que oye señales más débiles | Contesta, llama y apunta el QSO |
 | 🆕 **FELD-HELL** | El texto dibujado, para leerlo con mucho ruido | Con textos preparados |
 | 🆕 **APRS** | Paquetes en HF y en FM: estaciones, distancia y mensajes | Mensajes y baliza, si lo permites |
 | 🆕 **FONÍA** | El último minuto, para oírlo otra vez o guardarlo | Tus mensajes de voz y CQ automático |
@@ -150,7 +166,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | 📁 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
 | 🎛️ **PANEL Y · K · X · I** | La radio con la cara de otros equipos, en cuatro apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
 | 📐 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
-| 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
+| 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... Dieciséis, también para dos | No |
 | 🏎️ **CARRERAS** | Juego de coches: el dial es el volante. Seis paisajes, música y efectos | No |
 | 👾 **DOOM** | El juego de 1993, con la pantalla, las teclas y el dial. El archivo WAD lo pones tú. | No |
 | 🕹️ **EMULA** | Emulador de NES, Game Boy, Master System, Game Gear y Mega Drive. Los juegos los pones tú | No |
@@ -267,6 +283,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 En el PC y en la radio emulada:
 
 - Contactos completos en FT8, FT4 y FT2 con una estación simulada.
+- Contactos completos en LQ8, LQ4, LQ2 y LQ16. En LQ16, con la biblioteca oficial al otro lado, también a −21 dB.
 - JTTY da los mismos tonos que OpenX6100, y cada uno lee al otro. Falta cruzarlo con WSJT-X.
 - JS8 descifra las grabaciones de prueba de JS8Call y arma los mismos mensajes, bit a bit.
 - Olivia y Contestia leídos por el receptor de fldigi, y WSPR idéntico al de otro codificador, símbolo a símbolo.
@@ -309,10 +326,22 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 ## 🌍 English
 
-**LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
+**LINCE 7300 puts FT8, LQ, JS8, JTTY, APRS, SSTV, WSPR, RTTY, PSK31, Olivia, Feld-Hell, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus a logbook, a DX map, a voice recorder, an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
 > **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Version 0.7 starts on that radio and its games run. The later changes, and everything new in 0.8, have only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+
+**New in 0.8**
+
+- **Twelve new apps,** thirty in all. They have 🆕 in the table, plus PANEL I.
+- **Two players on one radio,** one with each hand, in sixteen games.
+- **Panels:** signal in dBm, larger spectrum signals and transmit audio settings.
+- **ANTENNA:** fixed a fault that could stop it from transmitting to measure. It also stopped too early because of temperature.
+- **FT8:** it tells you when the contact is saved. The grid and the distance no longer overlap.
+- **Digital modes:** they remove the spectrum scope that covered the app, and warn you if DATA is on.
+- **LINCE-BUS:** the radio understands a keyboard, a mouse and game pads through CI-V. The device in the middle does not exist yet.
+
+You must flash the new `mod.dat`. [Full change list](CHANGELOG.md) (in Spanish).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |
@@ -324,7 +353,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🎧 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
-| 🆕 **LQ8 · LQ4 · LQ2** | HB9IPH's modes, with the FT8 screen | Answers, calls CQ and logs |
+| 🆕 **LQ8 · LQ4 · LQ2 · LQ16** | HB9IPH's modes, with the FT8 screen. LQ16 hears the weakest signals | Answers, calls CQ and logs |
 | 🆕 **FELD-HELL** | Text painted on the screen, readable in heavy noise | With prepared texts |
 | 🆕 **APRS** | Packets on HF and FM: stations, distance and messages | Messages and beacon, if you allow it |
 | 🆕 **VOICE** (`FONIA`) | The last minute, to hear it again or save it | Your voice messages, and automatic CQ |
@@ -339,7 +368,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | 📁 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
 | 🎛️ **PANEL Y · K · X · I** | The radio with the face of other rigs, in four apps, with the radio's own buttons and knobs | No |
 | 📐 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
-| 🎮 **GAMES / JUEGOS** | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
+| 🎮 **GAMES / JUEGOS** | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... Sixteen are also for two players | No |
 | 🏎️ **RACING** | Car game: the dial is the wheel. Six landscapes, music and effects | No |
 | 👾 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. | No |
 | 🕹️ **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |

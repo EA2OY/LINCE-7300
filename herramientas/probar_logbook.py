@@ -16,7 +16,7 @@ CAB = b"LINCE 7300\r\n<ADIF_VER:5>3.1.4 <PROGRAMID:10>LINCE-7300 <EOH>\r\n"
 def reg(**k): return ("".join(f"<{n}:{len(str(v))}>{v} " for n, v in k.items()) + "<EOR>\r\n").encode()
 FT8 = CAB + b"".join(reg(CALL=c, QSO_DATE=d, TIME_ON=h, BAND="20m", FREQ="14.075100", MODE="FT8", RST_SENT="-05", RST_RCVD="-11", GRIDSQUARE=g, TIME_OFF=h, STATION_CALLSIGN="EA1AAA") for c, d, h, g in
     (("F4ABC", "20261224", "071500", "JN18"), ("DL1XYZ", "20261224", "073000", "JO31"), ("G4AAA", "20260312", "120000", "IO91")))
-LIN = CAB + reg(CALL="I2TEST", QSO_DATE="20261224", TIME_ON="070000", FREQ="7.030000", BAND="40m", MODE="CW", RST_SENT="599", RST_RCVD="599", STX="017", SRX="044", STATION_CALLSIGN="EA1AAA") + reg(CALL="EA5EX", QSO_DATE="20250712", TIME_ON="070000", FREQ="7.130000", BAND="40m", MODE="SSB")
+LIN = CAB + reg(CALL="I2TEST", QSO_DATE="20261224", TIME_ON="070000", FREQ="7.030000", BAND="40m", MODE="CW", RST_SENT="599", RST_RCVD="599", STX="017", SRX="044", STATION_CALLSIGN="EA1AAA") + reg(CALL="EA5TEST", QSO_DATE="20250712", TIME_ON="070000", FREQ="7.130000", BAND="40m", MODE="SSB")
 if PARTE == 3:
     FT8 = CAB + b"".join(reg(CALL=f"DL{i % 10}A{chr(65 + i % 26)}{chr(65 + i // 26 % 26)}", QSO_DATE=f"2026{1 + i // 400:02d}{1 + i % 28:02d}", TIME_ON=f"{i % 24:02d}{i % 60:02d}00", BAND="20m", FREQ="14.074500", MODE="FT8", RST_SENT="-05", RST_RCVD="-11", GRIDSQUARE="JO31") for i in range(4000))
 R7 = Path(__file__).resolve().parents[1]
@@ -35,11 +35,11 @@ def apunta(): r.log(); n = r.log().count("logbook.apuntado"); r.toca(410, 253, 9
 hz = r.u32
 if PARTE == 1:
     r.foto("abierta"); debe(r.var("n_qs") == 5 and r.var("total") == 5, f"los dos logs: {r.var('n_qs')}")
-    r.toca(68, 253, 90, 500); r.foto("teclado"); teclea(r, "ea5ex 57 es-0123 ju", ok=False); r.ms(400); r.foto("escribiendo"); teclea(r, "an")
-    r.foto("escrito"); debe(S("fo") == "EA5EX" and r.var("rep") == 2, f"la linea, y ya se hablo otro dia: {S('fo')} {r.var('rep')}"); debe(20 < r.var("km") < 80, f"km: {r.var('km')}")
+    r.toca(68, 253, 90, 500); r.foto("teclado"); teclea(r, "ea5test 57 es-0123 ju", ok=False); r.ms(400); r.foto("escribiendo"); teclea(r, "an")
+    r.foto("escrito"); debe(S("fo") == "EA5TEST" and r.var("rep") == 2, f"la linea, y ya se hablo otro dia: {S('fo')} {r.var('rep')}"); debe(20 < r.var("km") < 80, f"km: {r.var('km')}")
     debe(apunta(), "apuntado"); q = regs(lee("LINCELOG.ADI"))[-1]; r.paso(q)
-    debe(q.get("CALL") == "EA5EX" and q["RST_RCVD"] == "57" and q["RST_SENT"] == "59" and q["SIG"] == "POTA" and q["POTA_REF"] == "ES-0123" and q["COMMENT"] == "juan" and q["QSO_DATE"] == "20261224" and q["TIME_ON"].startswith("083") and q["STATION_CALLSIGN"] == "EA1AAA", "lo que hay en la SD"); debe(q["MODE"] == "SSB" and q["BAND"] == "20m", f"modo y banda de la radio: {q['MODE']} {q['BAND']} {q['FREQ']}")
-    rapida("ea5ex"); r.foto("repetido"); debe(r.var("rep") == 1, "repetido"); r.toca(186, 253, 90, 500); debe(S("fo") == "", "LIMPIAR")
+    debe(q.get("CALL") == "EA5TEST" and q["RST_RCVD"] == "57" and q["RST_SENT"] == "59" and q["SIG"] == "POTA" and q["POTA_REF"] == "ES-0123" and q["COMMENT"] == "juan" and q["QSO_DATE"] == "20261224" and q["TIME_ON"].startswith("083") and q["STATION_CALLSIGN"] == "EA1AAA", "lo que hay en la SD"); debe(q["MODE"] == "SSB" and q["BAND"] == "20m", f"modo y banda de la radio: {q['MODE']} {q['BAND']} {q['FREQ']}")
+    rapida("ea5test"); r.foto("repetido"); debe(r.var("rep") == 1, "repetido"); r.toca(186, 253, 90, 500); debe(S("fo") == "", "LIMPIAR")
     rapida("i2test 599 1205"); debe(r.var("rep") == 2, "otra banda no es repetido"); r.toca(436, 97, 90, 500); r.foto("modos"); r.toca(420, 77, 90, 600); r.foto("en_cw"); debe(apunta(), "apuntado"); q = regs(lee("LINCELOG.ADI"))[-1]; debe(q["MODE"] == "CW" and q["TIME_ON"] == "120500" and q["RST_SENT"] == "599", f"modo y hora a mano: {q}")
     r.toca(200, 220, 90, 600); r.foto("menu_fila"); r.toca(230, 148, 90, 600); r.foto("cambiando"); c = S("fo"); r.paso("se cambia", c); r.toca(330, 57, 90, 500); teclea(r, "ea2/nv-001"); debe(apunta(), "cambiado")
     b = regs(lee("LINCELOG.ADI")) + regs(lee("FT8LOG.ADI")); q = [x for x in b if x.get("CALL") == c and x.get("SIG_INFO") == "EA2/NV-001"]; debe(len(q) == 1 and q[0]["SIG"] == "SOTA" and q[0]["SOTA_REF"] == "EA2/NV-001", f"cambiado en su archivo: {q}"); debe(len(b) == 7, f"no se pierde ni se repite ninguno: {len(b)}"); debe("TIME_OFF" in q[0] or "STX" in q[0], "lo que puso la otra app sigue ahi")
@@ -48,7 +48,7 @@ if PARTE == 1:
 if PARTE == 2:
     r.toca(100, 17, 90, 700); r.foto("ficha"); r.toca(82, 64, 90, 600); r.foto("programas"); r.toca(80, 50, 90, 700); r.foto("ref"); teclea(r, "es-0123,es-0456"); r.ms(1500); r.foto("activa"); debe(r.mem("act", 5)[4] == 1, "POTA")
     debe(r.var("n_qs") == 3 and r.var("van") == 3, f"cuenta los de hoy de las otras apps: {r.var('n_qs')} {r.var('van')}"); r.toca(82, 116, 90, 500); teclea(r, "/p"); r.toca(240, 116, 90, 500); teclea(r, "in80dk", borra=4); r.ms(400); r.foto("ficha2"); r.toca(398, 116, 90, 1500); debe(r.var("n_qs") == 0, "sin las otras apps"); r.toca(398, 116, 90, 1500); r.toca(60, 17, 90, 600)
-    for c in ("ea5ex 59 es-0777", "ct1abc", "k1abc", "ve3xyz", "lu5abc", "ja1xyz"): rapida(c); debe(apunta(), c)
+    for c in ("ea5test 59 es-0777", "ct1abc", "k1abc", "ve3xyz", "lu5abc", "ja1xyz"): rapida(c); debe(apunta(), c)
     r.foto("nueve"); debe(r.var("van") == 9, f"van {r.var('van')}"); rapida("ct1abc"); apunta(); debe(r.var("van") == 9, "un repetido no suma"); rapida("sp1abc"); apunta(); r.foto("diez"); debe(r.var("van") == 10, "diez")
     r.toca(290, 253, 90, 600); r.foto("ficha3"); r.toca(120, 205, 90, 400); r.espera("logbook.exportado", 8000); r.ms(600); r.foto("sacado")
     for ref in ("ES-0123", "ES-0456"):

@@ -19,11 +19,11 @@ int main(int ac, char **av)
 {
     const char *F = ac > 1 ? av[1] : "prueba.adi", *TM = "prueba.tmp";
     static const struct { const char *r; uint32_t p; } R[] = { { "ES-0123", 1 }, { "K-12345", 1 }, { "US-1356", 1 }, { "EA2/NV-001", 2 }, { "G/LD-001", 2 }, { "W7A/AP-012", 2 }, { "EAFF-0123", 3 }, { "KFF-1234", 3 }, { "ONFF-0001", 3 }, { "LLES-0045", 4 }, { "B/G-0001", 5 },
-        { "EU-005", 6 }, { "AF-004", 6 }, { "DME-31201", 7 }, { "VGNA-001", 8 }, { "DCE-NA-002", 9 }, { "EA5EX", 0 }, { "HOLA-", 0 }, { "ES-01", 0 }, { "-0123", 0 }, { "EA2/NV", 0 } };
+        { "EU-005", 6 }, { "AF-004", 6 }, { "DME-31201", 7 }, { "VGNA-001", 8 }, { "DCE-NA-002", 9 }, { "EA5TEST", 0 }, { "HOLA-", 0 }, { "ES-01", 0 }, { "-0123", 0 }, { "EA2/NV", 0 } };
     for (unsigned i = 0; i < sizeof R / sizeof *R; i++) D(Li_Programa(R[i].r) == R[i].p, "%s sale %s", R[i].r, PRO[Li_Programa(R[i].r)].n);
     Adi a; int h;
     memset(&a, 0, sizeof a); strcpy(a.rst_s, "59"); strcpy(a.rst_r, "59");
-    D(Li_Rapida("ea5ex 57 es-0123 IN80dk Juan Valencia", &a, &h) && !strcmp(a.call, "EA5EX") && !strcmp(a.rst_s, "59") && !strcmp(a.rst_r, "57") && !strcmp(a.sig, "POTA") && !strcmp(a.ref, "ES-0123") && !strcmp(a.grid, "IN80DK") && !strcmp(a.nota, "Juan Valencia") && !h, "linea 1: %s %s %s %s %s %s", a.call, a.rst_s, a.rst_r, a.ref, a.grid, a.nota);
+    D(Li_Rapida("ea5test 57 es-0123 IN80dk Juan Valencia", &a, &h) && !strcmp(a.call, "EA5TEST") && !strcmp(a.rst_s, "59") && !strcmp(a.rst_r, "57") && !strcmp(a.sig, "POTA") && !strcmp(a.ref, "ES-0123") && !strcmp(a.grid, "IN80DK") && !strcmp(a.nota, "Juan Valencia") && !h, "linea 1: %s %s %s %s %s %s", a.call, a.rst_s, a.rst_r, a.ref, a.grid, a.nota);
     D(Li_Rapida("DL1ABC/P 599 579 1032", &a, &h) && !strcmp(a.rst_s, "599") && !strcmp(a.rst_r, "579") && h && !strcmp(a.hora, "103200"), "linea 2: %s %s %s", a.rst_s, a.rst_r, a.hora);
     D(Li_Rapida("K1ABC -10 -07", &a, &h) && !strcmp(a.rst_s, "-10") && !strcmp(a.rst_r, "-07"), "linea 3: %s %s", a.rst_s, a.rst_r);
     D(!Li_Rapida("", &a, &h) && !Li_Rapida("EA", &a, &h), "linea vacia");

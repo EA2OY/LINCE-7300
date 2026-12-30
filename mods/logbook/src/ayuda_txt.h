@@ -9,10 +9,10 @@ const Ay_Tema ay_temas[] = {
     "#THE TIME\nIt is saved in UTC. Set the difference in the FT8 app: `SETTINGS`, `UTC OFFSET`." } },
 { { "TODO EN UNA LÍNEA", "ALL ON ONE LINE" }, {
     "Escribe primero el indicativo. Después, lo que quieras y en cualquier orden:\n`57`: el informe que te da.\n`59 57`: el que das y el que te da.\n`ES-0123`: su referencia.\n`IN80`: su locator.\n`1032`: la hora UTC, si lo apuntas más tarde.\nLo demás va a la nota.\n"
-    "Ejemplo: `EA5EX 59 57 ES-0123 Juan`\n"
+    "Ejemplo: `EA5TEST 59 57 ES-0123 Juan`\n"
     "Si no pones informe, la app pone `59`, o `599` en CW y RTTY.\nMientras escribes, arriba ves el país y si está repetido.",
     "Type the callsign first. Then add what you want, in any order:\n`57`: the report that you receive.\n`59 57`: the report that you give and the one that you receive.\n`ES-0123`: their reference.\n`IN80`: their grid.\n`1032`: the UTC time, if you log it later.\nThe rest goes to the note.\n"
-    "Example: `EA5EX 59 57 ES-0123 John`\n"
+    "Example: `EA5TEST 59 57 ES-0123 John`\n"
     "If you type no report, the app uses `59`, or `599` on CW and RTTY.\nWhile you type, the top line shows the country and any duplicate." } },
 { { "LA PANTALLA", "THE SCREEN" }, {
     "Toca un dato para cambiarlo.\nEn naranja, la hora, la frecuencia o el modo que has puesto a mano.\n`REPETIDO`: ya está apuntado hoy en esa banda y modo. Puedes apuntarlo igual.\n`Hablado el`: la última vez que hablaste con esa estación.\nTambién ves el país, los kilómetros y hacia dónde apuntar la antena.\n"

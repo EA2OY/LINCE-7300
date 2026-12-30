@@ -1,36 +1,73 @@
 # Cambios
 
-## 0.8 beta (sin publicar)
-Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. El cargador cambia: hay que grabar el `mod.dat` nuevo.
+## 0.8 beta (30-12-2026)
+Doce apps nuevas (ya son treinta), juegos para dos, un cuarto panel y muchos arreglos. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
 
-### Apps nuevas
-- **LQ8, LQ4, LQ2 y LQ16:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. Tienen su propia ayuda. LQ16 es el más lento y el que oye señales más débiles.
-- **FELD-HELL:** el texto se dibuja y lo lees tú. Aguanta mucho ruido. Transmite.
-- **APRS:** paquetes en HF (300 baudios) y en FM (1200). Estaciones oídas, mensajes con acuse y baliza. No transmite hasta que lo permites.
-- **FONÍA:** guarda siempre el último minuto recibido, para oírlo otra vez. También transmite tus mensajes de voz, con CQ automático.
-- **LOGBOOK:** cuaderno de contactos y activaciones (POTA, SOTA, WWFF, LLOTA, WWBOTA). Se escribe todo en una línea y saca el ADIF.
-- **DX MAP:** mapa del mundo con la línea gris, el rumbo, la distancia y tus contactos.
-- **ESCÁNER:** busca señales por encima del ruido, las apunta y las graba.
-- **SELCAL:** llamadas a los aviones en HF. Solo recibe.
-- **RELOJ:** compara el reloj de la radio con CHU y WWV. No lo cambia.
-- **AUDIO LAB:** espectro del audio, notch con el dedo, dos tonos, comparar antenas y registro de la señal.
-- **PANEL I:** el cuarto panel, con dos VFO y medidores de barras.
-- **EMULA NEO, en pruebas:** juegos `.NEO`, con sonido. Los pones tú. No hace falta la BIOS.
+Lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. Las apps que transmiten, la primera vez con carga artificial.
 
-### Cambios
-- **LINCE-BUS:** la radio entiende teclado, ratón, dos mandos y la tarjeta por `REMOTE` o por USB, con un aparato que falta por hacer. Sale apagado. Se enciende en ARCHIVOS.
-- **JUEGOS, para dos:** dieciséis juegos se pueden jugar de dos en dos. El primero juega con la mano izquierda y el segundo con la derecha, o con un mando cada uno.
-- **EMULA:** imagen en 4:3. EMULA y EMULA NEO dejan cambiar entre sí los dos mandos USB.
-- **Juegos:** apagan el espectro, `NB`, `NR` y el notch mientras juegas, y los devuelven al salir.
-- **DOOM:** todo el menú se maneja con las teclas o el mando.
-- **La lista de apps** admite 48. Tiene ocho páginas.
-- **ANTENA:** corregido un fallo por el que podía no transmitir al medir. Añade la temperatura, pestañas y el cálculo del hilo largo.
-- **FT8:** el locator y la distancia ya no se pisan, y avisa al guardar el contacto.
-- **CW:** se ve cuándo transmite, y se cambia de modo con el dedo.
-- **JUEGOS, EMULA, DOOM y CARRERAS:** un ajuste calla el sonido de la radio mientras juegas.
-- **Modos digitales:** al abrirse quitan el espectro de la radio, y avisan si está puesto DATA. Se transmite en `USB`, sin DATA.
-- **Paneles:** señal en dBm y espectro ampliado ×2 y ×4.
-- **Instalador:** corregido para Windows 7. No se ha probado en un Windows 7 de verdad.
+### Apps nuevas: modos digitales
+- **LQ8, LQ4, LQ2 y LQ16.** Son los modos de Luis Quesada, HB9IPH. Se manejan como FT8: contestan, llaman y apuntan en el mismo `FT8LOG.ADI`.
+  - Los turnos son de 15, 7,5, 3,75 y 30 segundos.
+  - LQ16 oye señales unos 3 dB más débiles que LQ8. Transmite 25 segundos seguidos: baja la potencia.
+  - Probados con contactos completos en el emulador. En LQ16, la otra estación era la biblioteca oficial `lq_lib`, también con una señal de −21 dB.
+- **FELD-HELL.** El texto llega dibujado punto a punto y lo lees tú. Se entiende con mucho ruido. Tiene ajuste de inclinación y textos preparados para transmitir.
+- **APRS.** Paquetes AX.25 a 300 baudios en HF y a 1200 en FM.
+  - Estaciones oídas con distancia y rumbo, mensajes con acuse de recibo (hasta 5 intentos) y baliza cada 10 a 60 minutos.
+  - No transmite hasta que tocas `TX NO` y lo confirmas. Al abrirla está siempre apagado.
+- **SELCAL.** Descifra las llamadas de los controladores a los aviones en HF, con frecuencias por zonas. Puedes poner nombre a cada código. Solo recibe.
+
+### Apps nuevas: fonía, registro y medida
+- **FONÍA.** Guarda siempre el último minuto recibido: lo repites, o lo grabas en un WAV. También transmite tus mensajes de voz, con CQ automático y pausa de 3 a 15 segundos. Se para solo a las 100 veces.
+- **LOGBOOK.** Cuaderno de contactos y activaciones: POTA, SOTA, WWFF, LLOTA y WWBOTA. Se escribe todo en una línea. Avisa de los repetidos, cuenta los que faltan y saca el archivo ADIF.
+- **DX MAP.** Mapa del mundo con la línea gris, el rumbo, la distancia y tus últimos 600 contactos. También se ve centrado en tu antena.
+- **ESCÁNER.** Recorre un rango o tu lista y se para en lo que sobresale del ruido. Lo apunta en un CSV y, si quieres, lo graba.
+- **RELOJ.** Compara el reloj de la radio con las emisoras de hora CHU y WWV. Enseña el error; no cambia la hora.
+- **AUDIO LAB.** Espectro del audio, notch con el dedo, generador de uno o dos tonos (transmite), comparar dos antenas y registro de la señal en CSV.
+
+### Apps nuevas: panel y juegos
+- **PANEL I.** El cuarto panel: dos VFO, medidores de barras y ocho teclas para el espectro.
+- **EMULA NEO, en pruebas.** Abre juegos de cartucho en archivos `.NEO`, con sonido (Z80 e YM2610). Los juegos los pones tú en `IC-7300\ROMS`. No hace falta BIOS: lleva una propia, escrita para LINCE. Los juegos grandes van algo lentos y puede que alguno no arranque.
+
+### Mejoras
+- **JUEGOS, para dos.** Dieciséis juegos tienen el botón `2 JUGADORES`.
+  - A la vez: Bloques, Serpiente, Flappy Icom, Ladrillos, Pong, Invasores, Asteroides, Patos y Rana.
+  - Por turnos: ajedrez, damas, reversi, 4 en raya, tres en raya, hundir la flota y Parejas.
+  - El jugador 1 usa TWIN PBT y las teclas de la izquierda. El 2 usa el dial y las de la derecha.
+- **Paneles (los cuatro).** La señal en S o en dBm (aproximado), señales ×2 y ×4 en el espectro, vistas de uno o dos VFO, y una hoja con el ancho, los cortes, los graves, los agudos y el compresor de tu voz.
+- **ANTENA.** Nuevo tipo `HILO LARGO`, que dice cuánto cortar o alargar en tanto por ciento. Pestañas más fáciles de tocar.
+- **FT8, FT4 y FT2.** Un aviso verde confirma que el contacto se ha guardado. Si la tarjeta falla, también lo dice.
+- **CW, RTTY, PSK y Olivia.** Se ve `TX` también al transmitir con el manipulador o con una memoria de la radio. Se cambia de modo con el dedo.
+- **EMULA.** Imagen en 4:3, como en una tele.
+- **JUEGOS, CARRERAS, DOOM y emuladores.** Un ajuste calla el sonido de la radio mientras juegas. Además se apagan el espectro, `NB`, `NR` y el notch automático, y al salir vuelven como estaban.
+- **DOOM.** El menú entero se maneja con las teclas.
+- **LINCE-BUS.** La radio ya entiende teclado, ratón, dos mandos y acceso a la tarjeta por CI-V, por `REMOTE` o por USB. **Falta el aparato que va en medio: todavía no existe.** Sale apagado de fábrica. El protocolo está en [LINCE-BUS.md](docs/LINCE-BUS.md), para quien quiera hacerlo.
+
+### Arreglos
+- **ANTENA podía no transmitir al medir.** Usaba `USB-D`, y con DATA la radio no coge el sonido de las memorias de voz. Ahora mide en `USB` o `LSB`.
+- **ANTENA quita el compresor y el VOX** mientras mide, y luego los deja como estaban.
+- **ANTENA paraba por temperatura antes de tiempo.** El límite era la mitad del medidor, y una radio normal ya pasa de ahí. Ahora es el 80 %, y también para si sube deprisa.
+- **FT8: el locator y la distancia se montaban** uno encima del otro en los mensajes largos.
+- **Modos digitales: el espectro de la radio tapaba la app.** Ahora se quita al abrirla.
+- **Modos digitales: aviso si está puesto DATA.** En ese modo no salía el audio al transmitir.
+- **Instalador en Windows 7.** Ya no falla con las versiones antiguas de PowerShell: si falta algo, dice qué es. Los errores salen también en inglés. Sin probar en un Windows 7 de verdad.
+
+### El cargador
+- La lista de apps admite 48 y tiene ocho páginas. Arriba pone `LINCE 0.8`.
+- Dos parches nuevos sobre el cargador de JJ1BBY: `sdk-lista.patch` y `sdk-bus.patch`.
+
+### Para programadores
+- Quince pruebas automáticas nuevas para el emulador, y pruebas en el PC para LQ, APRS, FELD-HELL, SELCAL, LOGBOOK, el reloj y el chip YM2610.
+- `herramientas/lincebus_pc.py`: ejemplo de LINCE-BUS que funciona desde un ordenador.
+- El detalle está en la [guía técnica](docs/TECNICO.md).
+
+### Lo que falta por saber
+- La potencia, el audio y la temperatura al transmitir, medidos en una radio real.
+- LQ, FELD-HELL y APRS, con otra estación por radio.
+- La velocidad de la tarjeta con EMULA NEO.
+- Si se va la luz a mitad de un juego, el espectro puede quedarse apagado: enciéndelo con `M.SCOPE`.
+
+### Si vienes de otra versión
+Copia la carpeta `IC-7300` entera y graba el `mod.dat` nuevo: las apps de una versión no abren con el `mod.dat` de otra. Tus ajustes, registros y partidas se quedan. Se puede grabar encima de LINCE, pero se pierde la copia oficial de dentro de la radio.
 
 ## 0.7 beta (27-12-2026)
 La primera 0.7 arranca en la radio real de EA2OY y los juegos funcionan. Lo cambiado después solo se ha probado en la radio emulada.

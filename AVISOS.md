@@ -47,7 +47,7 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | App FT8 de partida ([detalle](mods/ft8/AVISO.md)) | JJ1BBY, `ic_cfw_apps` | [MIT](LICENSES/MIT-ic_cfw_apps.txt) |
 | Tabla de países de FT8 (`mods/ft8/CTY.BIN`), sacada de [cty.dat](https://www.country-files.com/) | Jim Reisert, AD1C | [MIT](LICENSES/MIT-cty.txt) |
 | Receptor de DSC (`mods/navtex/src/dsc*.c`), a partir de [x6100_gui](https://github.com/gdyuldin/x6100_gui) | Hany El Imam, 1KO125 | [LGPL-2.1 o posterior](LICENSES/LGPL-2.1-x6100.txt) |
-| LQ8, LQ4 y LQ2 (`mods/lq`): formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib) | Luis Quesada, HB9IPH | [MIT](mods/lq/LICENSE-lq_lib.txt) |
+| LQ8, LQ4, LQ2 y LQ16 (`mods/lq`): formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib) | Luis Quesada, HB9IPH | [MIT](mods/lq/LICENSE-lq_lib.txt) |
 | Mapa de DX MAP, simplificado de [Natural Earth](https://www.naturalearthdata.com/) | Natural Earth | Dominio público |
 | ft8_lib | Kārlis Goba | [MIT](mods/ft8/LICENSE-ft8_lib.txt) |
 | Datos del modo FT2 | Decodium 4 Core Shannon, IU8LMC | GPLv3 |

@@ -274,7 +274,7 @@ static void pinta_log(void)
         b[0] = 0; p = b;
         if (hay_q) p = P_s(b, quien.nombre);
         if (km >= 0) { p = P_s(p, "  "); p = P_n(p, (uint32_t)km); p = P_s(p, T(" km  rumbo ", " km  bearing ")); p = P_n(p, (uint32_t)az); }
-        L_txt(6, 119, fo.call[0] ? b : T("Toca ESCRIBIR. Vale todo en una línea: EA5EX 59 57 ES-0123", "Touch WRITE. All on one line: EA5EX 59 57 ES-0123"), 0, fo.call[0] ? CC : CG);
+        L_txt(6, 119, fo.call[0] ? b : T("Toca ESCRIBIR. Vale todo en una línea: EA5TEST 59 57 ES-0123", "Touch WRITE. All on one line: EA5TEST 59 57 ES-0123"), 0, fo.call[0] ? CC : CG);
         if (rep == 2) {
             p = P_s(b, T("Hablado el ", "Worked ")); p = P_n2(p, antes.dia & 31u); *p++ = '-'; p = P_n2(p, antes.dia >> 5 & 15u); *p++ = '-'; P_n2(p, antes.dia >> 9);
             L_dcha(474, 119, b, 0, CV);

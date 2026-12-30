@@ -1,7 +1,8 @@
 # LINCE 0.8: estado y relevo
 
 Rama `feat/v0.8`. Empezada el 30-12-2026. Quien siga: leer antes `CLAUDE.md` y `docs/TECNICO.md`.
-Nada se publica, ni se sube a `main`, ni se mueve una etiqueta sin el sí de EA2OY.
+**Publicada el 30-12-2026 como `v0.8-beta`,** con el sí de EA2OY.
+Para la próxima: nada se publica, ni se sube a `main`, ni se mueve una etiqueta sin su sí.
 
 ## Lo pactado
 | Nº | Qué | Estado |
@@ -77,7 +78,7 @@ En esa ronda salió un fallo de verdad, ya corregido: DOOM se quedaba sin memori
 
 También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y volver a la oficial con `POWER`.
 
-**Sin probar:** el instalador en un Windows 7 de verdad, y el ZIP de la 0.8, que aún no se ha hecho.
+**Sin probar:** el instalador en un Windows 7 de verdad.
 
 ## Límites que ya se saben
 - **LQ16:** probado contra la biblioteca oficial, también a -21 dB. No contra una estación por radio.
@@ -87,7 +88,7 @@ También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y v
 - **Pausa del espectro:** con un corte de luz a mitad de un juego se queda apagado.
 - **DX MAP:** el sitio de un contacto sin locator es el centro de su país.
 
-## Para publicar, cuando EA2OY lo diga
+## Cómo se publicó
 1. Compilar en un clon limpio, `herramientas/hacer_instalador.py`, y probar el ZIP.
 2. En las notas: si se graba encima de LINCE, se pierde la copia oficial de dentro.
 3. Cambia el cargador: hay que grabar `mod.dat`.

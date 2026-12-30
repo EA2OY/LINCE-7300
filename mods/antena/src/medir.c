@@ -13,7 +13,7 @@
 #define LEE       960u                                   /* y leyendo, 120 ms por lo menos */
 #define LEE_MAX   3000u                                  /* si los medidores aun se mueven, hasta aqui */
 #define N_LEC     16u
-#define TEMP_MAX  205u                                   /* 80 % del medidor: en una radio de verdad, sin forzarla, ya marca el 60 % (foto de EA5EX) */
+#define TEMP_MAX  205u                                   /* 80 % del medidor: en una radio de verdad, sin forzarla, ya marca el 60 % (visto en una foto) */
 #define TEMP_SUBE 40u                                    /* o si ha subido esto (16 %) desde que se empezo, pasada la mitad */
 #define S_OCUPADA 120                                    /* S9 */
 static const char F_MARCA[] = "C:\\IC-705\\ANTENA.TMP";
