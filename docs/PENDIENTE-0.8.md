@@ -47,7 +47,7 @@ FreeDV: descartado por EA2OY.
 - APRS: 300 baudios en 30 m, y FM a 1200.
 - SELCAL: que el aviso se oiga, y las frecuencias de cada zona.
 - RELOJ: el retraso del audio (va restado a ojo) y WWV en AM, con sus 100 Hz.
-- FELD-HELL y LQ: cruzarlos con otra estación o con sus programas del ordenador.
+- FELD-HELL y LQ: cruzarlos con otra estación. LQ ya hace contactos con la biblioteca oficial `lq_lib` en el emulador.
 - LINCE-BUS: el ritmo de verdad de los puertos, con la velocidad de CI-V que tenga puesta la radio.
 - EMULA NEO: si la tarjeta da abasto. El emulador no imita lo que tarda en leer.
 
@@ -79,7 +79,7 @@ También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y v
 **Sin probar:** el instalador en un Windows 7 de verdad, y el ZIP de la 0.8, que aún no se ha hecho.
 
 ## Límites que ya se saben
-- **LQ:** la ayuda de dentro es todavía la de FT8.
+- **LQ:** no lleva LQ16. Está estudiado en `docs/TECNICO.md`.
 - **EMULA NEO:** los juegos grandes no llegan a la velocidad completa. Metal Slug 4, sin probar jugando.
 - **LINCE-BUS:** no se apaga app por app, y falta probarlo con un aparato de verdad.
 - **Pausa del espectro:** con un corte de luz a mitad de un juego se queda apagado.

@@ -4,7 +4,7 @@
 Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. El cargador cambia: hay que grabar el `mod.dat` nuevo.
 
 ### Apps nuevas
-- **LQ8, LQ4 y LQ2:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. LQ16 no está.
+- **LQ8, LQ4 y LQ2:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. Tienen su propia ayuda. LQ16 no está.
 - **FELD-HELL:** el texto se dibuja y lo lees tú. Aguanta mucho ruido. Transmite.
 - **APRS:** paquetes en HF (300 baudios) y en FM (1200). Estaciones oídas, mensajes con acuse y baliza. No transmite hasta que lo permites.
 - **FONÍA:** guarda siempre el último minuto recibido, para oírlo otra vez. También transmite tus mensajes de voz, con CQ automático.

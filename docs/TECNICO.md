@@ -407,7 +407,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_paneles.py y|k|x|i 1..11 [carpeta] [en]`: los paneles, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
   `REMOTE`. `tests/ver_paneles.c`, en el PC: dibuja todas las pantallas y, con `-DREVISA`, avisa de textos que no caben, se pisan o quedan tapados, y cuenta los colores (hoja 99).
 - Apps de la 0.8: `probar_logbook.py 1..3`, `probar_dxmap.py`, `probar_fonia.py 1|2`, `probar_audiolab.py 1|2`, `probar_escaner.py 1|2`, `probar_aprs.py 300|1200`, `probar_selcal.py`, `probar_reloj.py chu|wwv` y `probar_hell.py`, con `[carpeta] [en]`.
-- `herramientas/probar_lq.py LQ8|LQ4|LQ2 contesta|llama [carpeta]`: un contacto completo. Antes hay que pasar `tests/test_lq.py` en el PC, que deja el programa `work/pc/test_lq.exe`.
+- `herramientas/probar_lq.py LQ8|LQ4|LQ2 contesta|llama [carpeta]`: un contacto completo. Antes hay que pasar `tests/test_lq.py` en el PC, que deja el programa `work/pc/test_lq.exe`. Con `LQREF` (el programa que sale de `tests/lq_ref.cpp` y `lq_lib`), la otra estación es la biblioteca oficial.
 - `herramientas/probar_neogeo.py JUEGO.neo [carpeta] [seg=N] [ipt=5]`: abre, mide, juega, guarda y carga. El juego lo pone cada uno. **Ni el juego ni sus fotos van a Git.**
 - `herramientas/probar_lincebus.py puerto|raton|teclas|tarjeta|servicios|apagado [carpeta]`: el bus, con octetos por los dos puertos serie.
 - `herramientas/probar_usb_apps.py texto|ft8|logbook|archivos|juegos|coches|doom|emula|neogeo [carpeta] [ROM]`: teclado y mandos en cada app.

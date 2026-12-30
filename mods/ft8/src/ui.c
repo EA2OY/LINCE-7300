@@ -746,7 +746,11 @@ static void draw_keyboard_colour(void)
 
 /* ---- the menu, in the same places as in our other apps (comun/menu.inc) ---- */
 #include "../../comun/ayuda.h"
+#ifdef LQ
+#include "../../lq/src/ayuda_txt.h"
+#else
 #include "ayuda_txt.h"
+#endif
 void Ay_Boton(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *t) { cbutton(x, y, w, h, IC_BTN_DARK, IC_STATE_NORMAL, t, 0); }
 
 #define BAND_MAX 15u

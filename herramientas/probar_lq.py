@@ -3,7 +3,7 @@
     base/venv/Scripts/python herramientas/probar_lq.py LQ8|LQ4|LQ2 contesta|llama [carpeta_compilacion] [en] [snr=DB]
 contesta: HB9IPH llama CQ y la app (TU2TU) le responde. llama: la app (W1AW) llama CQ y HB9IPH le responde.
 Lo que la radio transmite se mide tono a tono y se comparan los grupos de Costas y el mensaje."""
-import json, subprocess, sys
+import os, json, subprocess, sys
 from pathlib import Path
 import math
 import numpy as np
@@ -22,7 +22,16 @@ def debe(c, t):
     if not c: mal.append(t)
 
 
+REF = os.environ.get("LQREF")                   # con el programa de tests/lq_ref.cpp, la otra estacion es la biblioteca oficial
+
+
+def oficial(*a): return subprocess.run([REF, *map(str, a)], capture_output=True, check=True).stdout.decode().strip()
+
+
 def genera(texto, hz):                          # GFSK propio, a 48 kHz
+    if REF:
+        f = R0 / f"work/pc/ref_{MODO}_{CASO}.s16"; oficial("genera", M, texto, hz, f); x = np.fromfile(f, "<i2") / 23000; n = len(x)
+        X = np.fft.rfft(x); return np.fft.irfft(X, n * 6) * 6 * 60 * 256 * np.sqrt(2 * 2500 / 24000 * 10 ** (SNR / 10))
     t = [int(c) for c in V[texto][3]]; n = NS * 6; bt = 1 if M else 2; k = np.pi * np.sqrt(2 / np.log(2)); e = (np.arange(3 * n) + .5) / n - 1.5
     p = (erf(k * bt * (e + .5)) - erf(k * bt * (e - .5))) / 2; f = np.zeros((len(t) + 2) * n)
     for i, s in enumerate([t[0]] + t + [t[-1]]):
@@ -79,6 +88,8 @@ for _ in range(14 * TURNO // 160):
     if len(tx) > 200:
         b = np.frombuffer(b"".join(x for _, x in tx), "<i2").astype(float); ini = (tx[0][0] - ultima[0]) & 0xFFFFFFFF; l = r.log(); i = l.rfind("ft8.tx_free_hz="); hz = int(l[i + 15:i + 23], 16)
         nn = 105 if M else 79; z = int(np.flatnonzero(b)[0]); n = min(nn, (len(b) - z) // NS + 1); t = lee(tonos(np.pad(b, (0, NS)), z, hz, n)) if n == nn else f"corta: {n}"
+        if REF:
+            f = R0 / f"work/pc/tx_{MODO}_{CASO}.s16"; b[z:].astype("<i2").tofile(f); o = oficial("descifra", M, f, hz); r.paso("la biblioteca oficial lee:", o); debe(o.split(" ", 2)[-1:] == [t], "lee lo mismo")
         r.paso(f"la radio transmite: {t!r}, {hz} Hz, empieza a {(ini + z) / 8:.0f} ms, {len(b) / 8000:.2f} s"); dichos.append((ultima[1], t)); tx.clear()
         if t.startswith("CQ "): decir, mia = "W1AW HB9IPH FN31 +05", 1 - ultima[1]
         elif CASO == "contesta": decir = None if t.endswith(" 73") else "TU2TU HB9IPH R-03"
