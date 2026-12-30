@@ -71,7 +71,9 @@ base/venv/Scripts/python.exe herramientas/probar_logbook.py 2 work/out en
 Todas con `PASS`: las treinta apps, dos vueltas, y su apertura con la lista en pantalla; contactos completos en FT8 y en los tres LQ; transmisión de Olivia, SSTV, WSPR, JS8 y JTTY; las doce apps nuevas; paneles, ANTENA, EMULA, DOOM, JUEGOS y CARRERAS; y arranque con tarjetas malas.
 En esa ronda salió un fallo de verdad, ya corregido: DOOM se quedaba sin memoria y no encontraba el WAD.
 
-**Sin repetir en la 0.8:** instalador en Windows 7 de verdad, grabar y volver a la oficial (`probar_actualizacion.py`, `probar_vuelta.py`), y todas las partes de WXFAX, ARCHIVOS, JUEGOS y PANEL Y, K y X.
+También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y volver a la oficial con `POWER`.
+
+**Sin probar:** el instalador en un Windows 7 de verdad, y el ZIP de la 0.8, que aún no se ha hecho.
 
 ## Límites que ya se saben
 - **LQ:** la ayuda de dentro es todavía la de FT8.
