@@ -225,6 +225,7 @@ Protocolo y órdenes, en `docs/LINCE-BUS.md`. El código es `sdk/src/bus.c`, den
 
 ### LQ (`mods/lq`)
 Los archivos de `src/` incluyen los de `mods/ft8/src` con `LQ` definido. Cambian los tonos de sincronía (`costas.c`) y los mensajes (`lq_msg.c`, `varicode.inc`). Si se toca FT8, hay que probar las dos.
+- **LQ16, estudiado y sin hacer.** Turnos de 30 s y 25,28 s de emisión: el doble que LQ8, así que cada símbolo dura el doble. La memoria no es problema: quedan 792 KB libres y el espectrograma pediría unos 180 más. Lo que hay que tocar son los modos, que hoy son tres en toda la app: turnos, selector, frecuencias y registro. Y falta comprobar el formato con el programa oficial.
 
 ## CARRERAS
 `mods/coches`. La pista son tramos con curva y altura; `motor.c` pinta el suelo con perspectiva fila a fila, y los coches y objetos, que vienen ya dibujados desde siete lados en `COCHES.BIN`.
