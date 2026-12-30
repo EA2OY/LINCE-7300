@@ -1,0 +1,35 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.fonia"
+name = "VOICE / FONIA"
+short = "FONIA"
+version = "0.7.0"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "The last minute of reception, to hear it again and save it, and your WAV voice messages with automatic CQ. / El ultimo minuto recibido y mensajes de voz desde la SD. Transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"audio.play" = "on_play"
+"audio.tx" = "on_tx"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "VOICE / FONIA"
+entry = "on_launch"
+stop = "on_stop"
+order = 12
+modes = ["any"]
+
+[resources]
+code_bytes = 81920
+ram_bytes = 40960
+
+[permissions]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control", "sound", "tx"]
