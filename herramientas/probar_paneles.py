@@ -283,7 +283,7 @@ if PI and PARTE == 1:                                    # las tres pantallas, l
     S = lambda: (lambda b: (b[3] & 127) | (b[4] & 127) << 7 | (b[5] & 3) << 14)(r.fs().read_file(SET)); v = lambda: r.var("X_vista"); v0 = v()
     r.foto("sin_datos"); onda(26); r.foto("panel"); debe(orden("2710") == "271001", "el espectro, encendido")
     for x, g, n_ in ((330, 2, "AUDIO"), (390, 128, "DUAL"), (450, 2048, "EXPD")): dado(x, 255); debe(v() == v0 ^ g, f"{n_}: {v()}"); onda(8); r.foto("vista_" + n_.lower()); debe(S() == v(), f"{n_}, guardado"); dado(x, 255); debe(v() == v0, f"{n_}, vuelta"); onda(3)
-    for g in (1, 2, 0): dado(270, 255); onda(4); debe((v() >> 14 & 3) == g and S() == v(), f"GAIN {g}"); r.foto(f"gain{g}")
+    for g in (1, 2, 0): dado(270, 255); onda(4); r.ms(700); debe((v() >> 14 & 3) == g and S() == v(), f"GAIN {g}"); r.foto(f"gain{g}")
     dado(100, 80); debe(v() & 8192, "la S, en dBm"); onda(2); r.foto("dbm"); dado(100, 80); debe(not v() & 8192, "y en S")
     prueba(90, 255, "271400", "CENT/FIX", 2); prueba(150, 255, "271700", "HOLD", 2)
     f0 = frec(); dado(48, 46); f1 = frec(); debe(f1 > f0, f"tocar una cifra: {f0} -> {f1}"); dado(48, 66); debe(frec() == f0, "y por debajo, vuelve"); dado(205, 56); debe(HOJ[r.var("hoja")] == "TEC", "tocar los Hz: teclear"); r.tecla(14, 4, 90, 500)

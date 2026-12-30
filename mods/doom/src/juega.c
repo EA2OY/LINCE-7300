@@ -12,10 +12,12 @@ static int col_ok, pal_p = -1;
 #define DATOS_N 106496u
 int J_Memoria(void)
 {
+    if (ic_dir_open("S:\\IC-7300") == 0) ic_dir_close();      /* leer carpetas pide 1 KB la primera vez: que sea antes de quedarse con todo */
     uint32_t n = ic_alloc_left() & ~4095u;
     while (n >= 400000u && !(zona = ic_alloc(n))) n -= 8192u;
     zona_n = zona ? n : 0u;
-    datos = ic_alloc(DATOS_N); j_foto = ic_alloc(sizeof *j_foto);
+    datos = ic_alloc(DATOS_N);
+    if (zona_n) { zona_n -= (sizeof *j_foto + 15u) & ~15u; j_foto = (Ficha *)(void *)((uint8_t *)zona + zona_n); }      /* la foto, al final de la grande: en la otra no cabe todo */
     d_fundido = ic_alloc(LW * LH);
     ic_log_u32("doom.mem", zona_n); ic_log_u32("doom.fundido", !!d_fundido); ic_log_u32("doom.queda", ic_alloc_left());
     return zona && datos && j_foto && d_fundido;

@@ -47,3 +47,32 @@ FreeDV: descartado por EA2OY.
 - RELOJ: el retraso del audio (va restado a ojo) y WWV en AM, con sus 100 Hz.
 - FELD-HELL y LQ: cruzarlos con otra estación o con sus programas del ordenador.
 - EMULA NEO: si la tarjeta da abasto. El emulador no imita lo que tarda en leer.
+
+## Cómo se audita
+La compilación y las pruebas están en `docs/TECNICO.md`, "Compilar" y "Pruebas en el emulador". Lo mínimo, en Git Bash desde la carpeta del proyecto:
+
+```bash
+powershell -ExecutionPolicy Bypass -File herramientas/compilar.ps1        # deja todo en work/out
+export PYTHONIOENCODING=utf-8
+base/venv/Scripts/python.exe herramientas/probar_todas.py work/out        # abre las treinta apps, dos vueltas
+base/venv/Scripts/python.exe herramientas/probar_logbook.py 1 work/out    # y así cada app de la tabla
+base/venv/Scripts/python.exe herramientas/probar_logbook.py 2 work/out en
+```
+
+- El último argumento es la carpeta de la compilación. Las fotos quedan en `work/prueba/`: hay que mirarlas, no basta con `PASS`.
+- Variables, con la ruta completa: `ROMS` (cartuchos de `roms_prueba.py`), `WAD` (un `DOOM1.WAD`), `FT8PC` y `PCBIN` (programas del PC, ver TECNICO).
+- Se pueden lanzar cinco o seis a la vez, pero nunca la misma prueba dos veces.
+- El emulador corre más que la radio. Para juegos, `INSNS_PER_TICK` a 5; `probar_neogeo.py` ya lo hace.
+- `construir.sh` borra las apps que hubiera en la carpeta. Las apps y el `mod.dat` tienen que salir de la misma compilación.
+- Quien audite no arregla: apunta lo que vea en `docs/AUDITORIA-0.8.md`, con los pasos y la foto.
+- No van a Git: firmware, `mod.dat`, ROM, WAD, grabaciones, ni fotos con dibujos de esos juegos.
+
+## Límites que ya se saben
+- **LQ:** la ayuda de dentro es todavía la de FT8.
+- **EMULA NEO:** sin sonido. No arrancan los juegos con chip de protección ni los que comprueban el sonido (visto en Metal Slug 3, 5 y X, Garou y KOF 98).
+- **DX MAP:** el sitio de un contacto sin locator es el centro de su país.
+
+## Para publicar, cuando EA2OY lo diga
+1. Compilar en un clon limpio, `herramientas/hacer_instalador.py`, y probar el ZIP.
+2. En las notas: si se graba encima de LINCE, se pierde la copia oficial de dentro.
+3. Cambia el cargador: hay que grabar `mod.dat`.
