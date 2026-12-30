@@ -14,8 +14,7 @@ def pasa(q): r = subprocess.run([str(E)], input=(pre + "\n".join(q) + "\n").enco
 sin = lambda t: re.sub(r"\s+", " ", re.sub(r"[<>]", "", t)).strip(); mal = 0
 for (t, c, h), e, l in zip(V, pasa(["C " + v[0] for v in V]), pasa(["L " + v[2] for v in V])):
     num = re.search(r"<[0-9a-f]{4,6}>", t)                # con el numero escrito a mano: eso aqui no se cifra
-    ok1 = num or e == h or (t.count('<') == 3 and e == 'NO');      # a dos a la vez: se lee, no se manda
-     m = re.match(r"(\S+) (R[+-]\d\d) (\S+)$", sin(c)); c2 = f"{m[1]} {m[3]} {m[2]}" if m else sin(c)
+    ok1 = num or e == h or (t.count('<') == 3 and e == 'NO');  m = re.match(r"(\S+) (R[+-]\d\d) (\S+)$", sin(c)); c2 = f"{m[1]} {m[3]} {m[2]}" if m else sin(c)
     ok2 = sin(l) == c2 or (num and "..." in l) or (re.search(r"[0-9a-f]{4,6}", c2) and "..." in l) or (h[:1] != "8" and re.sub(r"\b[0-9a-f]{4,6}\b", "", c2).split() == [w for w in sin(l).split() if w in c2.split()])
     if not (ok1 and ok2): mal += 1; print("MAL:", t, "|", c, "|", h, "| cifra", e, "| lee", l)
 print("RESULTADO:", "PASS" if not mal else f"FAIL {mal}"); sys.exit(bool(mal))
