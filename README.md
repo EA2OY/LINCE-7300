@@ -145,7 +145,7 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | 🆕 **SELCAL** | Llamadas a los aviones en HF | No |
 | 🆕 **RELOJ** | Compara el reloj de la radio con CHU y WWV | No |
 | 🆕 **AUDIO LAB** | Espectro del audio, notch con el dedo y comparar antenas | Uno o dos tonos, para medir |
-| 🆕 **EMULA NEO** (en pruebas) | Juegos `.NEO`, sin sonido todavía. Los pones tú | No |
+| 🆕 **EMULA NEO** (en pruebas) | Juegos `.NEO`. Los pones tú; no hace falta la BIOS | No |
 | 🗺️ **WXFAX** | Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados | No |
 | 📁 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
 | 🎛️ **PANEL Y · K · X · I** | La radio con la cara de otros equipos, en cuatro apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
@@ -334,7 +334,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | 🆕 **SELCAL** | Selective calls to aircraft on HF | No |
 | 🆕 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV | No |
 | 🆕 **AUDIO LAB** | Audio spectrum, notch on a touch, antenna comparison | One or two tones, to measure |
-| 🆕 **EMULA NEO** (test) | `.NEO` games, no sound yet. You supply the games | No |
+| 🆕 **EMULA NEO** (test) | `.NEO` games. You supply them; no BIOS needed | No |
 | 🗺️ **WXFAX** | Weather maps by fax: 18 stations, schedules and timers | No |
 | 📁 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
 | 🎛️ **PANEL Y · K · X · I** | The radio with the face of other rigs, in four apps, with the radio's own buttons and knobs | No |

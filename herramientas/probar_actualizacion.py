@@ -63,10 +63,11 @@ m.after_reset.append(run7300.power_on_at_standby)
 run7300.touch(m, 220, 244, True)                                                      # Si, mantenido 1,5 s
 paso("escribiendo")
 medio, n = None, 0
+ojo = next(i for i in range(0x4B0000, 0x4C0000) if mod[F.SIDE_B_FROM + i - 0x400000] not in (antes[i], 0xFF))      # un octeto que cambie, a media escritura
 while time.time() - t0 < 560 and not m.resets:
     ms(5); n += 1
     if n == 300: run7300.touch(m, 220, 244, False)
-    if medio is None and u8(0x18000000 + 0x4B0000) != antes[0x4B0000]:
+    if medio is None and u8(0x18000000 + ojo) == mod[F.SIDE_B_FROM + ojo - 0x400000]:
         medio = flash(); reg = list(m.bus.spibsc.log)
         paso("copia de un corte a mitad: marca", medio[0x7F0000:0x7F0010].hex())
     if not m.resets: reg = list(m.bus.spibsc.log)

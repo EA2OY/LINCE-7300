@@ -15,9 +15,13 @@ Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real
 - **RELOJ:** compara el reloj de la radio con CHU y WWV. No lo cambia.
 - **AUDIO LAB:** espectro del audio, notch con el dedo, dos tonos, comparar antenas y registro de la señal.
 - **PANEL I:** el cuarto panel, con dos VFO y medidores de barras.
-- **EMULA NEO, en pruebas:** juegos `.NEO`. Todavía sin sonido. Los pones tú. Algunos no arrancan.
+- **EMULA NEO, en pruebas:** juegos `.NEO`, con sonido. Los pones tú. No hace falta la BIOS.
 
 ### Cambios
+- **LINCE-BUS:** la radio entiende teclado, ratón, dos mandos y la tarjeta por `REMOTE` o por USB, con un aparato que falta por hacer. Sale apagado. Se enciende en ARCHIVOS.
+- **EMULA:** imagen en 4:3.
+- **Juegos:** apagan el espectro, `NB`, `NR` y el notch mientras juegas, y los devuelven al salir.
+- **DOOM:** todo el menú se maneja con las teclas o el mando.
 - **La lista de apps** admite 48. Tiene ocho páginas.
 - **ANTENA:** corregido un fallo por el que podía no transmitir al medir. Añade la temperatura, pestañas y el cálculo del hilo largo.
 - **FT8:** el locator y la distancia ya no se pisan, y avisa al guardar el contacto.

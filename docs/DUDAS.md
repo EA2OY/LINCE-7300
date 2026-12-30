@@ -132,7 +132,13 @@ actual pide un ordenador moderno.
 
 **¿Pongo la radio en `USB` o en `USB-D`?** En `USB`, sin DATA. Las apps transmiten con la memoria de voz de la radio, y con DATA no sale ese audio.
 
-**Un juego de EMULA NEO no arranca.** Algunos llevan un chip de protección o comprueban el sonido, y no funcionan. Los demás van sin sonido por ahora.
+**¿EMULA NEO necesita la BIOS?** No. La app lleva la suya, escrita para LINCE. Solo tienes que poner tus juegos.
+
+**Un juego de EMULA NEO no arranca.** Puede pasar: la app está en pruebas. Mira que el archivo sea `.NEO`. Si sigue igual, dinos qué juego es. No nos mandes el juego.
+
+**¿Puedo conectar un teclado o un mando USB?** Directamente, no: la radio no tiene ese conector. LINCE ya entiende LINCE-BUS, pero falta el aparato que va en medio.
+
+**He salido de un juego y no hay espectro.** Pasa si se fue la luz mientras jugabas. Pulsa `M.SCOPE` y mira también `NB`, `NR` y `NOTCH`.
 
 **LQ8 no oye a las estaciones de FT8.** Son modos distintos. Las dos estaciones tienen que usar el mismo.
 

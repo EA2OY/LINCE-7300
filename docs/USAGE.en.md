@@ -61,7 +61,16 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **TIME CHECK / RELOJ** | Compares the radio clock with CHU and WWV. It shows the error and never sets the clock | |
 | **AUDIO LAB** | `AUDIO`: spectrum; touch a whistle, then set the notch. `TONES`: **transmits** one or two tones; use a dummy load. `ANTENNAS`: compares A and B. `SIGNAL`: draws the signal in time | `LOG\` |
 | **PANEL I** | The fourth panel: two VFOs, bar meters and eight keys for the spectrum | |
-| **EMULA NEO** (test) | `.NEO` cartridge games, with no sound yet. **No games are included:** copy your own to `IC-7300\ROMS`. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Games with a protection chip or a sound check do not start | `ROMS\SAVES` |
+| **EMULA NEO** (test) | `.NEO` cartridge games. **No games are included:** copy your own to `IC-7300\ROMS`. The BIOS is not necessary. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Large games run a little slow. Some games may not start | `ROMS\SAVES` |
+
+## Keyboard, mouse and pads (LINCE-BUS)
+The radio has no connector for a USB keyboard. A separate device must talk to it through `REMOTE` or the computer USB port. **That device does not exist yet.** This part is tested only in the emulated radio.
+
+To switch it on: FILES, three dots, `LINCE-BUS ports`. It is off by default. Leave it off if you do not use it: that cable can write to the card.
+
+The mouse is the finger, the wheel is `MULTI`, `Esc` is `EXIT`. In the text modes, `F1` to `F12` write your texts and **`Enter` transmits**. Protocol: [LINCE-BUS.md](LINCE-BUS.md) (in Spanish).
+
+While you play, the spectrum scope, `NB`, `NR` and the auto notch are off. They come back when you leave. After a power cut in a game, switch them on yourself.
 
 ## Texts, contact data and log
 The same in CW, RTTY, PSK, Olivia, JS8 and JTTY, on the keyboard's bottom row:

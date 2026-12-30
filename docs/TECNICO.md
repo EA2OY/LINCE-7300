@@ -206,12 +206,22 @@ La usan ARCHIVOS, EMULA, CARRERAS, DOOM y WXFAX. `mr_prisa` dice cuánto descans
 
 ### EMULA NEO (`mods/neogeo`)
 - **Es EMULA compilada otra vez,** con `NEO` definido y una sola máquina, `neo.c`. Se hizo aparte porque EMULA llena su hueco (152.044 de 152.320 octetos).
-- **Sin BIOS.** `neo.c` hace lo que los juegos le piden: entradas, empezar, borrar letras y dibujos, y volver. Lo demás vuelve sin hacer nada.
+- **Sin BIOS de nadie.** `neo.c` hace lo que los juegos le piden: entradas, empezar, borrar letras y dibujos, y volver. Lo demás vuelve sin hacer nada.
 - **Todo el cartucho se lee de la SD,** en páginas de 8 KB (`Pg`). En el ensayo hicieron falta de 1 a 20 lecturas por segundo. Con trozos de 128 octetos serían cientos.
 - **Colores:** la consola tiene 4096 y en pantalla caben 191. Se reparten según hacen falta. Si se acaban, se usa el más parecido y en el cuadro siguiente se reparten de nuevo.
 - **Velocidad,** con el emulador al paso de la radio (`ipt=5`): de 44 a 59 cuadros por segundo de juego. Se dibuja uno de cada dos o tres.
-- **No hecho:** el sonido (YM2610 y su Z80) y los chips de protección. Por eso no arrancan los juegos que los comprueban.
+- **Sonido:** `z80.c` lleva el procesador de sonido e `ym2610.c` el chip: FM, tres tonos, seis canales ADPCM-A y uno ADPCM-B. El Z80 no se cuenta mientras espera sin hacer nada. Con el sonido apagado no se sintetiza, pero el chip sigue contestando.
+- **Chips de los cartuchos grandes:** Metal Slug X, Garou, KOF 98, Metal Slug 3 y PVC, según el número del juego. El funcionamiento sale de MAME; el código es propio.
+- **Probado** en el emulador con 16 juegos: todos arrancan. Al paso de la radio (`ipt=5`): Metal Slug, 44; Metal Slug 2, 42; Metal Slug 3, de 49 a 59; KOF 98, de 34 a 44. Garou baja a 29 en su presentación. Metal Slug 4 solo se ha visto en la portada, y ahí no suena.
 - **Sin saber:** cuánto tarda la SD de verdad. El emulador no lo imita.
+
+## LINCE-BUS
+Protocolo y órdenes, en `docs/LINCE-BUS.md`. El código es `sdk/src/bus.c`, dentro de `parches/sdk-bus.patch`.
+- **Gancho:** `[sites.civ]` en `0x2000B2E0`, detrás de la llamada que atiende cada orden CI-V. La radio contesta `FA` a la `7F`, y ahí se cambia por la respuesta nuestra.
+- **Las apps** no cambian para el ratón ni los diales: se suman en `ic_touch`, `ic_front` y la cuenta de los mandos. Para lo demás: `ic_bus_key`, `ic_bus_pad`, `ic_bus_say`, `ic_bus_told`, `ic_bus_grid` e `ic_bus_ports`. En el armazón, `App_Letra`.
+- **La tarjeta** la atiende el hilo del cargador, para no parar la radio.
+- **Es un ajuste para todas las apps.** No se apaga app por app. Lo que llega solo lo recibe la que está abierta.
+- **`Cm_Tick`** (`mods/comun/callar.inc`) apaga espectro, NB, NR y notch automático en los juegos y los devuelve, repitiendo si la radio está ocupada. No deja marca en la SD: con un corte de luz se quedan apagados.
 
 ### LQ (`mods/lq`)
 Los archivos de `src/` incluyen los de `mods/ft8/src` con `LQ` definido. Cambian los tonos de sincronía (`costas.c`) y los mensajes (`lq_msg.c`, `varicode.inc`). Si se toca FT8, hay que probar las dos.
@@ -328,7 +338,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch` y `parches/sdk-carpetas.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las diecisiete apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch`, `parches/sdk-carpetas.patch` y `parches/sdk-bus.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las treinta apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -398,6 +408,9 @@ Primero, una vez: desde `base/ic705-emulator`,
 - Apps de la 0.8: `probar_logbook.py 1..3`, `probar_dxmap.py`, `probar_fonia.py 1|2`, `probar_audiolab.py 1|2`, `probar_escaner.py 1|2`, `probar_aprs.py 300|1200`, `probar_selcal.py`, `probar_reloj.py chu|wwv` y `probar_hell.py`, con `[carpeta] [en]`.
 - `herramientas/probar_lq.py LQ8|LQ4|LQ2 contesta|llama [carpeta]`: un contacto completo. Antes hay que pasar `tests/test_lq.py` en el PC, que deja el programa `work/pc/test_lq.exe`.
 - `herramientas/probar_neogeo.py JUEGO.neo [carpeta] [seg=N] [ipt=5]`: abre, mide, juega, guarda y carga. El juego lo pone cada uno. **Ni el juego ni sus fotos van a Git.**
+- `herramientas/probar_lincebus.py puerto|raton|teclas|tarjeta|servicios|apagado [carpeta]`: el bus, con octetos por los dos puertos serie.
+- `herramientas/probar_usb_apps.py texto|ft8|logbook|archivos|juegos|coches|doom|emula|neogeo [carpeta] [ROM]`: teclado y mandos en cada app.
+- `tests/test_ym2610.py`: tonos, volumen y temporizadores del chip de sonido, en el PC.
 - `herramientas/probar_silencio.py`: que los juegos callan la radio y la devuelven.
 - `herramientas/probar_antena.py 1..6 [carpeta] [en]`: ANTENA, por partes. El emulador no tiene transmisor: la directa y la reflejada se inventan según la frecuencia, y se compara lo medido con lo inventado.
 - `tests/banco_antena.c`, en el PC: el motor que transmite contra una radio de mentira, con 16 averías (cable suelto, ROE alta, potencia de más, calor, lecturas que fallan, dial movido, cierre a medias...).

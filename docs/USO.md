@@ -626,20 +626,41 @@ Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y 
 
 - **La pantalla de la radio solo ve un dedo.** Lo más cómodo: el pulgar izquierdo en la cruceta de la pantalla y el derecho en las teclas de la derecha del todo. También puedes poner la cruceta en `SE QUEDA`.
 - **Partidas:** cuatro sitios por juego, con foto. Al salir se guarda sola. Van en `IC-7300\ROMS\SAVES`.
+- **Tamaño de la imagen:** en `AJUSTES`. `4:3` la enseña como en una tele. Las portátiles guardan su forma.
 - **Velocidad:** deja `Saltar cuadros` en `AUTO`. Si la radio no da abasto, la app dibuja menos imágenes, y el sonido se estira en vez de cortarse. Mega Drive es la que más pide.
 - **Medir la velocidad:** en `AJUSTES`, activa `Ver cuadros por segundo`. El primer número son las imágenes por segundo. El segundo, la velocidad del juego: 100 % es la buena.
 - **No funcionan todos los juegos.** Faltan los que llevan circuitos especiales.
 
 ## EMULA NEO
-**En pruebas y sin sonido.** Abre juegos de cartucho en archivos `.NEO`. No transmite.
+**En pruebas.** Abre juegos de cartucho en archivos `.NEO`, con sonido. No transmite.
 
-LINCE no trae juegos. Pon los tuyos en `IC-7300\ROMS`. No hace falta la BIOS.
+LINCE no trae juegos. Pon los tuyos en `IC-7300\ROMS`. **No hace falta la BIOS:** la app lleva la suya, hecha para LINCE.
 
 - `START` empieza la partida. `SELECT` es la moneda.
 - En las teclas de la derecha: `A/B`, `SPLIT`, `V/M` y `RIT` son A, B, C y D.
 - Pausa, partidas guardadas y ajustes van como en EMULA.
 - El juego se lee de la tarjeta mientras juegas. Usa una tarjeta rápida.
-- **Algunos juegos no arrancan:** los que llevan un chip de protección o comprueban el sonido. Suelen ser los últimos que salieron.
+- **Velocidad:** los juegos grandes van algo lentos. Si quieres más, apaga el sonido en `AJUSTES`.
+- Puede que algún juego no arranque.
+
+## Teclado, ratón y mandos (LINCE-BUS)
+La radio no tiene conector para un teclado USB. Hace falta un aparato aparte que hable con ella por `REMOTE` o por el USB del ordenador. **Ese aparato todavía no existe.** Esta parte está lista en la radio y probada solo en la radio emulada.
+
+1. Abre ARCHIVOS.
+2. Toca los tres puntos.
+3. Toca `Puertos LINCE-BUS`.
+4. Elige `REMOTE`, `USB` o los dos.
+
+Sale apagado de fábrica. Déjalo apagado si no lo usas: por ese cable se puede escribir en la tarjeta.
+
+- El ratón hace de dedo. La rueda hace de `MULTI`. `Esc` hace de `EXIT`.
+- El teclado escribe donde haya un teclado en la pantalla. En CW, RTTY, PSK y Olivia, `F1` a `F12` escriben tus textos. **`Enter` transmite.**
+- En LOGBOOK, escribe el contacto y pulsa `Enter`. Otro `Enter` lo apunta.
+- En los juegos valen el teclado y dos mandos.
+
+Para hacer el aparato: [LINCE-BUS.md](LINCE-BUS.md).
+
+**El espectro en los juegos.** Mientras juegas, se apagan el espectro, `NB`, `NR` y el notch automático. Al salir vuelven como estaban. Si se va la luz a mitad de un juego, pueden quedarse apagados: enciéndelos tú.
 
 ## LQ8, LQ4 y LQ2
 Modos de Luis Quesada, HB9IPH, parecidos a FT8. La app se maneja igual que la de FT8: mira [su apartado](#ft8-ft4-y-ft2).

@@ -18,7 +18,9 @@ Nada se publica, ni se sube a `main`, ni se mueve una etiqueta sin el sí de EA2
 | 10 | FONÍA, AUDIO-LAB y ESCÁNER | hecho y probado en el emulador |
 | 11 | APRS | hecho y probado en el emulador |
 | 11b | SELCAL, reloj CHU/WWV, Feld-Hell y LQ8/LQ4/LQ2 | hecho y probado en el emulador. Sin hacer: MFSK y THOR (eran opcionales) y LQ16 (pide turnos de 30 s) |
-| 12 | Neo Geo | el ensayo pasó el 60 % y se ha hecho la app, sin sonido. Probada en el emulador al paso de la radio |
+| 12 | Neo Geo | hecha, con sonido. 16 juegos arrancan en el emulador |
+| 13 | LINCE-BUS (encargo 05): teclado, ratón, mandos y tarjeta por CI-V | lado de la radio, hecho y probado en el emulador. Falta el aparato de fuera |
+| 14 | EMULA en 4:3 y pausa del espectro en los juegos | hecho y probado en el emulador |
 
 FreeDV: descartado por EA2OY.
 
@@ -46,6 +48,7 @@ FreeDV: descartado por EA2OY.
 - SELCAL: que el aviso se oiga, y las frecuencias de cada zona.
 - RELOJ: el retraso del audio (va restado a ojo) y WWV en AM, con sus 100 Hz.
 - FELD-HELL y LQ: cruzarlos con otra estación o con sus programas del ordenador.
+- LINCE-BUS: el ritmo de verdad de los puertos, con la velocidad de CI-V que tenga puesta la radio.
 - EMULA NEO: si la tarjeta da abasto. El emulador no imita lo que tarda en leer.
 
 ## Cómo se audita
@@ -77,7 +80,9 @@ También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y v
 
 ## Límites que ya se saben
 - **LQ:** la ayuda de dentro es todavía la de FT8.
-- **EMULA NEO:** sin sonido. No arrancan los juegos con chip de protección ni los que comprueban el sonido (visto en Metal Slug 3, 5 y X, Garou y KOF 98).
+- **EMULA NEO:** los juegos grandes no llegan a la velocidad completa. Metal Slug 4, sin probar jugando.
+- **LINCE-BUS:** no se apaga app por app, y falta probarlo con un aparato de verdad.
+- **Pausa del espectro:** con un corte de luz a mitad de un juego se queda apagado.
 - **DX MAP:** el sitio de un contacto sin locator es el centro de su país.
 
 ## Para publicar, cuando EA2OY lo diga
