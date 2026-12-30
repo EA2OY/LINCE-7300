@@ -5,7 +5,17 @@
 #include <string.h>
 #include "ym.h"
 #include "ym_tab.h"
+#ifdef NEO                                               /* el YM2610: 8 MHz, 55556 muestras por segundo y solo cuatro voces, 1, 2, 4 y 5 */
+#define ESC 14222u
+#define EAC 1185u
+#define LAC 889u
+#define NO_HAY(c) (!((c) % 3u))
+#else
 #define ESC 13637u                                       /* 53267 / 16000 x 4096: de la fase de 20 bits a la de 32 */
+#define EAC 1136u                                        /* 53267 / 3 pasos por segundo, entre 16000, x 1024 */
+#define LAC 852u
+#define NO_HAY(c) 0
+#endif
 enum { ATA, DEC, SOS, SUE };
 static const uint8_t DT[3][32] = {
     { 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 8, 8, 8, 8 },
@@ -124,7 +134,7 @@ static uint32_t sube(uint32_t r, uint32_t cnt)           /* cuanto se mueve la e
 static void envuelve(Ym *y)
 {
     const uint32_t n = ++y->cnt;
-    for (uint32_t c = 0; c < 6u; c++) for (uint32_t i = 0; i < 4u; i++) {
+    for (uint32_t c = 0; c < 6u; c++) if (!NO_HAY(c)) for (uint32_t i = 0; i < 4u; i++) {
         YmOp *const o = &y->c[c].o[i];
         uint32_t k;
         switch (o->est) {
@@ -148,15 +158,15 @@ static int32_t una(Ym *y)
     static const uint8_t LP[8] = { 108, 77, 71, 67, 62, 44, 8, 5 }, AS[4] = { 31, 3, 1, 0 };
     static const uint8_t PM[8] = { 0, 2, 4, 6, 8, 12, 24, 47 };
     int32_t s = 0;
-    y->eac += 1136u;                                     /* 53267 / 3 pasos por segundo, entre 16000, x 1024 */
+    y->eac += EAC;
     while (y->eac >= 1024u) { y->eac -= 1024u; envuelve(y); }
-    if (y->lfo_on) { y->lac += 852u; const uint32_t p = LP[y->lfo_v] * 256u; while (y->lac >= p) { y->lac -= p; y->lfo = (y->lfo + 1u) & 127u; } }
+    if (y->lfo_on) { y->lac += LAC; const uint32_t p = LP[y->lfo_v] * 256u; while (y->lac >= p) { y->lac -= p; y->lfo = (y->lfo + 1u) & 127u; } }
     const uint32_t t = y->lfo, am0 = y->lfo_on ? (t < 64u ? (63u - t) * 2u : (t - 64u) * 2u) : 0u;
     const int32_t pm = !y->lfo_on ? 0 : t < 32u ? (int32_t)t : t < 96u ? 64 - (int32_t)t : (int32_t)t - 128;
     for (uint32_t c = 0; c < 6u; c++) {
         YmCh *const h = &y->c[c];
         YmOp *const o = h->o;
-        if (c == 5u && y->dac_on) continue;
+        if (NO_HAY(c) || (c == 5u && y->dac_on)) continue;
         if (o[0].att >= 1023u && o[1].att >= 1023u && o[2].att >= 1023u && o[3].att >= 1023u) { h->fb[0] = h->fb[1] = 0; continue; }
         const uint32_t am = am0 >> AS[h->ams];
         const int32_t a = opera(&o[0], h->fbk ? (h->fb[0] + h->fb[1]) >> (10 - h->fbk) : 0, am);

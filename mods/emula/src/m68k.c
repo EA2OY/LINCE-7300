@@ -16,14 +16,14 @@ extern int k_impar;                                      /* solo en tests/: ha p
 static uint32_t k_sucio;                                 /* ha escrito, o ha leido algo que puede cambiar solo */
 static inline uint32_t be16(const uint8_t *p) { return __builtin_bswap16(*(const uint16_t *)(const void *)p); }
 #ifdef NEO                                               /* mods/neogeo: el cartucho viene con los octetos cambiados de dos en dos, y tiene un banco en 200000 */
-extern uint32_t neo_pag[4];
+extern uint32_t neo_pag[4], neo_esp;                      /* neo_esp: desde ahi hasta 300000 no hay cartucho, sino su chip */
 static inline uint32_t r16(uint32_t a)
 {
     IMPAR(a);
     a &= 0xFFFFFEu;
     const uint32_t t = a >> 20;
     if (t == 1u) return be16(k_ram + (a & 0xFFFEu));
-    if (t < 3u) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return *(const uint16_t *)(const void *)(p + (a & 0x1FFEu)); }
+    if (a < neo_esp) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return *(const uint16_t *)(const void *)(p + (a & 0x1FFEu)); }
     k_sucio = 1;
     return k_lee16(a);
 }
@@ -32,7 +32,7 @@ static inline uint32_t r8(uint32_t a)
     a &= 0xFFFFFFu;
     const uint32_t t = a >> 20;
     if (t == 1u) return k_ram[a & 0xFFFFu];
-    if (t < 3u) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return p[(a & 0x1FFFu) ^ 1u]; }
+    if (a < neo_esp) { const uint32_t n = neo_pag[t] + (a >> 13 & 127u); const uint8_t *p = rom_tabla[n]; if (!p) p = Pg(n); return p[(a & 0x1FFFu) ^ 1u]; }
     k_sucio = 1;
     return k_lee8(a);
 }

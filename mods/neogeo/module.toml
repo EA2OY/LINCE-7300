@@ -6,7 +6,7 @@ short = "EMUNEO"
 version = "0.8.0"
 authors = ["EA2OY"]
 license = "GPL-3.0-only"
-description = "Emulator of the AES/MVS console (68000 and picture, no sound yet). You copy your own .NEO games to the ROMS folder of the card. Does not transmit. / Emulador, sin sonido por ahora. Los juegos los pones tu."
+description = "Emulator of the AES/MVS console (68000, picture and sound). You copy your own .NEO games to the ROMS folder of the card. Does not transmit. / Emulador. Los juegos los pones tu."
 sdk = ">=0.2, <0.3"
 
 [firmware]

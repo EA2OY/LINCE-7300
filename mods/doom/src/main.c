@@ -407,6 +407,7 @@ int App_Tecla(uint32_t k)
     if (pag == P_JUEGO) { if (k == IC_KEY_EXIT) App_Pausa(); return 1; }
     if (pag == P_TECLAS && espera >= 0) { if (k == IC_KEY_EXIT) { cfg.tecla[espera] = 255; espera = -1; Cfg_Guarda(); mr_cambio = 1; } return 1; }
     if (k == IC_KEY_EXIT) { if (pag == P_LISTA || pag == P_PORTADA) return 0; atras(); return 1; }
+    if ((k == IC_KEY_MULTI || k == IC_KEY_MSCOPE) && foco < 0) { App_Mando(MA_MULTI, 1); return 1; }      /* el primer toque ensena cual esta elegido */
     if ((k == IC_KEY_MULTI || k == IC_KEY_MSCOPE) && foco >= 0) {
         const int f = foco;
         if (pag == P_LISTA) accion(A_WAD, f); else if (pag == P_PORTADA) accion(A_PORT, f); else if (pag == P_PAUSA) accion(A_PAUSA, f); else if (pag == P_AJUSTES) aj_da((uint32_t)f, 1); else if (pag == P_PARTIDAS) accion(A_PART, f + 1);
