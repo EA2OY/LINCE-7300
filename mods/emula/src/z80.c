@@ -17,7 +17,14 @@ void (*z80_sale)(uint32_t, uint8_t);
 #define NF 0x02u
 #define CF 0x01u
 static inline uint32_t rd(uint32_t a) { a &= 0xFFFFu; const uint8_t *const p = z_lee[a >> 10]; return p ? p[a & 1023u] : z80_lee(a); }
-static inline void wr(uint32_t a, uint32_t v) { z_sucio = 1; z80_escribe(a & 0xFFFFu, (uint8_t)v); }
+#ifdef NEO                                               /* mods/neogeo: quien atiende dice si algo ha cambiado de verdad; entre dos llamadas nada mas puede cambiar */
+#define SUCIO 0
+#define LEJOS 600u
+#else
+#define SUCIO (z_sucio = 1)
+#define LEJOS 48u
+#endif
+static inline void wr(uint32_t a, uint32_t v) { (void)SUCIO; z80_escribe(a & 0xFFFFu, (uint8_t)v); }
 static inline uint32_t im(void) { return rd(Z->pc++); }
 static inline uint32_t im2(void) { const uint32_t v = im(); return v | im() << 8; }
 static uint32_t rd2(uint32_t a) { return rd(a) | rd(a + 1u) << 8; }
@@ -36,7 +43,7 @@ static int32_t oc_c;
 static Z80 oc_z;
 static void vueltas(uint32_t desde)
 {
-    if (desde - Z->pc > 48u) return;
+    if (desde - Z->pc > LEJOS) return;
     if (oc_pc != Z->pc) { oc_pc = Z->pc; oc_n = 0; return; }
     if (oc_n && !z_sucio && Z->cic > 0) {
         const uint8_t r = Z->r; const int32_t c = Z->cic, l = oc_c - c;
@@ -144,7 +151,7 @@ static void bloque(uint32_t y, uint32_t z)               /* LDI, CPI, INI, OUTI 
         break;
     }
     case 2: {
-        const uint32_t v = (z_sucio = 1, z80_entra)(BC);
+        const uint32_t v = ((void)SUCIO, z80_entra)(BC);
         wr(HL, v); PON(h, l, HL + d); Z->b--; Z->cic -= 0;
         const uint32_t k = v + ((Z->c + d) & 255u);
         Z->f = (uint8_t)(szxy(Z->b) | (v & 0x80u ? NF : 0u) | (k > 255u ? HF | CF : 0u) | par((k & 7u) ^ Z->b));
@@ -153,7 +160,7 @@ static void bloque(uint32_t y, uint32_t z)               /* LDI, CPI, INI, OUTI 
     }
     default: {
         const uint32_t v = rd(HL);
-        Z->b--; z_sucio = 1; z80_sale(BC, (uint8_t)v); PON(h, l, HL + d);
+        Z->b--; (void)SUCIO; z80_sale(BC, (uint8_t)v); PON(h, l, HL + d);
         const uint32_t k = v + Z->l;
         Z->f = (uint8_t)(szxy(Z->b) | (v & 0x80u ? NF : 0u) | (k > 255u ? HF | CF : 0u) | par((k & 7u) ^ Z->b));
         otra = Z->b != 0;
@@ -169,8 +176,8 @@ static void ed(void)
     if (op >= 0xA0u && op < 0xC0u && z < 4u && y > 3u) { bloque(y, z); return; }
     if (op < 0x40u || op >= 0x80u) return;
     switch (z) {
-    case 0: { const uint32_t v = (z_sucio = 1, z80_entra)(BC); if (y != 6u) w8(y, v); Z->f = (uint8_t)((Z->f & CF) | szxy(v) | par(v)); Z->cic -= 4; return; }
-    case 1: z_sucio = 1; z80_sale(BC, (uint8_t)(y == 6u ? 0u : r8(y))); Z->cic -= 4; return;
+    case 0: { const uint32_t v = ((void)SUCIO, z80_entra)(BC); if (y != 6u) w8(y, v); Z->f = (uint8_t)((Z->f & CF) | szxy(v) | par(v)); Z->cic -= 4; return; }
+    case 1: (void)SUCIO; z80_sale(BC, (uint8_t)(y == 6u ? 0u : r8(y))); Z->cic -= 4; return;
     case 2: {
         const uint32_t v = y >> 1 == 0u ? BC : y >> 1 == 1u ? DE : y >> 1 == 2u ? HL : Z->sp, h = HL, c = Z->f & CF;
         const uint32_t r = y & 1u ? h + v + c : h - v - c;
@@ -193,8 +200,8 @@ static void ed(void)
     default:
         switch (y) {
         case 0: Z->i = Z->a; Z->cic -= 1; return;
-        case 1: z_sucio = 1; Z->r = Z->a; Z->cic -= 1; return;
-        case 2: case 3: z_sucio = 1; Z->a = y == 2u ? Z->i : Z->r; Z->f = (uint8_t)((Z->f & CF) | szxy(Z->a) | (Z->iff2 ? PF : 0u)); Z->cic -= 1; return;
+        case 1: (void)SUCIO; Z->r = Z->a; Z->cic -= 1; return;
+        case 2: case 3: (void)SUCIO; Z->a = y == 2u ? Z->i : Z->r; Z->f = (uint8_t)((Z->f & CF) | szxy(Z->a) | (Z->iff2 ? PF : 0u)); Z->cic -= 1; return;
         case 4: { const uint32_t v = rd(HL); wr(HL, v >> 4 | (uint32_t)(Z->a & 15u) << 4); Z->a = (uint8_t)((Z->a & 0xF0u) | (v & 15u)); Z->f = (uint8_t)((Z->f & CF) | szxy(Z->a) | par(Z->a)); Z->cic -= 10; return; }
         case 5: { const uint32_t v = rd(HL); wr(HL, (v << 4 & 0xF0u) | (Z->a & 15u)); Z->a = (uint8_t)((Z->a & 0xF0u) | v >> 4); Z->f = (uint8_t)((Z->f & CF) | szxy(Z->a) | par(Z->a)); Z->cic -= 10; return; }
         default: return;
@@ -277,8 +284,8 @@ static void una(void)
         switch (y) {
         case 0: { const uint32_t a = im2(), h = Z->pc; Z->pc = Z->wz = (uint16_t)a; Z->cic -= 6; vueltas(h); return; }
         case 1: Z->cic += 4; cb(); return;
-        case 2: { const uint32_t p = im(); z_sucio = 1; z80_sale(p | (uint32_t)Z->a << 8, Z->a); Z->cic -= 7; return; }
-        case 3: { const uint32_t p = im() | (uint32_t)Z->a << 8; Z->a = (z_sucio = 1, z80_entra)(p); Z->wz = (uint16_t)(p + 1u); Z->cic -= 7; return; }
+        case 2: { const uint32_t p = im(); (void)SUCIO; z80_sale(p | (uint32_t)Z->a << 8, Z->a); Z->cic -= 7; return; }
+        case 3: { const uint32_t p = im() | (uint32_t)Z->a << 8; Z->a = ((void)SUCIO, z80_entra)(p); Z->wz = (uint16_t)(p + 1u); Z->cic -= 7; return; }
         case 4: { const uint32_t v = rd2(Z->sp); wr2(Z->sp, hl()); phl(v); Z->wz = (uint16_t)v; Z->cic -= 15; return; }
         case 5: { const uint32_t t = DE; PON(d, e, HL); PON(h, l, t); return; }
         case 6: Z->iff1 = Z->iff2 = 0; return;

@@ -18,6 +18,7 @@ void App_Abre(void);
 void App_Cierra(void);
 void App_Toque(int x, int y, int ev);
 int  App_Tecla(uint32_t k);                              /* al apretar; 1 si la usa. EXIT sin usar cierra la app */
+int App_Letra(int k);                                    /* si la app quiere lo que se escribe en un teclado USB: con 0 contesta 1, y con lo demas hace lo suyo */
 void App_Mando(int cual, int d);
 void App_Paso(void);                                     /* cada vuelta del hilo, unos 10 ms */
 void App_Pinta(void);                                    /* la pantalla entera, en el lienzo */

@@ -775,9 +775,11 @@ static void minute(struct ic_clock *t, int d)
     t->min = (uint8_t)(m % 60);
 }
 
+void Ui_Bus(void);
 void on_tick(void)
 {
     Dat_Bus();
+    Ui_Bus();
     struct ic_clock c;
     ic_clock(&c);
     uint32_t now = wr;

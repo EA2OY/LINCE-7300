@@ -64,18 +64,19 @@ static void ventanas(void)
     z_lee[62] = E->zram; z_lee[63] = E->zram + 1024;
 }
 static uint8_t zlee(uint32_t a) { (void)a; return 0xFF; }
-static void zesc(uint32_t a, uint8_t v) { if (a >= 0xF800u) E->zram[a & 2047u] = v; }
+static void zesc(uint32_t a, uint8_t v) { if (a >= 0xF800u && E->zram[a & 2047u] != v) { E->zram[a & 2047u] = v; z_sucio = 1; } }
 static uint8_t zent(uint32_t p)
 {
     const uint32_t b = p & 15u;
-    if (!b) { E->pend = 0; return E->manda; }
+    if (!b) { if (E->pend) z_sucio = 1; E->pend = 0; return E->manda; }
     if (b >= 4u && b < 8u) return Yo_Lee(&E->y, b & 3u);
-    if (b >= 8u && b < 12u) { const uint8_t n = (uint8_t)(p >> 8); if (E->zb[b - 8u] != n) { E->zb[b - 8u] = n; ventanas(); } }
+    if (b >= 8u && b < 12u) { const uint8_t n = (uint8_t)(p >> 8); if (E->zb[b - 8u] != n) { E->zb[b - 8u] = n; ventanas(); z_sucio = 1; } }
     return 0;
 }
 static void zsal(uint32_t p, uint8_t v)
 {
     const uint32_t b = p & 15u;
+    z_sucio = 1;
     if (!b) E->pend = 0;
     else if (b >= 4u && b < 8u) { Yo_Escribe(&E->y, b & 3u, v); Z->irq = (E->y.fm.est & 3u) != 0u; }
     else if (b == 8u) { const uint8_t d = !(p & 16u); if (d && !E->deja && E->pend) Z->nmi = 1; E->deja = d; }
@@ -87,13 +88,15 @@ RAPIDO static void suena(int32_t hasta)                  /* pone el sonido al di
     if (!cab_m || E->zt + ZT > hasta) return;
     for (uint32_t i = 0; i < v_n; i++) if (rom_tabla[v_pag[i]] != v_pun[i]) { ventanas(); break; }      /* alguna pagina se ha apartado */
     while (E->zt + ZT <= hasta) {
-        E->zt += ZT;
-        Z80_Corre(504);
-        Ym_Linea(&E->y.fm, 7 * 256);
+        const int32_t m = E->zt + 3 * ZT <= hasta ? 3 : 1;      /* de tres en tres, las esperas se saltan mejor */
+        E->zt += m * ZT;
+        Z80_Corre(504 * m);
+        Ym_Linea(&E->y.fm, m * 7 * 256);
         Z->irq = (E->y.fm.est & 3u) != 0u;
-        E->ac += 66962u;                                 /* 8000 x 1512 / (59,19 x 200002), de 65536 */
+        E->ac += (uint32_t)m * 66962u;                                 /* 8000 x 1512 / (59,19 x 200002), de 65536 */
         while (E->ac >= 65536u) {
             E->ac -= 65536u;
+            if (em_mudo) continue;
             const int32_t v = Yo_Muestra(&E->y) * 3 / 4;
             E->lp += (v - E->lp) * 3 / 4;
             E->hp += ((E->lp << 8) - E->hp) >> 8;

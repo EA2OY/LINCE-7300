@@ -36,6 +36,6 @@ void V_Texto(int id, int ok);
 extern int v_que;                                        /* 0: ninguno */
 /* las acciones de las zonas, unicas en toda la app */
 enum { A_NADA, A_ATRAS, A_CAT, A_FILA, A_PUNTOS, A_MENU, A_BUSCA, A_ORDEN, A_TODO, A_COPIA, A_CORTA, A_BORRA, A_PEGA, A_NOPEGA, A_MAS, A_PARA, A_NADAMAS, A_VISTA, A_SD, A_VMENU, A_VAT, A_VAD, A_VPLAY, A_VBARRA, A_VVOL, A_VFILA, A_VBUSCA, A_VLETRA, A_VFIN, A_VMAS, A_VMENOS };
-enum { M_LISTA = 1, M_FILA, M_SEL, M_ORDEN, M_INICIO, M_VISOR };
+enum { M_LISTA = 1, M_FILA, M_SEL, M_ORDEN, M_INICIO, M_VISOR, M_BUS };
 enum { TE_CARPETA = 1, TE_NOMBRE, TE_BUSCA, TE_VBUSCA };
 #endif

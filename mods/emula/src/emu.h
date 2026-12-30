@@ -16,6 +16,7 @@ extern uint32_t em_botones, em_bot2;                    /* el segundo, solo con 
 extern int em_pinta;                                     /* 0: esta vuelta no hace falta dibujar */
 extern int em_zapper, em_zx, em_zy, em_zt;               /* la pistola: puesta, donde apunta y si dispara */
 void Au(int32_t v);                                      /* una muestra, a 8 kHz */
+extern int em_mudo;                                      /* sin sonido elegido: no hace falta calcularlo */
 #define AU_HZ 8000u
 /* memoria: un trozo grande que se reparte al cargar */
 void *Ar_Pide(uint32_t n);                               /* a cero; 0 si no cabe */

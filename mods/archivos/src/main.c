@@ -647,7 +647,7 @@ static void accion(int a, int g)
     case A_FILA: foco = -1; if (sel_on) marca((uint32_t)g); else abre((uint32_t)g); break;
     case A_PUNTOS: cual = (uint32_t)g; Me_Abre(M_FILA, 300, fy(cual) + 10, ent[ord[cual]].dir ? T("Abrir|Elegir|Copiar|Cortar|Cambiar nombre|Detalles|!Borrar", "Open|Select|Copy|Cut|Rename|Details|!Delete") : T("Abrir|Elegir|Copiar|Cortar|Cambiar nombre|Detalles|Ver los bytes|!Borrar", "Open|Select|Copy|Cut|Rename|Details|See the bytes|!Delete")); break;
     case A_MENU:
-        if (pag == P_INICIO) Me_Abre(M_INICIO, 300, 32, T("Buscar en la tarjeta|Idioma / Language|Ayuda|Cerrar la app", "Search the card|Language / Idioma|Help|Close the app"));
+        if (pag == P_INICIO) Me_Abre(M_INICIO, 300, 32, T("Buscar en la tarjeta|Idioma / Language|Puertos LINCE-BUS|Ayuda|Cerrar la app", "Search the card|Language / Idioma|LINCE-BUS ports|Help|Close the app"));
         else Me_Abre(M_LISTA, 300, 32, cuadros ? T("Elegir|Carpeta nueva|Ver como lista|Leer otra vez|Ayuda", "Select|New folder|View as list|Read again|Help") : T("Elegir|Carpeta nueva|Ver en cuadrícula|Leer otra vez|Ayuda", "Select|New folder|View as grid|Read again|Help"));
         break;
     case A_BUSCA: busca[0] = 0; Te_Abre(TE_BUSCA, T("Buscar por el nombre, desde esta carpeta", "Search by name, from this folder"), busca, 30); break;
@@ -679,8 +679,18 @@ void App_Menu(int id, int i)
     if (id == M_INICIO) {
         if (i == 0) { strcpy(ruta, "S:"); accion(A_BUSCA, 0); }
         else if (i == 1) { idioma = !idioma; Dat_Guarda(); }
-        else if (i == 2) Ma_Ayuda(99);
+        else if (i == 2) {
+            static const char *const E[4] = { "Apagado", "REMOTE", "USB", "REMOTE y USB" }, *const I[4] = { "Off", "REMOTE", "USB", "REMOTE and USB" };
+            static char m[64]; char *p = m;
+            for (int k = 0; k < 4; k++) { if (k) *p++ = '|'; if (k == ic_bus_ports(-1)) p = P_s(p, "> "); p = P_s(p, idioma ? I[k] : E[k]); }
+            *p = 0; Me_Abre(M_BUS, 300, 32, m);
+        }
+        else if (i == 3) Ma_Ayuda(99);
         else Mr_Cierra();
+    } else if (id == M_BUS) {
+        char c = (char)('0' + i); ic_file_delete("S:\\IC-7300\\MODS\\BUS.TXT"); const int f = ic_file_open("S:\\IC-7300\\MODS\\BUS.TXT", 1), ok = f >= 0 && ic_file_write(f, &c, 1) == 1;
+        if (f >= 0) ic_file_close(f);
+        ic_bus_ports(i); To_Pon(ok ? T("Puesto y guardado", "Set and saved") : T("Puesto, pero la tarjeta no deja guardarlo", "Set, but the card refuses to save it"));
     } else if (id == M_LISTA) {
         if (i == 0) { sel_on = 1; nsel = 0; }
         else if (i == 1) { if (cat >= 0) { To_Pon(T("Aquí no: abre una carpeta", "Not here: open a folder")); return; } nombre[0] = 0; Te_Abre(TE_CARPETA, T("Nombre de la carpeta nueva", "Name of the new folder"), nombre, 60); }

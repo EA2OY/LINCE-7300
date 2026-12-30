@@ -2,7 +2,7 @@
  * EA2OY - EMULA: la memoria y el cartucho. El que no cabe entero se queda en la tarjeta y se leen sus paginas segun hacen falta. */
 #include "emu.h"
 uint8_t *em_px;
-int em_w = 256, em_h = 240, em_npal, em_pinta = 1, em_ntsc = 1, em_region, em_seis = 1, em_zapper, em_zx, em_zy, em_zt;
+int em_w = 256, em_h = 240, em_npal, em_pinta = 1, em_mudo, em_ntsc = 1, em_region, em_seis = 1, em_zapper, em_zx, em_zy, em_zt;
 uint32_t em_pal[256], em_bot2, em_botones, em_fps100 = 6000;
 volatile int em_pal_n;
 char em_ext[6];

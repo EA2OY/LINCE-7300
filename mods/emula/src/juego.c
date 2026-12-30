@@ -460,7 +460,7 @@ void J_Corre(int si)
     tocando = 0; dedo_b = 0; fijo = 0; em_zt = 0;
     if (si) {
         col_ok = 0; mr_colores = colores_j; Mr_Paleta();
-        ar = aw; son_vol = cfg.vol; son_on = 1;
+        ar = aw; son_vol = cfg.vol; em_mudo = !cfg.vol; son_on = 1;
         t_ini = ahora; t_n = 0; fps_ms = ahora; fps_n = 0; vel_n = 0; foto_buena = 0;
         medidas();
         __asm__ volatile ("" ::: "memory");

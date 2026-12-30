@@ -384,6 +384,7 @@ static int tecla_en(uint32_t k)                          /* con algo encima: EXI
 }
 static void te_usb(int k)                                /* el teclado USB (LINCE-BUS) */
 {
+    if (en == EN_NADA && App_Letra(0)) { App_Letra(k); if (k <= ' ' || k >= 127) return; }      /* la app abre su teclado, y la letra entra */
     if (en != EN_TEC) return;
     if (k == IC_BUS_ENTER) te_cierra(1);
     else if (k == IC_BUS_BKSP) te_da(TK_BOR);
@@ -447,21 +448,25 @@ uint32_t on_key(uint32_t k)
 int Mr_Apretada(uint32_t p) { uint8_t b[32]; return ic_front(b) && b[13u + p / 8u] >> (p & 7u) & 1u; }
 void Mr_Cierra(void) { m_on = 0; }
 __attribute__((weak)) int App_Jugando(void) { return 0; }
+__attribute__((weak)) int App_Letra(int k) { (void)k; return 0; }
 static void usb(void)                                    /* mandos y teclado USB: con el teclado abierto, letras; si no, arriba, abajo, elegir y salir */
 {
     static uint32_t antes, luego;
     const int k = ic_bus_key(), tec = en == EN_TEC;
-    const uint32_t p = tec ? 0u : ic_bus_pad(0, 0, 0), n = p & ~antes, r = ic_bus_pad(2, 0, 0);
+    const int le = !tec && en == EN_NADA && App_Letra(0);
+    const uint32_t r = ic_bus_pad(2, 0, 0), p = tec ? 0u : le ? (ic_bus_pad(0, 0, 0) & 0x400Fu) | r : ic_bus_pad(0, 0, 0), n = p & ~antes;
+    static char pc[64]; static uint32_t pi;
     if (!nuestro()) { antes = p; return; }
     Dat_Bus();
-    if (k && tec) mete(k, 0, 4);
+    if (k && (tec || le)) mete(k, 0, 4);
+    if (tec) { if (!pc[pi]) { pi = 0; pc[0] = 0; ic_bus_told(pc, sizeof pc); } if (pc[pi]) mete(pc[pi++], 0, 4); }      /* lo que manda el ordenador, letra a letra */
     if (n & 0x4000u) mete(IC_KEY_EXIT, 0, 3);
     if (!App_Jugando() && !tec) {
         if (n) luego = ahora + 400u;
         const uint32_t q = p && (int32_t)(ahora - luego) >= 0 ? (luego = ahora + 90u, p & 15u) : n;
         if (q & 3u) gi[MA_MULTI] += q & 1u ? -1 : 1;
         if (q & 12u) gi[MA_PBT] += q & 4u ? -1 : 1;
-        if (n & 0x1010u && k != ' ' && !(k > ' ' && k < 127)) mete(IC_KEY_MULTI, 0, 3);
+        if ((n & 0x1010u) && k != ' ' && !(k > ' ' && k < 127)) mete(IC_KEY_MULTI, 0, 3);
         if (n & r & 32u) mete(IC_KEY_EXIT, 0, 3);
     }
     antes = p;

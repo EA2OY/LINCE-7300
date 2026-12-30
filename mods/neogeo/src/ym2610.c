@@ -82,7 +82,7 @@ static int32_t tonos(Ym2610 *y)
     if (!((r[8] | r[9] | r[10]) & 31u)) return 0;
     uint32_t np = (r[6] & 31u) * 2u; if (!np) np = 2u;
     for (y->t.nc += n; y->t.nc >= np; y->t.nc -= np) y->t.lfsr = y->t.lfsr >> 1 | ((y->t.lfsr ^ y->t.lfsr >> 3) & 1u) << 16;
-    uint32_t ep = ((uint32_t)r[11] | (uint32_t)r[12] << 8) * 32u; if (!ep) ep = 32u;
+    uint32_t ep = ((uint32_t)r[11] | (uint32_t)r[12] << 8) * 2u; if (!ep) ep = 2u;
     if (!y->t.quieta) for (y->t.ec += n; y->t.ec >= ep && !y->t.quieta; y->t.ec -= ep) {
         if (y->t.sube ? y->t.env < 15u : y->t.env) { y->t.env = (uint8_t)(y->t.sube ? y->t.env + 1u : y->t.env - 1u); continue; }
         const uint32_t f = r[13];                        /* al llegar al final: 8 sigue, 4 sube, 2 va y viene, 1 se queda */
@@ -100,7 +100,7 @@ static int32_t tonos(Ym2610 *y)
         while (y->t.cnt[c] + q >= p) { const uint32_t k = p > y->t.cnt[c] ? p - y->t.cnt[c] : 0u; if (sal) alto += (int32_t)k; q -= k; y->t.cnt[c] = 0; sal ^= 1u; }
         y->t.cnt[c] += q; if (sal) alto += (int32_t)q;
         y->t.sal = (uint8_t)((y->t.sal & ~(1u << c)) | sal << c);
-        if (!vo || (sin_t && sin_n)) continue;
+        if (!vo) continue;
         if (sin_t) alto = (int32_t)n;
         if (!sin_n && !(y->t.lfsr & 1u)) alto = 0;
         s += (alto * 2 - (int32_t)n) * VOL[vo] >> 6;

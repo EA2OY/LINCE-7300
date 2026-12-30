@@ -970,6 +970,20 @@ static void keyboard_touch(uint32_t x, uint32_t y)
     }
 }
 
+void Ui_Bus(void)                                        /* en cada ui.tick: el teclado USB, por LINCE-BUS, con el teclado de la app abierto */
+{
+    if (page != 2u) return;
+    const int k = ic_bus_key();
+    if (!k) return;
+    dirty = 1;
+    const char c = (char)(k >= 'a' && k <= 'z' ? k - 32 : k);
+    const size_t n = strlen(kb_text);
+    if (k == IC_BUS_ENTER) keyboard_touch(400, BTN_Y + 4u);
+    else if (k == IC_BUS_ESC) keyboard_touch(20, BTN_Y + 4u);
+    else if (k == IC_BUS_BKSP) { if (n) kb_text[n - 1u] = 0; }
+    else if (k > ' ' && k < 127 && n < (size_t)ft8_cfg_text_max((int)kb_item)) for (uint32_t r = 0; r < 4u; r++) if (strchr(kb_rows[r], c)) { kb_text[n] = c; kb_text[n + 1u] = 0; }
+}
+
 /* The [FT8] button, drawn on the radio's own screen layer so that it looks
  * like the others (on the radio: a light blue rounded button, white label):
  * the whole AM button is copied 100 pixels to the right, its label covered by

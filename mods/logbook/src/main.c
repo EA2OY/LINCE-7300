@@ -447,6 +447,13 @@ int App_Tecla(uint32_t k)
     if (k == IC_KEY_EXIT && ed >= 0) { limpia(); return 1; }
     return 0;
 }
+int App_Letra(int k)                                     /* con un teclado USB: escribir abre la linea; con ella cerrada, ENTER apunta el contacto */
+{
+    if (!k) return 1;
+    if (k == IC_BUS_ENTER) { if (pag == P_LOG && fo.call[0]) accion(A_APUNTA, 0); }
+    else if (k > ' ' && k < 127) { pag = P_LOG; abre_linea(); }
+    return 1;
+}
 void App_Mando(int c, int d) { (void)c; (void)d; }
 const char *App_Pista(int id, const char *t, uint32_t *c)      /* al escribir: si esta repetido, si ya se ha hablado y de donde es */
 {
