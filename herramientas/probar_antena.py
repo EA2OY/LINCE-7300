@@ -22,7 +22,7 @@ def monta(extra=(), call=b"EA2OY"):
     global r, uc, veces
     veces += 1
     r = Radio("ANTENA.ICM", "M_fase", f"antena_{PARTE}" + ("_en" if EN else "") + ("_otra" if veces > 1 else ""), OUT, [("IC-7300/LINCE.SET", (b"lang=en" if EN else b"lang=es") + b"\r\nmycall=" + call + b"\r\nmygrid=IN91\r\n"), *extra])
-    uc = r.m.uc; uc.hook_add(U.UC_HOOK_CODE, bloque, None, BLOQUE, BLOQUE); uc.hook_add(U.UC_HOOK_MEM_READ, lectura, None, DIR, DIR + 3); r.espera("antena.lista", 8000); r.ms(900)
+    uc = r.m.uc; uc.hook_add(U.UC_HOOK_CODE, bloque, None, BLOQUE, BLOQUE); uc.hook_add(U.UC_HOOK_MEM_READ, lectura, None, DIR, DIR + 3); s = [int.from_bytes(uc.mem_read(0x20199B68 + 2 * i, 2), "little") for i in range(6)]; v = 154 * 17293 // 255; est["te"] = (v * s[1] // s[4] if v < s[4] else s[1] + (v - s[4]) * (s[2] - s[1]) // (s[5] - s[4]) + 1).to_bytes(2, "little"); uc.hook_add(U.UC_HOOK_MEM_READ, lambda u, *x: u.mem_write(TEMP, est["te"]), None, TEMP, TEMP + 1); r.espera("antena.lista", 8000); r.ms(900)
 def pon(d, f): est["dr"] = int(d).to_bytes(2, "little") + int(f).to_bytes(2, "little")
 def lectura(u, tipo, at, n, v, x): u.mem_write(DIR, est["dr"])      # el programa los escribe con lo que da el conversor del emulador: al leerlos, los nuestros
 def bloque(u, at, n, x):                                 # cada bloque que la radio lleva al modulador
@@ -39,7 +39,7 @@ def orden(t):                                            # como si llegara por l
         if not r.u8(Q): break
     s = bytes(uc.mem_read(Q + 0x66, 100)); uc.mem_write(Q + 0xCA, b"\0")
     return s[2:s.find(b"\xFD")].hex() if b"\xFD" in s else "?"
-def ajustes(): return [orden(x) for x in ("140a", "2600", "0f", "2102", "1c01", "03")]
+def ajustes(): return [orden(x) for x in ("140a", "2600", "0f", "2102", "1c01", "03", "1644", "1646")]
 def sobre(): return any(n.upper().startswith("ANTENA.TMP") for n, _, _ in r.fs().listdir("IC-7300"))
 V = dict(BANDA=40, TODAS=120, AJUSTE=200, DATOS=280, TARJETA=360, OPCIONES=440)
 def pest(n): r.toca(V[n], 12, 90, 500)
@@ -53,7 +53,10 @@ def espera_fin(tope=90000, cada=0):
     est["antes"] = est["tonos"]; r.ms(300); r.paso("fin", r.var("M_fin"), "punto", r.var("M_i"), "voz", r.var("voz_fin", True), "medidor", r.var("M_po"), "directa", r.var("M_dir"), "muestras", r.var("voz_n")); return picos
 est["antes"] = 0; est["dr"] = b"\0\0\0\0"
 def prepara():
-    for x in ("050000071400", "2600030001", "140a0180", "0f01", "1c0101"): orden(x)      # 14,070 MHz, CW, 71 %, SPLIT y acoplador
+    # sin avisos CI-V: el emulador se los devuelve a la radio, y al volver le quitan DATA. Asi paso sin verse que en USB-D la radio no emite la memoria de voz
+    debe(orden("1a05007100") == "fb", "avisos CI-V apagados")
+    for x in ("2600010001", "164401", "164601"): orden(x)                                # compresor y VOX puestos
+    for x in ("050000071400", "2600030001" if PARTE % 2 else "2600010101", "140a0180", "0f01", "1c0101"): orden(x)      # 14,070 MHz, CW, 71 %, SPLIT y acoplador
     r.ms(300); return ajustes()
 
 if PARTE == 1:
@@ -61,7 +64,7 @@ if PARTE == 1:
     p = espera_fin(120000, 6000); r.foto("1_curva"); debe(r.var("M_fin") == 1 and r.var("M_i") == 21, f"acaba bien: fin {r.var('M_fin')}, punto {r.var('M_i')}")
     debe(p and all(x in ("140a0013", "140a0026") for x in p), f"la potencia al emitir: {sorted(set(p))}")
     r.toca(170, 100); m = r.mem("marca", 4); r.foto("2_marca"); debe(6990000 < int.from_bytes(m, "little") < 7210000, f"la marca A va al dedo: {int.from_bytes(m, 'little')}")
-    a1 = ajustes(); debe(a0 == a1, f"todo como estaba: {a0} -> {a1}"); debe(not sobre(), "sin marca en la SD")
+    a1 = ajustes(); debe(145 < r.var("M_temp") < 160, f"con el medidor de temperatura al 60 %, como una radio de verdad: {r.var('M_temp')}"); debe(a0 == a1, f"todo como estaba: {a0} -> {a1}"); debe(not sobre(), "sin marca en la SD")
     M = r.mem("med", 8 + 8 * 45); pts = [(int.from_bytes(M[8 + 8 * i:12 + 8 * i], "little"), int.from_bytes(M[12 + 8 * i:14 + 8 * i], "little")) for i in range(M[0])]
     e = max(abs(q / 4096 - rho(h)) for h, q in pts); debe(len(pts) == 21 and e < 0.02, f"lo medido es lo inventado: error maximo {e:.3f}")
     r.paso("emision:", r.var("M_aire"), "ms de tono en 21 puntos")

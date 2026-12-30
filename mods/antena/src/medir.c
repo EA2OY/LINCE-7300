@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * EA2OY - ANTENA: medir. Es lo unico de la app que transmite.
  *
- * Cada punto es un golpe corto de tono por la memoria de voz de la radio, en USB-D o LSB-D: portadora fija, con las comprobaciones de la
+ * Cada punto es un golpe corto de tono por la memoria de voz de la radio, en USB o LSB sin DATA (en DATA la radio no coge el sonido de esa memoria): portadora fija, con las comprobaciones de la
  * propia radio. El tono dura lo justo para leer los medidores y nunca mas de TONO_MAX; el cargador lo corta por su cuenta a los 2 s.
  * Antes de tocar nada se apunta en la SD como estaba la radio (ANTENA.TMP). La potencia se pone, se lee de vuelta, y si no es la
  * pedida no se emite. Al acabar, o al volver a abrir la app tras un corte de luz, todo queda como estaba. */
@@ -13,7 +13,8 @@
 #define LEE       960u                                   /* y leyendo, 120 ms por lo menos */
 #define LEE_MAX   3000u                                  /* si los medidores aun se mueven, hasta aqui */
 #define N_LEC     16u
-#define TEMP_MAX  128u                                   /* medio medidor de temperatura */
+#define TEMP_MAX  205u                                   /* 80 % del medidor: en una radio de verdad, sin forzarla, ya marca el 60 % (foto de EA5EX) */
+#define TEMP_SUBE 40u                                    /* o si ha subido esto (16 %) desde que se empezo, pasada la mitad */
 #define S_OCUPADA 120                                    /* S9 */
 static const char F_MARCA[] = "C:\\IC-705\\ANTENA.TMP";
 const uint8_t VATIOS[4] = { 5, 10, 20, 30 };
@@ -22,7 +23,7 @@ Cfg cfg = { 1, 2, 1, 1, 2, 0, 3, 0, 0xFB, 0x07, 0, 0 };
 Punto M_p[N_PUN];
 volatile uint32_t M_fase, M_fin, M_i, M_n, M_aire, M_tope, M_mal;
 uint32_t M_temp, M_vd, M_po, M_dir, M_ref, M_w;
-static struct { uint32_t hz; int32_t v[6]; } era;        /* como estaba la radio: potencia, modo (modo, DATA, filtro), SPLIT, XIT, acoplador, emitiendo */
+static struct { uint32_t hz; int32_t v[8]; } era;        /* como estaba la radio: potencia, modo (modo, DATA, filtro), SPLIT, XIT, acoplador, compresor, VOX, emitiendo */
 static volatile uint32_t para, hilo_pide, hilo_ok;       /* al hilo: 1 escribe la marca, 2 la borra */
 static uint32_t q, veces, t0, altas, tocada, anterior, pot, nivel_, ocupada;
 static volatile uint32_t corta;                          /* al tono: acaba ya */
@@ -42,10 +43,12 @@ int32_t civ_num(uint8_t x, uint8_t y)
     if (n == IC_CIV_E_BUSY) return -2;
     return n >= 4 && a[1] == y && cifras(a[2]) && cifras(a[3]) ? bcd(a[2]) * 100 + bcd(a[3]) : -1;
 }
-enum { E_POT, E_MODO, E_SPLIT, E_XIT, E_ACOP, E_TX };
+enum { E_POT, E_MODO, E_SPLIT, E_XIT, E_ACOP, E_COMP, E_VOX, E_TX };
+static const uint8_t VUELTA[E_TX] = { E_POT, E_COMP, E_VOX, E_MODO, E_SPLIT, E_XIT, E_ACOP };       /* al devolver: compresor y VOX, aun en SSB */
+static int si_estaba(uint32_t k) { return k == E_SPLIT || k == E_XIT || k == E_COMP || k == E_VOX; }     /* solo se quitan, y se vuelven a poner, si estaban */
 static int32_t lee(uint32_t k)                           /* -1 no; -2 ocupada */
 {
-    static const uint8_t C[6][3] = { { 2, 0x14, 0x0A }, { 2, 0x26, 0 }, { 1, 0x0F, 0 }, { 2, 0x21, 2 }, { 2, 0x1C, 1 }, { 2, 0x1C, 0 } };
+    static const uint8_t C[8][3] = { { 2, 0x14, 0x0A }, { 2, 0x26, 0 }, { 1, 0x0F, 0 }, { 2, 0x21, 2 }, { 2, 0x1C, 1 }, { 2, 0x16, 0x44 }, { 2, 0x16, 0x46 }, { 2, 0x1C, 0 } };
     uint8_t a[12] = { 0 };
     if (k == E_POT) return civ_num(0x14, 0x0A);
     const uint32_t m = C[k][0];
@@ -63,6 +66,7 @@ static int pon(uint32_t k, int32_t v)                    /* 0 hecho; -2 ocupada;
     else if (k == E_SPLIT) { c[0] = 0x0F; c[1] = (uint8_t)v; n = 2; }
     else if (k == E_XIT) { c[0] = 0x21; c[1] = 2; c[2] = (uint8_t)v; n = 3; }
     else if (k == E_ACOP) { c[0] = 0x1C; c[1] = 1; c[2] = (uint8_t)v; n = 3; }
+    else if (k == E_COMP || k == E_VOX) { c[0] = 0x16; c[1] = k == E_COMP ? 0x44 : 0x46; c[2] = (uint8_t)v; n = 3; }
     return ic_civ(c, n, 0, 0);
 }
 static int vale(uint32_t k, int32_t v)
@@ -71,7 +75,7 @@ static int vale(uint32_t k, int32_t v)
     if (k == E_MODO) return (v & 255) <= 0x17 && (v >> 8 & 255) <= 1 && (v >> 16 & 255) >= 1 && (v >> 16 & 255) <= 3;
     return v <= (k == E_ACOP ? 2 : 1);
 }
-#define USB_D(v) (1 | 1 << 8 | ((v) & 0xFF0000))         /* el filtro, el que habia */
+#define EN_USB(v) (1 | ((v) & 0xFF0000))                 /* el filtro, el que habia */
 
 /* en el borde de abajo de una banda, en USB el dial se queda fuera y la radio no transmite: ahi va en LSB, con el dial por encima */
 static uint32_t en_lsb(uint32_t hz) { for (uint32_t i = 0; i < N_BAN; i++) if (hz >= BAN[i].lo && hz < BAN[i].lo + TONO) return 1; return 0; }
@@ -98,7 +102,9 @@ static void empaqueta(uint8_t *b)
     memset(b, 0, N_MAR);
     memcpy(b, v, 4);
     memcpy(b + 4, &era.hz, 4);
-    memcpy(b + 8, era.v, 20);                            /* sin E_TX */
+    memcpy(b + 8, era.v, 20);
+    b[28] = era.v[E_COMP] > 0;                           /* la marca de la 0.7 lleva aqui un 0 */
+    b[29] = era.v[E_VOX] > 0;
     uint32_t s = 0;
     for (uint32_t i = 0; i < N_MAR - 1u; i++) s += b[i] * (i + 1u);
     b[N_MAR - 1u] = (uint8_t)s;
@@ -128,6 +134,8 @@ static int marca_lee(void)
     ic_file_close(f);
     memcpy(&era.hz, b + 4, 4);
     memcpy(era.v, b + 8, 20);
+    era.v[E_COMP] = b[28];
+    era.v[E_VOX] = b[29];
     empaqueta(c);
     return n == N_MAR && !memcmp(b, c, N_MAR) && era.hz >= 30000u && era.hz <= 74800000u && vale(E_POT, era.v[E_POT]) && era.v[E_POT] >= 0 && vale(E_MODO, era.v[E_MODO]);
 }
@@ -153,6 +161,8 @@ static void acaba(uint32_t por)
     if (M_fin == FIN_NO) { M_fin = por; ic_log_u32("antena.fin", por); }
     pasa(tocada ? F_DEVUELVE : F_BORRA);
 }
+static uint32_t temp0;                                   /* al empezar */
+static int caliente(uint32_t t) { return t >= TEMP_MAX || (t >= 128u && t >= temp0 + TEMP_SUBE); }
 int M_Empieza(uint32_t n)
 {
     if (M_fase != F_NADA || !n || n > N_PUN || !Dat_Indicativo(mi_call) || voz_estado == VOZ_EMITE || ic_tx_state() > 0) return 0;
@@ -162,7 +172,7 @@ int M_Empieza(uint32_t n)
     previa = 1;
     repite = 0;
     M_tope = CORTES[cfg.corte & 3u];
-    anterior = SIN_RHO;
+    anterior = temp0 = SIN_RHO;
     M_fin = FIN_NO;
     pasa(F_LEE);
     ic_log_u32("antena.puntos", n);
@@ -224,7 +234,7 @@ static void emite(void)
     if (voz_n < PRE || corta) return;
     struct ic_meter m = { 0 };
     if (!ic_meter(&m)) { M_fin = FIN_RADIO; corta = 1; return; }
-    if (m.temp >= TEMP_MAX) { M_fin = FIN_TEMP; corta = 1; return; }
+    if (caliente(m.temp)) { M_fin = FIN_TEMP; corta = 1; return; }
     if (m.rho == SIN_RHO) return;                        /* aun no sale potencia. Si no llega a salir, el tono se acaba solo */
     if (!n0) n0 = voz_n + (ocupada ? 1600u : 0u);        /* ocupada: el medidor no estaba a cero antes de emitir */
     const uint32_t k = voz_n;
@@ -257,6 +267,7 @@ void M_Paso(void)
         if (v == -2) { if (t > 3000u) acaba(FIN_RADIO); return; }
         if (v >= 0 && !vale(q, v)) v = -1;               /* lo que no puede ser no se guarda: luego habria que devolverlo */
         if (v < 0 && ++veces < 20u) return;
+        if (v < 0 && (q == E_COMP || q == E_VOX)) v = 0;         /* no lo dice: no se toca */
         if (v < 0 || (q == E_TX && v)) { acaba(FIN_RADIO); return; }
         era.v[q++] = v;
         veces = 0;
@@ -273,9 +284,9 @@ void M_Paso(void)
         pasa(F_PON);
         return;
     case F_PON: {                                        /* primero, poca potencia */
-        const int32_t que[5] = { 13, USB_D(era.v[E_MODO]), 0, 0, 0 };
-        if (q >= 5u) { Voz_Pide(2u); listo_t = 0; pasa(F_VOZ); return; }
-        if ((q == E_SPLIT || q == E_XIT) && !era.v[q]) { q++; return; }
+        const int32_t que[E_TX] = { 13, EN_USB(era.v[E_MODO]), 0, 0, 0, 0, 0 };
+        if (q >= E_TX) { Voz_Pide(2u); listo_t = 0; pasa(F_VOZ); return; }
+        if (si_estaba(q) && !era.v[q]) { q++; return; }
         if (q == E_ACOP && (!cfg.acop || !era.v[q])) { q++; return; }
         v = pon(q, que[q]);
         if (!v) { q++; veces = 0; }
@@ -320,7 +331,7 @@ void M_Paso(void)
         }
         if (q == 1u) {
             v = lee(E_MODO);
-            const int32_t quiero = USB_D(era.v[E_MODO]) - (int32_t)en_lsb(M_p[M_i].hz);
+            const int32_t quiero = EN_USB(era.v[E_MODO]) - (int32_t)en_lsb(M_p[M_i].hz);
             if (v < 0 || (v & 0xFFFF) != (quiero & 0xFFFF)) { if (v != -2 && v >= 0) pon(E_MODO, quiero); if (t > 3000u) acaba(FIN_RADIO); return; }
             q = 2;
         }
@@ -363,7 +374,8 @@ void M_Paso(void)
     case F_PIDE: {
         struct ic_meter m = { 0 };
         if (!ic_meter(&m)) { acaba(FIN_RADIO); return; }
-        if (m.temp >= TEMP_MAX) { acaba(FIN_TEMP); return; }
+        if (temp0 == SIN_RHO) temp0 = m.temp;
+        if (caliente(m.temp)) { acaba(FIN_TEMP); return; }
         ocupada = m.rho != SIN_RHO;
         s_dir = s_n = n0 = visto_n = corta = 0;
         por_leer = 2;
@@ -383,11 +395,12 @@ void M_Paso(void)
     case F_DESCANSA: if (t < parado_tx) return; if (repite) { repite = 0; pasa(F_AFINA); } else siguiente(); return;
     case F_DEVUELVE:                                     /* hasta que la radio lo confirme */
         if (voz_estado == VOZ_EMITE || ic_tx_state() > 0) return;
-        if (q < 5u) {
-            if (q == E_ACOP) v = quitado ? pon(q, 1) : 0;     /* el de la banda en la que se esta; el de la de antes, despues de volver */
-            else v = (q == E_SPLIT || q == E_XIT) && !era.v[q] ? 0 : pon(q, era.v[q]);
-        } else if (q == 5u) v = ic_radio_tune(era.hz);
-        else if (q == 6u) { v = era.v[E_ACOP] ? lee(E_ACOP) : 1; if (!v) { pon(E_ACOP, 1); v = -1; } else if (v > 0) v = 0; }
+        if (q < E_TX) {
+            const uint32_t k = VUELTA[q];
+            if (k == E_ACOP) v = quitado ? pon(k, 1) : 0;     /* el de la banda en la que se esta; el de la de antes, despues de volver */
+            else v = si_estaba(k) && !era.v[k] ? 0 : pon(k, era.v[k]);
+        } else if (q == E_TX) v = ic_radio_tune(era.hz);
+        else if (q == E_TX + 1u) { v = era.v[E_ACOP] ? lee(E_ACOP) : 1; if (!v) { pon(E_ACOP, 1); v = -1; } else if (v > 0) v = 0; }
         else { v = lee(E_POT); v = v == era.v[E_POT] ? 0 : v == -2 ? -2 : -1; if (v == -1) pon(E_POT, era.v[E_POT]); }
         if (v) {
             if (++veces < 400u && t < 8000u) return;
@@ -396,7 +409,7 @@ void M_Paso(void)
         q++;
         veces = 0;
         t0 = ahora;
-        if (q > 7u) { if (M_mal) { ic_log_u32("antena.mal", M_mal); tocada = 0; pasa(F_NADA); } else pasa(F_BORRA); }
+        if (q > E_TX + 2u) { if (M_mal) { ic_log_u32("antena.mal", M_mal); tocada = 0; pasa(F_NADA); } else pasa(F_BORRA); }
         return;
     case F_BORRA:
         if (!q) { hilo_ok = 0; hilo_pide = 2; q = 1; return; }
@@ -415,9 +428,10 @@ void M_Cierra(void)
     Voz_Para();
     if (M_fase == F_NADA || !tocada) return;
     int mal = 0;
-    for (uint32_t k = 0; k < 5u; k++) {
+    for (uint32_t j = 0; j < E_TX; j++) {
+        const uint32_t k = VUELTA[j];
         int r = -2;
-        if (((k == E_SPLIT || k == E_XIT) && !era.v[k]) || (k == E_ACOP && !quitado)) continue;
+        if ((si_estaba(k) && !era.v[k]) || (k == E_ACOP && !quitado)) continue;
         for (int i = 0; i < 20 && r; i++) r = pon(k, k == E_ACOP ? 1 : era.v[k]);
         mal |= r;
     }

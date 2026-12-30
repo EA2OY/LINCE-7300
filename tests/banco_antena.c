@@ -12,7 +12,7 @@ void on_tx(int16_t *s); int find_marca(void);
 static uint32_t caso, ms, errores, muestras, rafaga, max_raf, golpes, en_tono, sin_tono; static double julios; static uint64_t rs;
 static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 #define MAL(...) do { if (errores++ < 8) { printf("MAL [%s, %u ms]: ", CASOS[caso], ms); printf(__VA_ARGS__); puts(""); } } while (0)
-static struct R { uint32_t hz; int pot, modo, data, fil, split, xit, acop; } radio, antes;
+static struct R { uint32_t hz; int pot, modo, data, fil, split, xit, acop, comp, vox; } radio, antes;
 static int acop_b[80]; static uint32_t vieja; static uint32_t golpe_pot[64];      /* el acoplador, guardado en cada banda; la potencia de cada golpe */
 static int tx, tx_h, tx_pide, tx_fin, tx_ult = 3, tx_ms, mod_para; static uint32_t tx_t; static double deuda;
 static struct { char n[64]; uint8_t *d; uint32_t len, pos; int si; } f[16];
@@ -22,11 +22,11 @@ static double rho_real(uint32_t hz) { if (caso == ALTA) return 0.93; if (caso ==
 static double vatios(void) { double w = radio.pot / 2.55; if (radio.hz > 60000000) w /= 2; return caso == MUCHA && golpes > 1 ? 80 : w; }
 int ic_meter(struct ic_meter *m)
 {
-    const uint32_t hz = porta(); const int sale = tx == 2 && en_tono > 20 && caso != SUELTO;
+    const uint32_t hz = porta(); const int sale = tx == 2 && en_tono > 20 && caso != SUELTO && !radio.data;      /* con DATA, la radio no coge el sonido de la memoria de voz */
     const double d = sale ? 72.3 * sqrt(vatios()) : caso == PEGADO && golpes ? 200 : 0;
     m->forward = (uint16_t)(d + rnd(3)); m->reflected = (uint16_t)(d * rho_real(hz) * 256 / 68 + rnd(3));
     m->rho = m->forward > 20 ? (uint16_t)(m->reflected * 68u * 16u / m->forward) : 0xFFFF; if (m->rho != 0xFFFF && m->rho > 4096) m->rho = 4096;
-    m->temp = caso == CALIENTE && golpes > 4 ? 140 : 30; return 1;
+    m->temp = caso == CALIENTE ? (golpes > 4 ? (radio.fil & 1 ? 210 : 196) : 150) : 153;      /* 153 es lo que marca una radio de verdad */ return 1;
 }
 /* ---- la radio ---- */
 static uint8_t bc(int v) { return (uint8_t)(v / 10 << 4 | v % 10); }
@@ -42,6 +42,7 @@ int ic_civ(const uint8_t *c, uint32_t n, uint8_t *a, uint32_t m)
     else if (c[0] == 0x0F) { if (n == 2) { radio.split = c[1]; return 0; } r[1] = (uint8_t)radio.split; k = 2; }
     else if (c[0] == 0x21) { if (n == 3) { radio.xit = c[2]; return 0; } r[2] = (uint8_t)radio.xit; k = 3; }
     else if (c[0] == 0x1C && c[1] == 1) { if (n == 3) { radio.acop = c[2]; return 0; } r[2] = (uint8_t)radio.acop; k = 3; }
+    else if (c[0] == 0x16) { int *const x = c[1] == 0x44 ? &radio.comp : &radio.vox; if (c[1] != 0x44 && c[1] != 0x46) MAL("orden 16 %02x", c[1]); if (radio.modo > 1) return IC_CIV_E_RADIO; if (n == 3) { *x = c[2]; return 0; } r[2] = (uint8_t)*x; k = 3; }
     else if (c[0] == 0x1C) { r[2] = tx == 2; k = 3; }
     else if (c[0] == 0x15) { const int v = c[1] == 2 ? (caso == RUIDO ? 150 : caso == OCUPA ? (porta() / 1000 >= 7049 && porta() / 1000 <= 7052 ? 180 : ms - vieja < 400 ? 130 : 30) : 30) : c[1] == 0x11 ? (tx == 2 ? (int)(143 * sqrt(vatios() / 50)) : 0) : 120; r[2] = bc(v / 100); r[3] = bc(v % 100); k = 4; }
     else MAL("orden %02x", c[0]);
@@ -76,7 +77,8 @@ static void emisora(void)
             if (golpes < 64) golpe_pot[golpes] = (uint32_t)radio.pot;
             if (golpes == 1 && radio.pot > 13 * (hz > 60000000 ? 2 : 1)) MAL("el primer golpe, con %d", radio.pot);
             if (porta() != hz && caso != DIAL) MAL("emite en %u, no en %u", porta(), hz);
-            if (radio.modo > 1 || radio.data != 1) MAL("emite en modo %d %d", radio.modo, radio.data);
+            if (radio.modo > 1 || radio.data) MAL("emite en modo %d %d", radio.modo, radio.data);
+            if (radio.modo <= 1 && antes.modo <= 1 && (radio.comp || radio.vox)) MAL("con compresor o VOX");
             if (radio.split || radio.xit || (cfg.acop && radio.acop)) MAL("con split, XIT o acoplador");
             if (find_marca() == 0) MAL("emite sin haber apuntado los ajustes");
         }
@@ -111,7 +113,7 @@ int main(int c, char **v)
 {
     caso = (uint32_t)atoi(v[1]); rs = (uint64_t)atoi(v[2]) * 7919 + 3; (void)c;
     strcpy(mi_call, "EA2OY");
-    radio = (struct R){ 14074000 + rnd(9000), 100 + (int)rnd(156), (int[]){ 0, 1, 3, 4 }[rnd(4)], (int)rnd(2), 1 + (int)rnd(3), (int)rnd(2), (int)rnd(2), (int)rnd(3) };
+    radio = (struct R){ 14074000 + rnd(9000), 100 + (int)rnd(156), (int[]){ 0, 1, 3, 4 }[rnd(4)], (int)rnd(2), 1 + (int)rnd(3), (int)rnd(2), (int)rnd(2), (int)rnd(3), (int)rnd(2), (int)rnd(2) };
     if (caso == BANDAS) for (int i = 0; i < 80; i++) acop_b[i] = (int)rnd(2);
     acop_b[radio.hz / 1000000] = radio.acop == 1; int acop0[80]; memcpy(acop0, acop_b, sizeof acop0);
     antes = radio;

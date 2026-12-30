@@ -36,12 +36,12 @@ static void pestanas(void)
 {
     const char *const N[6] = { T("BANDA", "BAND"), T("TODAS", "ALL"), T("AJUSTE", "ADJUST"), T("DATOS", "DATA"), T("TARJETA", "CARD"), T("OPCIONES", "OPTIONS") };
     const uint32_t v = vista == V_ELIGE ? V_BANDA : vista == V_PLAN ? volver : vista == V_MEDID ? V_OPC : vista;
-    L_caja(0, 0, LW, 24, PANEL);
+    L_caja(0, 0, LW, 27, PANEL);
     for (int i = 0; i < 6; i++) {
         const int si = v == (uint32_t)i;
-        if (si) { L_caja(80 * i, 0, 80, 24, 0x1E3A4C); L_caja(80 * i, 22, 80, 2, CLARO); }
-        L_centro(80 * i, 80, 5, N[i], 0, si ? TEXTO : GRIS);
-        Z_pon(80 * i, 0, 80, 26, A_VISTA, i);
+        if (si) { L_caja(80 * i, 0, 80, 27, 0x1E3A4C); L_caja(80 * i, 25, 80, 2, CLARO); }
+        L_centro(80 * i, 80, 6, N[i], 0, si ? TEXTO : GRIS);
+        Z_pon(80 * i, 0, 80, 35, A_VISTA, i);
     }
 }
 static const char *por_que(uint32_t f)
@@ -291,15 +291,19 @@ static void v_ajuste(void)
         p = P(b, T("El mínimo está en ", "The minimum is at ")); p = F_mhz(p, h); p = P(p, T(". Lo quieres en ", ". You want it at ")); F_mhz(p, obj_hz);
         L_txt(12, 143, b, 0, GRIS);
         if (hay == 2) p = P(b, h < obj_hz ? T("ACORTA. Mide un tramo más ancho.", "SHORTEN. Measure a wider span.") : h > obj_hz ? T("ALARGA. Mide un tramo más ancho.", "LENGTHEN. Measure a wider span.") : T("Mide un tramo más ancho.", "Measure a wider span."));
-        else if (a < 2u) p = P(b, T("ESTÁ EN SU SITIO", "IT IS IN PLACE"));
+        else if (cfg.antena > 1u) {                        /* un hilo de cualquier largo: el tanto por ciento, en decimas */
+            const uint32_t d = h > obj_hz ? h - obj_hz : obj_hz - h, m1 = (uint32_t)((uint64_t)d * 1000u / obj_hz);
+            if (!m1) p = P(b, T("ESTÁ EN SU SITIO", "IT IS IN PLACE"));
+            else { p = P(b, h < obj_hz ? T("ACORTA UN ", "SHORTEN BY ") : T("ALARGA UN ", "LENGTHEN BY ")); p = F_num(p, m1 / 10u); *p++ = T(",", ".")[0]; p = F_num(p, m1 % 10u); P(p, T(" % DEL HILO", " % OF THE WIRE")); }
+        } else if (a < 2u) p = P(b, T("ESTÁ EN SU SITIO", "IT IS IN PLACE"));
         else { p = P(b, cm < 0 ? T("ACORTA ", "SHORTEN ") : T("ALARGA ", "LENGTHEN ")); p = F_num(p, a); p = P(p, " cm"); if (!cfg.antena) { p = P(p, T(" en total, ", " in all, ")); p = F_num(p, (a + 1u) / 2u); P(p, T(" por lado", " each side")); } }
         L_txt(12, 162, b, 1, hay == 1 && a < 2u ? VERDE : AMBAR);
-        L_txt(12, 187, cfg.antena ? T("Aproximado, para una vertical de un cuarto de onda.", "Approximate, for a quarter-wave vertical.") : T("Aproximado, para un dipolo de media onda.", "Approximate, for a half-wave dipole."), 0, GRIS);
+        L_txt(12, 187, cfg.antena > 1u ? T("Aproximado, para un hilo de cualquier largo.", "Approximate, for a wire of any length.") : cfg.antena ? T("Aproximado, para una vertical de un cuarto de onda.", "Approximate, for a quarter-wave vertical.") : T("Aproximado, para un dipolo de media onda.", "Approximate, for a half-wave dipole."), 0, GRIS);
     }
     if (M_fase) { barra_emite(); return; }
     estado(214);
     F_mhz(b, obj_hz); boton(4, 231, 100, 39, T("FRECUENCIA", "FREQUENCY"), b, TEXTO, A_FREC, 0);
-    boton(108, 231, 100, 39, T("ANTENA", "ANTENNA"), cfg.antena ? "VERTICAL" : T("DIPOLO", "DIPOLE"), TEXTO, A_ANTENA, 0);
+    boton(108, 231, 100, 39, T("ANTENA", "ANTENNA"), cfg.antena > 1u ? T("HILO LARGO", "LONG WIRE") : cfg.antena ? "VERTICAL" : T("DIPOLO", "DIPOLE"), TEXTO, A_ANTENA, 0);
     P(F_num(b, M_vatios()), " W");
     boton(212, 231, 96, 39, T("POTENCIA", "POWER"), b, M_vatios() > 10u ? AMBAR : TEXTO, A_W, 0);
     fuerte(312, 231, 164, 39, T("MEDIR", "MEASURE"), 0x2C9A5C, 0x1A6A3C, A_MEDIR);
@@ -388,7 +392,7 @@ static void v_opc(void)
         case 1: if (c) F_num(b, c / 100u); else P(b, "NO"); boton(x, y, w, h, T("CORTA CON ROE", "STOP AT SWR"), b, c ? TEXTO : AMBAR, A_CORTE, 0); break;
         case 2: boton(x, y, w, h, T("ESCUCHA ANTES", "LISTEN FIRST"), cfg.escucha ? si : "NO", cfg.escucha ? TEXTO : AMBAR, A_ESCUCHA, 0); break;
         case 3: boton(x, y, w, h, T("ACOPLADOR", "TUNER"), cfg.acop ? T("QUITAR", "BYPASS") : T("DEJAR", "KEEP"), cfg.acop ? TEXTO : AMBAR, A_ACOP, 0); break;
-        case 4: boton(x, y, w, h, T("ANTENA", "ANTENNA"), cfg.antena ? "VERTICAL" : T("DIPOLO", "DIPOLE"), TEXTO, A_ANTENA, 0); break;
+        case 4: boton(x, y, w, h, T("ANTENA", "ANTENNA"), cfg.antena > 1u ? T("HILO LARGO", "LONG WIRE") : cfg.antena ? "VERTICAL" : T("DIPOLO", "DIPOLE"), TEXTO, A_ANTENA, 0); break;
         case 5: boton(x, y, w, h, T("INDICATIVO", "CALLSIGN"), mi_call[0] ? mi_call : T("PONLO", "SET IT"), mi_call[0] ? TEXTO : AMBAR, A_CALL, 0); break;
         case 6: boton(x, y, w, h, T("MEDIDORES", "METERS"), cfg.probada ? T("PROBADOS", "CHECKED") : T("PROBAR", "CHECK"), cfg.probada ? VERDE : AMBAR, A_MEDID, 0); break;
         case 7: boton(x, y, w, h, T("IDIOMA", "LANGUAGE"), T("ESPAÑOL", "ENGLISH"), TEXTO, A_IDIOMA, 0); break;

@@ -92,7 +92,7 @@ static void carga(void)
     if (n != 17u || memcmp(b, "ANT1", 4) || b[16] != (uint8_t)s) return;
     Cfg c;
     memcpy(&c, b + 4, sizeof c);
-    if (c.w > 3u || c.corte > 3u || c.escucha > 1u || c.acop > 1u || c.np > 3u || c.antena > 1u || c.banda > N_BAN || c.ancho > 7u || c.probada > 1u) return;
+    if (c.w > 3u || c.corte > 3u || c.escucha > 1u || c.acop > 1u || c.np > 3u || c.antena > 2u || c.banda > N_BAN || c.ancho > 7u || c.probada > 1u) return;
     cfg = c;
 }
 static int escribe(const char *path, const void *b, uint32_t n)
@@ -425,7 +425,7 @@ static void haz(const Sitio *s, int x)
     case A_CORTE: suma(&cfg.corte, 4); break;
     case A_ESCUCHA: suma(&cfg.escucha, 2); break;
     case A_ACOP: suma(&cfg.acop, 2); break;
-    case A_ANTENA: suma(&cfg.antena, 2); break;
+    case A_ANTENA: suma(&cfg.antena, 3); break;
     case A_IDIOMA: idioma = !idioma; guarda_datos = 1; break;
     case A_AYUDA: Ay_Abre(); pag = PG_AYUDA; break;
     case A_CALL: pide_call(); break;
