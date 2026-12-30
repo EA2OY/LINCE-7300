@@ -5,7 +5,7 @@ ENGLISH: unofficial firmware, no warranty. Download 7300_143.zip from the Icom p
 Downloads and double-click Instalar.cmd. Then copy the IC-7300 folder from TARJETA-SD to the SD card.
 The apps start in English. Full guide: https://github.com/EA2OY/LINCE-7300
 
-FIRMWARE NO OFICIAL Y SIN GARANTÍA. La 0.6 funciona en una IC-7300
+FIRMWARE NO OFICIAL Y SIN GARANTÍA. La 0.8 funciona en una IC-7300
 real, la de EA2OY.
 Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
 
