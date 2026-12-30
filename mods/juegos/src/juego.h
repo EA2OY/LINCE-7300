@@ -25,6 +25,8 @@ typedef struct {
     const char *ma_es, *ma_en;                           /* los mandos; 0: los de elegir con el marco */
     void (*portada)(int nueva);                          /* en vez de como se juega: 1, entera; 0, el trozo que se mueve, cada 50 ms */
     int  (*port_toca)(int x, int y);                     /* 1: ese toque no empieza la partida. x < 0: una tecla de moverse */
+    const char *dos_es, *dos_en;                         /* a que se juega de dos en dos; 0: es de un jugador */
+    const Zona *z2;                                      /* de dos: el sitio de cada uno, si no es el mismo */
 } Juego;
 extern uint32_t J_ms;                                    /* reloj de la app */
 extern int J_dedo, J_x, J_y;                             /* el dedo, ahora */
@@ -39,6 +41,12 @@ void J_otra(void);                                       /* partida nueva, cuand
 int  J_corta(void);                                      /* dentro de piensa, a menudo: 1 si hay que dejarlo */
 extern volatile uint32_t J_piensa;
 extern int32_t J_puntos;
+extern uint32_t J_dos;                                   /* 1: dos jugadores. El 1, a la izquierda: TWIN PBT; el 2, a la derecha: DIAL. O un mando cada uno */
+extern int J_jug, J_turno;                               /* de quien es lo que llega a dial, mando y toca (0 o 1); a quien le toca, si va por turnos (-1: no va) */
+extern int32_t J_pts2;                                   /* los del 2; J_suma los da a J_jug */
+uint32_t J_col(int j);
+const char *J_tur(int j);                                /* le toca a j: lo apunta y da el rotulo */
+void J_gana(int j);                                      /* de dos: gana j; 2, empate */
 extern uint32_t J_menos;                                 /* 1: el record es el numero mas bajo */
 uint32_t J_rnd(uint32_t n);
 void J_rect(int x, int y, int w, int h, uint32_t c);     /* recorta a la zona del juego */

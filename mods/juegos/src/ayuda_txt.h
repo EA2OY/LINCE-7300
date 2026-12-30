@@ -16,6 +16,15 @@ const Ay_Tema ay_temas[] = {
     "#RIGHT HAND\n`DIAL`: the main movement.\n`MULTI`: up and down. Push it for the strong action.\nArrows: up and down.\n`XFC`: pause.\n`EXIT`: back to the list.\n"
     "The strong action is drop in Blocks, flag in Mines and undo in Sokoban.\n"
     "In board games, the dial moves a pink frame. `M.SCOPE` chooses.\n`DIAL 1` to `DIAL 5`, in the list: dial sensitivity.\nPress `QUICK` and release it. If you hold it, the list of apps opens." } },
+{ { "DOS JUGADORES", "TWO PLAYERS" }, {
+    "Dieciséis juegos tienen `2 JUGADORES` en su portada. Tócalo para empezar.\n"
+    "#JUGADOR 1, IZQUIERDA\n`TWIN PBT`, `MENU`, `FUNCTION`: a los lados.\n`P.AMP` y `NOTCH`: arriba y abajo.\n`M.SCOPE`: botón.\n`QUICK`: acción fuerte.\n"
+    "#JUGADOR 2, DERECHA\n`DIAL`, `RIT`, `CLEAR`: a los lados.\n`MULTI` y flechas: arriba y abajo.\n`A/B`: botón.\n`SPLIT`: acción fuerte.\n"
+    "#CON EL DEDO\nEn los de acción, media pantalla para cada uno.\n#MANDOS USB\nUno para cada jugador, por LINCE-BUS.",
+    "Sixteen games have `2 PLAYERS` on their cover. Touch it to start.\n"
+    "#PLAYER 1, LEFT\n`TWIN PBT`, `MENU`, `FUNCTION`: sideways.\n`P.AMP` and `NOTCH`: up and down.\n`M.SCOPE`: button.\n`QUICK`: strong action.\n"
+    "#PLAYER 2, RIGHT\n`DIAL`, `RIT`, `CLEAR`: sideways.\n`MULTI` and arrows: up and down.\n`A/B`: button.\n`SPLIT`: strong action.\n"
+    "#BY TOUCH\nIn action games, half a screen for each one.\n#USB PADS\nOne for each player, through LINCE-BUS." } },
 { { "BLOQUES", "BLOCKS" }, {
     "Llena filas enteras. Las filas llenas se borran. Cada diez filas sube el nivel y las piezas caen más rápido.\n"
     "#LA PANTALLA\nArrastra la pieza para moverla. Un toque la gira. También hay botones.\n#LOS MANDOS\n`DIAL`, `MENU`, `FUNCTION`: a los lados.\n`M.SCOPE`: girar.\n`MULTI`: bajar.\n`QUICK`, o apretar `MULTI`: caer.\n"

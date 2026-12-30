@@ -529,6 +529,7 @@ static void pj_ini(void)
     for (int i = 0; i < 24; i++) { pj[i] = (uint8_t)(i / 2); pj_v[i] = 0; }
     for (uint32_t i = 23; i; i--) { const uint32_t j = J_rnd(i + 1u); const uint8_t t = pj[i]; pj[i] = pj[j]; pj[j] = t; }
     pj_a = pj_b = -1; pj_ok = 0;
+    if (J_dos) J_tur(0);
     J_menos = 1;
     for (int i = 0; i < 24; i++) pj_carta(i);
 }
@@ -543,16 +544,19 @@ static void pj_toca(int x, int y, int ev)
     pj_carta(i);
     beep(500, 40);
     if (pj_a < 0) { pj_a = i; return; }
-    J_suma(1);
-    if (pj[i] != pj[pj_a]) { pj_b = i; pj_ms = J_ms + 1100u; return; }
+    if (!J_dos) J_suma(1);
+    if (pj[i] != pj[pj_a]) { pj_b = i; pj_ms = J_ms + 1100u; if (J_dos) J_tur(!J_turno); return; }
+    if (J_dos) { J_jug = J_turno; J_suma(1); J_jug = 0; }
     pj_v[i] = pj_v[pj_a] = 2;
     pj_carta(i); pj_carta(pj_a);
     pj_a = -1;
     bien();
-    if (++pj_ok > 11) J_fin(1, T("TODAS", "ALL FOUND"));
+    if (++pj_ok > 11 && J_dos) J_gana(J_puntos == J_pts2 ? 2 : J_puntos < J_pts2);
+    else if (pj_ok > 11) J_fin(1, T("TODAS", "ALL FOUND"));
 }
 static void pj_paso(uint32_t dt) { (void)dt; if (pj_b >= 0 && (int32_t)(J_ms - pj_ms) > 0) pj_tapa(); }
 static const Zona parejas_z[1] = { { 6, 30, 74, 56, 78, 60, 6, 4, 0 } };
 const Juego g_parejas = { "PAREJAS", "PAIRS", pj_ini, pj_paso, pj_toca, 0, 0,
     "Toca dos cartas para verlas.\nBusca las que son iguales.\nGana quien usa menos intentos.",
-    "Touch two cards to see them.\nFind the equal ones.\nThe fewest tries win.", 0, parejas_z, 1, 0, 0 };
+    "Touch two cards to see them.\nFind the equal ones.\nThe fewest tries win.", 0, parejas_z, 1, 0, 0, 0, 0,
+    "Busca dos iguales. Si aciertas, sigues tú.\nGana quien tiene más parejas.", "Find two equal cards. If you do, play again.\nThe most pairs win.", 0 };

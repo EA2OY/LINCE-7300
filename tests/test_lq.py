@@ -8,6 +8,11 @@ V = []
 for b in re.split(r"\n-{50,}\n", (Path(sys.argv[1]) / "golden_vectors/golden_vectors.txt").read_text(encoding="utf-8")):
     g = lambda k: (re.search(rf'^{k}:\s+"?(.*?)"?$', b, re.M) or [0, None])[1]
     if g("Input Text") is not None and g(r"Payload \(Hex\)"): V.append((g("Input Text"), g("Canonical Text"), g(r"Payload \(Hex\)").replace(" ", "")))
+T = {}                                                   # los cuatro modos: mismo mensaje, y LQ16 con los tonos de LQ8
+for b in re.split(r"\n-{50,}\n", (Path(sys.argv[1]) / "golden_vectors/golden_vectors.txt").read_text(encoding="utf-8")):
+    if m := re.search(r"^VECTOR ID:\s+(\S+)_(LQ\d+)$", b, re.M): T.setdefault(m[1], {})[m[2]] = re.search(r"^Tones.*?: (.*)$", b, re.M)[1]
+igual = sum(t["LQ8"] == t["LQ16"] for t in T.values() if "LQ16" in t); print("LQ16 = LQ8, a mitad de velocidad:", igual, "de", len(T))
+if not igual or igual != len(T): print("RESULTADO: FAIL LQ16"); sys.exit(1)
 V = sorted(set(V)); print(len(V), "mensajes distintos")
 CON = ["YO1YO", "TU2TU", "HB9IPH", "W1AW", "K1JT", "DP0GVN", "HB9IPH/P"]; pre = "".join(f"A {c}\n" for c in CON)
 def pasa(q): r = subprocess.run([str(E)], input=(pre + "\n".join(q) + "\n").encode(), capture_output=True).stdout.decode("utf-8").split("\n"); return [x.rstrip("\r") for x in r[len(CON):]]

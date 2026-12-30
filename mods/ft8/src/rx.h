@@ -7,11 +7,21 @@
 
 /* 0 FT8, 1 FT4, 2 FT2. FT2 (Decodium, IU8LMC) es la trama de FT4 al doble de velocidad: simbolo de 24 ms,
  * tonos a 41,667 Hz, turnos de 3,75 s. Mismas Costas, mismo aleatorizador, mismo LDPC, BT 1. */
+#ifdef LQ
+enum { M_FT8, M_FT4, M_FT2, M_LQ16, M_COUNT };           /* LQ16: la trama de LQ8 a la mitad de velocidad. Simbolo de 320 ms, tonos a 3,125 Hz, turnos de 30 s */
+#define M_LARGO M_LQ16                                   /* el de los bloques mas grandes */
+#define NSPS_MAX 2560u
+#else
 enum { M_FT8, M_FT4, M_FT2, M_COUNT };
+#define M_LQ16 99
+#define M_LARGO M_FT8
+#define NSPS_MAX 1280u
+#endif
+static inline int rx_es4(uint32_t mode) { return mode == M_FT4 || mode == M_FT2; }     /* cuatro tonos, trama de FT4 */
 #define RX_FS 8000
-static inline uint32_t rx_nsps(uint32_t mode) { return mode == M_FT2 ? 192u : mode == M_FT4 ? 384u : 1280u; }
+static inline uint32_t rx_nsps(uint32_t mode) { return mode == M_FT2 ? 192u : mode == M_FT4 ? 384u : mode == M_LQ16 ? 2560u : 1280u; }
 /* turno en cuartos de segundo */
-static inline uint32_t rx_slot_q(uint32_t mode) { return mode == M_FT2 ? 15u : mode == M_FT4 ? 30u : 60u; }
+static inline uint32_t rx_slot_q(uint32_t mode) { return mode == M_FT2 ? 15u : mode == M_FT4 ? 30u : mode == M_LQ16 ? 120u : 60u; }
 
 /* rx_monitor.c, rx_decode.c */
 extern float rx_symbol, rx_capture;

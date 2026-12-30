@@ -230,7 +230,8 @@ static int16_t *an; static uint16_t *xs;
 static volatile uint32_t aw, ar;
 static int32_t au_u;
 static uint32_t au_f;                                    /* por donde va entre dos muestras, de 65536 */
-static void reserva(void) { pp = ic_alloc(sizeof *pp); foto = ic_alloc(MW * MH); an = ic_alloc(AN * 2u); xs = ic_alloc(LW * 2u); }
+static uint32_t *q_col;                                  /* 192: los colores que van a la pantalla */
+static void reserva(void) { q_col = ic_alloc(192u * 4u); pp = ic_alloc(sizeof *pp); foto = ic_alloc(MW * MH); an = ic_alloc(AN * 2u); xs = ic_alloc(LW * 2u); }
 void Au(int32_t v) { if (aw - ar >= 1300u) return; an[aw % AN] = (int16_t)(v > 32000 ? 32000 : v < -32000 ? -32000 : v); __asm__ volatile ("" ::: "memory"); aw++; }
 int32_t Son_Grabado(void)
 {
@@ -321,7 +322,8 @@ RAPIDO static void convierte(void)
 }
 static void paleta(void)
 {
-    static uint32_t q[192];
+    uint32_t *const q = q_col;
+    if (!q) return;
     if (pal_v == (uint32_t)em_pal_n) return;
     const uint32_t v = (uint32_t)em_pal_n, n = em_npal > 192 ? 192u : (uint32_t)em_npal;
     for (uint32_t i = 0; i < n; i++) q[i] = 0xFF000000u | em_pal[i];
@@ -436,7 +438,7 @@ static uint32_t botones(void)
 {
     static const uint8_t OTRA[N_TEC] = { 255, 255, 3, 4, 6, 5, 7, 255, 255, 255, 26, 27 };      /* las de abajo tambien valen, si no se usan para otra cosa */
     uint8_t f[32];
-    uint32_t b = dedo_b | de_pad(0);
+    uint32_t b = dedo_b | de_pad(cfg.cambia);
     if (cfg.fija && !tocando) b |= fijo;
     if (ic_front(f)) {
 #define APR(p) ((p) < 40u && f[13u + (p) / 8u] >> ((p) & 7u) & 1u)
@@ -483,7 +485,7 @@ void J_Paso(void)
     if (salta > 4u) salta = 4u;
     for (uint32_t i = 0; i <= salta; i++) {
         em_pinta = i == salta;
-        em_botones = botones(); em_bot2 = de_pad(1);
+        em_botones = botones(); em_bot2 = de_pad(!cfg.cambia);
         Rom_Descansa();
         maq->cuadro();
         t_n++; cuadro_n++;

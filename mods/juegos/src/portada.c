@@ -94,7 +94,6 @@ void port_dibuja(int todo)
             J_cifras(b + 7, J_record());
             J_centro(90, 300, 98, b, 2, AMAR);
         }
-        J_boton(150, 118, 180, 40, T("JUGAR", "PLAY"), 1);
         modo();
         J_boton(296, 164, 84, 32, T("AYUDA", "HELP"), 0);
     }

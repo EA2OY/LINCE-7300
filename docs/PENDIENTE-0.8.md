@@ -17,10 +17,11 @@ Nada se publica, ni se sube a `main`, ni se mueve una etiqueta sin el sí de EA2
 | 9 | LOGBOOK (POTA, SOTA, WWFF...) y DX-MAP | hecho y probado en el emulador |
 | 10 | FONÍA, AUDIO-LAB y ESCÁNER | hecho y probado en el emulador |
 | 11 | APRS | hecho y probado en el emulador |
-| 11b | SELCAL, reloj CHU/WWV, Feld-Hell y LQ8/LQ4/LQ2 | hecho y probado en el emulador. Sin hacer: MFSK y THOR (eran opcionales) y LQ16 (pide turnos de 30 s) |
+| 11b | SELCAL, reloj CHU/WWV, Feld-Hell y LQ8/LQ4/LQ2/LQ16 | hecho y probado en el emulador. Sin hacer: MFSK y THOR (eran opcionales) |
 | 12 | Neo Geo | hecha, con sonido. 16 juegos arrancan en el emulador |
 | 13 | LINCE-BUS (encargo 05): teclado, ratón, mandos y tarjeta por CI-V | lado de la radio, hecho y probado en el emulador. Falta el aparato de fuera |
 | 14 | EMULA en 4:3 y pausa del espectro en los juegos | hecho y probado en el emulador |
+| 15 | Encargo 06: JUEGOS para dos (nueve a la vez y siete por turnos), mandos cambiados en EMULA y EMULA NEO, LQ16 | hecho y probado en el emulador |
 
 FreeDV: descartado por EA2OY.
 
@@ -37,7 +38,7 @@ FreeDV: descartado por EA2OY.
 | SELCAL | `mods/selcal` | `probar_selcal.py`; en el PC, `tests/test_reloj_selcal.py` |
 | RELOJ | `mods/reloj` | `probar_reloj.py` chu, wwv; en el PC, `tests/test_reloj_selcal.py` |
 | FELD-HELL | `mods/hell` | `probar_hell.py`; en el PC, `tests/test_hell.py` |
-| LQ | `mods/lq` (usa el código de `mods/ft8`) | `probar_lq.py LQ8 contesta`, `LQ4 llama`, `LQ2 contesta`...; antes, en el PC, `tests/test_lq.py` |
+| LQ | `mods/lq` (usa el código de `mods/ft8`) | `probar_lq.py LQ8 contesta`, `LQ4 llama`, `LQ16 contesta`...; antes, en el PC, `tests/test_lq.py` |
 | EMULA NEO | `mods/neogeo` (usa el armazón de `mods/emula`) | `probar_neogeo.py JUEGO.neo`; en el PC, `tests/neogeo/ensayo.py` |
 
 ## Lo que solo se puede ver en la radio
@@ -71,7 +72,7 @@ base/venv/Scripts/python.exe herramientas/probar_logbook.py 2 work/out en
 - No van a Git: firmware, `mod.dat`, ROM, WAD, grabaciones, ni fotos con dibujos de esos juegos.
 
 ## Lo que ya se ha pasado (30-12-2026, compilación final)
-Todas con `PASS`: las treinta apps, dos vueltas, y su apertura con la lista en pantalla; contactos completos en FT8 y en los tres LQ; transmisión de Olivia, SSTV, WSPR, JS8 y JTTY; las doce apps nuevas; paneles, ANTENA, EMULA, DOOM, JUEGOS y CARRERAS; y arranque con tarjetas malas.
+Todas con `PASS`: las treinta apps, dos vueltas, y su apertura con la lista en pantalla; contactos completos en FT8 y en los cuatro LQ; transmisión de Olivia, SSTV, WSPR, JS8 y JTTY; las doce apps nuevas; paneles, ANTENA, EMULA, DOOM, JUEGOS y CARRERAS; y arranque con tarjetas malas.
 En esa ronda salió un fallo de verdad, ya corregido: DOOM se quedaba sin memoria y no encontraba el WAD.
 
 También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y volver a la oficial con `POWER`.
@@ -79,7 +80,8 @@ También: grabar el `mod.dat` desde la oficial, con un corte de luz a mitad, y v
 **Sin probar:** el instalador en un Windows 7 de verdad, y el ZIP de la 0.8, que aún no se ha hecho.
 
 ## Límites que ya se saben
-- **LQ:** no lleva LQ16. Está estudiado en `docs/TECNICO.md`.
+- **LQ16:** probado contra la biblioteca oficial, también a -21 dB. No contra una estación por radio.
+- **JUEGOS para dos:** si las dos manos caben a gusto en los mandos, y si TWIN PBT corre como el dial, solo se ve en la radio.
 - **EMULA NEO:** los juegos grandes no llegan a la velocidad completa. Metal Slug 4, sin probar jugando.
 - **LINCE-BUS:** no se apaga app por app, y falta probarlo con un aparato de verdad.
 - **Pausa del espectro:** con un corte de luz a mitad de un juego se queda apagado.

@@ -21,7 +21,7 @@ static const char PATH[] = "C:\\IC-705\\" APP_N "FREQ.TXT";
  * diciembre de 2026. Solo bandas de la IC-7300. Cambian con el tiempo: el archivo de la tarjeta se puede editar. */
 static const char DEFAULT[] =
     "# modo, dial kHz, nombre (10 caracteres)\r\n"
-#ifdef LQ                                    /* las de lq8.org para LQ8; LQ4 y LQ2 no tienen aun las suyas */
+#ifdef LQ                                    /* las de lq8.org para LQ8; los demas no tienen aun las suyas: se usan estas */
     "LQ8 7084 40m\r\n"
     "LQ8 10146 30m\r\n"
     "LQ8 14084 20m\r\n"
@@ -78,9 +78,11 @@ static int parse_line(const char *s, uint32_t n, struct ft8_freq *e)
         i++;
     if (i + 3 > n || s[i] == '#')
         return 0;
-    if (s[i] != APP_N[0] || s[i + 1] != (APP_N[1] == 'Q' ? 'Q' : 'T') || (s[i + 2] != '8' && s[i + 2] != '4' && s[i + 2] != '2'))
+    if (s[i] != APP_N[0] || s[i + 1] != (APP_N[1] == 'Q' ? 'Q' : 'T') || (s[i + 2] != '8' && s[i + 2] != '4' && s[i + 2] != '2'
+        && !(M_COUNT > 3 && s[i + 2] == '1' && i + 3 < n && s[i + 3] == '6')))
         return 0;
-    e->mode = s[i + 2] == '4' ? M_FT4 : s[i + 2] == '2' ? M_FT2 : M_FT8;
+    e->mode = s[i + 2] == '4' ? M_FT4 : s[i + 2] == '2' ? M_FT2 : s[i + 2] == '1' ? M_LQ16 : M_FT8;
+    i += s[i + 2] == '1';
     i += 3;
     if (i >= n || (s[i] != ' ' && s[i] != '\t'))
         return 0;
@@ -229,8 +231,17 @@ int ft8_freq_auto_mode(void)
     return (int)auto_mode;
 }
 
+int ft8_freq_tiene(int mode)
+{
+    for (uint32_t i = 0; i < count; i++)
+        if ((int)table[i].mode == mode)
+            return 1;
+    return 0;
+}
 const struct ft8_freq *ft8_freq_of(int mode, uint32_t k)
 {
+    if (!ft8_freq_tiene(mode))
+        mode = M_FT8;                            /* sin las suyas, las del principal */
     for (uint32_t i = 0; i < count; i++)
         if ((int)table[i].mode == mode && !k--)
             return &table[i];

@@ -159,7 +159,7 @@ bool rx_coh_decode(const int16_t *x, int n, int nsps, float *hz, int *start, flo
                    ftx_message_t *message, ftx_decode_status_t *status)
 {
     static int ready;
-    fr = nsps == 1280 ? FR8 : FR4;
+    fr = nsps >= 1280 ? FR8 : FR4;
     z = (float (*)[2])work;
     if (!ready) {
         for (int i = 0; i < 2 * SPS; i++) {
@@ -236,12 +236,12 @@ bool rx_coh_decode(const int16_t *x, int n, int nsps, float *hz, int *start, flo
 
 void rx_set_mode(uint32_t mode)
 {
-    rx_symbol = mode == M_FT2 ? 0.024f : 0;
+    rx_symbol = mode == M_FT2 ? 0.024f : mode == M_LQ16 ? 0.32f : 0;
     /* FT2: se deja de escuchar en 3,45 s para tener tiempo de contestar. Decodium empieza entre 0,3 y 1,15 s
      * del turno; a la senal mas tardia le faltan unos simbolos del final, que el LDPC repone */
-    rx_capture = mode == M_FT2 ? 3.45f : 0;
-    rx_t_min = mode == M_FT2 ? -12 : -10;
-    rx_t_max = mode == M_FT2 ? 58 : mode == M_FT4 ? 30 : 20;
+    rx_capture = mode == M_FT2 ? 3.45f : mode == M_LQ16 ? 28.2f : 0;     /* LQ16: 88 simbolos; sobra tiempo para descifrar */
+    rx_t_min = mode == M_FT2 ? -12 : mode == M_LQ16 ? -5 : -10;
+    rx_t_max = mode == M_FT2 ? 58 : mode == M_FT4 ? 30 : mode == M_LQ16 ? 10 : 20;
 }
 
 int rx_start(uint32_t mode, int time_osr, int freq_osr, const ftx_candidate_t *c)

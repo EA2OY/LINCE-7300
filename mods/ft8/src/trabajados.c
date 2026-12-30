@@ -113,7 +113,7 @@ uint32_t Tr_Mira(const char *call, int banda, uint32_t modo)
     if (!u)
         return 0;
     const uint32_t b = banda >= 0 && banda < 15 ? 1u << banda : 0u;
-    return TR_ALGUNA | ((u->m[0] | u->m[1] | u->m[2] | u->m[3]) & b ? TR_BANDA : 0u) | (modo < TR_OTRO && (u->m[modo] & b) ? TR_IGUAL : 0u);
+    return TR_ALGUNA | ((u->m[0] | u->m[1] | u->m[2] | u->m[3] | u->m[TR_OTRO]) & b ? TR_BANDA : 0u) | (modo < TR_OTRO && (u->m[modo] & b) ? TR_IGUAL : 0u);
 }
 
 void Tr_Pais(uint32_t ent)
@@ -368,11 +368,11 @@ int Adif_Banda(const Adif *a)
 uint32_t Adif_Modo(const Adif *a)
 {
 #ifdef LQ
-    static const char n[3][4] = { "LQ8", "LQ4", "LQ2" };
+    static const char n[TR_OTRO][5] = { "LQ8", "LQ4", "LQ2", "LQ16" };
 #else
-    static const char n[3][4] = { "FT8", "FT4", "FT2" };
+    static const char n[TR_OTRO][5] = { "FT8", "FT4", "FT2" };
 #endif
-    for (uint32_t i = 0; i < 3u; i++)
+    for (uint32_t i = 0; i < TR_OTRO; i++)
         if (!strcmp(a->mode, n[i]) || !strcmp(a->sub, n[i]))
             return i;
     return TR_OTRO;

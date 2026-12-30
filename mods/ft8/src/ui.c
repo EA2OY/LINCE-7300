@@ -236,7 +236,7 @@ static int freq_label(char *out)
         return 0;
     }
     char *p = stpcpy(out, e->name);
-    if ((int)e->mode != ft8_mode())
+    if ((int)e->mode != ft8_mode() && ft8_freq_tiene(ft8_mode()))
         stpcpy(stpcpy(stpcpy(p, " ("), ft8_mode_name(e->mode)), ")");
     return 1;
 }
@@ -1075,7 +1075,7 @@ void ft8_ui_draw(void)
             freq_idx = fi;
             freq_e = e;
             dirty = 1;
-            if (e && ft8_freq_auto_mode() && (int)e->mode != ft8_mode()) {
+            if (e && ft8_freq_auto_mode() && (int)e->mode != ft8_mode() && ft8_freq_tiene(ft8_mode())) {
                 ft8_request_mode(e->mode);
                 ic_log_u32("ft8.freq_mode", e->mode);
             }

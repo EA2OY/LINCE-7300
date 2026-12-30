@@ -2,11 +2,15 @@
 #ifndef TRABAJADOS_H
 #define TRABAJADOS_H
 #include <stdint.h>
+#ifdef LQ
+#define TR_OTRO 4u                                       /* un modo que no es de los nuestros */
+#else
 #define TR_OTRO 3u                                       /* un modo que no es FT8, FT4 ni FT2 */
+#endif
 enum { TR_ALGUNA = 1, TR_BANDA = 2, TR_IGUAL = 4 };      /* alguna vez; en esta banda; en esta banda y modo */
 #define TR_CUBOS 1024u
 #define TR_POR   8u
-typedef struct { uint32_t h; uint16_t m[4]; } Tr_Uno;     /* h: el indicativo resumido (0: libre); m: bandas de cada modo */
+typedef struct { uint32_t h; uint16_t m[TR_OTRO + 1u]; } Tr_Uno;     /* h: el indicativo resumido (0: libre); m: bandas de cada modo */
 #define TR_BYTES (TR_CUBOS * TR_POR * sizeof(Tr_Uno))    /* 98 kB: hasta 8192 indicativos */
 
 void Tr_Memoria(void *p);                                /* TR_BYTES, o 0; la deja vacia */

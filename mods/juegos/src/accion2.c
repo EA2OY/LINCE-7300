@@ -29,12 +29,13 @@ int J_ang(int x, int y)                                  /* 0..255 */
 
 /* ---- ASTEROIDES: la nave en el centro ---- */
 static struct { int x, y, vx, vy, r; } roca[12];
-static struct { int x, y, vx, vy; uint32_t t; } bala[6];
-static int rumbo_, rumbo_v;
-static uint32_t tiro_ms, roca_ms, escudo_ms;
-static void nave(int a, uint32_t c)
+static struct { int x, y, vx, vy; uint32_t t; } bala[12];      /* de dos: seis cada una */
+static int rumbo_[2], rumbo_v[2];
+static uint32_t tiro_ms, roca_ms, escudo_ms[2];
+#define NX(j) (J_dos ? 150 + 180 * (j) : 240)
+static void nave(int j, int a, uint32_t c)
 {
-    const int x = 240, y = 148;
+    const int x = NX(j), y = 148;
     ic_gfx_tri(x + J_cos(a) * 14 / 256, y + J_sen(a) * 14 / 256, x + J_cos(a + 96) * 11 / 256, y + J_sen(a + 96) * 11 / 256,
                x + J_cos(a - 96) * 11 / 256, y + J_sen(a - 96) * 11 / 256, c);
 }
@@ -49,7 +50,7 @@ static void lanza(int x, int y, int r)
 {
     for (int i = 0; i < 12; i++)
         if (!roca[i].r) {
-            const int a = J_ang(240 - x, 148 - y) + (int)J_rnd(50) - 25, v = 34 + (int)J_rnd(30) + 5 * (int)(nivel > 12u ? 12u : nivel);
+            const int a = J_ang(NX(J_dos ? (int)J_rnd(2) : 0) - x, 148 - y) + (int)J_rnd(50) - 25, v = 34 + (int)J_rnd(30) + 5 * (int)(nivel > 12u ? 12u : nivel);
             roca[i].x = x * 256; roca[i].y = y * 256; roca[i].r = r;
             roca[i].vx = J_cos(a) * v / 1000; roca[i].vy = J_sen(a) * v / 1000;
             if (!roca[i].vx && !roca[i].vy) roca[i].vx = 5;
@@ -61,24 +62,25 @@ static void as_ini(void)
     J_limpia(NEGRO);
     memset(roca, 0, sizeof roca);
     memset(bala, 0, sizeof bala);
-    rumbo_ = rumbo_v = 192; vidas = 3; nivel = 0;
-    tiro_ms = roca_ms = J_ms; escudo_ms = J_ms + 1500u;
+    vidas = J_dos ? 5 : 3; nivel = 0;
+    tiro_ms = roca_ms = J_ms;
     vidas_(264, NEGRO);
-    nave(rumbo_, VERDE);
+    for (int j = 0; j <= (int)J_dos; j++) { rumbo_[j] = rumbo_v[j] = 192; escudo_ms[j] = J_ms + 1500u; nave(j, 192, J_dos ? J_col(j) : VERDE); }
 }
-static void as_toca(int x, int y, int ev) { (void)ev; if (absi(x - 240) + absi(y - 148) > 12) rumbo_ = J_ang(x - 240, y - 148); }
-static void as_mando(int m) { rumbo_ = (m < M_ARR ? rumbo_ + (m == M_IZQ ? -16 : 16) : m == M_FUERTE ? rumbo_ + 128 : rumbo_) & 255; }
-static void as_dial(int d) { rumbo_ = (rumbo_ + 4 * d) & 255; }
+static void as_toca(int x, int y, int ev) { (void)ev; if (absi(x - NX(J_jug)) + absi(y - 148) > 12) rumbo_[J_jug] = J_ang(x - NX(J_jug), y - 148); }
+static void as_mando(int m) { int *const r = &rumbo_[J_jug]; *r = (m < M_ARR ? *r + (m == M_IZQ ? -16 : 16) : m == M_FUERTE ? *r + 128 : *r) & 255; }
+static void as_dial(int d) { rumbo_[J_jug] = (rumbo_[J_jug] + 4 * d) & 255; }
 static void as_paso(uint32_t dt)
 {
-    int cerca = rumbo_ != rumbo_v;
-    if (cerca) { nave(rumbo_v, NEGRO); rumbo_v = rumbo_; }
+    int cerca = 0;
+    for (int j = 0; j <= (int)J_dos; j++) if (rumbo_[j] != rumbo_v[j]) { cerca = 1; nave(j, rumbo_v[j], NEGRO); rumbo_v[j] = rumbo_[j]; }
     if (J_ms - tiro_ms > 260u) {
         tiro_ms = J_ms;
-        for (int i = 0; i < 6; i++)
+        for (int j = 0; j <= (int)J_dos; j++) for (int i = 6 * j; i < 6 * j + 6; i++)
             if (!bala[i].t) {
-                bala[i].x = (240 + J_cos(rumbo_) * 16 / 256) * 256; bala[i].y = (148 + J_sen(rumbo_) * 16 / 256) * 256;
-                bala[i].vx = J_cos(rumbo_) * 3 / 10; bala[i].vy = J_sen(rumbo_) * 3 / 10;
+                const int a = rumbo_[j];
+                bala[i].x = (NX(j) + J_cos(a) * 16 / 256) * 256; bala[i].y = (148 + J_sen(a) * 16 / 256) * 256;
+                bala[i].vx = J_cos(a) * 3 / 10; bala[i].vy = J_sen(a) * 3 / 10;
                 bala[i].t = 1100;
                 beep(1500, 15);
                 break;
@@ -89,7 +91,7 @@ static void as_paso(uint32_t dt)
         const int l = (int)J_rnd(4);
         lanza(l == 0 ? 4 : l == 1 ? 475 : (int)J_rnd(480), l == 2 ? 28 : l == 3 ? 268 : 24 + (int)J_rnd(248), 12 + (int)J_rnd(10));
     }
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < 6 + 6 * (int)J_dos; i++)
         if (bala[i].t) {
             J_rect(bala[i].x / 256 - 1, bala[i].y / 256 - 1, 3, 3, NEGRO);
             bala[i].t = bala[i].t > dt ? bala[i].t - dt : 0u;
@@ -104,40 +106,47 @@ static void as_paso(uint32_t dt)
                 piedra(k, NEGRO);
                 roca[k].r = 0;
                 bala[i].t = 0;
-                J_suma(r > 13 ? 20 : 50);
+                J_jug = i / 6; J_suma(r > 13 ? 20 : 50); J_jug = 0;
                 pum();
                 if (r > 13) { lanza(x - 8, y, r / 2); lanza(x + 8, y, r / 2); }
                 static uint32_t n; if (++n % 8u == 0) nivel++;
             }
-            if (bala[i].t) J_rect(x - 1, y - 1, 3, 3, BLANCO);
+            if (bala[i].t) J_rect(x - 1, y - 1, 3, 3, J_dos ? J_col(i / 6) : BLANCO);
         }
     for (int k = 0; k < 12; k++)
         if (roca[k].r) {
             piedra(k, NEGRO);
             roca[k].x += roca[k].vx * (int)dt;
             roca[k].y += roca[k].vy * (int)dt;
-            const int x = roca[k].x / 256, y = roca[k].y / 256, r = roca[k].r, dx = x - 240, dy = y - 148;
+            const int x = roca[k].x / 256, y = roca[k].y / 256, r = roca[k].r;
             if (x < -30 || x > 510 || y < -10 || y > 300) { roca[k].r = 0; continue; }
-            if (dx * dx + dy * dy < (r + 11) * (r + 11) && (int32_t)(J_ms - escudo_ms) > 0) {
+            int toca = 0;
+            for (int j = 0; j <= (int)J_dos && !toca; j++) {
+            const int dx = x - NX(j), dy = y - 148;
+            if (absi(dx) < 45 && absi(dy) < 45) cerca = 1;
+            if (dx * dx + dy * dy < (r + 11) * (r + 11) && (int32_t)(J_ms - escudo_ms[j]) > 0) {
+                toca = 1;
                 roca[k].r = 0;
                 vidas--;
                 vidas_(264, NEGRO);
                 pum();
-                nave(rumbo_, ROJO);
-                escudo_ms = J_ms + 1500u;
+                nave(j, rumbo_[j], ROJO);
+                escudo_ms[j] = J_ms + 1500u;
+                if (!vidas && J_dos) { J_gana(J_puntos == J_pts2 ? 2 : J_puntos < J_pts2); return; }
                 if (!vidas) { J_fin(0, T("NAVE PERDIDA", "SHIP LOST")); return; }
-                continue;
             }
-            if (absi(dx) < 45 && absi(dy) < 45) cerca = 1;
+            }
+            if (toca) continue;
             piedra(k, r > 13 ? GRIS : MARRON);
         }
     static uint32_t parp;
-    if (cerca || J_ms - parp > 120u) { parp = J_ms; nave(rumbo_, (int32_t)(J_ms - escudo_ms) > 0 ? VERDE : CIAN); }
+    if (cerca || J_ms - parp > 120u) { parp = J_ms; for (int j = 0; j <= (int)J_dos; j++) nave(j, rumbo_[j], (int32_t)(J_ms - escudo_ms[j]) > 0 ? J_dos ? J_col(j) : VERDE : J_dos ? BLANCO : CIAN); }
 }
 const Juego g_asteroides = { "ASTEROIDES", "ASTEROIDS", as_ini, as_paso, as_toca, as_dial, 0,
     "La nave apunta a donde tocas.\nDispara sola.\nNo dejes que las rocas te toquen.",
     "The ship aims where you touch.\nIt fires by itself.\nDo not let the rocks touch you.", as_mando, 0, 0,
-    "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: girar.\n`QUICK`: media vuelta.", "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: turn.\n`QUICK`: turn around." };
+    "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: girar.\n`QUICK`: media vuelta.", "`DIAL`, `TWIN PBT`, `MENU`, `FUNCTION`: turn.\n`QUICK`: turn around.", 0, 0,
+    "Dos naves entre las rocas.\nLas vidas son de los dos.\nGana quien suma más.", "Two ships among the rocks.\nYou share the lives.\nThe highest score wins.", 0 };
 
 /* ---- ALUNIZAJE ---- */
 static int lx, ly, lvx, lvy, gas, suelo[25], base_, lvi_x, lvi_y;
@@ -221,7 +230,7 @@ const Juego g_luna = { "ALUNIZAJE", "MOON LANDER", lu_ini, lu_paso, 0, lu_dial, 
 
 /* ---- PATOS ---- */
 static struct { int x, y, vx, vy, st; } pat[2];          /* st: 0 no hay, 1 vuela, 2 cae, 3 se escapa */
-static int tiros, vx_[2], vy_[2], fallos;
+static int tiros[2], vx_[2], vy_[2], fallos;
 static uint32_t pata, pausa;
 static const uint16_t PATO[2][12] = { { 0x0000, 0x0070, 0x00F8, 0x30DF, 0x7CF8, 0x7EF0, 0x3FF0, 0x1FF8, 0x3FF8, 0x7FF0, 0x0FC0, 0x0000 },
                                       { 0x0000, 0x0070, 0x00F8, 0x00DF, 0x00F8, 0x3FF0, 0x7FF0, 0x3FF8, 0x3FF8, 0x3CF0, 0x7800, 0x7000 } };
@@ -229,7 +238,7 @@ static const uint16_t PERRO[3][5][16] = {                /* pelo, orejas, hocico
     { { 0x0FF0, 0x1FF8, 0x1FF8, 0x1BD8, 0x15A8, 0x1FF8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x0FF0, 0x1C38, 0x3C3C, 0x3C3C }, { 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0810, 0x0810, 0x0C30, 0x0660, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0420, 0x0A50, 0x0000, 0x0180, 0x0180, 0x07E0, 0x0420, 0x0240, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x03C0, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } },
     { { 0x0000, 0x0FF0, 0x1FF8, 0x1FF8, 0x1BD8, 0x15A8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x0FF0, 0x1C38, 0x3C3C, 0x3C3C }, { 0x0000, 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0FF0, 0x0810, 0x0C30, 0x07E0, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0420, 0x0A50, 0x0180, 0x0180, 0x0000, 0x07E0, 0x0240, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0180, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } },
     { { 0x0FF0, 0x1FF8, 0x1FF8, 0x13C8, 0x13C8, 0x1FF8, 0x1818, 0x1008, 0x1008, 0x1008, 0x1008, 0x0810, 0x6FF6, 0x7C3E, 0x3C3C, 0x1C38 }, { 0x0000, 0x0000, 0x6006, 0xE007, 0xE007, 0xE007, 0xE007, 0x6006, 0x6006, 0x2004, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0660, 0x0E70, 0x0FF0, 0x0BD0, 0x0C30, 0x07E0, 0x0000, 0x03C0, 0x03C0, 0x03C0 }, { 0x0000, 0x0000, 0x0000, 0x0C30, 0x0C30, 0x0000, 0x0180, 0x0180, 0x0000, 0x0420, 0x03C0, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 }, { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 } } };
-static int mx_, my_, mira_on, acierto;                   /* la mira de los mandos; acierto: patos dados en esta tanda */
+static int mx_[2], my_[2], mira_on, acierto;                   /* la mira de los mandos; acierto: patos dados en esta tanda */
 static uint32_t pe_ms, pe_v;                             /* el perro: desde cuando, y como esta dibujado */
 static int pe_y, pe_q;                                   /* fila de arriba; 0 no hay, 1 se rie, 2 contento, 3 los dos patos */
 static void campo(int x, int y, int w, int h)
@@ -249,7 +258,8 @@ static void espejo(int x, int y, const uint16_t *f, int dcha, uint32_t c)
 static void balas(void)
 {
     J_rect(4, 252, 200, 16, HIERBA);
-    for (int i = 0; i < tiros; i++) J_rect(6 + 12 * i, 252, 6, 14, AMAR);
+    for (int i = 0; i < tiros[0]; i++) J_rect(6 + 12 * i, 252, 6, 14, J_dos ? J_col(0) : AMAR);
+    if (J_dos) { J_rect(420, 252, 56, 16, HIERBA); for (int i = 0; i < tiros[1]; i++) J_rect(468 - 12 * i, 252, 6, 14, J_col(1)); }
     J_txt(110, 254, T("ESCAPAN", "MISSED"), 1, BLANCO);
     J_num(160, 254, fallos, 1, BLANCO);
     J_txt(172, 254, "/ 10", 1, BLANCO);
@@ -257,9 +267,9 @@ static void balas(void)
 static void mira(int on)
 {
     static const int8_t R[4][4] = { { -14, -1, 10, 3 }, { 5, -1, 10, 3 }, { -1, -14, 3, 10 }, { -1, 5, 3, 10 } };
-    for (int i = 0; i < 4; i++) {
-        const int x = mx_ + R[i][0], y = my_ + R[i][1];
-        if (on) J_rect(x, y, R[i][2], R[i][3], ROJO); else campo(x < 0 ? 0 : x, y < Y0 ? Y0 : y, R[i][2], R[i][3]);
+    for (int j = 0; j <= (int)J_dos; j++) for (int i = 0; i < 4; i++) {
+        const int x = mx_[j] + R[i][0], y = my_[j] + R[i][1];
+        if (on) J_rect(x, y, R[i][2], R[i][3], J_dos ? j ? ROJO : AZUL : ROJO); else campo(x < 0 ? 0 : x, y < Y0 ? Y0 : y, R[i][2], R[i][3]);
     }
 }
 /* asoma por la hierba, se rie de quien falla (o ensena lo cazado) y se esconde */
@@ -297,7 +307,7 @@ static void sale_perro(int q)
 static void suelta_(void)
 {
     acierto = 0;
-    const int n = nivel > 4u ? 2 : 1;
+    const int n = J_dos || nivel > 4u ? 2 : 1;
     for (int i = 0; i < 2; i++) {
         pat[i].st = i < n;
         pat[i].x = vx_[i] = 60 + (int)J_rnd(340);
@@ -307,17 +317,17 @@ static void suelta_(void)
         pat[i].vx = J_rnd(2) ? v : -v;
         pat[i].vy = -v * 2 / 3;
     }
-    tiros = n + 2;
+    tiros[0] = n + 2 - (int)J_dos; tiros[1] = J_dos ? 3 : 0;
     pata = J_ms;
     balas();
     beep(300, 60);
 }
-static void pa_ini(void) { J_limpia(CIELO); campo(0, 200, 480, 72); nivel = 0; fallos = 0; pe_q = 0; mira_on = 0; mx_ = 240; my_ = 120; suelta_(); pausa = 0; }
+static void pa_ini(void) { J_limpia(CIELO); campo(0, 200, 480, 72); nivel = 0; fallos = 0; pe_q = 0; mira_on = (int)J_dos; mx_[0] = J_dos ? 140 : 240; mx_[1] = 340; my_[0] = my_[1] = 120; suelta_(); pausa = 0; }
 static void pa_dispara(int x, int y)
 {
-    if (pausa || !tiros)
+    if (pausa || !tiros[J_jug])
         return;
-    tiros--;
+    tiros[J_jug]--;
     balas();
     Son_Nota1(2500, 90, SON_RUIDO);
     for (int i = 0; i < 2; i++) {
@@ -334,20 +344,21 @@ static void pa_dispara(int x, int y)
 static void pa_toca(int x, int y, int ev)
 {
     if (ev != EV_BAJA) return;
-    if (mira_on) { mira(0); mira_on = 0; }
+    if (J_dos) { mira(0); mx_[J_jug] = lim(x, 15, 464); my_[J_jug] = lim(y, 39, 200); }
+    else if (mira_on) { mira(0); mira_on = 0; }
     pa_dispara(x, y);
 }
 static void pa_apunta(int dx, int dy)
 {
     if (mira_on) mira(0);
     mira_on = 1;
-    mx_ = lim(mx_ + dx, 15, 464); my_ = lim(my_ + dy, 39, 200);
+    mx_[J_jug] = lim(mx_[J_jug] + dx, 15, 464); my_[J_jug] = lim(my_[J_jug] + dy, 39, 200);
     if (!pe_q) mira(1);
 }
 static void pa_dial(int d) { pa_apunta(7 * d, 0); }
 static void pa_mando(int m)
 {
-    if (m >= M_OK) { if (mira_on) pa_dispara(mx_, my_); else pa_apunta(0, 0); return; }
+    if (m >= M_OK) { if (mira_on) pa_dispara(mx_[J_jug], my_[J_jug]); else pa_apunta(0, 0); return; }
     pa_apunta(m == M_IZQ ? -18 : m == M_DCHA ? 18 : 0, m == M_ARR ? -14 : m == M_ABA ? 14 : 0);
 }
 static void pa_paso(uint32_t dt)
@@ -367,7 +378,7 @@ static void pa_paso(uint32_t dt)
     int quedan = 0;
     for (int i = 0; i < 2; i++) {
         if (!pat[i].st) continue;
-        if (pat[i].st == 1 && (J_ms - pata > 6500u || !tiros)) pat[i].st = 3;
+        if (pat[i].st == 1 && (J_ms - pata > 6500u || !(tiros[0] + tiros[1]))) pat[i].st = 3;
         if (pat[i].st == 1 && !J_rnd(45)) pat[i].vx = -pat[i].vx;
         if (pat[i].st == 1 && !J_rnd(45)) pat[i].vy = -pat[i].vy;
         pat[i].x += (pat[i].st == 2 ? 0 : pat[i].vx) * k;
@@ -395,17 +406,24 @@ static void pa_paso(uint32_t dt)
     if (!quedan && !acierto && fallos < 10) sale_perro(1);
     else if (!quedan && acierto) sale_perro(1 + acierto);
     if (!quedan && mira_on) mira(0);
+    if (fallos >= 10 && J_dos) { J_gana(J_puntos == J_pts2 ? 2 : J_puntos < J_pts2); return; }
     if (fallos >= 10) { J_fin(0, T("SE ESCAPARON 10", "10 GOT AWAY")); return; }
     if (!quedan) pausa = J_ms + 2000u;
 }
 const Juego g_patos = { "PATOS", "DUCKS", pa_ini, pa_paso, pa_toca, pa_dial, 0,
     "Toca los patos para darles.\nTienes pocos cartuchos en cada ronda.\nSi escapan diez patos, se acaba.",
     "Touch the ducks to hit them.\nYou have few shells in each round.\nTen missed ducks end the game.", pa_mando, 0, 0,
-    "`DIAL`: mira a los lados.\n`MULTI`: mira arriba y abajo.\n`M.SCOPE` o `QUICK`: disparar.", "`DIAL`: aim sideways.\n`MULTI`: aim up and down.\n`M.SCOPE` or `QUICK`: fire." };
+    "`DIAL`: mira a los lados.\n`MULTI`: mira arriba y abajo.\n`M.SCOPE` o `QUICK`: disparar.", "`DIAL`: aim sideways.\n`MULTI`: aim up and down.\n`M.SCOPE` or `QUICK`: fire.", 0, 0,
+    "Dos miras: `J1` azul y `J2` roja.\nCaza más patos que el otro.\nCon diez escapados, se acaba.\n`P.AMP` y `NOTCH`: `J1` arriba y abajo.", "Two sights: `P1` blue and `P2` red.\nHit more ducks than the other.\nTen missed ducks end the game.\n`P.AMP` and `NOTCH`: `P1` up and down.", 0 };
 
 /* ---- RANA: cruza la carretera y el rio ---- */
 #define RF 20
-static int rx, ry, rmax, llegan;                         /* rx en puntos; ry fila 0 (arriba) a 11 */
+static int rx2[2], ry2[2], rmax2[2], llegan;             /* de cada rana; de dos, gana quien cruza antes cinco veces */
+#define rx rx2[J_jug]
+#define ry ry2[J_jug]
+#define rmax rmax2[J_jug]
+#define RC (J_dos ? J_col(J_jug) : VERDE)
+                        /* rx en puntos; ry fila 0 (arriba) a 11 */
 static struct { int off, v, paso, w; uint32_t c; } carril[12];
 static uint32_t fila_c(int f) { return f == 0 ? 0xFF205028u : f < 6 && f > 0 ? 0xFF183878u : f == 6 || f == 11 ? 0xFF504068u : 0xFF202224u; }
 static int fy_(int f) { return 28 + f * RF; }
@@ -422,7 +440,7 @@ static void ra_carriles(void)
     }
 }
 static int resto(int a, int m) { a %= m; return a < 0 ? a + m : a; }
-static void ra_fila(int f)
+static void ra_fila1(int f)
 {
     const int y = fy_(f);
     if (f == 0 || f == 6 || f == 11) { J_rect(0, y, 480, RF, fila_c(f)); return; }
@@ -439,27 +457,38 @@ static void rana_(uint32_t c)
     static const uint16_t R[8] = { 0x6006, 0x6FF6, 0x3FFC, 0x1FF8, 0x1FF8, 0x3FFC, 0x6FF6, 0x6006 };
     J_dibujo(rx, fy_(ry) + 2, R, 8, 2, c);
 }
-static void ra_sale(void) { rx = 224; ry = 11; rmax = 11; }
+static void ra_fila(int f)                               /* y la otra rana, si esta en esa fila */
+{
+    ra_fila1(f);
+    if (!J_dos) return;
+    J_jug ^= 1;
+    if (ry == f) rana_(RC);
+    J_jug ^= 1;
+}
+static void ra_sale(void) { rx = J_dos ? 128 + 192 * J_jug : 224; ry = 11; rmax = 11; }
 static void ra_ini(void)
 {
     J_limpia(NEGRO);
     nivel = 0; vidas = 3; llegan = 0; acum = 0;
     ra_carriles();
-    for (int f = 0; f < 12; f++) ra_fila(f);
-    ra_sale();
-    rana_(VERDE);
-    vidas_(268, NEGRO);
+    for (int f = 0; f < 12; f++) ra_fila1(f);
+    for (J_jug = (int)J_dos; J_jug >= 0; J_jug--) { ra_sale(); rana_(RC); }
+    J_jug = 0;
+    if (!J_dos) vidas_(268, NEGRO);
 }
 static void ra_muere(const char *t)
 {
     rana_(ROJO);
     pum();
-    vidas--;
-    vidas_(268, NEGRO);
-    if (!vidas) { J_fin(0, t); return; }
-    ra_fila(ry);
+    if (!J_dos) {
+        vidas--;
+        vidas_(268, NEGRO);
+        if (!vidas) { J_fin(0, t); return; }
+    }
+    const int f = ry;
     ra_sale();
-    rana_(VERDE);
+    ra_fila(f);
+    rana_(RC);
 }
 static void ra_salta(int dx, int dy)
 {
@@ -469,15 +498,16 @@ static void ra_salta(int dx, int dy)
     rx = lim(rx + dx * 32, 0, 448);
     ra_fila(f);
     beep(700, 25);
-    if (ry < rmax) { rmax = ry; J_suma(10); }
+    if (ry < rmax) { rmax = ry; if (!J_dos) J_suma(10); }
     if (ry == 0) {
-        J_suma(50);
+        J_suma(J_dos ? 1 : 50);
+        if (J_dos && (J_puntos > 4 || J_pts2 > 4)) { J_gana(J_jug); return; }
         bien();
         ra_fila(0);
         if (++llegan % 3 == 0) { nivel++; ra_carriles(); }
         ra_sale();
     }
-    rana_(VERDE);
+    rana_(RC);
 }
 static void ra_toca(int x, int y, int ev)
 {
@@ -487,7 +517,8 @@ static void ra_toca(int x, int y, int ev)
     else ra_salta(0, dy > 0 ? 1 : -1);
 }
 static void ra_mando(int m) { if (m >= M_OK) ra_salta(0, -1); else ra_salta(m == M_IZQ ? -1 : m == M_DCHA ? 1 : 0, m == M_ARR ? -1 : m == M_ABA ? 1 : 0); }
-static void ra_dial(int d) { static int a; a += d; if (absi(a) >= 5) { ra_salta(a > 0 ? 1 : -1, 0); a = 0; } }
+static void ra_dial(int d) { static int q[2]; int *const a = &q[J_jug]; *a += d; if (absi(*a) >= 5) { const int s = *a > 0 ? 1 : -1; *a = 0; ra_salta(s, 0); } }
+static void ra_mira(void);
 static void ra_paso(uint32_t dt)
 {
     acum += dt;
@@ -498,21 +529,30 @@ static void ra_paso(uint32_t dt)
         if (f == 6) continue;
         const int a = carril[f].off / 256;
         carril[f].off += carril[f].v * k;
-        if (f == ry && f < 6) rx += carril[f].off / 256 - a;
-        ra_fila(f);
+        for (int j = 0; j <= (int)J_dos; j++) if (f == ry2[j] && f < 6) rx2[j] += carril[f].off / 256 - a;
+        ra_fila1(f);
     }
+    for (J_jug = (int)J_dos; J_jug > 0; J_jug--) ra_mira();      /* se queda en la 0 */
+    ra_mira();
+}
+static void ra_mira(void)
+{
     if (rx < -20 || rx > 468) { rx = lim(rx, 0, 448); ra_muere(T("SE LA LLEVO EL RIO", "SWEPT AWAY")); return; }
     if (ry > 0 && ry < 11 && ry != 6) {
         const int p = carril[ry].paso, o = resto(rx + 16 - carril[ry].off / 256, p), en = ry < 6 ? o < carril[ry].w + 4 : o < carril[ry].w + 10 || o > p - 10;
         if (ry < 6 && !en) { ra_muere(T("AL AGUA", "SPLASH")); return; }
         if (ry > 6 && en) { ra_muere(T("ATROPELLADA", "RUN OVER")); return; }
-        rana_(VERDE);
+        rana_(RC);
     }
 }
+#undef rx
+#undef ry
+#undef rmax
 const Juego g_rana = { "RANA", "FROG", ra_ini, ra_paso, ra_toca, ra_dial, 0,
     "Toca delante, detrás o al lado de la rana.\nLa rana salta a ese lado.\nEvita los coches. Cruza el río en los troncos.",
     "Touch ahead of, behind or beside the frog.\nThe frog jumps that way.\nAvoid the cars. Cross the river on the logs.", ra_mando, 0, 0,
-    "Flechas o `MULTI`: adelante y atrás.\n`MENU`, `FUNCTION`, `DIAL`: a los lados.\n`M.SCOPE`: saltar.", "Arrows or `MULTI`: ahead and back.\n`MENU`, `FUNCTION`, `DIAL`: sideways.\n`M.SCOPE`: jump." };
+    "Flechas o `MULTI`: adelante y atrás.\n`MENU`, `FUNCTION`, `DIAL`: a los lados.\n`M.SCOPE`: saltar.", "Arrows or `MULTI`: ahead and back.\n`MENU`, `FUNCTION`, `DIAL`: sideways.\n`M.SCOPE`: jump.", 0, 0,
+    "Una carrera de dos ranas.\nGana quien cruza cinco veces.\nEl botón salta adelante.", "A race of two frogs.\nThe first to cross five times wins.\nThe button jumps ahead.", 0 };
 
 /* ---- LABERINTO 3D ---- */
 #define LM 21

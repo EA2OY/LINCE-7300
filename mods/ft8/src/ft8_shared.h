@@ -59,6 +59,7 @@ int ft8_freq_find(const struct ft8_freq *t, uint32_t n, uint32_t hz);
 uint32_t ft8_freq_load(void);            /* worker start */
 int ft8_freq_at(uint32_t hz, const struct ft8_freq **e);    /* index or -1; any task */
 int ft8_freq_auto_mode(void);
+int ft8_freq_tiene(int mode);                /* la lista trae alguna de ese modo */
 const struct ft8_freq *ft8_freq_of(int mode, uint32_t k);     /* the k-th entry of that mode, or 0; any task */
 
 /* glue.c */

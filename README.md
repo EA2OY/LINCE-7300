@@ -298,7 +298,7 @@ LINCE es **libre y gratuito**, hecho en ratos libres por y para radioaficionados
 - **WSPR**: protocolo de K1JT y método de recepción de WSJT-X (K9AN y K1JT).
 - **JS8**: formato y diccionario de [JS8Call](http://js8call.com/), de Jordan Sherer (KN4CRD).
 - **JTTY**: formato de WSJT-X y código de partida de Kris, SP2KMO ([OpenX6100](https://github.com/gdyuldin/x6100_gui)). **DSC**: Hany El Imam, 1KO125.
-- **LQ8, LQ4 y LQ2**: formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib), de Luis Quesada (HB9IPH).
+- **LQ8, LQ4, LQ2 y LQ16**: formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib), de Luis Quesada (HB9IPH).
 - Mapa de DX MAP: [Natural Earth](https://www.naturalearthdata.com/), dominio público.
 - **RSID**, de Patrick Lindecker (F6CTE). Países: `cty.dat`, de Jim Reisert (AD1C).
 - NAVTEX, SSTV, fax y CW nacen en **[FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy)**, el firmware de EA2OY para la mcHF.

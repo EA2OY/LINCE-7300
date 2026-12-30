@@ -111,7 +111,7 @@ elif parte == "flechas":
     abre(0, 5); a = v("nave_v"); pbt(-2); debe(v("nave_v") == a - 56, "INVASORES: TWIN PBT"); r.foto("invasores"); sale()
     abre(0, 6); a = v("rumbo_"); tecla(FUNC); debe(v("rumbo_") == a + 16, "ASTEROIDES: gira"); sale()
     abre(0, 7); r.ms(600); a = v("lvy"); g = v("gas"); tecla(PMULTI, 50); tecla(PMULTI, 300); debe(v("gas") < g, "ALUNIZAJE: frena"); r.foto("luna"); sale()
-    abre(0, 9); tecla(ARR); debe(v("ry") == 10 or v("vidas") < 3, "RANA: salta"); r.foto("rana"); sale()
+    abre(0, 9); tecla(ARR); debe(v("ry2") == 10 or v("vidas") < 3, "RANA: salta"); r.foto("rana"); sale()
     abre(0, 10); a = v("p_a"); dial(40); debe(v("p_a") != a, "LABERINTO: gira"); a = (v("p_x"), v("p_y")); dial(-40); tecla(MSC, 600); debe((v("p_x"), v("p_y")) != a, "LABERINTO: anda"); r.foto("laberinto"); sale()
     abre(0, 11); tecla(FUNC); debe(v("qdx") == 1, "COMECOCOS: derecha"); r.foto("coco"); sale()
     abre(2, 1); a = r.mem("d8", 16); tecla(MENU); tecla(ABA); tecla(FUNC); debe(r.mem("d8", 16) != a, "2048"); r.foto("2048"); sale()

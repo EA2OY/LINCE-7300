@@ -4,17 +4,19 @@
 static uint32_t nivel = 1;                               /* el mismo para todos: 0 facil, 1 medio, 2 dificil */
 static void b_nivel(int y)
 {
+    if (J_dos) return;                                   /* de dos no piensa la radio */
     static const char *const E[3] = { "NIVEL: FACIL", "NIVEL: MEDIO", "NIVEL: ALTO" }, *const I[3] = { "LEVEL: EASY", "LEVEL: MEDIUM", "LEVEL: HARD" };
     J_boton(262, y, 206, 36, T(E[nivel], I[nivel]), 0);
 }
 static int t_nivel(int x, int y, int y0)
 {
-    if (!J_en(x, y, 262, y0, 206, 36)) return 0;
+    if (J_dos || !J_en(x, y, 262, y0, 206, 36)) return 0;
     nivel = (nivel + 1u) % 3u;
     b_nivel(y0);
     return 1;
 }
 static void dice(const char *a, uint32_t c) { J_rect(252, 30, 226, 44, NEGRO); J_centro(252, 226, 40, a, 2, c); }
+static void dice_t(int j) { dice(J_tur(j), J_col(j)); J_centro(252, 226, 60, j ? "DIAL, A/B" : "TWIN PBT, M.SCOPE", 1, GRIS); }
 static uint32_t ia_desde, ia_max;
 static int corta;
 static int harto(void) { static uint32_t n; if (!corta && !(++n & 15u) && (J_corta() || J_ms - ia_desde > ia_max)) corta = 1; return corta; }
@@ -26,7 +28,7 @@ typedef struct { uint8_t f, t, n, damas; uint8_t com[12]; } Jug;
 static Dam da, da_ia;
 #define JM 48
 static Jug da_leg[JM], da_mejor;
-static Jug pila_j[12][JM];
+static Jug (*pila_j)[JM];                                /* 12, de la memoria grande: se pide al empezar */
 static uint32_t da_n, da_sin;
 static int da_cog, da_uf, da_ut;
 static int duenyo(int q) { return !q ? -1 : q >> 2; }
@@ -111,7 +113,7 @@ static int da_valor(const Dam *d)
 static int da_busca(const Dam *d, int prof, int a, int b, int capa)
 {
     if (harto()) return 0;
-    if (capa > 11) return da_valor(d);
+    if (capa > 11 || !pila_j) return da_valor(d);
     Jug *const l = pila_j[capa];
     const int n = da_genera(d, l);
     if (!n) return -20000 + capa;
@@ -161,7 +163,7 @@ static void da_casilla(int s)
         if ((q & 3) == 2) J_disco(x + 15, y + 15, 6, AMAR);
     }
     for (uint32_t i = 0; i < da_n; i++) {
-        if (da_cog < 0 && da.turno == 0 && da_leg[i].n && da_leg[i].f == s) J_marco(x + 1, y + 1, 28, 28, AMAR);
+        if (da_cog < 0 && (J_dos || da.turno == 0) && da_leg[i].n && da_leg[i].f == s) J_marco(x + 1, y + 1, 28, 28, AMAR);
         if (da_leg[i].f == da_cog && da_leg[i].t == s) { J_rect(x + 11, y + 11, 8, 8, AMAR); break; }
     }
 }
@@ -170,17 +172,20 @@ static void da_turno(void)
 {
     da_n = (uint32_t)da_genera(&da, da_leg);
     da_dibuja();
-    if (!da_n) {
+    if (!da_n && J_dos) J_gana(!da.turno);
+    else if (!da_n) {
         int k = 0;
         for (int s = 0; s < 64; s++) k += duenyo(da.c[s]) == 0;
         if (da.turno) J_pon((int32_t)(100u * (nivel + 1u)) + 5 * k);
         J_fin(da.turno, da.turno ? T("GANAS", "YOU WIN") : T("GANA LA RADIO", "RADIO WINS"));
     } else if (da_sin > 50u) J_fin(0, T("TABLAS", "DRAW"));
+    else if (J_dos) { dice_t(da.turno); if (da_leg[0].n) J_centro(252, 226, 100, T("TIENES QUE COMER", "YOU MUST CAPTURE"), 2, AMAR); else J_rect(252, 96, 226, 24, NEGRO); }
     else if (da.turno) { dice(T("PENSANDO...", "THINKING..."), GRIS); da_ia = da; J_pide(); }
     else dice(da_leg[0].n ? T("TIENES QUE COMER", "YOU MUST CAPTURE") : T("TE TOCA", "YOUR MOVE"), VERDE);
 }
 static void da_ini(void)
 {
+    if (!pila_j) pila_j = ic_alloc(12u * sizeof *pila_j);
     memset(&da, 0, sizeof da);
     for (int s = 0; s < 64; s++) if ((s / 8 + s % 8) & 1) da.c[s] = s < 24 ? 5 : s >= 40 ? 1 : 0;
     da_cog = da_uf = da_ut = -1; da_sin = 0;
@@ -199,7 +204,7 @@ static void da_aplica(const Jug *j)
 }
 static void da_toca(int x, int y, int ev)
 {
-    if (ev != EV_BAJA || t_nivel(x, y, 100) || J_piensa || da.turno || !J_en(x, y, 6, 28, 240, 240)) return;
+    if (ev != EV_BAJA || t_nivel(x, y, 100) || J_piensa || (da.turno && !J_dos) || !J_en(x, y, 6, 28, 240, 240)) return;
     const int s = (y - 28) / 30 * 8 + (x - 6) / 30;
     if (da_cog >= 0) for (uint32_t i = 0; i < da_n; i++) if (da_leg[i].f == da_cog && da_leg[i].t == s) { da_aplica(&da_leg[i]); return; }
     da_cog = -1;
@@ -210,7 +215,8 @@ static void da_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; da_a
 static const Zona damas_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_damas = { "DAMAS", "DRAUGHTS", da_ini, da_paso, da_toca, 0, da_piensa,
     "Reglas españolas.\nEs obligatorio comer, y comer lo máximo.\nLa dama se mueve por toda la diagonal.",
-    "Spanish rules.\nYou must capture, and capture the most.\nA king moves along the whole diagonal.", 0, damas_z, 2, 0, 0 };
+    "Spanish rules.\nYou must capture, and capture the most.\nA king moves along the whole diagonal.", 0, damas_z, 2, 0, 0, 0, 0,
+    "`J1`, blancas. `J2`, negras.\nEs obligatorio comer, y comer lo máximo.", "`P1`, white. `P2`, black.\nYou must capture, and capture the most.", 0 };
 
 /* ---- REVERSI: 1 quien juega (blancas), 2 la radio ---- */
 static uint8_t rv[64], rv_ia[64];
@@ -298,12 +304,13 @@ static void rv_dibuja(void)
         a += rv[s] == 1; b += rv[s] == 2;
         J_rect(x, y, 29, 29, s == rv_ult ? 0xFF308848u : 0xFF206838u);
         if (rv[s]) J_disco(x + 14, y + 14, 12, rv[s] == 1 ? BLANCO : 0xFF101010u);
-        else if (rv_turno == 1 && rv_pon(rv, s, 1, 0)) J_rect(x + 12, y + 12, 5, 5, AMAR);
+        else if ((rv_turno == 1 || (J_dos && rv_turno)) && rv_pon(rv, s, rv_turno, 0)) J_rect(x + 12, y + 12, 5, 5, AMAR);
     }
     J_rect(262, 160, 206, 60, NEGRO);
     J_disco(290, 176, 10, BLANCO); J_num(310, 168, a, 2, BLANCO);
     J_disco(290, 204, 10, 0xFF404040u); J_num(310, 196, b, 2, BLANCO);
     J_pon(a);
+    if (J_dos) J_pts2 = b;
 }
 static void rv_sigue(void)
 {
@@ -314,13 +321,15 @@ static void rv_sigue(void)
             rv_dibuja();
             int a = 0, b = 0;
             for (int s = 0; s < 64; s++) { a += rv[s] == 1; b += rv[s] == 2; }
+            if (J_dos) { J_gana(a == b ? 2 : a < b); return; }
             J_pon(a > b ? a + 64 * (int)nivel : 0);
             J_fin(a > b, a > b ? T("GANAS", "YOU WIN") : a < b ? T("GANA LA RADIO", "RADIO WINS") : T("EMPATE", "DRAW"));
             return;
         }
     }
     rv_dibuja();
-    if (rv_turno == 2) { dice(T("PENSANDO...", "THINKING..."), GRIS); memcpy(rv_ia, rv, 64); J_pide(); }
+    if (J_dos) dice_t(rv_turno - 1);
+    else if (rv_turno == 2) { dice(T("PENSANDO...", "THINKING..."), GRIS); memcpy(rv_ia, rv, 64); J_pide(); }
     else dice(T("TE TOCA", "YOUR MOVE"), VERDE);
 }
 static void rv_ini(void)
@@ -334,10 +343,10 @@ static void rv_ini(void)
 }
 static void rv_toca(int x, int y, int ev)
 {
-    if (ev != EV_BAJA || t_nivel(x, y, 100) || rv_turno != 1 || !J_en(x, y, 6, 28, 240, 240)) return;
+    if (ev != EV_BAJA || t_nivel(x, y, 100) || (J_dos ? !rv_turno : rv_turno != 1) || !J_en(x, y, 6, 28, 240, 240)) return;
     const int s = (y - 28) / 30 * 8 + (x - 6) / 30;
-    if (!rv_pon(rv, s, 1, 1)) return;
-    rv_ult = s; rv_turno = 2;
+    if (!rv_pon(rv, s, rv_turno, 1)) return;
+    rv_ult = s; rv_turno = 3 - rv_turno;
     beep(600, 50);
     rv_sigue();
 }
@@ -354,7 +363,8 @@ static void rv_paso(uint32_t dt)
 static const Zona reversi_z[2] = { { 6, 28, 30, 30, 30, 30, 8, 8, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_reversi = { "REVERSI", "REVERSI", rv_ini, rv_paso, rv_toca, 0, rv_piensa,
     "Pon una ficha blanca y encierra fichas negras.\nLas encerradas pasan a ser tuyas.\nLas esquinas no se pierden.",
-    "Place a white disc and trap black discs.\nThe trapped discs become yours.\nYou cannot lose a corner.", 0, reversi_z, 2, 0, 0 };
+    "Place a white disc and trap black discs.\nThe trapped discs become yours.\nYou cannot lose a corner.", 0, reversi_z, 2, 0, 0, 0, 0,
+    "`J1`, blancas. `J2`, negras.\nEncierra fichas del otro.\nGana quien acaba con más.", "`P1`, white. `P2`, black.\nTrap the discs of the other player.\nThe most discs win.", 0 };
 
 /* ---- CONECTA 4: 7 x 6 ---- */
 static uint8_t c4[6][7], c4_ia[6][7];                    /* fila 0 abajo */
@@ -432,7 +442,8 @@ static void c4_piensa(void)
 static void c4_ficha(int f, int c) { J_disco(6 + 34 * c + 17, 54 + 34 * (5 - f) + 17, 14, c4[f][c] == 1 ? AMAR : c4[f][c] == 2 ? ROJO : 0xFF101420u); }
 static void c4_turno_(void)
 {
-    if (c4_turno == 2) { dice(T("PENSANDO...", "THINKING..."), GRIS); memcpy(c4_ia, c4, sizeof c4); J_pide(); }
+    if (J_dos) dice_t(c4_turno - 1);
+    else if (c4_turno == 2) { dice(T("PENSANDO...", "THINKING..."), GRIS); memcpy(c4_ia, c4, sizeof c4); J_pide(); }
     else dice(T("TE TOCA", "YOUR MOVE"), VERDE);
 }
 static void c4_ini(void)
@@ -453,17 +464,19 @@ static void c4_echa(int c)
     c4_ficha(f, c);
     beep(c4_turno == 1 ? 600 : 400, 60);
     if (c4_n > 40 || c4_gana(c4, f, c)) dice("", GRIS);
+    if (J_dos && c4_gana(c4, f, c)) { J_gana(c4_turno - 1); return; }
     if (c4_gana(c4, f, c)) { if (c4_turno == 1) J_pon((int)(100 * (nivel + 1u)) + 42 - c4_n); J_fin(c4_turno == 1, c4_turno == 1 ? T("CUATRO EN RAYA", "FOUR IN A ROW") : T("GANA LA RADIO", "RADIO WINS")); return; }
     if (++c4_n > 41) { J_fin(0, T("EMPATE", "DRAW")); return; }
     c4_turno = 3 - c4_turno;
     c4_turno_();
 }
-static void c4_toca(int x, int y, int ev) { if (ev == EV_BAJA && !t_nivel(x, y, 100) && c4_turno == 1 && x >= 6 && x < 244) c4_echa((x - 6) / 34); }
+static void c4_toca(int x, int y, int ev) { if (ev == EV_BAJA && !t_nivel(x, y, 100) && (J_dos || c4_turno == 1) && x >= 6 && x < 244) c4_echa((x - 6) / 34); }
 static void c4_paso(uint32_t dt) { (void)dt; if (J_lista()) { J_piensa = 0; if (c4_mejor >= 0) c4_echa(c4_mejor); } }
 static const Zona conecta_z[2] = { { 6, 54, 34, 204, 34, 0, 7, 1, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_conecta = { "4 EN RAYA", "4 IN A ROW", c4_ini, c4_paso, c4_toca, 0, c4_piensa,
     "Toca una columna y la ficha cae.\nPon cuatro seguidas.",
-    "Touch a column to drop a disc.\nPut four in a row.", 0, conecta_z, 2, 0, 0 };
+    "Touch a column to drop a disc.\nPut four in a row.", 0, conecta_z, 2, 0, 0, 0, 0,
+    "`J1`, amarillas. `J2`, rojas.\nPon cuatro seguidas.", "`P1`, yellow. `P2`, red.\nPut four in a row.", 0 };
 
 /* ---- TRES EN RAYA ---- */
 static uint8_t tr[9];
@@ -490,13 +503,22 @@ static void tr_ficha(int s)
     if (tr[s] == 1) for (int d = -2; d <= 2; d++) { ic_gfx_line(x + 14 + d, y + 14, x + 60 + d, y + 60, VERDE); ic_gfx_line(x + 60 + d, y + 14, x + 14 + d, y + 60, VERDE); }
     if (tr[s] == 2) { J_disco(x + 38, y + 38, 27, NARAN); J_disco(x + 38, y + 38, 20, OSCURO); }
 }
-static void tr_mesa(void) { memset(tr, 0, 9); tr_n = 0; tr_ms = 0; for (int s = 0; s < 9; s++) tr_ficha(s); if (J_rnd(2)) tr_ms = J_ms + 400u; dice(T("TU ERES LA X", "YOU ARE X"), BLANCO); }
-static void tr_ini(void) { J_limpia(NEGRO); tr_g = 0; b_nivel(100); J_txt(262, 160, T("EL MARCADOR SUBE CON CADA", "SCORE GOES UP WITH EACH"), 1, GRIS); J_txt(262, 172, T("VICTORIA; SE ACABA AL PERDER", "WIN; IT ENDS WHEN YOU LOSE"), 1, GRIS); tr_mesa(); }
+static int tr_t;                                         /* de dos: 0 la X, 1 el circulo; empieza cada vez uno */
+static void tr_mesa(void) { memset(tr, 0, 9); tr_n = 0; tr_ms = 0; for (int s = 0; s < 9; s++) tr_ficha(s); if (J_dos) { tr_t = (J_puntos + J_pts2 + tr_g++) & 1; dice_t(tr_t); return; } if (J_rnd(2)) tr_ms = J_ms + 400u; dice(T("TU ERES LA X", "YOU ARE X"), BLANCO); }
+static void tr_ini(void) { J_limpia(NEGRO); tr_g = 0; b_nivel(100); if (J_dos) { tr_mesa(); return; } J_txt(262, 160, T("EL MARCADOR SUBE CON CADA", "SCORE GOES UP WITH EACH"), 1, GRIS); J_txt(262, 172, T("VICTORIA; SE ACABA AL PERDER", "WIN; IT ENDS WHEN YOU LOSE"), 1, GRIS); tr_mesa(); }
 static uint32_t tr_otra;
 static int tr_mira(void)
 {
     const int g = tr_gana(tr);
     if (!g && tr_n < 9) return 0;
+    if (J_dos) {
+        J_jug = g == 2; if (g) J_suma(1); J_jug = 0;
+        if (J_puntos > 2 || J_pts2 > 2) { J_gana(g - 1); return 1; }
+        if (g) bien();
+        dice(!g ? T("EMPATE", "DRAW") : g == 2 ? T("PUNTO J2", "POINT: P2") : T("PUNTO J1", "POINT: P1"), g ? J_col(g - 1) : AMAR);
+        tr_otra = (J_ms + 1200u) | 1u;
+        return 1;
+    }
     if (g == 2) { J_fin(0, T("GANA LA RADIO", "RADIO WINS")); return 1; }
     if (g == 1) { J_suma(1 + (int)nivel * 2); bien(); }
     dice(g ? T("GANAS", "YOU WIN") : T("EMPATE", "DRAW"), g ? VERDE : AMAR);
@@ -509,9 +531,10 @@ static void tr_toca(int x, int y, int ev)
     if (ev != EV_BAJA || t_nivel(x, y, 100) || tr_ms || tr_otra || !J_en(x, y, 10, 30, 240, 240)) return;
     const int s = (y - 30) / 80 * 3 + (x - 10) / 80;
     if (tr[s]) return;
-    tr[s] = 1; tr_n++;
+    tr[s] = (uint8_t)(1 + (J_dos ? tr_t : 0)); tr_n++;
     tr_ficha(s);
-    beep(600, 50);
+    beep(tr[s] == 1 ? 600 : 400, 50);
+    if (J_dos) { if (!tr_mira()) { tr_t ^= 1; dice_t(tr_t); } return; }
     if (!tr_mira()) tr_ms = J_ms + 450u;
 }
 static void tr_paso(uint32_t dt)
@@ -539,7 +562,8 @@ static void tr_ini2(void) { tr_otra = 0; tr_ini(); }
 static const Zona raya_z[2] = { { 10, 30, 80, 80, 80, 80, 3, 3, 0 }, { 262, 100, 206, 36, 0, 0, 1, 1, 0 } };
 const Juego g_raya = { "TRES EN RAYA", "TIC-TAC-TOE", tr_ini2, tr_paso, tr_toca, 0, 0,
     "Pon tres seguidas.\nCada victoria suma un punto.\nSi pierdes una partida, se acaba.",
-    "Put three in a row.\nEach win is one point.\nOne defeat ends the game.", 0, raya_z, 2, 0, 0 };
+    "Put three in a row.\nEach win is one point.\nOne defeat ends the game.", 0, raya_z, 2, 0, 0, 0, 0,
+    "`J1`, la X. `J2`, el círculo.\nGana quien llega antes a tres victorias.", "`P1`, the X. `P2`, the circle.\nThe first to win three times wins.", 0 };
 
 /* ---- HUNDIR LA FLOTA: 10 x 10 ---- */
 static uint8_t mar[2][10][10];                           /* 0 agua, 1-5 barco; +16 disparado. 0: la de la radio */
@@ -568,7 +592,7 @@ static void fl_celda(int l, int y, int x)
     const int q = mar[l][y][x], b = q & 15, px = (l ? 254 : 6) + 22 * x, py = 44 + 22 * y;
     uint32_t c = 0xFF184880u;
     if (q & 16) c = !b ? 0xFF6888A8u : queda_[l][b] ? NARAN : ROJO;
-    else if (l && b) c = 0xFFA0A8B0u;
+    else if (l && b && !J_dos) c = 0xFFA0A8B0u;          /* de dos no se ve ninguna */
     J_rect(px, py, 21, 21, c);
     if (q & 16 && !b) J_rect(px + 8, py + 8, 5, 5, BLANCO);
 }
@@ -576,6 +600,12 @@ static void fl_mar(int l) { for (int y = 0; y < 10; y++) for (int x = 0; x < 10;
 static void fl_cab(void)
 {
     J_rect(0, Y0, 480, 18, NEGRO);
+    if (J_dos) {
+        J_turno = fl_turno;
+        J_txt(8, 29, T("J1 DISPARA AQUI", "P1 SHOOTS HERE"), 1, fl_turno ? GRIS : J_col(0));
+        J_txt(256, 29, T("J2 DISPARA AQUI", "P2 SHOOTS HERE"), 1, fl_turno ? J_col(1) : GRIS);
+        return;
+    }
     J_txt(8, 29, T("ENEMIGO: DISPARA AQUI", "ENEMY: SHOOT HERE"), 1, fl_turno ? GRIS : VERDE);
     J_txt(256, 29, fl_pon ? T("LA TUYA: TOCA PARA RECOLOCAR", "YOURS: TOUCH TO REARRANGE") : T("LA TUYA", "YOURS"), 1, GRIS);
 }
@@ -588,12 +618,22 @@ static int fl_dispara(int l, int x, int y)               /* 1: tocado */
     else { fl_celda(l, y, x); if (b) Son_Nota1(1500, 120, SON_RUIDO); else beep(180, 90); }
     int n = 0;
     for (int i = 1; i < 6; i++) n += queda_[l][i];
+    if (!n && J_dos) { J_gana(l); return b; }
     if (!n) { if (!l) J_pon(200 - fl_tiros); J_fin(!l, l ? T("FLOTA HUNDIDA", "YOUR FLEET SANK") : T("GANAS", "YOU WIN")); }
     return b;
 }
 static void fl_toca_(int x, int y, int ev)
 {
-    if (ev != EV_BAJA || fl_turno || y < 44 || y >= 264) return;
+    if (ev != EV_BAJA || (fl_turno && !J_dos) || y < 44 || y >= 264) return;
+    if (J_dos) {                                         /* cada uno, a su mar; si da, repite */
+        const int l = fl_turno, x0 = l ? 254 : 6;
+        if (x < x0 || x >= x0 + 220) return;
+        x = (x - x0) / 22; y = (y - 44) / 22;
+        if (mar[l][y][x] & 16) return;
+        if (!fl_dispara(l, x, y)) fl_turno = !l;
+        if (!J_acabado()) fl_cab();
+        return;
+    }
     if (x >= 254) { if (fl_pon) { fl_coloca(1); fl_mar(1); } return; }
     if (x < 6 || x >= 226) return;
     x = (x - 6) / 22; y = (y - 44) / 22;
@@ -606,7 +646,7 @@ static void fl_toca_(int x, int y, int ev)
 static void fl_paso_(uint32_t dt)
 {
     (void)dt;
-    if (!fl_turno || (int32_t)(J_ms - fl_ms) < 0) return;
+    if (J_dos || !fl_turno || (int32_t)(J_ms - fl_ms) < 0) return;
     int bx = 0, by = 0, best = -1;
     for (int y = 0; y < 10; y++) for (int x = 0; x < 10; x++) {              /* por donde caben mas barcos, y al lado de lo tocado */
         if (mar[1][y][x] & 16) continue;
@@ -629,10 +669,12 @@ static void fl_paso_(uint32_t dt)
     if (fl_dispara(1, bx, by)) fl_ms = J_ms + 700u; else fl_turno = 0;
     if (!J_acabado()) fl_cab();
 }
+static const Zona flota_z2[2] = { { 6, 44, 21, 21, 22, 22, 10, 10, 0 }, { 254, 44, 21, 21, 22, 22, 10, 10, 0 } };
 static const Zona flota_z[2] = { { 6, 44, 21, 21, 22, 22, 10, 10, 0 }, { 254, 44, 219, 219, 0, 0, 1, 1, 0 } };
 const Juego g_flota = { "HUNDIR FLOTA", "BATTLESHIPS", fl_ini_, fl_paso_, fl_toca_, 0, 0,
     "Dispara en el mar de la izquierda.\nSi das a un barco, tiras otra vez.\nHay barcos de 5, 4, 3, 3 y 2. No se tocan.",
-    "Shoot at the sea on the left.\nA hit gives you another shot.\nThe ships are 5, 4, 3, 3 and 2 long.\nThey do not touch.", 0, flota_z, 2, 0, 0 };
+    "Shoot at the sea on the left.\nA hit gives you another shot.\nThe ships are 5, 4, 3, 3 and 2 long.\nThey do not touch.", 0, flota_z, 2, 0, 0, 0, 0,
+    "`J1` dispara a la izquierda. `J2`, a la derecha.\nLos barcos no se ven: los pone la radio.\nSi das a uno, tiras otra vez.", "`P1` shoots on the left, `P2` on the right.\nThe ships are hidden. The radio places them.\nA hit gives you another shot.", flota_z2 };
 
 /* ---- VEINTIUNA: fichas de mentira, diez manos ---- */
 static uint8_t baraja[52];

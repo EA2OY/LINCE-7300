@@ -231,11 +231,13 @@ static const uint16_t FIG[7][13] = { { 0 },
     { 0x0300, 0x0FC0, 0x0300, 0x0780, 0x3CF0, 0x7FF8, 0x7FF8, 0x7FF8, 0x3FF0, 0x1FE0, 0x1FE0, 0x3FF0, 0x3FF0 } };
 static int cogida, ult_f, ult_t;                         /* -1: ninguna */
 static uint32_t legales[220], n_leg, jugadas;
-static struct { Pos p; } hist[24];
+static struct { Pos p; } *hist;                          /* 24, con mv */
+#define LADO (J_dos ? 0u : humano)                       /* desde donde se mira; de dos, las blancas abajo */
+#define MIO (J_dos ? juego.turno : humano)               /* quien puede tocar */
 static uint32_t n_hist, repes[128], n_rep;
 static void casilla(int s)
 {
-    const int f = s >> 4, c = s & 7, x = TX + TC * (humano ? 7 - c : c), y = TY + TC * (humano ? f : 7 - f), q = juego.b[s];
+    const int f = s >> 4, c = s & 7, x = TX + TC * (LADO ? 7 - c : c), y = TY + TC * (LADO ? f : 7 - f), q = juego.b[s];
     uint32_t col = (f + c) & 1 ? 0xFF789860u : 0xFF486838u;
     if (s == ult_f || s == ult_t) col = 0xFF8A8430u;
     if (s == cogida) col = 0xFF3878C0u;
@@ -287,12 +289,16 @@ static void turno_(void)
     if (!juego.medio) n_rep = 0;
     if (n_rep < 128u) repes[n_rep++] = h;
     if (!n_leg) {
-        if (jaque && juego.turno != humano) { J_pon((int32_t)(100u * (nivel + 1u) + (jugadas < 60u ? 60u - jugadas : 0u))); J_fin(1, T("JAQUE MATE", "CHECKMATE")); }
+        if (J_dos) J_gana(jaque ? !juego.turno : 2);
+        else if (jaque && juego.turno != humano) { J_pon((int32_t)(100u * (nivel + 1u) + (jugadas < 60u ? 60u - jugadas : 0u))); J_fin(1, T("JAQUE MATE", "CHECKMATE")); }
         else J_fin(0, jaque ? T("TE DAN MATE", "YOU ARE MATED") : T("TABLAS: AHOGADO", "STALEMATE"));
         return;
     }
     if (r >= 2u || juego.medio >= 100 || pocas()) { J_fin(0, T("TABLAS", "DRAW")); return; }
-    if (juego.turno == humano)
+    if (J_dos) {
+        dice(J_tur(juego.turno), J_col(juego.turno));
+        if (jaque) J_centro(252, 226, 60, T("JAQUE", "CHECK"), 1, NARAN);
+    } else if (juego.turno == humano)
         dice(jaque ? T("JAQUE: TE TOCA", "CHECK: YOU PLAY") : T("TE TOCA", "YOUR MOVE"), jaque ? NARAN : VERDE);
     else {
         dice(T("PENSANDO...", "THINKING..."), GRIS);
@@ -304,7 +310,7 @@ static void aplica(uint32_t m)
 {
     Antes u;
     memcpy(&p, &juego, sizeof p);
-    if (p.turno == humano) {
+    if ((J_dos || p.turno == humano) && hist) {
         if (n_hist == 24u) { memmove(&hist[0], &hist[1], 23u * sizeof hist[0]); n_hist--; }
         hist[n_hist++].p = juego;
         jugadas++;
@@ -319,8 +325,8 @@ static void aplica(uint32_t m)
 static void botones(void)
 {
     static const char *const E[3] = { "NIVEL: FACIL", "NIVEL: MEDIO", "NIVEL: ALTO" }, *const I[3] = { "LEVEL: EASY", "LEVEL: MEDIUM", "LEVEL: HARD" };
-    J_boton(262, 100, 206, 36, T(E[nivel], I[nivel]), 0);
-    J_boton(262, 142, 206, 36, humano ? T("JUGAR BLANCAS", "PLAY WHITE") : T("JUGAR NEGRAS", "PLAY BLACK"), 0);
+    if (!J_dos) J_boton(262, 100, 206, 36, T(E[nivel], I[nivel]), 0);
+    if (!J_dos) J_boton(262, 142, 206, 36, humano ? T("JUGAR BLANCAS", "PLAY WHITE") : T("JUGAR NEGRAS", "PLAY BLACK"), 0);
     J_boton(262, 184, 206, 36, T("DESHACER", "UNDO"), 0);
 }
 static void ini(void)
@@ -328,6 +334,7 @@ static void ini(void)
     static const uint8_t F[8] = { R, N, A, D, K, A, N, R };
 #ifdef __arm__
     if (!mv && (mv = ic_alloc(2400u * (sizeof *mv + sizeof *orden)))) orden = (int16_t *)(void *)(mv + 2400);
+    if (!hist) hist = ic_alloc(24u * sizeof *hist);
     if (!mv) { J_limpia(NEGRO); return; }
 #endif
     memset(&juego, 0, sizeof juego);
@@ -345,25 +352,26 @@ static void toca(int x, int y, int ev)
 {
     if (ev != EV_BAJA) return;
     if (x >= 262) {
+        if (J_dos && y < 184) return;
         if (y >= 100 && y < 136) { nivel = (nivel + 1u) % 3u; botones(); }
         else if (y >= 142 && y < 178) { humano ^= 1u; J_otra(); }
         else if (y >= 184 && y < 220 && n_hist && !J_piensa) {
             juego = hist[--n_hist].p;
             cogida = ult_f = ult_t = -1;
-            if (n_rep > 1u) n_rep -= 2;
+            if (n_rep > 1u) n_rep -= 2u; else n_rep = 0;
             tablero();
             turno_();
         }
         return;
     }
-    if (J_piensa || juego.turno != humano || x < TX || y < TY || x >= TX + 8 * TC || y >= TY + 8 * TC) return;
+    if (J_piensa || juego.turno != MIO || x < TX || y < TY || x >= TX + 8 * TC || y >= TY + 8 * TC) return;
     int c = (x - TX) / TC, f = 7 - (y - TY) / TC;
-    if (humano) { c = 7 - c; f = 7 - f; }
+    if (LADO) { c = 7 - c; f = 7 - f; }
     const int s = f * 16 + c;
     if (cogida >= 0)
         for (uint32_t i = 0; i < n_leg; i++)
             if ((int)(legales[i] & 255) == cogida && (int)(legales[i] >> 8 & 255) == s) { aplica(legales[i]); return; }
-    cogida = juego.b[s] && juego.b[s] >> 3 == (int)humano && s != cogida ? s : -1;
+    cogida = juego.b[s] && juego.b[s] >> 3 == (int)MIO && s != cogida ? s : -1;
     tablero();
 }
 static void paso(uint32_t dt)
@@ -376,7 +384,8 @@ static void paso(uint32_t dt)
 static const Zona ajedrez_z[2] = { { TX, TY, TC, TC, TC, TC, 8, 8, 0 }, { 262, 100, 206, 36, 0, 42, 1, 3, 0 } };
 const Juego g_ajedrez = { "AJEDREZ", "CHESS", ini, paso, toca, 0, piensa,
     "Toca una pieza. Las jugadas posibles salen en amarillo.\nToca la casilla de destino.",
-    "Touch a piece. The legal moves are yellow.\nTouch the square where it goes.", 0, ajedrez_z, 2, 0, 0 };
+    "Touch a piece. The legal moves are yellow.\nTouch the square where it goes.", 0, ajedrez_z, 2, 0, 0, 0, 0,
+    "`J1`, blancas. `J2`, negras.\n`DESHACER`, con el dedo: vuelve una jugada.", "`P1`, white. `P2`, black.\n`UNDO`, by touch: takes one move back.", 0 };
 
 #ifdef PRUEBA_AJEDREZ                                    /* tests/prueba_ajedrez.c: contar jugadas y comparar con las conocidas */
 void aj_pon(const char *fen)

@@ -20,7 +20,7 @@ def abre():
         if r.var("page") != 3: r.toca(240, 200); r.ms(700); r.toca(430, 248); r.ms(700)
         r.toca(100, 120)
     elif app == "morse": r.toca(214, 18)
-    elif app == "juegos": r.toca(240, 250)
+    elif app == "juegos": r.toca(148, 250)
     elif app == "panel_k": r.tecla(13, 3); r.ms(300); r.toca(315, 250)                                   # MENU, AYUDA
     elif app[:5] == "panel":                             # FUNC, pagina 3
         y = {"panel_y": 253, "panel_i": 251, "panel_x": 230}[app]; r.tecla(13, 4); r.ms(300); r.toca(446, y); r.ms(300); r.toca(446, y); r.ms(300); r.toca(34, {"panel_y": 215, "panel_i": 213, "panel_x": 199}[app])

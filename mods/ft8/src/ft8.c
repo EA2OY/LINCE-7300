@@ -144,7 +144,7 @@ static ftx_candidate_t *cand;              /* 100 */
 static ftx_message_t *seen;                /* 32 */
 static volatile uint32_t mode, req_mode;        /* current / requested mode (M_FT8, M_FT4, M_FT2) */
 static int16_t *raw;                       /* the slot's audio at 8 kHz, for coh.c */
-#define RAW_MAX 120000u
+#define RAW_MAX (NSPS_MAX * 94u)
 static float *coh_work;
 static uint32_t run_mark;                  /* the sample the slot being processed starts at */
 static volatile int32_t time_adj;          /* samples the slots start after (+) the radio's clock */
@@ -153,13 +153,13 @@ static int32_t run_adj;                    /* that of the slot being processed *
 
 const char *ft8_mode_name(int m)
 {
-    static const char n[3][4] =
+    static const char n[M_COUNT][5] =
 #ifdef LQ
-        { "LQ8", "LQ4", "LQ2" };
+        { "LQ8", "LQ4", "LQ2", "LQ16" };
 #else
         { "FT8", "FT4", "FT2" };
 #endif
-    return n[m == M_FT2 ? 2 : m == M_FT4];
+    return n[m >= 0 && m < M_COUNT ? m : 0];
 }
 
 int32_t ft8_time_adj_ms(void)
@@ -277,7 +277,11 @@ static int zorro(const ftx_message_t *m, char *out)
 /* one decoded message: into the list, unless it is there already; 0 = already there */
 static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, int start, float noise)
 {
-    static const float offset[M_COUNT] = { SNR_OFFSET, SNR_OFFSET_FT4, SNR_OFFSET_FT2 };
+    static const float offset[M_COUNT] = { SNR_OFFSET, SNR_OFFSET_FT4, SNR_OFFSET_FT2,
+#ifdef LQ
+        SNR_OFFSET - 3.0f                        /* tonos a la mitad: a cada uno le toca la mitad del ruido */
+#endif
+    };
     for (int k = 0; k < nseen; k++)
         if (seen[k].hash == msg->hash && !memcmp(seen[k].payload, msg->payload, sizeof msg->payload))
             return 0;
@@ -297,7 +301,7 @@ static int take(const ftx_message_t *msg, const ftx_candidate_t *c, float hz, in
         struct ft8_decode *d = &work->d[work->n++];
         d->hz = (uint16_t)(hz + 0.5f);
         uint8_t tones[FT4_NN];                 /* the longer of the two */
-        if (mode)
+        if (rx_es4(mode))
             ft4_encode(msg->payload, tones);
         else
             ft8_encode(msg->payload, tones);
@@ -378,7 +382,7 @@ static void occupied(void)
         lev[c] = (uint8_t)(cnt[c] ? sum[c] / cnt[c] : 0u);
     Hu_Oye(run_parity, lev);
     for (uint32_t i = 0; i < work->n; i++)
-        Hu_Senal(run_parity, work->d[i].hz, mode == M_FT2 ? 170 : mode ? 90 : 50);
+        Hu_Senal(run_parity, work->d[i].hz, mode == M_FT2 ? 170 : mode == M_FT4 ? 90 : mode == M_LQ16 ? 25 : 50);
 }
 
 /* the list on the screen. An empty slot does not take the last one away, for three slots: half of the slots may well be empty,
@@ -424,12 +428,12 @@ static void decode_slot(void)
         stpcpy(stpcpy(stpcpy(stpcpy(t, ft8_cfg.mycall), " "), his), " RR73");
         ap_c = rx_ap_texto(&ap[0], t, 58, &hash_if);
     }
-    if (ft8_cfg.ap && (!mode || ft8_qso_running())) {
+    if (ft8_cfg.ap && (!rx_es4(mode) || ft8_qso_running())) {
         if (ft8_cfg.mycall[0]) {
             stpcpy(stpcpy(t, ft8_cfg.mycall), " K1ABC FN42");
             ap_n = rx_ap_texto(&ap[1], t, 29, 0);
         }
-        if (!mode)
+        if (!rx_es4(mode))
             ap_n += rx_ap_texto(&ap[1 + ap_n], "CQ K1ABC FN42", 29, 0);
     }
     uint32_t end = run_mark + rx_slot_q(mode) * 2000u, got[4] = { 0, 0, 0, 0 };
@@ -445,7 +449,7 @@ static void decode_slot(void)
             } else {
                 if (got[i >> 5] >> (i & 31) & 1u)
                     continue;
-                if ((int32_t)(wr - end) > (int32_t)(mode == M_FT2 ? 4800u : mode ? 5600u : 8000u)) {
+                if ((int32_t)(wr - end) > (int32_t)(mode == M_FT2 ? 4800u : mode == M_FT4 ? 5600u : 8000u)) {
                     ic_log_u32("ft8.coh_cut", (uint32_t)(n - i));
                     break;
                 }
@@ -507,8 +511,8 @@ static int monitor_ok(void)
 static void setup_monitor(uint32_t m)
 {
     rx_set_mode(m);
-    monitor_config_t cfg = { 300.0f, m ? 2650.0f : 2700.0f, RATE, m ? 2 : IC_CFG_TIME_OSR, 2,
-                             m ? FTX_PROTOCOL_FT4 : FTX_PROTOCOL_FT8 };
+    monitor_config_t cfg = { 300.0f, rx_es4(m) ? 2650.0f : 2700.0f, RATE, rx_es4(m) ? 2 : IC_CFG_TIME_OSR, 2,
+                             rx_es4(m) ? FTX_PROTOCOL_FT4 : FTX_PROTOCOL_FT8 };
     monitor_init(&mon, &cfg);
     ft8_alloc_done();
 }
@@ -544,15 +548,15 @@ static void worker(void *arg)
     ft8_cfg_load();                            /* the settings file on the SD card */
     ft8_freq_load();                           /* the list of FT8 / FT4 frequencies (freq.c) */
     ft8_ui_preset_boot();                      /* FT8 was running at a power cut: settings back */
-    /* always FT8 first: its blocks are the larger ones, and FT4 and FT2 reuse them */
+    /* always FT8 (LQ16) first: its blocks are the larger ones, and the others reuse them */
     ft8_alloc_record(1);
-    setup_monitor(M_FT8);
+    setup_monitor(M_LARGO);
     ft8_alloc_record(0);
-    if (monitor_ok() && ft8_cfg.mode) {
+    if (monitor_ok() && ft8_cfg.mode != M_LARGO) {
         ft8_alloc_reuse();
         setup_monitor((uint32_t)ft8_cfg.mode);
-        mode = req_mode = (uint32_t)ft8_cfg.mode;
     }
+    mode = req_mode = (uint32_t)ft8_cfg.mode;
     if (!monitor_ok()) {
         ic_log("ft8.no_memory");
         if (overlay_ok) {
@@ -565,7 +569,7 @@ static void worker(void *arg)
             ic_sleep_ms(1000);
         }
     }
-    frame = ic_alloc(1280u * sizeof *frame);
+    frame = ic_alloc(NSPS_MAX * sizeof *frame);
     cand = ic_alloc(100u * sizeof *cand);
     seen = ic_alloc(32u * sizeof *seen);
     work = ic_alloc(sizeof *work);
@@ -784,7 +788,7 @@ void on_tick(void)
     ic_clock(&c);
     uint32_t now = wr;
     if (c.sec != last_sec) {
-        if (last_sec != 0xFF && c.sec % 15u == 0 && c.sec < 60u && !ft8_tx_active()) {
+        if (last_sec != 0xFF && c.sec % (mode == M_LQ16 ? 30u : 15u) == 0 && c.sec < 60u && !ft8_tx_active()) {
             uint32_t q = c.sec * 4u, step = rx_slot_q(mode);
             uint32_t at = now + (uint32_t)time_adj;       /* where this boundary really is */
             if (!synced) {
@@ -821,7 +825,7 @@ void on_tick(void)
     if (!started) {
         started = 1;
         /* 32 KB: monitor_process (ft8_lib) keeps two FFT-sized arrays on the stack,
-         * about 20 KB for FT8; 16 KB overflowed */
-        ic_log_u32("ft8.thread", ic_thread_start(worker, 0, 32768));
+         * about 20 KB for FT8 (LQ16: 40); 16 KB overflowed */
+        ic_log_u32("ft8.thread", ic_thread_start(worker, 0, 12288u + NSPS_MAX * 16u));
     }
 }

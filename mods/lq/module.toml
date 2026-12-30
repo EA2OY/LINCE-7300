@@ -1,13 +1,13 @@
-# App LQ8 / LQ4 / LQ2 (Luis Quesada, HB9IPH; lq8.org) para la IC-7300: la app FT8 con otros grupos de Costas y otros mensajes. Base: mods/ft8 de https://github.com/JJ1BBY/ic_cfw_apps (MIT); ver README.md
+# App LQ16 / LQ8 / LQ4 / LQ2 (Luis Quesada, HB9IPH; lq8.org) para la IC-7300: la app FT8 con otros grupos de Costas y otros mensajes. Base: mods/ft8 de https://github.com/JJ1BBY/ic_cfw_apps (MIT); ver README.md
 [module]
 models = ["ic7300"]
 id = "es.ea2oy.lq"
-name = "LQ8 / LQ4 / LQ2"
+name = "LQ8 / LQ4 / LQ2 / LQ16"
 short = "LQ"
 version = "0.8.0"
 authors = ["EA2OY", "ic705-cleanroom contributors"]
 license = "GPL-3.0-only"
-description = "LQ8, LQ4 y LQ2 (HB9IPH) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. Solo cambia la frecuencia si se toca una banda."
+description = "LQ8, LQ4, LQ2 y LQ16 (HB9IPH) sin ordenador: recibe, contesta y llama CQ, y guarda el log ADIF en la SD. Transmite por la memoria de voz de la radio, con las comprobaciones de la propia radio. Solo cambia la frecuencia si se toca una banda."
 sdk = ">=0.2, <0.3"
 
 [firmware]
@@ -23,7 +23,7 @@ supports = ["7300-1.43"]
 "preset.record" = "on_preset"
 
 [launcher]
-name = "LQ8 / LQ4 / LQ2"
+name = "LQ8/LQ4/LQ2/LQ16"
 entry = "on_launch"
 stop = "on_stop"
 order = 11
@@ -151,7 +151,7 @@ key = "mode"
 type = "enum"
 label = "Modo al empezar"
 default = "LQ8"
-choices = { LQ8 = "LQ8", LQ4 = "LQ4", LQ2 = "LQ2" }
+choices = { LQ8 = "LQ8", LQ4 = "LQ4", LQ2 = "LQ2", LQ16 = "LQ16" }
 
 [[settings]]
 key = "auto_mode"

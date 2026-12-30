@@ -509,6 +509,25 @@ Todo se puede jugar con el dedo, y todo, hasta elegir en la lista, sin tocar la 
 - **`DIAL 1` a `DIAL 5`**, en la lista: lo rápido que responde el mando de sintonía. Si se te escapa, bájalo.
 - **`QUICK`, con un toque corto.** Si la mantienes pulsada, se abre la lista de apps. El mando de volumen sigue siendo el volumen.
 
+### Dos jugadores
+![Seis juegos para dos](img/juegos_dos.png)
+
+En la portada de dieciséis juegos sale `2 JUGADORES`. Tócalo para empezar. Con `▲` y `▼` también se elige.
+
+| | Jugador 1, mano izquierda | Jugador 2, mano derecha |
+|---|---|---|
+| Moverse | TWIN PBT, `MENU` y `FUNCTION` (o `NB` y `NR`) | Mando de sintonía, `RIT` y `CLEAR` |
+| Arriba y abajo | `P.AMP` y `NOTCH` | `MULTI`, `▲` y `▼` |
+| Botón | `M.SCOPE` | `A/B`, o apretar `MULTI` |
+| Acción fuerte | `QUICK`, o apretar TWIN PBT | `SPLIT` |
+
+- **A la vez:** Bloques, Serpiente, Flappy Icom, Ladrillos, Pong, Invasores, Asteroides, Patos y Rana. Con el dedo, media pantalla para cada uno.
+- **Por turnos:** ajedrez, damas, reversi, 4 en raya, tres en raya, hundir la flota y Parejas. Arriba pone `TURNO J1` o `TURNO J2`. Los mandos del otro no hacen nada.
+- **Dos mandos** por LINCE-BUS: uno para cada jugador.
+- En Bloques, 2, 3 o 4 filas de una vez mandan 1, 2 o 4 filas de basura al otro.
+- En hundir la flota no se ve ningún barco: la radio los pone al azar en los dos mares.
+- Las partidas de dos no guardan récord.
+
 ### Bloques: continuo o normal
 ![Portada de Bloques](img/bloques.png)
 
@@ -656,19 +675,21 @@ Sale apagado de fábrica. Déjalo apagado si no lo usas: por ese cable se puede 
 - El ratón hace de dedo. La rueda hace de `MULTI`. `Esc` hace de `EXIT`.
 - El teclado escribe donde haya un teclado en la pantalla. En CW, RTTY, PSK y Olivia, `F1` a `F12` escriben tus textos. **`Enter` transmite.**
 - En LOGBOOK, escribe el contacto y pulsa `Enter`. Otro `Enter` lo apunta.
-- En los juegos valen el teclado y dos mandos.
+- En los juegos valen el teclado y dos mandos. En EMULA y EMULA NEO, `Mandos USB 1 y 2` los cambia entre sí.
 
 Para hacer el aparato: [LINCE-BUS.md](LINCE-BUS.md).
 
 **El espectro en los juegos.** Mientras juegas, se apagan el espectro, `NB`, `NR` y el notch automático. Al salir vuelven como estaban. Si se va la luz a mitad de un juego, pueden quedarse apagados: enciéndelos tú.
 
-## LQ8, LQ4 y LQ2
+## LQ8, LQ4, LQ2 y LQ16
 Modos de Luis Quesada, HB9IPH, parecidos a FT8. La app se maneja igual que la de FT8: mira [su apartado](#ft8-ft4-y-ft2).
 
-- El botón de modo cambia LQ8 → LQ4 → LQ2. Los turnos son de 15, 7,5 y 3,75 segundos.
+- El botón de modo cambia LQ8 → LQ4 → LQ2 → LQ16. Los turnos son de 15, 7,5, 3,75 y 30 segundos.
+- `LQ16` oye señales 3 dB más débiles que LQ8. Transmite 25 segundos seguidos: baja la potencia.
 - Solo te entiende quien use el mismo modo. Con FT8 no se mezcla.
 - Los contactos van al mismo `FT8LOG.ADI`, con su modo.
-- Los mensajes para dos estaciones a la vez se leen, pero la app no los manda. LQ16 no está.
+- Los mensajes para dos estaciones a la vez se leen, pero la app no los manda.
+- `BANDA` pone las frecuencias de lq8.org. Son las de LQ8: los otros modos aún no tienen las suyas.
 
 ## FELD-HELL
 ![PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB](img/nuevas_08b.png)

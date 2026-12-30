@@ -4,7 +4,7 @@
 Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. El cargador cambia: hay que grabar el `mod.dat` nuevo.
 
 ### Apps nuevas
-- **LQ8, LQ4 y LQ2:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. Tienen su propia ayuda. LQ16 no está.
+- **LQ8, LQ4, LQ2 y LQ16:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. Tienen su propia ayuda. LQ16 es el más lento y el que oye señales más débiles.
 - **FELD-HELL:** el texto se dibuja y lo lees tú. Aguanta mucho ruido. Transmite.
 - **APRS:** paquetes en HF (300 baudios) y en FM (1200). Estaciones oídas, mensajes con acuse y baliza. No transmite hasta que lo permites.
 - **FONÍA:** guarda siempre el último minuto recibido, para oírlo otra vez. También transmite tus mensajes de voz, con CQ automático.
@@ -19,7 +19,8 @@ Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real
 
 ### Cambios
 - **LINCE-BUS:** la radio entiende teclado, ratón, dos mandos y la tarjeta por `REMOTE` o por USB, con un aparato que falta por hacer. Sale apagado. Se enciende en ARCHIVOS.
-- **EMULA:** imagen en 4:3.
+- **JUEGOS, para dos:** dieciséis juegos se pueden jugar de dos en dos. El primero juega con la mano izquierda y el segundo con la derecha, o con un mando cada uno.
+- **EMULA:** imagen en 4:3. EMULA y EMULA NEO dejan cambiar entre sí los dos mandos USB.
 - **Juegos:** apagan el espectro, `NB`, `NR` y el notch mientras juegas, y los devuelven al salir.
 - **DOOM:** todo el menú se maneja con las teclas o el mando.
 - **La lista de apps** admite 48. Tiene ocho páginas.

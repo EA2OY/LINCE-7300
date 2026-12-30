@@ -5,29 +5,29 @@ const Ay_Tema ay_temas[] = {
     "LQ es un modo nuevo de Luis Quesada, HB9IPH. Suena como FT8, pero un programa de FT8 no lo lee.\n"
     "Cada contacto usa menos mensajes. El primero que manda quien contesta lleva ya el informe:\n"
     "`CQ EA1ABC IN73`\n`EA1ABC EA2XYZ IN91 -03`\n`EA2XYZ EA1ABC R+05`\n`EA1ABC EA2XYZ 73`\n"
-    "La página del modo es lq8.org. Está en pruebas: puede cambiar.\nEsta app no tiene LQ16.",
+    "La página del modo es lq8.org. Está en pruebas: puede cambiar.\n`LQ16` es el más lento. Oye señales 3 dB más débiles que `LQ8`.",
     "LQ is a new mode by Luis Quesada, HB9IPH. It sounds like FT8, but an FT8 program does not read it.\n"
     "Each contact uses fewer messages. The first one from the answering station has the report:\n"
     "`CQ EA1ABC IN73`\n`EA1ABC EA2XYZ IN91 -03`\n`EA2XYZ EA1ABC R+05`\n`EA1ABC EA2XYZ 73`\n"
-    "The page of the mode is lq8.org. It is experimental: it can change.\nThis app does not have LQ16." } },
+    "The page of the mode is lq8.org. It is experimental: it can change.\n`LQ16` is the slowest. It hears signals 3 dB weaker than `LQ8`." } },
 { { "EMPEZAR", "START HERE" }, {
     "1. Pon la radio en hora.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y `USB`.\n"
-    "3. Espera un turno: 15 s en LQ8, 7,5 s en LQ4 y 3,75 s en LQ2.\n4. Las estaciones salen en la lista.\n"
-    "Toca la lista para verla entera. `VOLVER` la cierra. La app sigue recibiendo.\nEl botón `LQ8` cambia a `LQ4` y a `LQ2`.\n"
+    "3. Espera un turno: 30 s en LQ16, 15 s en LQ8, 7,5 s en LQ4 y 3,75 s en LQ2.\n4. Las estaciones salen en la lista.\n"
+    "Toca la lista para verla entera. `VOLVER` la cierra. La app sigue recibiendo.\nEl botón `LQ8` cambia a `LQ4`, `LQ2` y `LQ16`.\n"
     "Para salir: `MENU`, `CERRAR APP`.",
     "1. Set the radio's clock.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and `USB`.\n"
-    "3. Wait one slot: 15 s in LQ8, 7.5 s in LQ4 and 3.75 s in LQ2.\n4. The stations appear in the list.\n"
-    "Touch the list to see all of it. `BACK` closes it. The app keeps receiving.\nThe `LQ8` button changes to `LQ4` and `LQ2`.\n"
+    "3. Wait one slot: 30 s in LQ16, 15 s in LQ8, 7.5 s in LQ4 and 3.75 s in LQ2.\n4. The stations appear in the list.\n"
+    "Touch the list to see all of it. `BACK` closes it. The app keeps receiving.\nThe `LQ8` button changes to `LQ4`, `LQ2` and `LQ16`.\n"
     "To leave: `MENU`, `CLOSE APP`." } },
 { { "LLAMAR", "CALLING" }, {
     "Pon tu indicativo en `MENU`, `INDICATIVO`. Sin él no se transmite.\n"
     "#LLAMAR A UNA ESTACION\nToca su línea dos veces. La lista espera 6 s para que des el segundo toque.\nLa app hace el contacto y lo apunta en el log.\n"
     "#LLAMAR CQ\nToca `CQ`. La app contesta a quien te llame.\n#PARAR\nToca `PARAR TX`.\n"
-    AY_AJUSTE_ES "La app usa la memoria de voz T8 y la devuelve al cerrar.\n" AY_AVISOS_ES,
+    AY_AJUSTE_ES "En `LQ16` transmites 25 s seguidos. Baja la potencia.\nLa app usa la memoria de voz T8 y la devuelve al cerrar.\n" AY_AVISOS_ES,
     "Set your callsign in `MENU`, `CALLSIGN`. The app does not transmit without it.\n"
     "#CALL A STATION\nTouch its line twice. The list waits 6 s for the second touch.\nThe app makes the contact and logs it.\n"
     "#CALL CQ\nTouch `CQ`. The app answers the station that calls you.\n#STOP\nTouch `STOP TX`.\n"
-    AY_AJUSTE_EN "The app uses voice memory T8 and puts it back when you close.\n" AY_AVISOS_EN } },
+    AY_AJUSTE_EN "In `LQ16` you transmit for 25 s without a stop. Lower the power.\nThe app uses voice memory T8 and puts it back when you close.\n" AY_AVISOS_EN } },
 { { "COLORES Y LISTA", "COLORS AND LIST" }, {
     "Naranja: es para ti.\nRosa: estación vigilada.\nAzul claro: llama CQ.\nGris: ya trabajada en esta banda y modo.\nAmarillo con *: país nuevo.\n"
     "A la derecha salen el país y la distancia.\n#QUE SE VE\n`MENU`, `VER` cambia la lista:\n`TODO`\n`SOLO CQ`\n`CQ NUEVOS`: los que no has trabajado.\n"

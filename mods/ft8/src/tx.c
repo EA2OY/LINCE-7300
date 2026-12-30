@@ -37,7 +37,7 @@ static char pend_text[40], cur_text[40];
 /* Gaussian-smoothed frequency pulse over 3 symbols; it is symmetric, so only
  * the first half is kept, scaled to 0..32767 (3.75 KB for FT8 instead of
  * 15 KB). Sized for FT8, the longer symbol. */
-#define HALF_MAX (3u * 1280u / 2u)
+#define HALF_MAX (3u * NSPS_MAX / 2u)
 static int16_t *pulse;
 static uint32_t tx_ready;
 static volatile uint32_t tx_active, tx_mark, tx_n, tx_begin, tx_stop;
@@ -45,8 +45,13 @@ static volatile uint32_t pend_valid, pend_parity;
 static volatile uint32_t last_mark, last_parity, have_mark;
 static float phase;
 
-#define NEED_BYTES (14u * FS * 2u)                 /* 14 s of 16-bit samples */
-#define MAKE_BYTES (29u * FS)                       /* 14.5 s */
+#ifdef LQ
+#define NEED_S 28u                                  /* LQ16: 25.28 s, y hasta 2 de espera */
+#else
+#define NEED_S 14u
+#endif
+#define NEED_BYTES (NEED_S * FS * 2u)              /* 14 s of 16-bit samples */
+#define MAKE_BYTES (NEED_BYTES + FS)                /* 14.5 s */
 
 static void put32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); p[2] = (uint8_t)(v >> 16); p[3] = (uint8_t)(v >> 24); }
 
@@ -62,7 +67,7 @@ static volatile uint32_t ending;             /* ic_tx_end asked for this transmi
 static volatile uint8_t near_busy[2];
 static int32_t tone = 1500;                  /* our lowest tone: the setting, or a free place (hueco.c) */
 static uint32_t retune;
-#define TX_MAX_MS 16000u                     /* FT8: 0.5 s + 12.64 s + up to 1.5 s late (FT4 less) */
+#define TX_MAX_MS (NEED_S * 1000u + 2000u)                     /* FT8: 0.5 s + 12.64 s + up to 1.5 s late (FT4 less) */
 
 static void set_channel(char *path, int ch) { path[sizeof vpath - 6] = (char)('0' + ch); }
 
@@ -287,23 +292,23 @@ void ft8_tx_set_mode(int m)
 {
     mode = (uint32_t)m;
     NSPS = rx_nsps(mode);
-    NN = mode ? FT4_NN : FT8_NN;
+    NN = rx_es4(mode) ? FT4_NN : FT8_NN;
     NWAVE = NN * NSPS;
     HALF = 3u * NSPS / 2u;
-    LATE = mode ? FS : FS * 3u / 2u;             /* FT4: 5.04 s of 7.5 s, FT2: 2.52 s of 3.75 s: at most 1 s late,
+    LATE = rx_es4(mode) ? FS : FS * 3u / 2u;             /* FT4: 5.04 s of 7.5 s, FT2: 2.52 s of 3.75 s: at most 1 s late,
                                                   * so that the whole frame ends inside the slot */
     tone_hz = (float)FS / (float)NSPS;
     pend_valid = 0;
     if (!pulse)
         return;
-    const float k = 5.336446f, bt = mode ? 1.0f : 2.0f;   /* k = pi * sqrt(2 / ln 2) */
+    const float k = 5.336446f, bt = rx_es4(mode) ? 1.0f : 2.0f;   /* k = pi * sqrt(2 / ln 2) */
     for (uint32_t i = 0; i < HALF; i++) {
         float t = ((float)i + 0.5f) / NSPS - 1.5f;   /* mid-sample: the mirrored half fits, the area is exactly 1 */
         pulse[i] = (int16_t)((erff(k * bt * (t + 0.5f)) - erff(k * bt * (t - 0.5f))) * 0.5f * 32767.0f + 0.5f);
     }
 }
 
-#define WIDTH (mode == M_FT2 ? 170 : mode ? 90 : 50)       /* of the signal, Hz */
+#define WIDTH (mode == M_FT2 ? 170 : mode == M_FT4 ? 90 : mode == M_LQ16 ? 25 : 50)       /* of the signal, Hz */
 static int32_t fija;                         /* Hound: the Fox's frequency */
 void ft8_tx_retune(void) { retune = 1; fija = 0; }
 void ft8_tx_fija(int32_t hz) { fija = hz; }
@@ -334,7 +339,7 @@ int ft8_tx_queue(const char *text, uint32_t parity)
         ic_log_u32("ft8.tx_free_hz", (uint32_t)tone);
     }
     retune = 0;
-    if (mode)
+    if (rx_es4(mode))
         ft4_encode(msg.payload, pend_tones);
     else
         ft8_encode(msg.payload, pend_tones);
@@ -374,7 +379,7 @@ static int16_t next_sample(void)
     if (phase > two_pi)
         phase -= two_pi;
     float a = 0.5f;
-    const uint32_t ramp = mode ? NSPS : NSPS / 8u;   /* FT4, FT2: the whole extra symbol at each end */
+    const uint32_t ramp = rx_es4(mode) ? NSPS : NSPS / 8u;   /* FT4, FT2: the whole extra symbol at each end */
     if (n < ramp)
         a *= 0.5f * (1.0f - cosf(3.1415927f * n / ramp));
     else if (n >= NWAVE - ramp)
@@ -422,7 +427,7 @@ static void begin(uint32_t mark, uint32_t late)
 /* the worker, for every decoded slot (ft8.c): is a station near our audio frequency? */
 void ft8_tx_heard(const struct ft8_slot *s)
 {
-    uint32_t near = 0, span = s->mode == M_FT2 ? 180u : s->mode ? 90u : 55u;
+    uint32_t near = 0, span = s->mode == M_FT2 ? 180u : s->mode == M_FT4 ? 90u : s->mode == M_LQ16 ? 30u : 55u;
     for (uint32_t i = 0; i < s->n; i++) {
         int32_t d = (int32_t)s->d[i].hz - ft8_tx_tone();
         if (d < (int32_t)span && d > -(int32_t)span)

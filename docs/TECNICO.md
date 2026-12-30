@@ -88,6 +88,9 @@ El cargador no deja sacar audio propio por el altavoz. `parches/sdk-sonido.patch
 - MORSE y JUEGOS no tienen el permiso `tx`.
 - En el emulador, las muestras van a la salida de escuchar y ninguna a la de transmitir. **Que se oiga por el altavoz hay que comprobarlo en la radio:** el DSP no se emula. Las apps funcionan también sin sonido.
 
+**JUEGOS para dos:** un juego los admite si tiene `dos_es`. `J_dos` dice si juegan dos; `J_jug`, de quién es lo que llega a `dial`, `mando` y `toca`; `J_turno`, a quién le toca (-1: a la vez).
+`dos()` lee las teclas apretadas de cada mano. Un paso de TWIN PBT vale por tres del dial. Bloques guarda el segundo pozo aparte y lo cambia por el primero (`cambia()`) en vez de llevar dos copias de las reglas.
+
 **JUEGOS** (`mods/juegos`): cada juego es una estructura `Juego` (empezar, paso, dedo, dial, pensar) en `juego.h`. Se dibuja solo lo que cambia, en `ui.tick`, que llega unas
 2.300 veces por segundo en el emulador; los juegos avanzan cada 16 ms. Las jugadas largas se piensan en el hilo de la app, con una copia del tablero y un número de jugada: si se cambia de partida, la vieja
 no vale. `tests/prueba_ajedrez.c` cuenta las jugadas legales desde posiciones conocidas (197.281, 97.862 y 674.624: correctas). `herramientas/sokoban_niveles.py` hizo los 20
@@ -114,7 +117,7 @@ Los de la pantalla y los de los manuales siguen las reglas de ASD-STE100 (inglé
 ## La letra (0.7)
 `comun/letra2.c` sustituye a `ic_gfx_text` a doble tamaño: Aileron con cuatro grises, en la misma celda de 12 x 14, con acentos y con el cero cruzado. Basta incluir `letra2_usa.h` y compilar `letra2.c` en la app.
 Los datos (5 kB) los hace `herramientas/letra_apps.py`. Van en cada app y no en el cargador: lo que crece el cargador se lo quita a todas.
-JUEGOS va muy justa de memoria (unos 5 kB libres): las tablas grandes, con `ic_alloc`.
+JUEGOS va muy justa de memoria: las tablas grandes, con `ic_alloc`. EMULA, más: menos de 1 kB libre.
 
 ## Pantalla grande
 `Vis_*`, en `comun/menu.inc`. La app tapa la pantalla de la radio, pero solo retiene la entrada mientras hay un dedo puesto: así el dial y las teclas
@@ -225,7 +228,11 @@ Protocolo y órdenes, en `docs/LINCE-BUS.md`. El código es `sdk/src/bus.c`, den
 
 ### LQ (`mods/lq`)
 Los archivos de `src/` incluyen los de `mods/ft8/src` con `LQ` definido. Cambian los tonos de sincronía (`costas.c`) y los mensajes (`lq_msg.c`, `varicode.inc`). Si se toca FT8, hay que probar las dos.
-- **LQ16, estudiado y sin hacer.** Turnos de 30 s y 25,28 s de emisión: el doble que LQ8, así que cada símbolo dura el doble. La memoria no es problema: quedan 792 KB libres y el espectrograma pediría unos 180 más. Lo que hay que tocar son los modos, que hoy son tres en toda la app: turnos, selector, frecuencias y registro. Y falta comprobar el formato con el programa oficial.
+- **LQ16** es el cuarto modo (`M_LQ16`, solo con `LQ` definido). Es la trama de LQ8 a la mitad de velocidad: símbolo de 320 ms, tonos a 3,125 Hz, turno de 30 s y 25,28 s de emisión. Los 49 vectores oficiales tienen los mismos tonos en los dos.
+- Para saber si un modo lleva cuatro tonos, `rx_es4(modo)`. No vale mirar si es distinto de cero.
+- Los bloques de memoria se piden para el modo más grande (`M_LARGO`) y los demás los reutilizan. LQ16 deja de escuchar en 28,2 s, para descifrar antes del turno siguiente.
+- La grabación en silencio de T8 dura 28 s en LQ, para que quepa LQ16.
+- Un modo sin frecuencias en `LQFREQ.TXT` usa las de LQ8, y al sintonizarlas no se cambia de modo.
 
 ## CARRERAS
 `mods/coches`. La pista son tramos con curva y altura; `motor.c` pinta el suelo con perspectiva fila a fila, y los coches y objetos, que vienen ya dibujados desde siete lados en `COCHES.BIN`.
@@ -407,7 +414,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_paneles.py y|k|x|i 1..11 [carpeta] [en]`: los paneles, un estilo y una parte cada vez; se pueden lanzar a la vez. Toca cada botón y lee después la radio por su clavija
   `REMOTE`. `tests/ver_paneles.c`, en el PC: dibuja todas las pantallas y, con `-DREVISA`, avisa de textos que no caben, se pisan o quedan tapados, y cuenta los colores (hoja 99).
 - Apps de la 0.8: `probar_logbook.py 1..3`, `probar_dxmap.py`, `probar_fonia.py 1|2`, `probar_audiolab.py 1|2`, `probar_escaner.py 1|2`, `probar_aprs.py 300|1200`, `probar_selcal.py`, `probar_reloj.py chu|wwv` y `probar_hell.py`, con `[carpeta] [en]`.
-- `herramientas/probar_lq.py LQ8|LQ4|LQ2 contesta|llama [carpeta]`: un contacto completo. Antes hay que pasar `tests/test_lq.py` en el PC, que deja el programa `work/pc/test_lq.exe`. Con `LQREF` (el programa que sale de `tests/lq_ref.cpp` y `lq_lib`), la otra estación es la biblioteca oficial.
+- `herramientas/probar_lq.py LQ8|LQ4|LQ2|LQ16 contesta|llama [carpeta]`: un contacto completo. Antes hay que pasar `tests/test_lq.py` en el PC, que deja el programa `work/pc/test_lq.exe`. Con `LQREF` (el programa que sale de `tests/lq_ref.cpp` y `lq_lib`), la otra estación es la biblioteca oficial.
 - `herramientas/probar_neogeo.py JUEGO.neo [carpeta] [seg=N] [ipt=5]`: abre, mide, juega, guarda y carga. El juego lo pone cada uno. **Ni el juego ni sus fotos van a Git.**
 - `herramientas/probar_lincebus.py puerto|raton|teclas|tarjeta|servicios|apagado [carpeta]`: el bus, con octetos por los dos puertos serie.
 - `herramientas/probar_usb_apps.py texto|ft8|logbook|archivos|juegos|coches|doom|emula|neogeo [carpeta] [ROM]`: teclado y mandos en cada app.
@@ -417,6 +424,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `tests/banco_antena.c`, en el PC: el motor que transmite contra una radio de mentira, con 16 averías (cable suelto, ROE alta, potencia de más, calor, lecturas que fallan, dial movido, cierre a medias...).
   Mira en cada paso la potencia, la frecuencia, lo que dura el tono y que todo vuelva a su sitio. `tests/ver_antena.c` dibuja las pantallas y avisa de textos que no caben.
 - `herramientas/probar_mandos.py bloques|patos|flechas|marco [carpeta] [carpeta con WAV]`: JUEGOS con las teclas y los mandos. Se pueden lanzar a la vez.
+- `herramientas/probar_dos.py accion1|accion2|mesa1|mesa2|mandos [carpeta] [en]`: JUEGOS para dos: TWIN PBT contra el dial, las teclas de cada mano y dos mandos por LINCE-BUS.
 - `tests/prueba_canciones.c`: las canciones de Bloques, `BLOQUES.TXT` y los WAV, también rotos.
 - `herramientas/probar_pantalla.py texto|js8|jtty|navtex|wspr|ft8 [carpeta]`: pantalla grande y texto verde. Con `GRANDE=1`, las demás pruebas usan esos ajustes, para mirar las fotos.
 - `herramientas/probar_ayuda.py APP [carpeta] [en]`: todas las páginas de la ayuda de una app. `tests/test_ayuda.c`, en el PC: que quepan, y las frases largas.

@@ -23,6 +23,7 @@ typedef struct {
     uint8_t tam, salto, vol, region, seis, gris, dial, multi, fija, dedos, fps, autog, pistola, turbo[2];
     uint8_t tecla[N_TEC];                                /* posicion en el frontal; 255 ninguna. En el orden de los bits B_* */
     char ruta[RUTA];
+    uint8_t cambia;                                      /* el mando USB 1 lleva al jugador 2, y el 2, al 1 */
 } Cfg;
 extern Cfg cfg;
 void Cfg_Guarda(void);

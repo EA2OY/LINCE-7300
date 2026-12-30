@@ -59,5 +59,16 @@ else:
         r.ms(1500); debe(r.var("pag") == 1, "abre el juego con el mando"); mando(A | ARR); mando(B | DER, 1); r.ms(200)
         debe(r.var("em_botones") & 0x3F == 17 and r.var("em_bot2") & 0x3F == 40, "dos jugadores a la vez", r.var("em_botones"), r.var("em_bot2"))
         mando(0); mando(0, 1); r.ms(200); debe(r.var("em_botones") == 0, "sueltos"); r.foto("3_juego")
-        v = [r.u8(0) for _ in ()]; pulsa(0x4000, 700); debe(r.var("pag") == 2, "MENU: pausa"); r.foto("4_pausa")
+        pulsa(0x4000, 700); debe(r.var("pag") == 2, "MENU: pausa"); r.foto("4_pausa")
+        c = (r.M["cfg"] + r.u32(r.R["ic__mod_delta"])) & 0xFFFFFFFF; n = 4 + 15 + 12 + 200                             # el ajuste de mandos cambiados: el 1 lleva al jugador 2
+        for i in range(5): pulsa(ABA, 120)               # AJUSTES, con el mando
+        r.foto("4_foco"); pulsa(A, 700)
+        debe(r.var("pag") == 3, "AJUSTES"); fila = 12 if caso == "neogeo" else 18
+        for _ in range(fila + 1): pulsa(ABA, 90)
+        r.ms(300); r.foto("5_ajuste"); pulsa(A, 1500); debe(r.u8(c + n) == 1, "MANDOS USB 1 Y 2: CAMBIADOS"); r.foto("6_cambiados")
+        for _ in range(4):
+            if r.var("pag") == 1: break
+            pulsa(0x4000, 700)
+        debe(r.var("pag") == 1, "vuelve al juego", r.var("pag")); mando(A | ARR); mando(B | DER, 1); r.ms(200)
+        debe(r.var("em_botones") & 0x3F == 40 and r.var("em_bot2") & 0x3F == 17, "los dos, cambiados", r.var("em_botones"), r.var("em_bot2")); mando(0); mando(0, 1); r.ms(200)
 r.foto("9"); print("RESULTADO:", caso, "FAIL " + "; ".join(mal) if mal else "PASS"); sys.exit(bool(mal))
