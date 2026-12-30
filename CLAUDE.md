@@ -21,8 +21,8 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
 ## Estado (30-12-2026)
-- **30-12-2026: publicada la `v0.8-beta`, con el sí de EA2OY.** Probada solo en el emulador. Qué falta y cómo se prueba: `docs/PENDIENTE-0.8.md`. Cambia el cargador: hay que grabar `mod.dat`.
-- 30-12-2026: la SD de EA2OY lleva la 0.8, de una compilación suya, no la del ZIP publicado. Falta que la grabe y lo cuente.
+- **30-12-2026: publicada la `v0.8-beta`, con el sí de EA2OY.** EA2OY la ha grabado y dice que funciona, sin detalle por app. Qué falta y cómo se prueba: `docs/PENDIENTE-0.8.md`. Cambia el cargador: hay que grabar `mod.dat`.
+- La radio de EA2OY lleva la 0.8 de una compilación suya, no la del ZIP publicado: no mezclar apps y `mod.dat`.
 - Nuevas en la 0.8: LQ, FELD-HELL, APRS, FONÍA, LOGBOOK, DX MAP, ESCÁNER, SELCAL, RELOJ, AUDIO LAB, PANEL I y EMULA NEO (en pruebas). Con ellas son treinta. Transmiten LQ, FELD-HELL, APRS, FONÍA y AUDIO LAB. FreeDV, descartado.
 - También en la 0.8: LINCE-BUS (teclado, ratón, mandos y tarjeta por CI-V; `docs/LINCE-BUS.md`). Solo el lado de la radio, apagado de fábrica. Falta el aparato de fuera. EMULA NEO ya tiene sonido y no pide BIOS.
 - También en la 0.8 (encargo 06): JUEGOS para dos (dieciséis juegos), LQ16 y mandos USB cambiados en EMULA y EMULA NEO. La revisión, en `bugs-mejoras/specs/07-revision-del-encargo-06.md` (no está en Git).

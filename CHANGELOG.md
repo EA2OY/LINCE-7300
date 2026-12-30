@@ -3,7 +3,7 @@
 ## 0.8 beta (30-12-2026)
 Doce apps nuevas (ya son treinta), juegos para dos, un cuarto panel y muchos arreglos. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
 
-Lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. Las apps que transmiten, la primera vez con carga artificial.
+**Funciona en una IC-7300 real, la de EA2OY.** Cada función se ha probado además en el PC y en la radio emulada. Las apps que transmiten, la primera vez con carga artificial.
 
 ### Apps nuevas: modos digitales
 - **LQ8, LQ4, LQ2 y LQ16.** Son los modos de Luis Quesada, HB9IPH. Se manejan como FT8: contestan, llaman y apuntan en el mismo `FT8LOG.ADI`.

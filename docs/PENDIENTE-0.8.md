@@ -1,6 +1,7 @@
 # LINCE 0.8: estado y relevo
 
 Rama `feat/v0.8`. Empezada el 30-12-2026. Quien siga: leer antes `CLAUDE.md` y `docs/TECNICO.md`.
+**30-12-2026: EA2OY dice que funciona en su IC-7300,** sin detalle por app. Lleva una compilación suya, no la del ZIP.
 **Publicada el 30-12-2026 como `v0.8-beta`,** con el sí de EA2OY.
 Para la próxima: nada se publica, ni se sube a `main`, ni se mueve una etiqueta sin su sí.
 

@@ -9,7 +9,7 @@ LINCE 7300 se ofrece gratis, «tal cual» y **sin garantía de ningún tipo**, c
 
 - **Lo instalas y lo usas por tu cuenta y riesgo.** Grabar un firmware no oficial puede dejar la radio inutilizada, averiarla, borrar
   ajustes o memorias, o hacerte perder la garantía del fabricante.
-- **Solo se ha probado en una radio real, y solo que se instala, arranca y abre las apps.** Lo demás está probado en un emulador. Nada de eso asegura que en la tuya funcione igual.
+- **Solo se ha probado en una radio real, la de EA2OY: se instala, arranca y funciona.** Lo demás está probado en un emulador. Nada de eso asegura que en la tuya funcione igual.
 - **Transmitir es responsabilidad de quien opera:** la licencia, la frecuencia, la potencia, la antena, la temperatura del equipo y las
   interferencias. Que la radio deje transmitir en un sitio no significa que esté permitido.
 - **No sirve para emergencias** ni para nada donde un fallo ponga en peligro a personas o bienes. Tampoco uses sus avisos NAVTEX para navegar.

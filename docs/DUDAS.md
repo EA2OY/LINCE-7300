@@ -128,7 +128,7 @@ actual pide un ordenador moderno.
 **He borrado un archivo con ARCHIVOS. ¿Se puede recuperar?** En la radio, no. Copia la tarjeta al ordenador de vez en cuando.
 
 ## Apps de la 0.8
-**¿Están probadas en una radio?** Todavía no. Solo en el PC y en la radio emulada.
+**¿Están probadas en una radio?** La 0.8 funciona en la IC-7300 de EA2OY. Falta probar los modos nuevos con otras estaciones y medir la transmisión.
 
 **¿Pongo la radio en `USB` o en `USB-D`?** En `USB`, sin DATA. Las apps transmiten con la memoria de voz de la radio, y con DATA no sale ese audio.
 
