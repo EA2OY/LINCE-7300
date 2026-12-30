@@ -287,6 +287,7 @@ if PI and PARTE == 1:                                    # las tres pantallas, l
     dado(100, 80); debe(v() & 8192, "la S, en dBm"); onda(2); r.foto("dbm"); dado(100, 80); debe(not v() & 8192, "y en S")
     prueba(90, 255, "271400", "CENT/FIX", 2); prueba(150, 255, "271700", "HOLD", 2)
     f0 = frec(); dado(48, 46); f1 = frec(); debe(f1 > f0, f"tocar una cifra: {f0} -> {f1}"); dado(48, 66); debe(frec() == f0, "y por debajo, vuelve"); dado(205, 56); debe(HOJ[r.var("hoja")] == "TEC", "tocar los Hz: teclear"); r.tecla(14, 4, 90, 500)
+    dado(48, 46); f0 = frec()                            # el A, en otra frecuencia que el B
     for x, y in ((360, 56), (360, 32)): dado(x, y); f1 = frec(); dado(x, y); debe(frec() == f0 and f1 != f0, f"A/B: {f1}")
     onda(3); dado(130, 160); f1 = frec(); debe(f1 != f0, f"tocar el espectro: {f0} -> {f1}"); run7300.dial(r.m, 40); r.ms(500); debe(frec() != f1, "el dial es el de la radio")
     dado(390, 255); onda(5); f0 = frec(); dado(64, 46); debe(frec() > f0, "un VFO: las cifras"); dado(64, 68); debe(frec() == f0, "y por debajo"); dado(290, 32); debe(frec() != f0, "un VFO: A/B"); dado(290, 32)

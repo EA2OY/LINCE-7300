@@ -58,7 +58,11 @@ class Radio:
         for n, b in archivos:                   # GRANDE=1: con la pantalla grande y el texto verde, para mirar las fotos
             fs.write_file(n, b + (b"big=1\r\ngreen=1\r\n" if "LINCE.SET" in n and os.environ.get("GRANDE") else b""))
         self.R = simbolos(self.out / "obj/resident.elf")
-        self.M = next(s for s in map(simbolos, (self.out / "obj").rglob("*.elf")) if marca in s)
+        k = (self.out / "MODS/LIST.TXT").read_text().split().index(app)       # el mapa de esta app: van en el orden de la lista
+        suyo = self.out / f"obj/m{k}/module.elf"
+        self.M = simbolos(suyo) if suyo.exists() else {}
+        if marca not in self.M:                 # una compilacion de una sola app, o con otro orden
+            self.M = next(s for s in map(simbolos, (self.out / "obj").rglob("*.elf")) if marca in s)
         self.visto = [0, ""]
         run7300.power_on_at_standby(m)
         m.run(2_400_000_000)
