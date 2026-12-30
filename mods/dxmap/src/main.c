@@ -267,10 +267,10 @@ static void pinta_info(void)
         p = P_s(b, ob.loc);
         if (ob.zonas) { p = P_s(p, "  "); p = P_s(p, PA_CON[ob.con]); p = P_s(p, "  CQ "); p = P_n(p, ob.cq); p = P_s(p, "  ITU "); P_n(p, ob.itu); }
         L_txt(X, 52, b, 0, CG);
-        L_redonda(246, 70, 112, 60, CP2, CF, 0x8A7A30); L_redonda(362, 70, 112, 60, CP2, CF, 0x705030);
-        L_centro(246, 112, 74, T("CAMINO CORTO", "SHORT PATH"), 0, 0xFFF080); L_centro(362, 112, 74, T("CAMINO LARGO", "LONG PATH"), 0, 0xE0A060);
-        P_s(gr(b, az), ""); L_centro(246, 112, 88, b, 4, CT); P_s(gr(b, (az + 180) % 360), ""); L_centro(362, 112, 88, b, 4, CT);
-        P_s(P_n(b, (uint32_t)km), " km"); L_centro(246, 112, 115, b, 0, CG); P_s(P_n(b, 40030u - (uint32_t)km), " km"); L_centro(362, 112, 115, b, 0, CG);
+        L_redonda(246, 68, 112, 66, CP2, CF, 0x8A7A30); L_redonda(362, 68, 112, 66, CP2, CF, 0x705030);
+        L_centro(246, 112, 71, T("CAMINO CORTO", "SHORT PATH"), 0, 0xFFF080); L_centro(362, 112, 71, T("CAMINO LARGO", "LONG PATH"), 0, 0xE0A060);
+        P_s(gr(b, az), ""); L_centro(246, 112, 84, b, 4, CT); P_s(gr(b, (az + 180) % 360), ""); L_centro(362, 112, 84, b, 4, CT);
+        P_s(P_n(b, (uint32_t)km), " km"); L_centro(246, 112, 118, b, 0, CG); P_s(P_n(b, 40030u - (uint32_t)km), " km"); L_centro(362, 112, 118, b, 0, CG);
         L_txt(X, 140, T("Allí", "There"), 1, CC);
         if (ob.zonas) { hm(b, m0 + ob.utc * 15); L_dcha(470, 140, b, 1, CT); L_dcha(424, 143, T("hora local", "local time"), 0, CG); }
         if (geo_orto(u_dia, ob.p, &s, &o)) { p = P_s(b, T("Sol: sale ", "Sun: rises ")); p = hm(p, s); p = P_s(p, T(", se pone ", ", sets ")); p = hm(p, o); P_s(p, " UTC"); } else P_s(b, s ? T("Siempre de día", "Always day") : T("Siempre de noche", "Always night"));

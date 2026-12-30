@@ -23,7 +23,7 @@ supports = ["7300-1.43"]
 name = "DOOM"
 entry = "on_launch"
 stop = "on_stop"
-order = 93
+order = 94
 modes = ["any"]
 
 [resources]

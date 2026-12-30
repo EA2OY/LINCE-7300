@@ -14,7 +14,7 @@ def debe(si, que):
     global mal
     if not si: mal += 1
     r.paso("bien" if si else "MAL", que)
-r = ra.Radio("NEOGEO.ICM", "neo_pag", "neogeo_" + J.stem.replace(" ", "")[:12] + ("_en" if EN else ""), OUT, [("IC-7300/ROMS/" + J.name, J.read_bytes()), ("IC-7300/ROMS/MALO.NEO", b"no es un juego " * 5000)], idioma=not EN)
+r = ra.Radio("EMUNEO.ICM", "neo_pag", "neogeo_" + J.stem.replace(" ", "")[:12] + ("_en" if EN else ""), OUT, [("IC-7300/ROMS/" + J.name, J.read_bytes()), ("IC-7300/ROMS/MALO.NEO", b"no es un juego " * 5000)], idioma=not EN)
 from emu_unicorn.run import UnicornMachine
 UnicornMachine.INSNS_PER_TICK = r.m.INSNS_PER_TICK = IPT          # 5: como la radio de verdad
 r.espera("neogeo.listo", 8000); r.ms(600)

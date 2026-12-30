@@ -22,11 +22,11 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. La 0.7 arranca en esa radio y sus juegos funcionan. Lo cambiado después (EMULA más rápido y botones nuevos en los juegos) solo se ha probado en la radio emulada. Aún no se han medido la potencia ni la temperatura al transmitir.
+> **La 0.6 funciona en una IC-7300 real, la de EA2OY,** y volver al firmware oficial con `POWER`, también. La 0.7 arranca en esa radio y sus juegos funcionan. Lo cambiado después, y todo lo nuevo de la 0.8, solo se ha probado en la radio emulada. Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
-La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da dieciocho apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da treinta apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
 
@@ -67,6 +67,15 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 <tr>
 <td width="50%" valign="top"><img src="docs/img/carreras.png" alt="CARRERAS: cuatro paisajes" width="100%"><br><b>CARRERAS</b><br>El dial es el volante.</td>
 <td width="50%" valign="top"><img src="docs/img/emula.png" alt="EMULA: lista, juego y ajustes" width="100%"><br><b>EMULA</b><br>Emulador de seis consolas. Los juegos los pones tú. En la imagen, programas de prueba propios.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08a.png" alt="LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER" width="100%"><br><b>Lo nuevo de la 0.8</b><br>LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08b.png" alt="PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB" width="100%"><br><b>Y más</b><br>PANEL I, APRS, SELCAL, RELOJ y FELD-HELL.</td>
 </tr>
 </table>
 
@@ -126,14 +135,25 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🎧 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
-| 🆕 **WXFAX** | Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados | No |
-| 🆕 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
-| 🎛️ **PANEL Y · K · X** | La radio con la cara de otros equipos, en tres apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
+| 🆕 **LQ8 · LQ4 · LQ2** | Los modos de HB9IPH, con la pantalla de FT8 | Contesta, llama y apunta el QSO |
+| 🆕 **FELD-HELL** | El texto dibujado, para leerlo con mucho ruido | Con textos preparados |
+| 🆕 **APRS** | Paquetes en HF y en FM: estaciones, distancia y mensajes | Mensajes y baliza, si lo permites |
+| 🆕 **FONÍA** | El último minuto, para oírlo otra vez o guardarlo | Tus mensajes de voz y CQ automático |
+| 🆕 **LOGBOOK** | Cuaderno para fonía, CW y activaciones (POTA, SOTA...) | No |
+| 🆕 **DX MAP** | Línea gris, rumbo, distancia y tus contactos en un mapa | No |
+| 🆕 **ESCÁNER** | Busca señales, las apunta y las graba | No |
+| 🆕 **SELCAL** | Llamadas a los aviones en HF | No |
+| 🆕 **RELOJ** | Compara el reloj de la radio con CHU y WWV | No |
+| 🆕 **AUDIO LAB** | Espectro del audio, notch con el dedo y comparar antenas | Uno o dos tonos, para medir |
+| 🆕 **EMULA NEO** (en pruebas) | Juegos `.NEO`, sin sonido todavía. Los pones tú | No |
+| 🗺️ **WXFAX** | Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados | No |
+| 📁 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
+| 🎛️ **PANEL Y · K · X · I** | La radio con la cara de otros equipos, en cuatro apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
 | 📐 **ANTENA** | Analizador: curva de ROE, todas las bandas, y cuánto alargar o acortar el hilo | Sí, para medir: tonos cortos con 10 W. Pregunta antes |
 | 🎮 **JUEGOS** | 32 en una sola app: ajedrez, damas, bloques, comecocos, un laberinto en 3D, prefijos, caza del zorro... | No |
-| 🆕 **CARRERAS** | Juego de coches: el dial es el volante. Seis paisajes, música y efectos | No |
-| 🆕 **DOOM** | El juego de 1993, con la pantalla, las teclas y el dial. El archivo WAD lo pones tú. | No |
-| 🆕 **EMULA** | Emulador de NES, Game Boy, Master System, Game Gear y Mega Drive. Los juegos los pones tú | No |
+| 🏎️ **CARRERAS** | Juego de coches: el dial es el volante. Seis paisajes, música y efectos | No |
+| 👾 **DOOM** | El juego de 1993, con la pantalla, las teclas y el dial. El archivo WAD lo pones tú. | No |
+| 🕹️ **EMULA** | Emulador de NES, Game Boy, Master System, Game Gear y Mega Drive. Los juegos los pones tú | No |
 
 Además:
 
@@ -242,7 +262,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.7.** La 0.6 está instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`. La 0.7 (27-12-2026) arranca en ella y sus juegos funcionan, aunque EMULA iba lento. Lo cambiado después solo se ha probado en la radio emulada.
+**Beta 0.8.** La 0.6 está instalada en una **IC-7300 real** (26-12-2026, la de EA2OY): arranca, funciona y vuelve al firmware oficial con `POWER`. La 0.7 (27-12-2026) arranca en ella y sus juegos funcionan, aunque EMULA iba lento. Lo cambiado después, y todo lo nuevo de la 0.8, solo se ha probado en la radio emulada.
 
 En el PC y en la radio emulada:
 
@@ -278,6 +298,8 @@ LINCE es **libre y gratuito**, hecho en ratos libres por y para radioaficionados
 - **WSPR**: protocolo de K1JT y método de recepción de WSJT-X (K9AN y K1JT).
 - **JS8**: formato y diccionario de [JS8Call](http://js8call.com/), de Jordan Sherer (KN4CRD).
 - **JTTY**: formato de WSJT-X y código de partida de Kris, SP2KMO ([OpenX6100](https://github.com/gdyuldin/x6100_gui)). **DSC**: Hany El Imam, 1KO125.
+- **LQ8, LQ4 y LQ2**: formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib), de Luis Quesada (HB9IPH).
+- Mapa de DX MAP: [Natural Earth](https://www.naturalearthdata.com/), dominio público.
 - **RSID**, de Patrick Lindecker (F6CTE). Países: `cty.dat`, de Jim Reisert (AD1C).
 - NAVTEX, SSTV, fax y CW nacen en **[FÉNIX](https://github.com/EA2OY/mchf-firmware-ea2oy)**, el firmware de EA2OY para la mcHF.
 
@@ -290,7 +312,7 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 **LINCE 7300 puts FT8, JS8, JTTY, SSTV, WSPR, RTTY, PSK31, Olivia, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Version 0.7 starts on that radio and its games run. The later changes (faster EMULA and new game keys) have only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.6 works on a real IC-7300,** and so does going back to the official firmware with `POWER`. Version 0.7 starts on that radio and its games run. The later changes, and everything new in 0.8, have only been tested on an emulated radio. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 | App | Receive | Transmit |
 | :--- | :--- | :--- |
@@ -302,14 +324,25 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🎧 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
-| 🆕 **WXFAX** | Weather maps by fax: 18 stations, schedules and timers | No |
-| 🆕 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
-| 🎛️ **PANEL Y · K · X** | The radio with the face of other rigs, in three apps, with the radio's own buttons and knobs | No |
+| 🆕 **LQ8 · LQ4 · LQ2** | HB9IPH's modes, with the FT8 screen | Answers, calls CQ and logs |
+| 🆕 **FELD-HELL** | Text painted on the screen, readable in heavy noise | With prepared texts |
+| 🆕 **APRS** | Packets on HF and FM: stations, distance and messages | Messages and beacon, if you allow it |
+| 🆕 **VOICE** (`FONIA`) | The last minute, to hear it again or save it | Your voice messages, and automatic CQ |
+| 🆕 **LOGBOOK** | Log for voice, CW and activations (POTA, SOTA...) | No |
+| 🆕 **DX MAP** | Grey line, bearing, distance and your contacts on a map | No |
+| 🆕 **SCANNER** (`ESCANER`) | Finds signals, logs them and records them | No |
+| 🆕 **SELCAL** | Selective calls to aircraft on HF | No |
+| 🆕 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV | No |
+| 🆕 **AUDIO LAB** | Audio spectrum, notch on a touch, antenna comparison | One or two tones, to measure |
+| 🆕 **EMULA NEO** (test) | `.NEO` games, no sound yet. You supply the games | No |
+| 🗺️ **WXFAX** | Weather maps by fax: 18 stations, schedules and timers | No |
+| 📁 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
+| 🎛️ **PANEL Y · K · X · I** | The radio with the face of other rigs, in four apps, with the radio's own buttons and knobs | No |
 | 📐 **ANTENNA** (`ANTENA`) | Analyzer: SWR curve, all the bands, and how much to lengthen or shorten the wire | Yes, to measure: short tones with 10 W. It asks first |
 | 🎮 **GAMES / JUEGOS** | 32 in one app: chess, draughts, blocks, dot muncher, 3D maze, prefixes, fox hunt... | No |
-| 🆕 **RACING** | Car game: the dial is the wheel. Six landscapes, music and effects | No |
-| 🆕 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. | No |
-| 🆕 **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |
+| 🏎️ **RACING** | Car game: the dial is the wheel. Six landscapes, music and effects | No |
+| 👾 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. | No |
+| 🕹️ **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |
 
 FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps **start in English**; `LANGUAGE / IDIOMA` changes them to Spanish, and the choice is saved. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
 

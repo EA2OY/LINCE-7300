@@ -5,15 +5,18 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene cinco páginas:
+La lista tiene ocho páginas:
 
-1. FT8, CW/RTTY/PSK/Olivia, JS8 y SSTV.
-2. WXFAX, WSPR, JTTY y NAVTEX.
-3. MORSE, JUEGOS, CARRERAS y EMULA.
-4. DOOM, ARCHIVOS, PANEL Y y PANEL K.
-5. PANEL X y ANTENA.
+1. FT8, LQ, FONÍA y CW/RTTY/PSK/Olivia.
+2. FELD-HELL, JS8, SSTV y WXFAX.
+3. WSPR, JTTY, APRS y NAVTEX.
+4. SELCAL, MORSE, LOGBOOK y DX MAP.
+5. ESCÁNER, RELOJ, JUEGOS y CARRERAS.
+6. EMULA, EMULA NEO, DOOM y ARCHIVOS.
+7. PANEL Y, PANEL K, PANEL X y PANEL I.
+8. ANTENA y AUDIO LAB.
 
-En la lista de la radio, los nombres salen en inglés: `GAMES`, `RACING`, `FILES`, `EMULATORS` y `ANTENNA`. Llevan al lado el español.
+En la lista de la radio, los nombres salen en inglés: `VOICE`, `SCANNER`, `TIME CHECK`, `GAMES`, `RACING`, `FILES`, `EMULATORS` y `ANTENNA`. Llevan al lado el español.
 
 ![Lista de apps](img/lista.png)
 
@@ -626,3 +629,97 @@ Emulador de consolas: NES, Game Boy, Game Boy Color, Master System, Game Gear y 
 - **Velocidad:** deja `Saltar cuadros` en `AUTO`. Si la radio no da abasto, la app dibuja menos imágenes, y el sonido se estira en vez de cortarse. Mega Drive es la que más pide.
 - **Medir la velocidad:** en `AJUSTES`, activa `Ver cuadros por segundo`. El primer número son las imágenes por segundo. El segundo, la velocidad del juego: 100 % es la buena.
 - **No funcionan todos los juegos.** Faltan los que llevan circuitos especiales.
+
+## EMULA NEO
+**En pruebas y sin sonido.** Abre juegos de cartucho en archivos `.NEO`. No transmite.
+
+LINCE no trae juegos. Pon los tuyos en `IC-7300\ROMS`. No hace falta la BIOS.
+
+- `START` empieza la partida. `SELECT` es la moneda.
+- En las teclas de la derecha: `A/B`, `SPLIT`, `V/M` y `RIT` son A, B, C y D.
+- Pausa, partidas guardadas y ajustes van como en EMULA.
+- El juego se lee de la tarjeta mientras juegas. Usa una tarjeta rápida.
+- **Algunos juegos no arrancan:** los que llevan un chip de protección o comprueban el sonido. Suelen ser los últimos que salieron.
+
+## LQ8, LQ4 y LQ2
+Modos de Luis Quesada, HB9IPH, parecidos a FT8. La app se maneja igual que la de FT8: mira [su apartado](#ft8-ft4-y-ft2).
+
+- El botón de modo cambia LQ8 → LQ4 → LQ2. Los turnos son de 15, 7,5 y 3,75 segundos.
+- Solo te entiende quien use el mismo modo. Con FT8 no se mezcla.
+- Los contactos van al mismo `FT8LOG.ADI`, con su modo.
+- Los mensajes para dos estaciones a la vez se leen, pero la app no los manda. LQ16 no está.
+
+## FELD-HELL
+![PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB](img/nuevas_08b.png)
+
+El texto se dibuja punto a punto y lo lees tú. Se entiende con mucho ruido. **Transmite.**
+
+- Toca `FREC.` y elige una. Suena como un raspado seco y rápido.
+- Toca la señal en el espectro de arriba. Cada línea sale dos veces: lee la que esté entera.
+- Si sale inclinada, toca `-` o `+` hasta que quede recta.
+- `TEXTOS` transmite. Va despacio: dos letras y media por segundo. Tocar la pantalla corta.
+
+## APRS
+Paquetes con el sitio y los mensajes de otras estaciones: a 300 baudios en HF y a 1200 en FM.
+
+- `FRECUENC.` pone la radio. En HF hay pocos: deja la app un buen rato. En FM, abre el `SQL`.
+- `OÍDAS`: indicativo, distancia, rumbo y texto. En verde, las que llegan sin repetidor.
+- `MENSAJES`: se manda hasta 5 veces, y pone `ENTREGADO` cuando llega el acuse.
+- **No transmite hasta que tocas `TX NO` y lo confirmas.** Al abrirla está siempre apagado.
+- La baliza se enciende en `MENU`. Manda tu sitio cada 10 a 60 minutos.
+
+Lo recibido queda en `LOG\APRS.TXT`.
+
+## FONÍA
+![LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER](img/nuevas_08a.png)
+
+- Guarda siempre el último minuto recibido. `-10 s` y `-30 s` lo repiten. Toca la onda para oír desde ese punto.
+- `GUARDAR` hace un WAV en `CLIPS`.
+- **Mensajes de voz:** copia tus WAV en la carpeta `VOZ`, o usa las memorias de la radio. Toca uno para **transmitirlo**. Toca la pantalla para parar.
+- `REPETIR` lo manda una y otra vez, con una pausa de 3 a 15 segundos. Se para solo a las 100 veces.
+- Usa `USB` o `LSB`, sin DATA. Si el ALC pone `ALTO`, baja `NIVEL`.
+
+## LOGBOOK
+Cuaderno para fonía, CW y activaciones. No transmite.
+
+- Toca `ESCRIBIR`, pon el indicativo y toca `APUNTAR`. La frecuencia, el modo y la hora salen de la radio.
+- Todo en una línea: `EA5EX 59 57 ES-0123 Juan`. Primero el indicativo; el resto, en cualquier orden.
+- Avisa si está repetido, y enseña el país y el rumbo.
+- **Activaciones:** toca arriba a la izquierda y escribe `MI REFERENCIA`. La barra cuenta los que faltan: 10 en POTA, 4 en SOTA, 25 en WWBOTA y 44 en WWFF.
+- `SACAR EL ARCHIVO ADIF` lo deja en `LOG`, con el nombre que pide POTA. Súbelo tú a la web.
+
+## DX MAP
+Mapa con la línea gris. No transmite.
+
+- `BUSCAR`: escribe un indicativo, un prefijo o un locator. También puedes tocar el mapa.
+- `ANTENA` te pone en el centro: la dirección en que ves un punto es el rumbo.
+- Los puntos son tus últimos 600 contactos. `BANDAS` enseña solo una.
+
+## ESCÁNER
+Recorre las frecuencias y se queda donde haya señal. No transmite.
+
+- Elige `RANGO` y toca `BUSCAR`. La primera pasada mide el ruido.
+- `SALTAR` sigue. `EXCLUIR` no vuelve nunca a esa.
+- `SOBRE RUIDO`: súbelo si se para sin motivo. `GRABA` guarda cada señal en `SCAN`.
+- Tu lista va en `SCAN.TXT`, una por línea: `27185 AM CANAL 19`.
+- Al cerrar, la radio vuelve a su frecuencia. Lo oído queda en `LOG\ESCANER.CSV`.
+
+## SELCAL
+Las llamadas con que los controladores avisan a cada avión en HF. Solo recibe.
+
+- `FRECUENCIA`: elige zona y frecuencia. De día, 8 y 13 MHz; de noche, 3 y 5 MHz.
+- Cada línea lleva el código, como `AB-CD`, y las veces. `AVISO` da dos pitidos.
+- Pon nombres en `SELCAL.TXT`: `ABCD EC-ABC A330`. Todo queda en `LOG\SELCAL.CSV`.
+
+## RELOJ
+Compara el reloj de la radio con las emisoras de hora CHU y WWV. **No lo cambia.** Solo recibe.
+
+- Toca una frecuencia. De noche prueba las bajas; de día, las altas.
+- `+0.42 s`: tu reloj adelanta. Con `-`, atrasa. Cuenta con unas centésimas de error.
+- La `CONFIANZA` es mayor si dos emisoras dicen lo mismo.
+
+## AUDIO LAB
+- `AUDIO`: el espectro de lo que recibes. Toca un pito y luego `NOTCH AQUÍ` para quitarlo.
+- `TONOS`: **transmite** uno o dos tonos, para ver si el equipo distorsiona. Con carga artificial.
+- `ANTENAS`: mide una señal con la antena A y con la B. Repite varias veces.
+- `SEÑAL`: dibuja la señal en el tiempo. Se puede guardar en un CSV.

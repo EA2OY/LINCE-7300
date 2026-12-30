@@ -2,7 +2,7 @@
 models = ["ic7300"]
 id = "es.ea2oy.neogeo"
 name = "EMULA NEO"
-short = "EMULA NEO"
+short = "EMUNEO"
 version = "0.8.0"
 authors = ["EA2OY"]
 license = "GPL-3.0-only"

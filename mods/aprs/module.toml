@@ -23,7 +23,7 @@ supports = ["7300-1.43"]
 name = "APRS / PACKET"
 entry = "on_launch"
 stop = "on_stop"
-order = 60
+order = 62
 modes = ["any"]
 
 [resources]

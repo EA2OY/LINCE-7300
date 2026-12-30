@@ -26,7 +26,7 @@ supports = ["7300-1.43"]
 name = "LQ8 / LQ4 / LQ2"
 entry = "on_launch"
 stop = "on_stop"
-order = 12
+order = 11
 modes = ["SSB"]
 
 # ft8_lib (MIT; KISS FFT BSD-3-Clause) tal cual, menos decode.c y monitor.c: copias con cambios en src/rx_*.c

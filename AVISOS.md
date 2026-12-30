@@ -47,6 +47,8 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | App FT8 de partida ([detalle](mods/ft8/AVISO.md)) | JJ1BBY, `ic_cfw_apps` | [MIT](LICENSES/MIT-ic_cfw_apps.txt) |
 | Tabla de países de FT8 (`mods/ft8/CTY.BIN`), sacada de [cty.dat](https://www.country-files.com/) | Jim Reisert, AD1C | [MIT](LICENSES/MIT-cty.txt) |
 | Receptor de DSC (`mods/navtex/src/dsc*.c`), a partir de [x6100_gui](https://github.com/gdyuldin/x6100_gui) | Hany El Imam, 1KO125 | [LGPL-2.1 o posterior](LICENSES/LGPL-2.1-x6100.txt) |
+| LQ8, LQ4 y LQ2 (`mods/lq`): formato y tablas de [lq_lib](https://github.com/lquesada/lq_lib) | Luis Quesada, HB9IPH | [MIT](mods/lq/LICENSE-lq_lib.txt) |
+| Mapa de DX MAP, simplificado de [Natural Earth](https://www.naturalearthdata.com/) | Natural Earth | Dominio público |
 | ft8_lib | Kārlis Goba | [MIT](mods/ft8/LICENSE-ft8_lib.txt) |
 | Datos del modo FT2 | Decodium 4 Core Shannon, IU8LMC | GPLv3 |
 | Decodificadores de NAVTEX, SSTV, fax y CW | FÉNIX para mcHF, EA2OY | GPLv3 |
@@ -60,7 +62,7 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | Melodías de Bloques: Kalinka (Ivan Larionov, 1860) y Troika (danza popular rusa); los arreglos y las demás son de EA2OY | — | Dominio público; arreglos, GPLv3 |
 | Letra Aileron, en casi todas las apps (`mods/comun/letra2.h` y `mods/comun/panel/letra.h`) | Sora Sagano | CC0 |
 | Ideas de pantallas para ANTENA: [NanoVNA-H4 Breeze](https://github.com/ozzysv/NanoVNA-H4-Breeze); el código y el dibujo son propios | ozzysv y otros | Solo ideas |
-| EMULA: los procesadores y las consolas son código propio; no lleva ROM ni BIOS de nadie | — | GPLv3 |
+| EMULA y EMULA NEO: los procesadores y las consolas son código propio; no lleva ROM ni BIOS de nadie | — | GPLv3 |
 | DOOM (`mods/doom`): motor de [GBADoom](https://github.com/doomhack/GBADoom), que sale de PrBoom, adaptado a la radio. La app no lleva niveles, dibujos ni sonidos del juego: van en el WAD, que pone cada uno | id Software; Lee Killough, Jess Haas, Nicolas Kalkhof, Colin Phipps, Florian Schulze y otros (Boom, MBF, PrBoom); doomhack; adaptación, EA2OY | GPL-2.0 o posterior; la app, GPLv3 |
 | CARRERAS: coches, paisajes, rótulos y música propios | EA2OY | GPLv3 |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |

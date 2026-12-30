@@ -126,3 +126,18 @@ actual pide un ordenador moderno.
 **WXFAX no empieza ningún mapa.** Mira en `HORARIOS` si la emisora manda algo a esa hora UTC y prueba otra frecuencia. De día suelen ir mejor las altas y de noche las bajas.
 
 **He borrado un archivo con ARCHIVOS. ¿Se puede recuperar?** En la radio, no. Copia la tarjeta al ordenador de vez en cuando.
+
+## Apps de la 0.8
+**¿Están probadas en una radio?** Todavía no. Solo en el PC y en la radio emulada.
+
+**¿Pongo la radio en `USB` o en `USB-D`?** En `USB`, sin DATA. Las apps transmiten con la memoria de voz de la radio, y con DATA no sale ese audio.
+
+**Un juego de EMULA NEO no arranca.** Algunos llevan un chip de protección o comprueban el sonido, y no funcionan. Los demás van sin sonido por ahora.
+
+**LQ8 no oye a las estaciones de FT8.** Son modos distintos. Las dos estaciones tienen que usar el mismo.
+
+**APRS no transmite.** Toca `TX NO` y confírmalo. Al abrir la app está siempre apagado. También hace falta tu indicativo.
+
+**FONÍA no enseña mis WAV.** Tienen que estar en `IC-7300\VOZ`, durar 40 segundos como mucho y ser de 8 o 16 bits.
+
+**¿RELOJ pone la radio en hora?** No. Solo dice cuánto adelanta o atrasa. La hora se cambia en `SET`, `Time Set`.

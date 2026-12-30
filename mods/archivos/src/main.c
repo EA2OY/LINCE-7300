@@ -770,7 +770,7 @@ int App_Empieza(void)
 }
 void App_Abre(void) { mr_colores = v_que ? mr_colores : colores; if (pag == P_INICIO) inicio(); else lee_(); }
 void App_Cierra(void) { if (v_que) V_Cierra(); mr_colores = colores; if (j_est) j_acaba(1); }
-void App_Tick(uint32_t ms);
+void App_Tick(uint32_t ms, int ab);
 void App_Pinta(void)
 {
     if (v_que) { V_Pinta(); return; }

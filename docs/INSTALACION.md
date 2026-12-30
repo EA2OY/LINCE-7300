@@ -133,20 +133,32 @@ IC-7300\
    MODS\
       LIST.TXT
       ANTENA.ICM
+      APRS.ICM
       ARCHIVOS.ICM
+      AUDIOLAB.ICM
       DOOM.ICM
+      DXMAP.ICM
       EMULA.ICM
+      EMUNEO.ICM
+      ESCANER.ICM
+      FONIA.ICM
       FT8.ICM
+      HELL.ICM
       IMAGEN.ICM
       JS8.ICM
       JTTY.ICM
       JUEGOS.ICM
+      LOGBOOK.ICM
+      LQ.ICM
       MORSE.ICM
       NAVTEX.ICM
+      PANEL_I.ICM
       PANEL_K.ICM
       PANEL_X.ICM
       PANEL_Y.ICM
       RACING.ICM
+      RELOJ.ICM
+      SELCAL.ICM
       TEXTO.ICM
       WSPR.ICM
       WXFAX.ICM
@@ -154,7 +166,7 @@ IC-7300\
 
 Si vienes de la 0.6, borra `MODS\PANELES.ICM`: ahora son tres apps. No molesta, pero ya no se abre.
 
-Para jugar con EMULA, haz una carpeta `ROMS` dentro de `IC-7300` y copia ahí tus juegos.
+Para jugar con EMULA o EMULA NEO, haz una carpeta `ROMS` dentro de `IC-7300` y copia ahí tus juegos.
 
 Expulsa la tarjeta desde Windows antes de sacarla.
 

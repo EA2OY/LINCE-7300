@@ -20,8 +20,10 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los documentos se actualizan con cada cambio.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
-## Estado (27-12-2026)
-- Dieciocho apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, DOOM, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. Transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
+## Estado (30-12-2026)
+- **30-12-2026: hecha la 0.8 en la rama `feat/v0.8`, sin subir ni publicar.** Hace falta el sí de EA2OY. Probada solo en el emulador. Qué falta y cómo se prueba: `docs/PENDIENTE-0.8.md`. Cambia el cargador: hay que grabar `mod.dat`.
+- Nuevas en la 0.8: LQ, FELD-HELL, APRS, FONÍA, LOGBOOK, DX MAP, ESCÁNER, SELCAL, RELOJ, AUDIO LAB, PANEL I y EMULA NEO (en pruebas, sin sonido). Con ellas son treinta. Transmiten LQ, FELD-HELL, APRS, FONÍA y AUDIO LAB. FreeDV, descartado.
+- Las otras dieciocho apps, en inglés (de fábrica) y español: FT8/FT4/FT2, CW/RTTY/PSK/Olivia, JS8, SSTV/fax, WXFAX, WSPR/balizas/calibración, JTTY, NAVTEX/DSC, MORSE, JUEGOS, CARRERAS, EMULA, DOOM, ARCHIVOS, PANEL Y, PANEL K, PANEL X y ANTENA. De esas transmiten FT8, CW/RTTY/PSK/Olivia, JS8, SSTV, WSPR, JTTY y ANTENA; las demás, no.
 - **27-12-2026: publicada la `v0.7-beta`, sin grabar aún en la radio de EA2OY.** Lo pedido está en `docs/PENDIENTE-0.7.md`. Probada solo en el emulador. En la SD va también `COCHES.BIN`; las ROM de EMULA las pone cada uno en `IC-7300\ROMS`, y no van nunca a Git ni al instalador.
 - 27-12-2026: hecha la app DOOM (motor GBADoom), **sigue siendo la 0.7** (EA2OY no quiere subir la versión por DOOM). El mismo día se cambió el ZIP de la `v0.7-beta` por uno con DOOM, con su permiso, y se movió la etiqueta. El WAD lo pone cada uno en `IC-7300\DOOM`; no va nunca a Git ni al instalador, ni fotos con sus dibujos. En la SD va también `DOOM.BIN`.
 - 27-12-2026: puesta en la SD de EA2OY la 0.7 con DOOM (la misma del ZIP publicado), con `DOOM1.WAD` y sus ROM. Grabada y probada.

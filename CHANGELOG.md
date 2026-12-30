@@ -1,5 +1,32 @@
 # Cambios
 
+## 0.8 beta (sin publicar)
+Todo lo nuevo se ha probado en el PC y en la radio emulada, no en una radio real. El cargador cambia: hay que grabar el `mod.dat` nuevo.
+
+### Apps nuevas
+- **LQ8, LQ4 y LQ2:** los modos de HB9IPH, con la misma pantalla que FT8. Contestan, llaman y apuntan. LQ16 no está.
+- **FELD-HELL:** el texto se dibuja y lo lees tú. Aguanta mucho ruido. Transmite.
+- **APRS:** paquetes en HF (300 baudios) y en FM (1200). Estaciones oídas, mensajes con acuse y baliza. No transmite hasta que lo permites.
+- **FONÍA:** guarda siempre el último minuto recibido, para oírlo otra vez. También transmite tus mensajes de voz, con CQ automático.
+- **LOGBOOK:** cuaderno de contactos y activaciones (POTA, SOTA, WWFF, LLOTA, WWBOTA). Se escribe todo en una línea y saca el ADIF.
+- **DX MAP:** mapa del mundo con la línea gris, el rumbo, la distancia y tus contactos.
+- **ESCÁNER:** busca señales por encima del ruido, las apunta y las graba.
+- **SELCAL:** llamadas a los aviones en HF. Solo recibe.
+- **RELOJ:** compara el reloj de la radio con CHU y WWV. No lo cambia.
+- **AUDIO LAB:** espectro del audio, notch con el dedo, dos tonos, comparar antenas y registro de la señal.
+- **PANEL I:** el cuarto panel, con dos VFO y medidores de barras.
+- **EMULA NEO, en pruebas:** juegos `.NEO`. Todavía sin sonido. Los pones tú. Algunos no arrancan.
+
+### Cambios
+- **La lista de apps** admite 48. Tiene ocho páginas.
+- **ANTENA:** corregido un fallo por el que podía no transmitir al medir. Añade la temperatura, pestañas y el cálculo del hilo largo.
+- **FT8:** el locator y la distancia ya no se pisan, y avisa al guardar el contacto.
+- **CW:** se ve cuándo transmite, y se cambia de modo con el dedo.
+- **JUEGOS, EMULA, DOOM y CARRERAS:** un ajuste calla el sonido de la radio mientras juegas.
+- **Modos digitales:** al abrirse quitan el espectro de la radio, y avisan si está puesto DATA. Se transmite en `USB`, sin DATA.
+- **Paneles:** señal en dBm y espectro ampliado ×2 y ×4.
+- **Instalador:** corregido para Windows 7. No se ha probado en un Windows 7 de verdad.
+
 ## 0.7 beta (27-12-2026)
 La primera 0.7 arranca en la radio real de EA2OY y los juegos funcionan. Lo cambiado después solo se ha probado en la radio emulada.
 
