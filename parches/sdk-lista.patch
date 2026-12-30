@@ -1,0 +1,63 @@
+diff --git a/sdk/src/launcher.c b/sdk/src/launcher.c
+--- a/sdk/src/launcher.c
++++ b/sdk/src/launcher.c
+@@ -201,7 +201,7 @@
+     ic__overlay_locked = 0;
+     ic_ui_panel();
+     page_text(t);
+-    ic_ui_title("MODULES", pages() > 1u ? t : 0);
++    ic_ui_title("LINCE 0.8", pages() > 1u ? t : 0);
+     for (uint32_t r = 0; r < MAX_ROWS; r++) {
+         uint32_t i = first + r, y = ROW_Y + r * ROW_H;
+         if (i >= ic__launch_count) {
+@@ -240,7 +240,7 @@
+     ic_overlay_background(0xFF000000u);
+     ic_overlay_clear();
+     ic_overlay_paint(0, 0, 480, 18, 1);
+-    ic_overlay_print(4, 1, "MODULES", 2, 0);
++    ic_overlay_print(4, 1, "LINCE 0.8", 2, 0);
+     if (pages() > 1u) {
+         char t[8];
+         page_text(t);
+@@ -599,7 +599,7 @@
+         /* the radio's style: title bar, a window; a failure has the warning mark */
+         int bad = what[0] == 'C';
+         ic_ui_panel();
+-        ic_ui_title("MODULES", 0);
++        ic_ui_title("LINCE 0.8", 0);
+         ic_gfx_fill(30, 60, 420, 150, IC_COL_BG);
+         ic_gfx_frame(30, 60, 420, 150, 0, IC_COL_DIALOG_FRAME);
+         ic_gfx_frame(31, 61, 418, 148, 0, IC_COL_DIALOG_FRAME);
+@@ -630,7 +630,7 @@
+     ic_overlay_background(0xFF000000u);
+     ic_overlay_clear();
+     ic_overlay_paint(0, 0, 480, 18, 1);
+-    ic_overlay_print(4, 1, "MODULES", 2, 0);
++    ic_overlay_print(4, 1, "LINCE 0.8", 2, 0);
+     uint32_t x = ic_overlay_print(24, 96, what, 2, 1);
+     x = ic_overlay_print(x + 12u, 96, name, 2, 1);
+     if (what[0] != 'C')                    /* "CANNOT LOAD <name>" is not going on */
+diff --git a/sdk/src/loader.c b/sdk/src/loader.c
+--- a/sdk/src/loader.c
++++ b/sdk/src/loader.c
+@@ -43,7 +43,7 @@
+ #define HEAD 0x80u
+ #endif
+ #define MAX_HOOKS 16u
+-#define MAX_MODS 20u                      /* the launcher shows them in pages of 7 */
++#define MAX_MODS 48u                      /* the launcher shows them in pages of 7 */
+ #define PERM_TX_RANGE 0x80000000u         /* never loaded */
+ #define PERM_LIB      0x40000000u         /* a library (split.py libraries): read into heap_a */
+ #define PERM_PART     0x20000000u         /* a module's part: read while it runs */
+diff --git a/tools/ic705mod/split.py b/tools/ic705mod/split.py
+--- a/tools/ic705mod/split.py
++++ b/tools/ic705mod/split.py
+@@ -1055,7 +1055,7 @@
+ HEAD = 0x80
+ HEAD4 = 0x90                                     # format 4: + 0x80 the variables' link address
+ SIG = 0x40                                       # HMAC-SHA256 over the file with these 32 bytes as 0
+-MAX_MODS = 20                                    # sdk/src/loader.c: the list it keeps (more are not listed)
++MAX_MODS = 48                                    # sdk/src/loader.c: the list it keeps (more are not listed)
+ MAX_HOOKS = 16                                   # sdk/src/loader.c: hook entries in one module file
+ 
+ 

@@ -43,7 +43,7 @@ code_bytes = 90000
 ram_bytes = 32768
 
 [permissions]
-list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "time.read", "tx", "sd", "ui.input", "radio.read", "radio.tune", "settings"]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "time.read", "tx", "sd", "ui.input", "radio.read", "radio.tune", "settings", "radio.control"]
 optional = ["radio.preset"]
 
 [[settings]]

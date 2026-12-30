@@ -536,9 +536,9 @@ static void decode_row(uint32_t y, const struct ft8_decode *d, int sel, int righ
     } else {
         txt(96, ty, d->text, 14, msg_colour(d, sel), IC_TEXT_LEFT);
     }
-    if (d->km >= 0 && !dos) {
+    if (d->km >= 0 && !dos && strlen(d->text) <= 19u) {     /* <OL900JAR> UR5EDX KN78: no room for the distance at all */
         char km[16];
-        stpcpy(put_u(km, (uint32_t)d->km, 1), strlen(d->text) > 17u ? "" : " km");      /* a long message leaves no room for the unit */
+        stpcpy(put_u(km, (uint32_t)d->km, 1), strlen(d->text) > 16u ? "" : " km");      /* a long message leaves no room for the unit */
         txt(326, ty, km, 14, sub, IC_TEXT_RIGHT);
     }
     /* the flag: 16 x 11 at the row's right end in a frame of 1, the country
@@ -574,6 +574,19 @@ static void decode_row(uint32_t y, const struct ft8_decode *d, int sel, int righ
     is_country = 0;
 }
 
+/* a contact just written to the card (or not): 8 s on the band and in the panel */
+static char aviso[32];
+static uint32_t aviso_mal;
+static volatile uint32_t aviso_t;                 /* ui ticks left, 1600 a second */
+
+void ft8_ui_logged(const char *call, int bien)
+{
+    stpcpy(stpcpy(aviso, bien ? T("GUARDADO: ", "LOGGED: ") : T("NO GUARDADO EN SD: ", "NOT SAVED ON SD: ")), call);
+    aviso_mal = !bien;
+    aviso_t = 8u * 1600u;
+    dirty = 1;
+}
+
 static void draw_band_colour(void)
 {
     char line[48];
@@ -588,9 +601,11 @@ static void draw_band_colour(void)
     if (!head_only) {
         header(line, s);
         txt(6, (int)BAND_TOP - 1, line, 14, IC_COL_TEXT, IC_TEXT_LEFT);    /* letters in lines 3..14: inside the bar */
-        if (!freq_label(line))
+        if (aviso_t)
+            stpcpy(line, aviso);
+        else if (!freq_label(line))
             stpcpy(line, T("TOCA: MENU", "TOUCH: MENU"));
-        txt(BAND_ROWS > 6u ? (int)HEAD_FREQ_X - 12 : 474, (int)BAND_TOP - 1, line, 14, IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
+        txt(BAND_ROWS > 6u ? (int)HEAD_FREQ_X - 12 : 474, (int)BAND_TOP - 1, line, 14, !aviso_t ? IC_COL_TEXT_SUB : aviso_mal ? IC_COL_WARN : 0xFF5FE08Au, IC_TEXT_RIGHT);
     }
     if (BAND_ROWS > 6u) {
         if (shapes())                            /* not in the later passes: what is shown is the first pass's */
@@ -650,7 +665,7 @@ static void draw_panel_colour(void)
         *p = 0;
     }
     int y = (int)(LIST_Y + LIST_N * 16u) + 4;
-    txt(6, y, line, 14, IC_COL_TEXT_SUB, IC_TEXT_LEFT);
+    txt(6, y, aviso_t ? aviso : line, 14, !aviso_t ? IC_COL_TEXT_SUB : aviso_mal ? IC_COL_WARN : 0xFF5FE08Au, IC_TEXT_LEFT);
     txt(474, y, tx, 14, ft8_tx_active() ? IC_COL_ORANGE : IC_COL_TEXT_SUB, IC_TEXT_RIGHT);
     /* the buttons in the plain form's touch places (on_touch) */
     cbutton(4, BTN_Y, 84, 43, IC_BTN_DARK, IC_STATE_NORMAL, T("VOLVER", "BACK"), 0);
@@ -1205,8 +1220,13 @@ static uint32_t launch_pending;
 extern volatile uint32_t ft8_worker_ready;
 void toggle_launch(void);
 
+#include "../../comun/radio_lista.inc"
+
 void ft8_ui_tick(void)                            /* ui.tick (task context) */
 {
+    Rl_Tick(launched);
+    if (aviso_t && !--aviso_t)
+        dirty = 1;
     if (launch_pending && ok && ft8_worker_ready && preset_fix == -2) {
         launch_pending = 0;
         toggle_launch();
@@ -1279,6 +1299,7 @@ void on_launch(void)
  * the worker then finishes and returns (ft8.c). */
 void on_stop(void)
 {
+    Rl_Cierra();
     launch_pending = 0;
     if (launched)
         toggle_launch();

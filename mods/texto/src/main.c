@@ -624,6 +624,9 @@ static void bottom(void)
         Con_Estado(p);
         p += strlen(p);
         live = 1;
+    } else if (ic_tx_state() > 0) {                     /* con el manipulador, el micro o una memoria de la radio */
+        live = 1;
+        p = put(p, "TX");
     } else if (tx_file_err) {
         p = put(p, T("SD NO GUARDA", "SD NOT SAVING"));
     } else if (mal[0] && !(!ver_lista() && vista()->sync)) {
@@ -908,9 +911,12 @@ uint32_t on_key(uint32_t k)
     return 0;
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
+    Rl_Tick(tx_on);
     emision();
     comprueba();
     if (!started) {
@@ -1164,6 +1170,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     Con_Para();
     tx_on = 0;
     cw_para = 1;

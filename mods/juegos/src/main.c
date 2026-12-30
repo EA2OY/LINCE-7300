@@ -284,8 +284,9 @@ static void lista(void)
             J_centro(x, 154, y + 28, b, 1, AMAR);
         }
     }
-    J_boton(4, 234, 150, 34, T("IDIOMA", "LANGUAGE"), 0);
-    J_boton(160, 234, 160, 34, T("AYUDA", "HELP"), 0);
+    J_boton(4, 234, 100, 34, T("IDIOMA", "LANGUAGE"), 0);
+    J_boton(108, 234, 80, 34, T("AYUDA", "HELP"), 0);
+    J_boton(192, 234, 130, 34, mi_callar ? T("RADIO: NO", "RADIO: OFF") : T("RADIO: SE OYE", "RADIO: ON"), mi_callar);
     boton_dial();
     altavoz(424);
 }
@@ -448,10 +449,11 @@ static void dedo_lista(int x, int y)
         if (x >= 380) { cierra(); return; }
         if (x < 378) { grupo = (uint32_t)x / 95u; repinta = 1; }
     } else if (y >= 232) {
-        if (x < 158) { idioma ^= 1u; guarda_idioma = 1; repinta = 1; }
-        else if (x < 322) { Ay_Abre(); en_ayuda = 1; repinta = 1; }
+        if (x < 106) { idioma ^= 1u; guarda_idioma = 1; repinta = 1; }
+        else if (x >= 190 && x < 324) { mi_callar = !mi_callar; guarda_idioma = 1; repinta = 1; }
+        else if (x < 190) { Ay_Abre(); en_ayuda = 1; repinta = 1; }
         if (x >= 420) volumen(424);
-        else if (x >= 322) { dial_n = dial_n % 5u + 1u; J_guarda(); boton_dial(); }
+        else if (x >= 324) { dial_n = dial_n % 5u + 1u; J_guarda(); boton_dial(); }
     } else if (y >= 42) {
         const uint32_t i = (uint32_t)(y - 42) / 47u * 3u + (uint32_t)(x - 4 < 0 ? 0 : x - 4) / 158u;
         for (uint32_t k = 0; k <= i; k++)
@@ -466,7 +468,7 @@ static void dedo_lista(int x, int y)
 }
 
 /* ---- el marco: elegir sin tocar la pantalla. Se guarda lo que tapa, y si el juego redibuja debajo se vuelve a guardar ---- */
-static Zona lz[7];
+static Zona lz[8];
 static uint8_t m_bajo[4][1000], m_col;
 static int m_on, m_i = -1, m_x, m_y, m_w, m_h;           /* m_on: esta dibujado; m_i: cual */
 static uint32_t zonas(const Zona **z)
@@ -485,11 +487,12 @@ static uint32_t zonas(const Zona **z)
     lz[0] = (Zona){ 4, 42, 154, 43, 158, 47, 3, 4, (uint8_t)n };
     lz[1] = (Zona){ 4, 2, 90, 34, 94, 0, 4, 1, 0 };
     lz[2] = (Zona){ 382, 2, 94, 34, 0, 0, 1, 1, 0 };
-    lz[3] = (Zona){ 4, 234, 150, 34, 0, 0, 1, 1, 0 };
+    lz[3] = (Zona){ 4, 234, 100, 34, 0, 0, 1, 1, 0 };
+    lz[7] = (Zona){ 192, 234, 130, 34, 0, 0, 1, 1, 0 };
     lz[4] = (Zona){ 326, 234, 92, 34, 0, 0, 1, 1, 0 };
     lz[5] = (Zona){ 424, 240, 50, 22, 0, 0, 1, 1, 0 };
-    lz[6] = (Zona){ 160, 234, 160, 34, 0, 0, 1, 1, 0 };
-    return 7;
+    lz[6] = (Zona){ 108, 234, 80, 34, 0, 0, 1, 1, 0 };
+    return 8;
 }
 static int m_sitio(int i, int *x, int *y, int *w, int *h)      /* el sitio numero i; 0: no hay tantos */
 {
@@ -688,6 +691,7 @@ static void atiende(int x, int y, int ev)
         jg->toca(x, y, ev);
 }
 
+#include "../../comun/callar.inc"
 void on_tick(void)
 {
     static uint32_t aviso_ms;
@@ -718,6 +722,7 @@ void on_tick(void)
     if (!semilla)
         semilla = 1;
     Son_Tick(reloj);
+    Ca_Tick(j_on && mi_callar);
     Can_Tick();
     if (!listo || !ui_ok || ic_launcher_open())
         return;
@@ -844,6 +849,7 @@ void on_launch(void)
 void on_stop(void)
 {
     j_on = son_on = 0;
+    Ca_Cierra();
     Son_Calla();
     ic_sound_stop();
     ic_input_grab(0);

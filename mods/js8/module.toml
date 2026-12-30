@@ -39,7 +39,7 @@ code_bytes = 90112
 ram_bytes = 20480
 
 [permissions]
-list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "radio.tune", "settings", "sd"]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "tx", "radio.read", "radio.tune", "settings", "sd", "radio.control"]
 
 [[settings]]
 key = "mode"

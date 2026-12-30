@@ -89,6 +89,7 @@ void ft8_qso_call(const char *call, const char *grid, uint32_t parity, int snr, 
 void ft8_qso_touched(void);              /* somebody is in front of the radio: the count of automatic transmissions starts again */
 int ft8_qso_calling(void);               /* 1: calling CQ, waiting for an answer */
 void ft8_qso_status(char *out);
+void ft8_ui_logged(const char *call, int bien);  /* ui.c: any thread */
 void ft8_qso_poll(void);
 void ft8_qso_init(void);
 void ft8_qso_slot(const struct ft8_slot *s);

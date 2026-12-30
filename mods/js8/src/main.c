@@ -892,9 +892,12 @@ uint32_t on_key(uint32_t k)
     return 0;
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
+    Rl_Tick(js_on);
     if (js_ready && js_mem_ok) {
         emision();                                                   /* antes que reloj(): la primera hora buena puede ser justo el principio del turno */
         if (js_on)
@@ -1051,6 +1054,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     Con_Para();
     js_on = 0;
     tx_para = 1;

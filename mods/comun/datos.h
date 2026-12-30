@@ -8,6 +8,7 @@ extern char mi_call[12], mi_grid[8];                     /* "" si no se sabe */
 extern char mi_nombre[13], mi_qth[17];                    /* para los textos; "" si no se han puesto */
 extern volatile uint32_t mi_nr;                          /* el numero de concurso del proximo contacto */
 extern int32_t mi_utc;                                   /* horas que la radio va por delante de UTC: las de FT8 */
+extern volatile uint32_t mi_callar;                      /* los juegos callan la recepcion */
 extern volatile uint32_t mi_grande, mi_verde;            /* pantalla grande; texto verde sobre negro */
 uint32_t Col(uint32_t c);                                /* un color de texto de la radio, con el esquema elegido */
 int  Dat_Carga(void);                                    /* hilo: al empezar. Sin idioma guardado, ingles */

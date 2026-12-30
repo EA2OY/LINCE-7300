@@ -21,7 +21,8 @@ int  App_Tecla(uint32_t k);                              /* al apretar; 1 si la 
 void App_Mando(int cual, int d);
 void App_Paso(void);                                     /* cada vuelta del hilo, unos 10 ms */
 void App_Pinta(void);                                    /* la pantalla entera, en el lienzo */
-void App_Tick(uint32_t ms);                              /* en ui.tick: el sonido */
+void App_Para(void);                                     /* en module.stop: dejar la radio como estaba */
+void App_Tick(uint32_t ms, int abierta);                              /* en ui.tick: el sonido */
 void App_Texto(int id, int ok);                          /* se cerro el teclado */
 void App_Dialogo(int id, int boton);                     /* que se toco en el aviso: 0, 1, 2; -1 EXIT */
 void App_Menu(int id, int i);                            /* que se eligio; -1 nada */

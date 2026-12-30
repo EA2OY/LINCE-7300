@@ -5,7 +5,7 @@
 
 volatile uint32_t idioma = 1;                         /* de fabrica, ingles; el castellano se elige en el menu y queda guardado */
 char mi_call[12], mi_grid[8], mi_nombre[13], mi_qth[17];
-volatile uint32_t mi_nr = 1, mi_grande, mi_verde;
+volatile uint32_t mi_nr = 1, mi_grande, mi_verde, mi_callar;
 int32_t mi_utc = 1;
 static const char PROPIO[] = "C:\\IC-705\\LINCE.SET", DE_FT8[] = "C:\\IC-705\\FT8.SET";
 
@@ -55,6 +55,8 @@ int Dat_Carga(void)
     mi_grande = v[0] == '1';
     lee_clave(PROPIO, "green", v, sizeof v);
     mi_verde = v[0] == '1';
+    lee_clave(PROPIO, "mute", v, sizeof v);
+    mi_callar = v[0] == '1';
     lee_clave(PROPIO, "name", mi_nombre, sizeof mi_nombre);
     lee_clave(PROPIO, "qth", mi_qth, sizeof mi_qth);
     lee_clave(PROPIO, "nr", v, sizeof v);
@@ -86,7 +88,7 @@ int Dat_Carga(void)
 
 void Dat_Guarda(void)
 {
-    char b[180], num[8];
+    char b[200], num[8];
     uint32_t k = sizeof num - 1u, u = mi_nr;
     strcpy(b, idioma ? "lang=en\r\nmycall=" : "lang=es\r\nmycall=");
     strcat(b, mi_call);
@@ -101,7 +103,8 @@ void Dat_Guarda(void)
     do { num[--k] = (char)('0' + u % 10u); u /= 10u; } while (u && k);
     strcat(b, num + k);
     strcat(b, mi_grande ? "\r\nbig=1" : "\r\nbig=0");
-    strcat(b, mi_verde ? "\r\ngreen=1\r\n" : "\r\ngreen=0\r\n");
+    strcat(b, mi_verde ? "\r\ngreen=1" : "\r\ngreen=0");
+    strcat(b, mi_callar ? "\r\nmute=1\r\n" : "\r\nmute=0\r\n");
     ic_file_delete(PROPIO);
     const int f = ic_file_open(PROPIO, 1);
     const uint32_t n = (uint32_t)strlen(b);

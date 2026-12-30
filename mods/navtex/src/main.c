@@ -753,8 +753,11 @@ uint32_t on_key(uint32_t k)
     return 0;
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
+    Rl_Tick(nv_on);
     if (!started) {
         started = 1;
         ic_log_u32("navtex.thread", ic_thread_start(worker, 0, 16384));
@@ -873,6 +876,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     nv_on = 0;
     ic_input_grab(0);
     ic_log("navtex.stop");

@@ -216,6 +216,13 @@ void ft8_qso_pick(const char *call)
     pick_valid = 1;
 }
 
+static void anota(void)                          /* and say so on the screen */
+{
+    const int bien = ft8_log_qso(&entry);
+    if (ft8_cfg.log)
+        ft8_ui_logged(entry.call, bien);
+}
+
 void ft8_qso_status(char *out)
 {
     char *p = stpcpy(out, state == Q_OFF && !ft8_cfg.mycall[0] ? T("FALTA TU INDICATIVO", "SET YOUR CALLSIGN") : state == Q_OFF ? ft8_cfg.automatico ? ft8_cfg.auto_max ? T("AUTOMATICO: BUSCANDO", "AUTO: LOOKING FOR A CQ") : T("AUTOMATICO SIN TOPE: BUSCANDO", "AUTO, NO LIMIT: LOOKING") : ft8_cfg.hound ? T("HOUND: TOCA AL DX", "HOUND: TOUCH THE DX") : T("OYENDO", "LISTENING") : state_name[state]);
@@ -359,7 +366,7 @@ static void answer_slot(const struct ft8_slot *s)
         worked();
         ic_log("ft8.qso_logged");
         ic_log(his);
-        ft8_log_qso(&entry);
+        anota();
         go(Q_OFF);
         return;
     }
@@ -557,7 +564,7 @@ void ft8_qso_slot(const struct ft8_slot *s)
             worked();
             ic_log("ft8.qso_logged");
             ic_log(his);
-            ft8_log_qso(&entry);                 /* after queueing: the card may be slow */
+            anota();                 /* after queueing: the card may be slow */
             rr73_again = 0;
             go(Q_RR73);
             return;

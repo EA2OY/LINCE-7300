@@ -80,12 +80,12 @@ static void pinta_pausa(void)
     const char *const N[5] = { T("SEGUIR", "CONTINUE"), T("EMPEZAR DE NUEVO", "START AGAIN"), T("AJUSTES", "SETTINGS"), T("AYUDA", "HELP"), T("SALIR AL MENÚ", "QUIT TO MENU") };
     for (int i = 0; i < 5; i++) boton(130, 50 + 42 * i, 220, 36, N[i], i == 4 ? CRO : i ? CC : CV, A_PA, i, foco == i);
 }
-#define N_AJ 14
+#define N_AJ 15
 static const char *aj_n(int i)
 {
     switch (i) {
     case 0: return T("Idioma / Language", "Language / Idioma"); case 1: return T("Volumen general", "Main volume"); case 2: return T("Volumen de la música", "Music volume"); case 3: return T("Volumen de los efectos", "Sound effects volume"); case 4: return T("Música", "Music");
-    case 5: return T("Dificultad", "Difficulty"); case 6: return T("Gas", "Throttle"); case 7: return T("Marchas", "Gears"); case 8: return T("Volante en la pantalla", "Steering on the screen"); case 9: return T("Volante con el DIAL", "Steering with the DIAL"); case 10: return T("Velocidad en", "Speed in"); case 11: return T("Color del coche", "Car colour"); case 12: return T("Sentido del DIAL", "DIAL direction"); default: return T("Borrar los récords", "Delete the records");
+    case 5: return T("Dificultad", "Difficulty"); case 6: return T("Gas", "Throttle"); case 7: return T("Marchas", "Gears"); case 8: return T("Volante en la pantalla", "Steering on the screen"); case 9: return T("Volante con el DIAL", "Steering with the DIAL"); case 10: return T("Velocidad en", "Speed in"); case 11: return T("Color del coche", "Car colour"); case 12: return T("Sentido del DIAL", "DIAL direction"); case 13: return T("Sonido de la radio", "Radio sound"); default: return T("Borrar los récords", "Delete the records");
     }
 }
 static const char *aj_v(int i)
@@ -97,7 +97,7 @@ static const char *aj_v(int i)
     case 4: return !cfg.cancion ? T("LA DE CADA ETAPA", "ONE PER STAGE") : cfg.cancion == 5u ? T("NINGUNA", "NONE") : T(MU_N[cfg.cancion - 1u][0], MU_N[cfg.cancion - 1u][1]);
     case 5: return cfg.dif == 0u ? T("FÁCIL", "EASY") : cfg.dif == 1u ? T("NORMAL", "NORMAL") : T("DIFÍCIL", "HARD"); case 6: return cfg.gas_auto ? T("AUTOMÁTICO", "AUTOMATIC") : T("CON A/B", "WITH A/B"); case 7: return cfg.mar_auto ? T("AUTOMÁTICAS", "AUTOMATIC") : T("A MANO", "BY HAND");
     case 8: return cfg.toque ? T("ARRASTRAR", "DRAG") : T("TOCAR LOS LADOS", "TOUCH THE SIDES"); case 9: return cfg.dial == 0u ? T("SUAVE", "GENTLE") : cfg.dial == 1u ? T("NORMAL", "NORMAL") : T("RÁPIDO", "FAST"); case 10: return cfg.millas ? "MPH" : "KM/H";
-    case 11: { static const char *const C_[6][2] = { { "ROJO", "RED" }, { "AZUL", "BLUE" }, { "AMARILLO", "YELLOW" }, { "VERDE", "GREEN" }, { "BLANCO", "WHITE" }, { "NARANJA", "ORANGE" } }; return T(C_[cfg.color][0], C_[cfg.color][1]); } case 12: return cfg.reves ? T("AL REVÉS", "REVERSED") : T("NORMAL", "NORMAL"); default: return T("BORRAR", "DELETE");
+    case 11: { static const char *const C_[6][2] = { { "ROJO", "RED" }, { "AZUL", "BLUE" }, { "AMARILLO", "YELLOW" }, { "VERDE", "GREEN" }, { "BLANCO", "WHITE" }, { "NARANJA", "ORANGE" } }; return T(C_[cfg.color][0], C_[cfg.color][1]); } case 12: return cfg.reves ? T("AL REVÉS", "REVERSED") : T("NORMAL", "NORMAL"); case 13: return mi_callar ? T("CALLADO", "SILENCED") : T("SE OYE", "HEARD"); default: return T("BORRAR", "DELETE");
     }
 }
 static void aj_da(int i, int d)
@@ -106,6 +106,7 @@ static void aj_da(int i, int d)
     switch (i) {
     case 0: idioma = !idioma; Dat_Guarda(); break; case 1: VU(cfg.vol, 5u); break; case 2: VU(cfg.mus, 9u); break; case 3: VU(cfg.ef, 9u); aplica(); Mu_Efecto(3); break; case 4: VU(cfg.cancion, 6u); Mu_Pon(cancion()); break;
     case 5: VU(cfg.dif, 3u); break; case 6: cfg.gas_auto = !cfg.gas_auto; break; case 7: cfg.mar_auto = !cfg.mar_auto; break; case 8: cfg.toque = !cfg.toque; break; case 9: VU(cfg.dial, 3u); break; case 10: cfg.millas = !cfg.millas; break; case 11: VU(cfg.color, 6u); break; case 12: cfg.reves = !cfg.reves; break;
+    case 13: mi_callar = !mi_callar; Dat_Guarda(); break;
     default: Di_Abre(1, T("Borrar los récords", "Delete the records"), T("El del viaje y los de cada circuito.", "The trip and every track."), T("CANCELAR", "CANCEL"), T("BORRAR", "DELETE"), 0, 1); return;
     }
     aplica(); mr_cambio = 1;

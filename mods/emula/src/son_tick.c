@@ -2,4 +2,7 @@
 #include "app.h"
 #define SON_RICO
 #include "../../comun/sonido.h"
-void App_Tick(uint32_t ms) { Son_Tick(ms); }
+#include "../../comun/datos.h"
+#include "../../comun/callar.inc"
+void App_Tick(uint32_t ms, int abierta) { Son_Tick(ms); Ca_Tick(abierta && mi_callar); }
+void App_Para(void) { Ca_Cierra(); }

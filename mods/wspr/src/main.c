@@ -694,9 +694,12 @@ static void bottom(void)
     Bar_Estado(b, ws_file_err || mal[0] ? IC_COL_WARN : ws_state == ST_LISTEN ? IC_COL_TEXT : IC_COL_TEXT_SUB);
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
     static uint32_t cal_seen;
+    Rl_Tick(ws_on);
     if (ws_on)
         sintoniza();
     emision();
@@ -850,6 +853,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     ws_on = ws_tx = 0;
     Voz_Para();
     ic_input_grab(0);

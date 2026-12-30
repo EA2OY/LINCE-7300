@@ -233,6 +233,10 @@ int Voz_Empieza(int16_t (*f)(int *), uint32_t s)
     voz_fin = pedida > 0 ? 0 : pedida;
     if (pedida <= 0) {
         ic_log_u32("voz.negada", (uint32_t)pedida);
+        static const uint8_t Q[2] = { 0x26, 0 };        /* en USB-D la radio no emite sus memorias de voz: que se diga */
+        uint8_t a[8] = { 0 };
+        if (pedida != IC_TX_E_OTHER && ic_civ(Q, 2, a, sizeof a) >= 5 && a[3] == 1u)
+            voz_fin = 1003;
         return 0;
     }
     enviando = 1;
@@ -278,6 +282,7 @@ const char *Voz_Texto(void)
 {
     switch (voz_fin) {
     case 0: case IC_TX_DONE: case IC_TX_CANCELLED: return "";
+    case 1003: return T("QUITA DATA (-D)", "SET DATA OFF");
     case 1000: return T("SD: NO PUEDO TX", "SD: CANNOT TX");
     case IC_TX_E_INHIBIT: return T("TX NO PERMITIDA", "TX NOT ALLOWED");
     case IC_TX_E_MODE: return T("PON CW Y BK-IN", "SET CW + BK-IN");

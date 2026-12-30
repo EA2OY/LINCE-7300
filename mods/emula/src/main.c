@@ -225,7 +225,7 @@ static void pinta_partidas(void)
 }
 
 /* ---- ajustes ---- */
-#define N_AJ 18u
+#define N_AJ 19u
 static const char *aj_n(uint32_t i)
 {
     switch (i) {
@@ -233,7 +233,7 @@ static const char *aj_n(uint32_t i)
     case 4: return T("Teclas de la radio", "Radio keys"); case 5: return T("DIAL en el juego", "DIAL in the game"); case 6: return T("MULTI en el juego", "MULTI in the game");
     case 7: return T("Cruceta de la pantalla", "Touch pad"); case 8: return T("Dos dedos (en pruebas)", "Two fingers (on trial)"); case 9: return T("Disparo rápido A", "Rapid fire A"); case 10: return T("Disparo rápido B", "Rapid fire B");
     case 11: return T("Guardar al salir", "Save when you leave"); case 12: return T("Ver cuadros por segundo", "Show frames per second"); case 13: return T("Pistola NES: tocar la imagen", "NES light gun: touch the picture");
-    case 14: return T("Colores de Game Boy", "Game Boy colours"); case 15: return T("Mando de Mega Drive", "Mega Drive pad"); case 16: return T("Región (al abrir el juego)", "Region (when a game opens)"); default: return T("Ajustes de fábrica", "Factory settings");
+    case 14: return T("Colores de Game Boy", "Game Boy colours"); case 15: return T("Mando de Mega Drive", "Mega Drive pad"); case 16: return T("Región (al abrir el juego)", "Region (when a game opens)"); case 17: return T("Sonido de la radio", "Radio sound"); default: return T("Ajustes de fábrica", "Factory settings");
     }
 }
 static const char *aj_v(uint32_t i)
@@ -245,7 +245,7 @@ static const char *aj_v(uint32_t i)
     case 4: return T("CAMBIAR", "CHANGE"); case 5: case 6: { const uint32_t v = i == 5u ? cfg.dial : cfg.multi; return !v ? no : v == 1u ? T("IZQ - DER", "LEFT - RIGHT") : T("ABAJO - ARRIBA", "DOWN - UP"); }
     case 7: return cfg.fija ? T("SE QUEDA", "STAYS") : T("NORMAL", "NORMAL"); case 8: return cfg.dedos ? si : no; case 9: return cfg.turbo[0] ? si : no; case 10: return cfg.turbo[1] ? si : no; case 11: return cfg.autog ? si : no; case 12: return cfg.fps ? si : no; case 13: return cfg.pistola ? si : no;
     case 14: return cfg.gris == 0u ? T("VERDE", "GREEN") : cfg.gris == 1u ? T("GRIS", "GREY") : T("CREMA", "CREAM"); case 15: return cfg.seis ? T("6 BOTONES", "6 BUTTONS") : T("3 BOTONES", "3 BUTTONS");
-    case 16: return cfg.region == 0u ? "AUTO" : cfg.region == 1u ? T("AMÉRICA", "AMERICA") : cfg.region == 2u ? T("JAPÓN", "JAPAN") : T("EUROPA", "EUROPE"); default: return T("PONER", "SET");
+    case 16: return cfg.region == 0u ? "AUTO" : cfg.region == 1u ? T("AMÉRICA", "AMERICA") : cfg.region == 2u ? T("JAPÓN", "JAPAN") : T("EUROPA", "EUROPE"); case 17: return mi_callar ? T("CALLADO", "SILENCED") : T("SE OYE", "HEARD"); default: return T("PONER", "SET");
     }
 }
 static void aj_da(uint32_t i, int d)
@@ -258,7 +258,7 @@ static void aj_da(uint32_t i, int d)
     case 5: VUELTA(cfg.dial, 3u); break; case 6: VUELTA(cfg.multi, 3u); break;
     case 7: cfg.fija = !cfg.fija; break; case 8: cfg.dedos = !cfg.dedos; break; case 9: cfg.turbo[0] = !cfg.turbo[0]; break; case 10: cfg.turbo[1] = !cfg.turbo[1]; break;
     case 11: cfg.autog = !cfg.autog; break; case 12: cfg.fps = !cfg.fps; break; case 13: cfg.pistola = !cfg.pistola; em_zapper = cfg.pistola && maq == &m_nes; break;
-    case 14: VUELTA(cfg.gris, 3u); Gb_Gris(cfg.gris); break; case 15: cfg.seis = !cfg.seis; em_seis = cfg.seis; break; case 16: VUELTA(cfg.region, 4u); break;
+    case 14: VUELTA(cfg.gris, 3u); Gb_Gris(cfg.gris); break; case 15: cfg.seis = !cfg.seis; em_seis = cfg.seis; break; case 16: VUELTA(cfg.region, 4u); break; case 17: mi_callar = !mi_callar; Dat_Guarda(); break;
     default: { char r[RUTA]; strcpy(r, cfg.ruta); cfg = DE; strcpy(cfg.ruta, r); To_Pon(T("Ajustes de fábrica puestos", "Factory settings restored")); break; }
     }
     Cfg_Guarda();

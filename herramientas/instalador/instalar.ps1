@@ -4,9 +4,16 @@
 #   powershell -ExecutionPolicy Bypass -File instalar.ps1 [-Firmware RUTA] [-Destino CARPETA] [-Acepto]
 param([string]$Firmware = "", [string]$Destino = "", [switch]$Acepto)
 $ErrorActionPreference = "Stop"
-$aqui = $PSScriptRoot
+$aqui = Split-Path -Parent $MyInvocation.MyCommand.Path      # en Windows 7 sin actualizar no hay $PSScriptRoot
 $icom = "https://www.icomjapan.com/support/firmware_driver/4800/"
 function Parar($t) { Write-Host "`nERROR: $t" -ForegroundColor Red; exit 1 }
+# Windows 7 trae PowerShell 2: le faltan ordenes y leer ZIP. Se dice y se para, sin tocar nada.
+if ($PSVersionTable.PSVersion.Major -lt 3) {
+    Parar ("este Windows lleva PowerShell $($PSVersionTable.PSVersion) y hace falta la 3 o posterior.`n" +
+        "  Usa un ordenador con Windows 10 u 11, o instala Windows Management Framework 5.1 (y antes .NET 4.5.2 o posterior), de Microsoft.`n" +
+        "`nERROR: this Windows has PowerShell $($PSVersionTable.PSVersion); version 3 or later is needed.`n" +
+        "  Use a computer with Windows 10 or 11, or install Windows Management Framework 5.1 (and .NET 4.5.2 or later first), from Microsoft.")
+}
 function Huella($bytes) { $s = [Security.Cryptography.SHA256]::Create(); [BitConverter]::ToString($s.ComputeHash($bytes)).Replace("-", "") }
 
 $codigo = @'
@@ -116,7 +123,7 @@ public static class Lince7300 {
 
 try {
     foreach ($f in "datos.json", "lince.bin", "MODS") {
-        if (-not (Test-Path -LiteralPath "$aqui\$f")) { Parar "falta $f. Descomprime el ZIP entero en una carpeta y abre Instalar.cmd desde alli." }
+        if (-not (Test-Path -LiteralPath "$aqui\$f")) { Parar "falta $f. Descomprime el ZIP entero en una carpeta y abre Instalar.cmd desde alli.`n$f is missing. Unpack the whole ZIP into a folder and open Instalar.cmd there." }
     }
     $datos = Get-Content -LiteralPath "$aqui\datos.json" -Raw | ConvertFrom-Json
     Write-Host "LINCE 7300 $($datos.version) - preparar la tarjeta SD" -ForegroundColor Cyan
@@ -128,7 +135,10 @@ try {
     }
     foreach ($a in $datos.archivos) {
         $r = Join-Path $aqui $a.nombre
-        if (-not (Test-Path -LiteralPath $r) -or (Huella ([IO.File]::ReadAllBytes($r))) -ne $a.sha256) { Parar "$($a.nombre) falta o esta danado. Descarga LINCE otra vez y descomprime el ZIP entero." }
+        $otra = "Descarga LINCE otra vez y descomprime el ZIP entero.`n"
+        if (-not (Test-Path -LiteralPath $r)) { Parar "falta $($a.nombre). Puede haberlo quitado el antivirus. $otra$($a.nombre) is missing. An antivirus may have removed it. Download LINCE again and unpack the whole ZIP." }
+        try { $leido = [IO.File]::ReadAllBytes($r) } catch { Parar "no se puede leer $($a.nombre): $($_.Exception.Message)`nCannot read $($a.nombre)." }
+        if ((Huella $leido) -ne $a.sha256) { Parar "$($a.nombre) no es el de esta version (tiene $($leido.Length) bytes). $otra$($a.nombre) is not the one of this version. Download LINCE again and unpack the whole ZIP." }
     }
 
     $sitios = if ($Firmware) { , $Firmware } else {
@@ -136,7 +146,7 @@ try {
         try { $bajadas = (New-Object -ComObject Shell.Application).Namespace("shell:Downloads").Self.Path } catch { }
         foreach ($d in $aqui, (Split-Path -Parent $aqui), "$env:USERPROFILE\Downloads", $bajadas) {
             if ($d -and (Test-Path -LiteralPath $d)) {   # tambien "7300_143 (1).zip"
-                Get-ChildItem -LiteralPath $d -File | Where-Object { $_.Name -match '^7300_143.*\.(dat|zip)$' } | ForEach-Object { $_.FullName }
+                Get-ChildItem -LiteralPath $d | Where-Object { -not $_.PSIsContainer -and $_.Name -match '^7300_143.*\.(dat|zip)$' } | ForEach-Object { $_.FullName }
             }
         }
     }
@@ -145,7 +155,8 @@ try {
         if (-not (Test-Path -LiteralPath $s -PathType Leaf)) { continue }
         $b = $null
         if ($s -like "*.zip") {
-            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            try { Add-Type -AssemblyName System.IO.Compression.FileSystem }
+            catch { Parar "este Windows no sabe abrir el ZIP de Icom (falta .NET 4.5). Saca 7300_143.dat del ZIP y dejalo junto a este programa.`nThis Windows cannot open Icom's ZIP (.NET 4.5 is missing). Take 7300_143.dat out of the ZIP and leave it next to this program." }
             try {
                 $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $s).ProviderPath)
                 try {
@@ -158,8 +169,8 @@ try {
         $malo = $s
     }
     if (-not $dat) {
-        if ($malo) { Parar "$malo no es el firmware oficial 1.43 de la IC-7300, o se ha descargado mal. Descargalo otra vez de`n  $icom" }
-        Parar "no encuentro el firmware oficial. Descarga la version 1.43 de`n  $icom`ny deja 7300_143.zip en Descargas o junto a este programa."
+        if ($malo) { Parar "$malo no es el firmware oficial 1.43 de la IC-7300, o se ha descargado mal. Descargalo otra vez de`n  $icom`nIt is not the official IC-7300 firmware 1.43, or the download is bad. Download it again." }
+        Parar "no encuentro el firmware oficial. Descarga la version 1.43 de`n  $icom`ny deja 7300_143.zip en Descargas o junto a este programa.`nOfficial firmware 1.43 not found. Download it and leave 7300_143.zip in Downloads or next to this program."
     }
 
     Write-Host "Anadiendo LINCE (unos segundos)..."
@@ -172,7 +183,7 @@ try {
     New-Item -ItemType Directory -Force "$ic\MODS", "$ic\FT8" | Out-Null
     [IO.File]::WriteAllBytes((Join-Path (Resolve-Path -LiteralPath $ic).ProviderPath "mod.dat"), $mod)
     foreach ($a in $datos.archivos | Where-Object { $_.nombre -ne "lince.bin" }) { Copy-Item -LiteralPath (Join-Path $aqui $a.nombre) -Destination (Join-Path $ic $a.nombre) -Force }
-    if ((Get-FileHash -LiteralPath "$ic\mod.dat").Hash -ne $datos.resultado) { Parar "no se ha guardado bien. Mira si queda sitio en el disco." }
+    if ((Huella ([IO.File]::ReadAllBytes((Join-Path (Resolve-Path -LiteralPath $ic).ProviderPath "mod.dat")))) -ne $datos.resultado) { Parar "no se ha guardado bien. Mira si queda sitio en el disco." }
     Write-Host "`nListo. Copia a la tarjeta SD la carpeta:" -ForegroundColor Green
     Write-Host "  $ic"
     Write-Host "y sigue el manual desde 'Preparar la radio'. mod.dat lleva firmware de Icom: no lo compartas."

@@ -1184,8 +1184,11 @@ static void del_menu(int r)
         quiere_tx = 0;
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
+    Rl_Tick(im_on);
     emision();
     if (!started) {
         started = 1;
@@ -1417,6 +1420,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     im_on = 0;
     Voz_Para();
     ic_input_grab(0);

@@ -508,7 +508,7 @@ void on_tick(void)
     if (seco > 200u) dt = dh;
     ahora += dt;
     if (!listo || !ui_ok) return;
-    App_Tick(ahora);
+    App_Tick(ahora, (int)m_on);
     if (ic_launcher_open()) return;
     if (ic_launcher_epoch() != epoch) { epoch = ic_launcher_epoch(); shown = 0; if (m_on) abrir = 1; }
     if (!m_on) {
@@ -539,4 +539,4 @@ void on_tick(void)
     if (pintado && !shown) { ic_overlay_show(1); shown = 1; }
 }
 void on_launch(void) { m_on = !m_on; }
-void on_stop(void) { m_on = 0; ic_sound_stop(); ic_input_grab(0); ic_log("marco.stop"); }
+void on_stop(void) { m_on = 0; App_Para(); ic_sound_stop(); ic_input_grab(0); ic_log("marco.stop"); }

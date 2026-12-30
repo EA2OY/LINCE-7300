@@ -209,7 +209,7 @@ static void pinta_partidas(void)
     }
 }
 /* ---- ajustes ---- */
-#define N_AJ 18u
+#define N_AJ 19u
 static const char *aj_n(uint32_t i)
 {
     switch (i) {
@@ -217,7 +217,7 @@ static const char *aj_n(uint32_t i)
     case 5: return T("Teclas de la radio", "Radio keys"); case 6: return T("DIAL: velocidad de giro", "DIAL: turning speed"); case 7: return T("Mando MULTI", "MULTI knob"); case 8: return T("Correr siempre", "Always run");
     case 9: return T("Mandos en la pantalla", "Controls on the screen"); case 10: return T("Palanca de la pantalla", "Touch stick"); case 11: return T("Palanca: disparo automático", "Touch stick: automatic fire");
     case 12: return T("Guardar al salir", "Save when you leave"); case 13: return T("Ver cuadros por segundo", "Show frames per second");
-    case 14: return T("Truco: invulnerable", "Cheat: invulnerable"); case 15: return T("Truco: armas y llaves", "Cheat: weapons and keys"); case 16: return T("Truco: mapa completo", "Cheat: full map"); default: return T("Ajustes de fábrica", "Factory settings");
+    case 14: return T("Truco: invulnerable", "Cheat: invulnerable"); case 15: return T("Truco: armas y llaves", "Cheat: weapons and keys"); case 16: return T("Truco: mapa completo", "Cheat: full map"); case 17: return T("Sonido de la radio", "Radio sound"); default: return T("Ajustes de fábrica", "Factory settings");
     }
 }
 static const char *aj_v(uint32_t i)
@@ -229,7 +229,7 @@ static const char *aj_v(uint32_t i)
     case 0: return T("ESPAÑOL", "ENGLISH"); case 1: if (!cfg.vol) return T("SIN SONIDO", "MUTE"); P_n(b[k], cfg.vol); return b[k]; case 2: if (!cfg.mus) return no; P_n(b[k], cfg.mus); return b[k]; case 3: if (!cfg.ef) return no; P_n(b[k], cfg.ef / 2u); return b[k];
     case 4: P_n(b[k], cfg.brillo); return b[k]; case 5: return T("CAMBIAR", "CHANGE"); case 6: if (!cfg.dial) return no; P_n(b[k], cfg.dial); return b[k]; case 7: return cfg.multi ? T("GIRA", "TURNS") : T("ARMA", "WEAPON");
     case 8: return cfg.corre ? si : no; case 9: return cfg.toque ? si : no; case 10: return cfg.dedo == 4u ? T("DE LADO", "SIDESTEP") : cfg.dedo < 2u ? T("GIRA DESPACIO", "TURNS SLOW") : cfg.dedo == 2u ? T("GIRA", "TURNS") : T("GIRA DEPRISA", "TURNS FAST"); case 11: return cfg.sola ? si : no; case 12: return cfg.autog ? si : no; case 13: return cfg.fps ? si : no;
-    default: return T("PONER", "SET");
+    case 17: return mi_callar ? T("CALLADO", "SILENCED") : T("SE OYE", "HEARD"); default: return T("PONER", "SET");
     }
 }
 static void aj_da(uint32_t i, int d)
@@ -243,6 +243,7 @@ static void aj_da(uint32_t i, int d)
     case 10: cfg.dedo = (uint8_t)(cfg.dedo < 1u ? 1u : cfg.dedo); cfg.dedo = (uint8_t)(1u + (cfg.dedo - 1u + 4u + (uint32_t)(d + 4)) % 4u); break;
     case 11: cfg.sola = !cfg.sola; break; case 12: cfg.autog = !cfg.autog; break; case 13: cfg.fps = !cfg.fps; break;
     case 14: case 15: case 16: if (!j_abierto || !es.en_nivel || !es.vivo) To_Pon(T("Solo con una partida en marcha", "Only during a game")); else { D_Truco((int)i - 14); To_Pon(T("Hecho", "Done")); } return;
+    case 17: mi_callar = !mi_callar; Dat_Guarda(); break;
     default: { char w[40]; strcpy(w, cfg.wad); cfg = DE; strcpy(cfg.wad, w); To_Pon(T("Ajustes de fábrica puestos", "Factory settings restored")); break; }
     }
     J_Ajusta(); Cfg_Guarda(); mr_cambio = 1;

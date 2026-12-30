@@ -27,8 +27,8 @@ order = 93
 modes = ["any"]
 
 [resources]
-code_bytes = 135680
+code_bytes = 136704
 ram_bytes = 16896
 
 [permissions]
-list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound"]
+list = ["audio.read", "thread", "heap", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "sound", "radio.control"]

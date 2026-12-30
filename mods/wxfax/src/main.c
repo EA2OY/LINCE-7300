@@ -674,7 +674,8 @@ int App_Empieza(void)
 }
 void App_Abre(void) { hora(); rd = wr; g_n = 0; visto[0] = 0; entera = centra = 0; sigue = 1; pag = P_VER; memset(&st, 0, sizeof st); prepara(); oyendo = 1; }
 void App_Cierra(void) { oyendo = 0; Wefax_ForceStop(); acaba_mapa(); Wefax_Stop(); }
-void App_Tick(uint32_t ms) { (void)ms; }
+void App_Tick(uint32_t ms, int abierta) { (void)ms; (void)abierta; }
+void App_Para(void) {}
 void App_Texto(int id, int ok) { (void)id; (void)ok; }
 void App_Dialogo(int id, int b)
 {

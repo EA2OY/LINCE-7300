@@ -75,6 +75,9 @@ if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pat
 if (-not (Select-String -Quiet "by words: games" "base\ic_cfw_apps\sdk\src\gfx.c")) {
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-rapida.patch"; Comprobar "no se pudo aplicar el parche de la copia rapida"
 }
+if (-not (Select-String -Quiet "MAX_MODS 48u" "base\ic_cfw_apps\sdk\src\loader.c")) {
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-lista.patch"; Comprobar "no se pudo aplicar el parche de la lista"
+}
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"
     if (-not $Zip) {

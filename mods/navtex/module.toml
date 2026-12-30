@@ -32,7 +32,7 @@ ram_bytes = 20480
 
 # Solo recepcion: sin "tx"
 [permissions]
-list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "radio.tune", "settings", "sd"]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "radio.tune", "settings", "sd", "radio.control"]
 
 [[settings]]
 key = "center"

@@ -602,9 +602,12 @@ uint32_t on_key(uint32_t k)
     return 0;
 }
 
+#include "../../comun/radio_lista.inc"
+
 void on_tick(void)
 {
     static uint32_t mode_seen, rows_due;
+    Rl_Tick(jt_on);
     if (jt_ready && jt_mem_ok) {
         emision();
         Con_Tick(wr / 8000u, saliendo(), voz_fin && voz_fin != IC_TX_DONE);
@@ -751,6 +754,7 @@ void on_launch(void)
 
 void on_stop(void)
 {
+    Rl_Cierra();
     Con_Para();
     jt_on = 0;
     tx_para = 1;
