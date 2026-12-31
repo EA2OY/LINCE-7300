@@ -21,7 +21,7 @@ Quien retome esto, empiece por aquí. Responder en español sencillo.
 - Los textos (pantalla y manuales), con las reglas de `docs/TECNICO.md`, "Los textos": frases cortas, una orden por frase, sin tono de IA.
 
 ## Estado (31-12-2026)
-- **31-12-2026: publicada la `v0.9-beta`, con el sí de EA2OY. EA2OY la ha grabado y dice que funciona**, sin detalle por app ni de la parte de Internet con el ESP32 (probada con uno simulado). Su radio lleva la misma compilación que el ZIP. Treinta y tres apps. Cambia el cargador: hay que grabar `mod.dat`. Qué falta: `docs/PENDIENTE-0.9.md`.
+- **31-12-2026: publicada la `v0.9-beta`, con el sí de EA2OY. EA2OY la ha grabado y dice que funciona**, también con el ESP32 conectado, sin detalle por app. Su radio lleva la misma compilación que el ZIP. Treinta y tres apps. Cambia el cargador: hay que grabar `mod.dat`. Qué falta: `docs/PENDIENTE-0.9.md`.
 - Nuevas en la 0.9: DX CLUSTER, NAVEGADOR y LINCE WEB. Internet por un ESP32 con LINCE Web (otro repositorio de EA2OY; `docs/LINCE-BUS.md`). LOGBOOK, DX MAP, APRS y RELOJ lo usan si está. Sin él, todo lo demás funciona.
 - También en la 0.9: frecuencia automática al abrir una app digital o al elegir modo. Una vez; el dial queda libre. En los 11 metros no salta fuera.
 - La memoria de las apps va justa: cada vez que crece el cargador hay que ver si caben EMULA y DOOM.

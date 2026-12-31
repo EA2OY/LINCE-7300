@@ -149,7 +149,7 @@ actual pide un ordenador moderno.
 **¿RELOJ pone la radio en hora?** No. Solo dice cuánto adelanta o atrasa. La hora se cambia en `SET`, `Time Set`.
 
 ## Apps de la 0.9
-**¿Está probada en una radio?** Sí. La 0.9 funciona en una IC-7300 real, la de EA2OY. La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad.
+**¿Está probada en una radio?** Sí. La 0.9 funciona en una IC-7300 real, la de EA2OY. También con el ESP32 y LINCE Web conectados.
 
 **¿Necesito Internet?** No. Solo lo necesitan DX CLUSTER, NAVEGADOR y LINCE WEB. Las demás lo usan si está.
 

@@ -1,6 +1,6 @@
 # LINCE 0.9: qué falta
 
-Hecha el 31-12-2026. **Grabada en la radio de EA2OY: funciona.** La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad.
+Hecha el 31-12-2026. **Grabada en la radio de EA2OY: funciona.** También con el ESP32 y LINCE Web conectados.
 
 ## Probar en la radio, con el ESP32
 1. Hecho: grabar `mod.dat` y comprobar que la 0.9 funciona.

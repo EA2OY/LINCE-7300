@@ -66,7 +66,7 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **EMULA NEO** (test) | `.NEO` cartridge games. **No games are included:** copy your own to `IC-7300\ROMS`. The BIOS is not necessary. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Large games run a little slow. Some games may not start | `ROMS\SAVES` |
 
 ## Internet, with an ESP32
-Everything works without the Internet, except DX CLUSTER, LINCE WEB and the browser. The Internet part has been tested with a simulated ESP32; details with a real one are still missing.
+Everything works without the Internet, except DX CLUSTER, LINCE WEB and the browser. With the ESP32, it works on EA2OY's radio.
 
 1. Prepare an ESP32-S3 with [LINCE Web](https://github.com/EA2OY/Lince-Web). The firmware and the wiring are there.
 2. Open FILES and touch the three dots.
@@ -85,7 +85,7 @@ The ESP32 keeps the key of your WiFi. The keys of HamQTH, QRZ and eQSL stay on t
 | **DX MAP, APRS, TIME CHECK** | Who hears you (PSK Reporter), APRS-IS stations in blue (it sends nothing), and the solar data |
 
 ## Keyboard, mouse and pads (LINCE-BUS)
-The radio has no connector for a USB keyboard. You need an ESP32 with [LINCE Web](https://github.com/EA2OY/Lince-Web), connected to `REMOTE` or to the USB port. Tested with a simulated ESP32; details with a real one are still missing.
+The radio has no connector for a USB keyboard. You need an ESP32 with [LINCE Web](https://github.com/EA2OY/Lince-Web), connected to `REMOTE` or to the USB port. It works on EA2OY's radio.
 
 To switch it on: FILES, three dots, `LINCE-BUS ports`. It is off by default. Leave it off if you do not use it: that cable can write to the card.
 
