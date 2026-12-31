@@ -17,7 +17,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 [![Estado: beta, probada en una IC-7300 real](https://img.shields.io/badge/estado-beta%20·%20probada%20en%20radio%20real-2ea44f)](#-estado)
 [![Licencia GPL v3](https://img.shields.io/badge/licencia-GPL%20v3-blue)](LICENSE)
 
-[Lo nuevo](#-lo-nuevo-de-la-09) · [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
+[Lo nuevo](#-lo-nuevo-de-la-09) · [¿Y la MK2?](#-tu-7300-de-siempre-casi-una-mk2-con-vitaminas) · [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
 
 </div>
 
@@ -47,6 +47,25 @@ Hay que grabar el `mod.dat` nuevo. [Todos los cambios y arreglos](CHANGELOG.md).
 <td valign="top"><img src="docs/img/nuevas_09.png" alt="DX CLUSTER, NAVEGADOR y LINCE WEB" width="100%"><br>DX CLUSTER, NAVEGADOR y LINCE WEB, en la radio emulada y con datos de ejemplo.</td>
 </tr>
 </table>
+
+## 💪 Tu 7300 de siempre, casi una MK2 con vitaminas
+
+Icom sacó la IC-7300MK2 con conexión de red, decodificador de CW y hora por Internet. Con LINCE y un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), la 7300 original hace eso y bastantes cosas que la MK2 no trae.
+
+| | IC-7300MK2 | IC-7300 original + LINCE + LINCE Web |
+|---|---|---|
+| Manejarla a distancia, sin ordenador junto a la radio | Sí, con el programa RS-BA1 | Sí, desde el navegador del móvil o con Hamlib, wfview y otros |
+| Descifrar CW | Sí | Sí, y además FT8, JS8, RTTY, PSK, SSTV, WSPR... |
+| Hora por Internet | Sí | Sí |
+| Ver el espectro en otra pantalla | Por HDMI | En el navegador |
+| Cluster, cuaderno de contactos, mapa de DX y páginas web en la radio | No | Sí |
+| Teclado, ratón y mandos de juego en las apps | No | Sí |
+| Conector para antena de recepción | Sí | **No** |
+| Receptor mejorado frente a señales fuertes y cercanas | Sí | **No: es el de siempre** |
+
+Lo de las dos últimas filas es circuito y no se arregla con un programa. Si haces concursos con vecinos potentes, la MK2 tiene ventaja. Para lo demás, mira antes lo que puede dar la que ya tienes.
+
+La parte de Internet dentro de la radio está probada solo en la emulada. Datos de la MK2: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf). **LINCE es para la 7300 original: no lo grabes en una MK2.**
 
 ## 📺 Así se ve
 
@@ -341,6 +360,12 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 
 > [!WARNING]
 > **Version 0.9 has only been tested in the emulated radio,** with a simulated ESP32. Version 0.8 works on a real IC-7300 (30 December 2026). Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+
+**Your old 7300, almost an MK2 on vitamins**
+
+The IC-7300MK2 brought a network port, a CW decoder and Internet time. With LINCE and an ESP32 running [LINCE Web](https://github.com/EA2OY/Lince-Web), the original 7300 does that too. It also gets things the MK2 does not have: FT8, JS8, SSTV and more without a computer, a DX cluster, a logbook, a DX map and web pages on the radio's screen.
+
+You control it from the browser on your phone, or with Hamlib, wfview and others. What a program cannot add is hardware: the MK2 has HDMI, a receive antenna connector and a better receiver next to strong signals. **LINCE is for the original 7300: do not flash it on an MK2.** The Internet functions inside the radio have only been tested in the emulated radio. MK2 data: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf).
 
 **New in 0.9**
 
