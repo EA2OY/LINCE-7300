@@ -128,7 +128,7 @@ try {
     $datos = Get-Content -LiteralPath "$aqui\datos.json" -Raw | ConvertFrom-Json
     Write-Host "LINCE 7300 $($datos.version) - preparar la tarjeta SD" -ForegroundColor Cyan
     Write-Host "Solo para la Icom IC-7300 original (no MK2) con el firmware oficial 1.43."
-    Write-Host "Firmware NO oficial y SIN garantia: puede averiar la radio. La 0.8 funciona en una IC-7300 real, la de EA2OY. La 0.9 solo se ha probado en la radio emulada." -ForegroundColor Yellow
+    Write-Host "Firmware NO oficial y SIN garantia: puede averiar la radio. La 0.9 funciona en una IC-7300 real, la de EA2OY." -ForegroundColor Yellow
     Write-Host "Este programa solo prepara archivos en el ordenador. Lee AVISOS.md y el manual antes de grabar."
     if (-not $Acepto) {
         if ((Read-Host "`nLo usas por tu cuenta y riesgo. Escribe ACEPTO para seguir") -ne "ACEPTO") { Write-Host "No se ha hecho nada."; exit 2 }

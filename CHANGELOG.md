@@ -3,7 +3,7 @@
 ## 0.9 beta (31-12-2026)
 La radio, con Internet. Tres apps nuevas (ya son treinta y tres), y cada modo va solo a su frecuencia. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
 
-**Probada solo en la radio emulada, con un ESP32 simulado.** Falta probarla en una radio de verdad con un ESP32 de verdad.
+**Funciona en una IC-7300 real, la de EA2OY.** La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad.
 
 Internet llega por un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), conectado a `REMOTE` o por USB. **No es obligatorio:** sin él, las demás apps funcionan igual que antes. Solo DX CLUSTER, LINCE WEB y NAVEGADOR lo necesitan.
 

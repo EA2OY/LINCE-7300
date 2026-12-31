@@ -2,7 +2,7 @@
 
 Para quien haga el aparato de fuera (un ESP32, un ordenador...). El código es `sdk/src/bus.c` (`parches/sdk-bus.patch`). Una muestra que funciona: `herramientas/lincebus_pc.py`.
 
-**Probado solo en la radio emulada.** El aparato: un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web).
+**Probado con un aparato simulado.** El aparato: un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web).
 
 ## Lo primero
 - Sale apagado de fábrica. Se enciende en ARCHIVOS, menú de tres puntos, `Puertos LINCE-BUS`: `REMOTE`, `USB` o los dos. Se guarda en `IC-7300\MODS\BUS.TXT` (0 apagado, 1, 2 o 3).

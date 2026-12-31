@@ -1,9 +1,9 @@
 # LINCE 0.9: qué falta
 
-Hecha el 31-12-2026. **Probada solo en la radio emulada, con un ESP32 simulado.**
+Hecha el 31-12-2026. **Grabada en la radio de EA2OY: funciona.** La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad.
 
 ## Probar en la radio, con el ESP32
-1. Grabar `mod.dat` y abrir todas las apps sin el ESP32 conectado. Tienen que ir como en la 0.8.
+1. Hecho: grabar `mod.dat` y comprobar que la 0.9 funciona.
 2. ARCHIVOS, `Puertos LINCE-BUS`: elegir `REMOTE` o `USB`. Abrir LINCE WEB y mirar `ESTADO`.
 3. `WIFI`: buscar redes, entrar en una y apagar y encender el ESP32.
 4. FT8: ver que la hora se corrige sola y que el reloj de la radio no cambia.

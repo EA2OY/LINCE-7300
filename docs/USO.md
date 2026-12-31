@@ -668,7 +668,7 @@ LINCE no trae juegos. Pon los tuyos en `IC-7300\ROMS`. **No hace falta la BIOS:*
 - Puede que algún juego no arranque.
 
 ## Teclado, ratón y mandos (LINCE-BUS)
-La radio no tiene conector para un teclado USB. Hace falta un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), conectado a `REMOTE` o al USB del ordenador. En la radio, esta parte está probada solo en la emulada.
+La radio no tiene conector para un teclado USB. Hace falta un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), conectado a `REMOTE` o al USB del ordenador. Probado con un ESP32 simulado; falta el detalle con uno de verdad.
 
 1. Abre ARCHIVOS.
 2. Toca los tres puntos.
@@ -772,7 +772,7 @@ Compara el reloj de la radio con las emisoras de hora CHU y WWV. **No lo cambia.
 - `SEÑAL`: dibuja la señal en el tiempo. Se puede guardar en un CSV.
 
 ## Internet, con un ESP32
-Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. **Probado solo en la radio emulada.**
+Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad.
 
 1. Prepara un ESP32-S3 con [LINCE Web](https://github.com/EA2OY/Lince-Web). Allí están el programa y las conexiones.
 2. Abre ARCHIVOS y toca los tres puntos.

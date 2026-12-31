@@ -22,7 +22,7 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 </div>
 
 > [!WARNING]
-> **La 0.9 solo se ha probado en la radio emulada,** con un ESP32 simulado. La 0.8 funciona en una IC-7300 real, la de EA2OY (30-12-2026). Aún no se han medido la potencia ni la temperatura al transmitir.
+> **La 0.9 funciona en una IC-7300 real,** la de EA2OY (31-12-2026). La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad. Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
@@ -65,7 +65,7 @@ Icom sacó la IC-7300MK2 con conexión de red, decodificador de CW y hora por In
 
 Lo de las dos últimas filas es circuito y no se arregla con un programa. Si haces concursos con vecinos potentes, la MK2 tiene ventaja. Para lo demás, mira antes lo que puede dar la que ya tienes.
 
-La parte de Internet dentro de la radio está probada solo en la emulada. Datos de la MK2: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf). **LINCE es para la 7300 original: no lo grabes en una MK2.**
+La parte de Internet está probada con un ESP32 simulado; falta el detalle con uno de verdad. Datos de la MK2: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf). **LINCE es para la 7300 original: no lo grabes en una MK2.**
 
 ## 🌐 LINCE Web: la 7300 en tu red
 
@@ -325,7 +325,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.9.** Probada en la radio emulada, con un ESP32 simulado. La 0.8 está instalada en una **IC-7300 real**, la de EA2OY, y funciona (30-12-2026). Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
+**Beta 0.9.** Está instalada en una **IC-7300 real**, la de EA2OY, y funciona (31-12-2026). Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
 
 En el PC y en la radio emulada:
 
@@ -341,7 +341,7 @@ En el PC y en la radio emulada:
 
 - DX CLUSTER, NAVEGADOR, LINCE WEB y lo demás de Internet, con un ESP32 simulado. Con páginas y spots de verdad, guardados antes.
 
-**Falta en la radio real:** probar la 0.9 con un ESP32, medir la transmisión de cada modo (audio, potencia y temperatura) y comparar ANTENA con otro medidor. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
+**Falta en la radio real:** comprobar con detalle la parte de Internet, medir la transmisión de cada modo (audio, potencia y temperatura) y comparar ANTENA con otro medidor. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
 
 ## ☕ Apoyo voluntario
 
@@ -378,13 +378,13 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 **LINCE 7300 puts FT8, LQ, JS8, JTTY, APRS, SSTV, WSPR, RTTY, PSK31, Olivia, Feld-Hell, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus a logbook, a DX map, a voice recorder, an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.9 has only been tested in the emulated radio,** with a simulated ESP32. Version 0.8 works on a real IC-7300 (30 December 2026). Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.9 works on a real IC-7300** (31 December 2026). The Internet part has been tested with a simulated ESP32; details with a real one are still missing. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
 **Your old 7300, almost an MK2 on vitamins**
 
 The IC-7300MK2 brought a network port, a CW decoder and Internet time. With LINCE and an ESP32 running [LINCE Web](https://github.com/EA2OY/Lince-Web), the original 7300 does that too. It also gets things the MK2 does not have: FT8, JS8, SSTV and more without a computer, a DX cluster, a logbook, a DX map and web pages on the radio's screen.
 
-You control it from the browser on your phone, or with Hamlib, wfview and others. What a program cannot add is hardware: the MK2 has HDMI, a receive antenna connector and a better receiver next to strong signals. **LINCE is for the original 7300: do not flash it on an MK2.** The Internet functions inside the radio have only been tested in the emulated radio. MK2 data: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf).
+You control it from the browser on your phone, or with Hamlib, wfview and others. What a program cannot add is hardware: the MK2 has HDMI, a receive antenna connector and a better receiver next to strong signals. **LINCE is for the original 7300: do not flash it on an MK2.** The Internet part has been tested with a simulated ESP32; details with a real one are still missing. MK2 data: [Icom](https://www.icom.co.jp/data/IC-7300MK2.pdf).
 
 **LINCE Web: your 7300 on the network**
 
