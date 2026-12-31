@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.9.1 beta (31-12-2026)
+**El cargador cambia: hay que grabar el `mod.dat` nuevo.** Lo de la 0.9 funciona en una IC-7300 real. Lo de esta lista está probado en la radio emulada.
+
+- **RELOJ pone en hora la radio,** con la hora de Internet. Toca `PONER EN HORA`, mira que la fecha y la hora sean las tuyas y toca `PONER`.
+  - Espera al cambio de minuto para clavar los segundos.
+  - Sirve también si la radio ha perdido la fecha.
+  - Solo cambia el reloj cuando se lo pides. Hace falta el ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web).
+  - El horario de verano lo cambias tú, con los botones de las horas.
+- **LINCE WEB:** el aviso de versión nueva entiende números como `0.9.1`.
+- **El cargador** deja que las apps cambien la fecha y la hora por CI-V (`parches/sdk-reloj.patch`).
+
 ## 0.9 beta (31-12-2026)
 La radio, con Internet. Tres apps nuevas (ya son treinta y tres), y cada modo va solo a su frecuencia. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
 

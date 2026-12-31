@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-only - EA2OY: RELOJ PATRON. Compara el reloj de la radio con CHU y WWV. Solo ensena: nunca lo ajusta. No transmite */
+/* SPDX-License-Identifier: GPL-3.0-only - EA2OY: RELOJ PATRON. Compara el reloj de la radio con CHU y WWV, y lo pone en hora con Internet si se pide (ponhora.c). No transmite */
 #include <string.h>
 #define MARCO_RADIO
 #include "../../comun/marco/marco.h"
@@ -10,9 +10,10 @@ char *Sol_Texto(char *p);
 #include "../../comun/geo.h"
 #include "../../comun/dial.h"
 #include "horaria.h"
+#include "ponhora.h"
 #include "ayuda_txt.h"
 const char App_marca[] = "reloj.listo";
-enum { A_EST = 1, A_BORRA, A_MENU };
+enum { A_EST = 1, A_BORRA, A_MENU, A_PON };
 enum { M_MENU = 1 };
 static const struct { uint32_t hz; const char *n; } ES[7] = { { 3330000, "3330" }, { 7850000, "7850" }, { 14670000, "14670" }, { 5000000, "5000" }, { 10000000, "10000" }, { 15000000, "15000" }, { 20000000, "20000" } };
 
@@ -112,6 +113,7 @@ void App_Tick(uint32_t t, int abierta)
 {
     static uint32_t v;
     Dl_Tick(t);
+    if (abierta) Ph_Tick(t);
     if (!abierta || pon < 0) return;
     ic_radio_mode(pon < 3 ? 1 : 2, 0);                   /* CHU en USB; WWV en AM, que en USB no pasan los 100 Hz */
     if (!ic_radio_tune(ES[pon].hz) || ++v > 100u) { pon = -1; v = 0; }
@@ -138,6 +140,7 @@ void App_Pinta(void)
     char b[80], *p;
     int es = -1;
     L_caja(0, 0, LW, LH, CF);
+    if (ph_ve) { Ph_Pinta(); return; }
     for (int i = 0; i < 7; i++) if (dl_hz + 1500u > ES[i].hz && dl_hz < ES[i].hz + 1500u) es = i;
     L_txt(6, 10, "CHU", 1, es >= 0 && es < 3 ? CV : CG); L_txt(222, 10, "WWV", 1, es > 2 ? CV : CG);
     for (int i = 0; i < 7; i++) { const int x = i < 3 ? 44 + i * 58 : 266 + (i - 3) * 53; if (i == es) U_fuerte(x, 3, i < 3 ? 55 : 51, 28, ES[i].n, CAZ, A_EST, i); else U_boton(x, 3, i < 3 ? 55 : 51, 28, ES[i].n, CT, A_EST, i); }
@@ -155,7 +158,7 @@ void App_Pinta(void)
         const uint32_t c = a <= 300 ? CV : a <= 1000 ? CAM : CRO;
         mil(b, dif); L_txt(12, 122, b, 1, c);
         L_txt(120, 122, a <= 100 ? T("El reloj va en hora", "The clock is right") : dif > 0 ? T("El reloj de la radio adelanta", "The radio clock is fast") : T("El reloj de la radio atrasa", "The radio clock is slow"), 1, c);
-        L_txt(12, 142, a <= 300 ? T("Vale para FT8, FT4 y FT2.", "Good for FT8, FT4 and FT2.") : a <= 1000 ? T("Vale para FT8. Para FT4 y FT2, mejor ajustarlo.", "Good for FT8. For FT4 and FT2, set it better.") : T("Ponlo en hora en los ajustes de la radio.", "Set it in the radio settings."), 0, CT);
+        L_txt(12, 142, a <= 300 ? T("Vale para FT8, FT4 y FT2.", "Good for FT8, FT4 and FT2.") : a <= 1000 ? T("Vale para FT8. Para FT4 y FT2, mejor ajustarlo.", "Good for FT8. For FT4 and FT2, set it better.") : T("Con Internet, toca PONER EN HORA. Si no, en los ajustes de la radio.", "With the Internet, touch SET CLOCK. If not, in the radio settings."), 0, CT);
     } else { L_txt(12, 122, T("Escuchando...", "Listening..."), 1, CT); L_txt(12, 142, es >= 0 && es < 3 ? T("CHU da la hora del segundo 31 al 39 de cada minuto.", "CHU sends the time from second 31 to 39 of every minute.") : es > 2 ? T("WWV tarda uno o dos minutos enteros.", "WWV takes one or two full minutes.") : T("Elige arriba una frecuencia. De noche, las bajas.", "Choose a frequency above. At night, the low ones."), 0, CG); }
     L_txt(12, 159, T("CONFIANZA", "CONFIDENCE"), 0, CG); L_caja(98, 160, 200, 9, CRA); L_caja(98, 160, (int)seguro * 2, 9, seguro >= 90u ? CV : seguro >= 50u ? CAM : CRO);
     L_txt(308, 159, seguro >= 75u ? seguro >= 90u ? T("dos estaciones de acuerdo", "two stations agree") : T("compárala con otra", "check with another one") : hay_dif ? T("deja que siga", "let it continue") : "", 0, CG);
@@ -165,13 +168,13 @@ void App_Pinta(void)
     p = P_s(b, T("Tramas ", "Frames ")); P_n(p, tramas); L_dcha(474, 184, b, 0, tramas ? CV : CG);
     L_txt(6, 202, T("Código WWV", "WWV code"), 0, CG);
     for (uint32_t i = 0; i < 60u; i++) { const int v = ho_nb > i ? ho_bits[(ho_nb - 1u - i) % 60u] : -1, x = 474 - (int)i * 6; L_caja(x - 5, 200 + (v == 2 ? 0 : v == 1 ? 5 : 10), 4, v == 2 ? 15 : v == 1 ? 10 : 5, v < 0 ? CRA : v == 2 ? CAM : CC); }
-    U_boton(2, 226, 150, 40, T("EMPEZAR OTRA VEZ", "START AGAIN"), CT, A_BORRA, 0);
-    p = P_n(b, dl_hz / 1000u); *p++ = '.'; p = P_n(p, dl_hz / 100u % 10u); P_s(P_s(p, " kHz  "), Dl_Nombre()); L_centro(152, 206, sol_hay ? 228 : 238, b, 1, CC);
-    if (sol_hay) { Sol_Texto(b); L_centro(152, 206, 250, b, 0, CAM); }
-    U_boton(358, 226, 120, 40, "MENU", CT, A_MENU, 0);
+    U_boton(2, 226, 104, 40, T("REINICIAR", "RESTART"), CT, A_BORRA, 0); U_boton(110, 226, 134, 40, T("PONER EN HORA", "SET CLOCK"), CV, A_PON, 0);
+    p = P_n(b, dl_hz / 1000u); *p++ = '.'; p = P_n(p, dl_hz / 100u % 10u); P_s(P_s(p, "  "), Dl_Nombre()); L_centro(246, 132, sol_hay ? 228 : 238, b, 1, CC);
+    if (sol_hay) { Sol_Texto(b); L_centro(246, 132, 250, b, 0, CAM); }
+    U_boton(380, 226, 98, 40, "MENU", CT, A_MENU, 0);
 }
 static void menu(void) { static char m[80]; P_s(P_s(m, idioma ? "Español" : "English"), ic_red_clock(-1) & 1 ? T("|*Hora de Internet|Ayuda|Cerrar app", "|*Internet time|Help|Close app") : T("|Hora de Internet|Ayuda|Cerrar app", "|Internet time|Help|Close app")); Me_Abre(M_MENU, 300, 110, m); }
-static void accion(int a, int g) { if (a == A_EST) { pon = g; empieza(); } if (a == A_BORRA) borra(); if (a == A_MENU) menu(); mr_cambio = 1; }
+static void accion(int a, int g) { if (a >= PH_HUSO) { Ph_Toca(a, g); if (!ph_ve) { hay_base = 0; borra(); } return; } if (a == A_PON) Ph_Abre(); if (a == A_EST) { pon = g; empieza(); } if (a == A_BORRA) borra(); if (a == A_MENU) menu(); mr_cambio = 1; }
 void App_Toque(int x, int y, int ev)
 {
     static int a0, g0;
@@ -180,21 +183,21 @@ void App_Toque(int x, int y, int ev)
     if (ev == EV_SUBE) { if (a0 && Z_busca(x, y, &g) == a0 && g == g0) accion(a0, g0); a0 = 0; }
 }
 int App_Quiere(uint32_t k) { return k == IC_KEY_MENU; }
-int App_Tecla(uint32_t k) { if (k == IC_KEY_MENU) { menu(); return 1; } return 0; }
+int App_Tecla(uint32_t k) { if (k == IC_KEY_MENU && !ph_ve) { menu(); return 1; } if (k == IC_KEY_EXIT && ph_ve) { accion(PH_VUELVE, 0); return 1; } return k == IC_KEY_MENU; }
 void App_Mando(int c, int d) { (void)c; (void)d; }
 const char *App_Pista(int id, const char *t, uint32_t *c) { (void)id; (void)t; (void)c; return 0; }
 void App_Texto(int id, int ok) { (void)id; (void)ok; }
 void App_Dialogo(int id, int b) { (void)id; (void)b; }
 void App_Menu(int id, int i) { (void)id; if (i == 0) { idioma = !idioma; Dat_Guarda(); } if (i == 1) Red_Hora(!(ic_red_clock(-1) & 1)); if (i == 2) Ma_Ayuda(99); if (i == 3) Mr_Cierra(); mr_cambio = 1; }
 int App_Empieza(void) { return 1; }
-void App_Abre(void) { hay_base = 0; yo_hay = geo_loc(mi_grid, &yo); borra(); Red_Empieza(); }
+void App_Abre(void) { hay_base = 0; yo_hay = geo_loc(mi_grid, &yo); Ph_Cierra(); borra(); Red_Empieza(); }
 void App_Cierra(void) { Red_Fuera(); }
 void App_Para(void) { }
 void App_Paso(void)
 {
     static uint32_t u, f;
     mira_reloj();
-    Red_Paso(); Sol_Paso();
+    Red_Paso(); Sol_Paso(); Ph_Paso();
     if (dl_hz && (f > dl_hz + 1000u || dl_hz > f + 1000u)) { f = dl_hz; empieza(); }
     if (rw - rr > NR) empieza();                         /* se ha perdido audio: las muestras ya no cuadran */
     for (uint32_t k = 0; k < 10u && rw - rr >= 160u; k++) { int16_t x[160]; for (uint32_t i = 0; i < 160u; i++) x[i] = ring[rr++ % NR]; Ho_Mete(x, 160); }

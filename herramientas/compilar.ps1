@@ -84,6 +84,9 @@ if (-not (Test-Path "base\ic_cfw_apps\sdk\src\bus.c")) {
 if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pattern "ic_red_ask")) {
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-red.patch"; Comprobar "no se pudo aplicar el parche de la red"
 }
+if (-not (Select-String -Quiet "0x94u" "base\ic_cfw_apps\sdk\src\tx.c")) {
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-reloj.patch"; Comprobar "no se pudo aplicar el parche del reloj"
+}
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"
     if (-not $Zip) {

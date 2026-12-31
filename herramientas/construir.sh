@@ -24,5 +24,7 @@ grep -q "MAX_MODS 48u" sdk/src/loader.c || git apply "$P/parches/sdk-lista.patch
 [ -f sdk/src/bus.c ] || git apply "$P/parches/sdk-bus.patch" || exit 1
 # la hora y la red del ESP32 (LINCE Web), y el titulo de la 0.9
 grep -q "ic_red_ask" sdk/abi/exports.txt || git apply "$P/parches/sdk-red.patch" || exit 1
+# la fecha y la hora de la radio (RELOJ), y el titulo de la 0.9.1
+grep -q "0x94u" sdk/src/tx.c || git apply "$P/parches/sdk-reloj.patch" || exit 1
 PATH="$P/base/arm/bin:$PATH" IC_EMULATOR="$(cygpath -m "$P/base/ic705-emulator")" ../venv/Scripts/python -m tools.ic705mod build \
   --dat ../../firmware/7300_143.dat "${a[@]}" --split --sd --out "../../$o"

@@ -6,7 +6,7 @@
 #include "qr.h"
 #include "ayuda_txt.h"
 const char App_marca[] = "linceweb.listo";
-#define LINCE_VERSION "0.9"
+#define LINCE_VERSION "0.9.1"
 extern uint32_t sol_hay;
 void Sol_Paso(void);
 char *Sol_Texto(char *p);
@@ -57,6 +57,12 @@ static void red_paso(void)
 /* ---- si hay una version nueva ---- */
 static char vers[24]; static int ver_e;                                /* 1 mirando, 2 hay una nueva, 3 al dia, 4 mal */
 static uint8_t vb[12000];
+static uint32_t cifras(const char *p)                    /* 0.9 y 0.9.1-beta: siempre tres numeros, para que 0.10 sea mas que 0.9.1 */
+{
+    uint32_t v[3] = { 0, 0, 0 }, i = 0;
+    for (; (*p >= '0' && *p <= '9') || *p == '.'; p++) if (*p == '.') { if (++i > 2u) break; } else v[i] = v[i] * 10u + (uint32_t)(*p - '0');
+    return v[0] * 10000u + v[1] * 100u + v[2];
+}
 static void da_ver(int e, uint32_t n)
 {
     const char *p; vb[n < sizeof vb ? n : sizeof vb - 1u] = 0; ver_e = 4; mr_cambio = 1;
@@ -64,9 +70,7 @@ static void da_ver(int e, uint32_t n)
     p += 10; while (*p && *p != '"') p++;
     uint32_t k = 0; for (p++; *p && *p != '"' && k < sizeof vers - 1u; p++) vers[k++] = *p;
     vers[k] = 0;
-    uint32_t a = 0, b = 0; const char *const m = LINCE_VERSION;                   /* v0.9-beta: se comparan las cifras */
-    for (p = vers[0] == 'v' ? vers + 1 : vers; (*p >= '0' && *p <= '9') || *p == '.'; p++) if (*p == '.') a *= 100u; else a = a / 100u * 100u + a % 100u * 10u + (uint32_t)(*p - '0');
-    for (p = m; *p; p++) if (*p == '.') b *= 100u; else b = b / 100u * 100u + b % 100u * 10u + (uint32_t)(*p - '0');
+    const uint32_t a = cifras(vers[0] == 'v' ? vers + 1 : vers), b = cifras(LINCE_VERSION);
     ver_e = a > b ? 2 : 3;
     ic_log_u32("linceweb.version", a);
 }

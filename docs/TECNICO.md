@@ -229,7 +229,8 @@ Protocolo y órdenes, en `docs/LINCE-BUS.md`. El código es `sdk/src/bus.c`, den
 ## Internet (0.9)
 Lo da un ESP32 con LINCE Web por LINCE-BUS. La radio pregunta y el ESP32 contesta.
 - **Cargador** (`parches/sdk-red.patch`): `ic_red_ask` manda una pregunta, `ic_red_got` recoge la respuesta y nada espera. La pregunta sale por donde la radio deja sus respuestas CI-V. `ic_red_state` dice si el aparato ha hablado en los últimos 5 s.
-- **La hora:** el cargador la pide cada poco y corrige `ic_clock`, solo minutos y segundos: la hora local sigue siendo la de la radio. Así la tienen todas las apps sin cambiarlas. El reloj de la radio no se toca.
+- **La hora:** el cargador la pide cada poco y corrige `ic_clock`, solo minutos y segundos: la hora local sigue siendo la de la radio. Así la tienen todas las apps sin cambiarlas.
+- **Poner en hora la radio** (`mods/reloj/src/ponhora.c`, 0.9.1): con `1A 05 00 95` la hora y luego `1A 05 00 94` la fecha. La radio pone los segundos a cero, y por eso se manda al cambiar el minuto. En el emulador llega 0,14 s después. `parches/sdk-reloj.patch` abre solo esas dos órdenes. Prueba: `herramientas/probar_ponhora.py perdida|bien|noche|sin`.
 - **En las apps** (`mods/comun/red.inc`): `Red_Pide` baja una página, `Red_Abre` y `Red_Manda` llevan una conexión TCP. Una página cada vez, y 56 octetos por trama. `solar.inc` saca los datos de NOAA.
 - **NAVEGADOR** (`mods/navegador`): `html.c` pasa el HTML a una tira de texto y marcas, y no sabe nada de la radio: se prueba en el PC. `pag.c` la reparte en líneas y la pinta. Las letras salen de la de 15 puntos, ampliadas. Las fotos usan `imagen.c` de ARCHIVOS.
 - **Límites del ESP32:** 64 KB por página, sin `POST`. Por eso no se sube a QRZ, ClubLog ni LoTW.
@@ -344,7 +345,7 @@ como `MFSK` con `SUBMODE`.
 ## Decisiones
 - Colección de apps sobre un cargador existente, no un firmware propio.
 - La app no cambia los límites de transmisión: manda lo que permita la propia radio, también en CB.
-- La hora se afina con lo que se oye, pero nunca se toca el reloj de la radio ni se hace caso a una sola estación.
+- La hora se afina con lo que se oye, pero no se toca el reloj de la radio ni se hace caso a una sola estación.
 - Ningún indicativo de fábrica: `mycall` y `mygrid` van vacíos en todas las apps, y sin indicativo no se transmite. Así nadie sale al aire con
   el de otra persona. No poner nunca uno real como valor por defecto.
 - La frecuencia solo cambia si se toca una banda (`ic_radio_mode` y `ic_radio_tune`).
@@ -358,7 +359,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch`, `parches/sdk-carpetas.patch`, `parches/sdk-lista.patch`, `parches/sdk-bus.patch` y `parches/sdk-red.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las treinta y tres apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch`, `parches/sdk-carpetas.patch`, `parches/sdk-lista.patch`, `parches/sdk-bus.patch`, `parches/sdk-red.patch` y `parches/sdk-reloj.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las treinta y tres apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para

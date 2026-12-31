@@ -60,7 +60,7 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **DX MAP** | World map with the grey line. Type a callsign, a prefix or a grid, or touch the map. The aerial map puts you in the centre and shows the bearing | |
 | **SCANNER / ESCANER** | Choose a `RANGE` and touch `SCAN`. It stops where a signal is stronger than the noise. `SKIP`, `LOCK OUT`. `REC` saves each signal. Your own list goes in `SCAN.TXT`: `27185 AM CHAN 19` | `SCAN\`, `LOG\ESCANER.CSV` |
 | **SELCAL** | Selective calls to aircraft on HF. Choose a zone and a frequency. Add names in `SELCAL.TXT`: `ABCD EC-ABC A330` | `LOG\SELCAL.CSV` |
-| **TIME CHECK / RELOJ** | Compares the radio clock with CHU and WWV. It shows the error and never sets the clock | |
+| **TIME CHECK / RELOJ** | Compares the radio clock with CHU and WWV. `SET CLOCK` sets it from the Internet, with the ESP32: check the date and time, change the hours from UTC if needed, and touch `SET`. It waits for the next minute. Tested in the emulated radio | |
 | **AUDIO LAB** | `AUDIO`: spectrum; touch a whistle, then set the notch. `TONES`: **transmits** one or two tones; use a dummy load. `ANTENNAS`: compares A and B. `SIGNAL`: draws the signal in time | `LOG\` |
 | **PANEL I** | The fourth panel: two VFOs, bar meters and eight keys for the spectrum | |
 | **EMULA NEO** (test) | `.NEO` cartridge games. **No games are included:** copy your own to `IC-7300\ROMS`. The BIOS is not necessary. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Large games run a little slow. Some games may not start | `ROMS\SAVES` |
@@ -80,7 +80,7 @@ The ESP32 keeps the key of your WiFi. The keys of HamQTH, QRZ and eQSL stay on t
 | **DX CLUSTER** | Touch the sources at the top; they add up (two clusters and all the websites). **Touch a spot: the radio goes to its frequency and mode.** Hold it to see more. Green callsign: not in your log. White: worked on another band. Grey: worked on this one. `FILTERS`: bands, modes, continents, activations, not worked. `SPOT` sends one, and asks first |
 | **WEB BROWSER / NAVEGADOR** | Touch a favorite, or type at the top: words search in FrogFind, an address opens. Drag to scroll. `A-` and `A+`, or a double touch, change the text size. Hold a link to save it. The small frame is a picture. `EXIT` goes back. No JavaScript, video or logins. Only the first 64 KB of each page; `SHOW IT SIMPLIFIED` uses FrogFind, which sees the address. Do not type passwords or private data |
 | **LINCE WEB** | Controls the ESP32: `STATUS` (QR code for your phone), `WIFI`, `SETTINGS` (change the factory keys) and `REMOTE` (ports for a computer). Do not open those ports to the Internet in your router |
-| **All the digital modes** | Exact time from the Internet. The radio's clock is not touched |
+| **All the digital modes** | Exact time from the Internet |
 | **LOGBOOK** | `INTERNET`, in the activations page: name and city of a callsign, and eQSL upload, which asks first |
 | **DX MAP, APRS, TIME CHECK** | Who hears you (PSK Reporter), APRS-IS stations in blue (it sends nothing), and the solar data |
 

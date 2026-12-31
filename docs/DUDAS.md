@@ -166,3 +166,5 @@ actual pide un ordenador moderno.
 **¿LINCE manda algo mío a Internet?** Solo lo que hace falta para lo que pides. Los clusters, PSK Reporter y APRS-IS reciben tu indicativo. LOGBOOK manda a HamDB, HamQTH o QRZ el indicativo que buscas, y a eQSL los contactos que confirmes.
 
 **¿Sube el log a QRZ, ClubLog o LoTW?** No. Piden mandar los datos de una forma que el ESP32 aún no sabe hacer. Saca el ADIF y súbelo tú.
+
+**¿Puede LINCE poner en hora la radio?** Sí, desde la 0.9.1: en RELOJ, toca `PONER EN HORA`. Hace falta el ESP32 con LINCE Web. Funciona en la radio emulada; en una de verdad, sin probar.

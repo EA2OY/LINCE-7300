@@ -141,7 +141,7 @@ Pon la radio en hora lo mejor que puedas. A partir de ahí la app afina escuchan
   varios segundos mal no oirás a nadie, o saldrá `PON HORA`: pon la radio en hora a mano.
 - **FT2 se corrige solo a medias.** Si tu reloj va atrasado, lo arregla (hasta 1,5 s). Si va adelantado más de medio segundo, las
   señales se salen del turno y no oirás a nadie. Por eso, empieza siempre un minuto en FT8 o FT4: la corrección se conserva.
-- Nunca toca el reloj de la radio. Con `AJUSTAR HORA` apagado, manda el reloj.
+- No toca el reloj de la radio. Con `AJUSTAR HORA` apagado, manda el reloj.
 - **Con un ESP32 y LINCE Web,** la hora viene de Internet y no hace falta nada de esto. [Cómo ponerlo](#internet-con-un-esp32).
 
 ## JS8
@@ -759,11 +759,18 @@ Las llamadas con que los controladores avisan a cada avión en HF. Solo recibe.
 - Pon nombres en `SELCAL.TXT`: `ABCD EC-ABC A330`. Todo queda en `LOG\SELCAL.CSV`.
 
 ## RELOJ
-Compara el reloj de la radio con las emisoras de hora CHU y WWV. **No lo cambia.** Solo recibe.
+Compara el reloj de la radio con las emisoras de hora CHU y WWV. Y lo pone en hora por Internet, si tienes el ESP32. No transmite.
 
 - Toca una frecuencia. De noche prueba las bajas; de día, las altas.
 - `+0.42 s`: tu reloj adelanta. Con `-`, atrasa. Cuenta con unas centésimas de error.
 - La `CONFIANZA` es mayor si dos emisoras dicen lo mismo.
+
+**Poner la radio en hora:**
+1. Toca `PONER EN HORA`.
+2. Mira que la fecha y la hora en verde sean las tuyas. Si no, cambia las horas respecto a UTC. En España, +1 en invierno y +2 en verano.
+3. Toca `PONER`. La app espera al cambio de minuto, 60 segundos como mucho.
+
+Solo cambia el reloj cuando se lo pides. Funciona en la radio emulada; en una de verdad, sin probar.
 
 ## AUDIO LAB
 - `AUDIO`: el espectro de lo que recibes. Toca un pito y luego `NOTCH AQUÍ` para quitarlo.
@@ -783,11 +790,11 @@ Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. Con e
 
 | App | Qué gana con Internet |
 |---|---|
-| FT8, LQ, JS8, WSPR y las demás | La hora exacta. El reloj de la radio no se toca |
+| FT8, LQ, JS8, WSPR y las demás | La hora exacta |
 | LOGBOOK | Nombre y ciudad de cada indicativo (HamDB, HamQTH o QRZ). Sube a eQSL, y pregunta antes. Está en la página de activaciones, `INTERNET` |
 | DX MAP | `Quién me oye`: las estaciones que te han descifrado, según PSK Reporter. Y el sol |
 | APRS | `MENU`, `Ver también Internet`: en azul, las estaciones de APRS-IS. No manda nada |
-| RELOJ | El flujo solar, los índices A y K, y si la hora de Internet está puesta |
+| RELOJ | Pone la radio en hora. También el flujo solar, los índices A y K, y si la hora de Internet está puesta |
 
 Los datos de HamQTH, QRZ y eQSL no se han probado con cuentas de verdad.
 

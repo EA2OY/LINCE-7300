@@ -36,7 +36,8 @@ La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero
 - **DX CLUSTER:** spots de varios clusters y webs a la vez, con filtros. Toca uno y la radio va a su frecuencia y a su modo.
 - **NAVEGADOR:** páginas web en la pantalla de la radio, con enlaces, fotos, formularios y siete tamaños de letra.
 - **LINCE WEB:** pone la WiFi del ESP32, sus ajustes y el mando a distancia. Con código QR para el móvil.
-- **La hora exacta** en FT8, WSPR y las demás, sin tocar el reloj de la radio.
+- **La hora exacta** en FT8, WSPR y las demás.
+- **RELOJ pone en hora la radio** por Internet, cuando se lo pides. Nuevo en la 0.9.1 y probado en la radio emulada.
 - **LOGBOOK, DX MAP, APRS y RELOJ** usan Internet si lo hay: quién es quién, eQSL, quién te oye y cómo está el sol.
 - **Frecuencia automática:** al elegir un modo, la radio va sola a su frecuencia. El dial queda libre.
 
@@ -202,7 +203,7 @@ Arranca siempre sin permiso para transmitir: lo das tú. Cambia la clave de fáb
 | 📻 **DX MAP** | Línea gris, rumbo, distancia y tus contactos en un mapa | No |
 | 📻 **ESCÁNER** | Busca señales, las apunta y las graba | No |
 | 📻 **SELCAL** | Llamadas a los aviones en HF | No |
-| 📻 **RELOJ** | Compara el reloj de la radio con CHU y WWV | No |
+| 📻 **RELOJ** | Compara el reloj de la radio con CHU y WWV, y lo pone en hora por Internet | No |
 | 📻 **AUDIO LAB** | Espectro del audio, notch con el dedo y comparar antenas | Uno o dos tonos, para medir |
 | 📻 **EMULA NEO** (en pruebas) | Juegos `.NEO`. Los pones tú; no hace falta la BIOS | No |
 | 🆕 **DX CLUSTER** | Spots de varios clusters y webs, con filtros. Un toque sintoniza. Con ESP32 | No |
@@ -325,7 +326,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.9.** Está instalada en una **IC-7300 real**, la de EA2OY, y funciona (31-12-2026). Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
+**Beta 0.9.1.** La 0.9 está instalada en una **IC-7300 real**, la de EA2OY, y funciona (31-12-2026). La 0.9.1 solo añade poner la radio en hora, probado en la emulada. Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
 
 En el PC y en la radio emulada:
 
@@ -408,7 +409,8 @@ It always starts with transmit disabled. Change the factory password before you 
 - **DX CLUSTER:** spots from several clusters and websites at the same time, with filters. Touch one and the radio goes to its frequency and mode.
 - **WEB BROWSER:** web pages on the radio's screen, with links, pictures, simple forms and seven text sizes. No JavaScript.
 - **LINCE WEB:** WiFi, settings and remote control of the ESP32, with a QR code for your phone.
-- **Exact time** for FT8, WSPR and the rest. The radio's clock is not touched.
+- **Exact time** for FT8, WSPR and the rest.
+- **TIME CHECK sets the radio clock** from the Internet, when you ask it to. New in 0.9.1, tested in the emulated radio.
 - **LOGBOOK, DX MAP, APRS and TIME CHECK** use the Internet if there is one: callsign lookup, eQSL upload, who hears you, and the state of the sun.
 - **Auto frequency:** choose a mode and the radio goes to its frequency, once. The dial stays free. You can turn it off.
 
@@ -432,7 +434,7 @@ You must flash the new `mod.dat`. [Full change list](CHANGELOG.md) (in Spanish).
 | 📻 **DX MAP** | Grey line, bearing, distance and your contacts on a map | No |
 | 📻 **SCANNER** (`ESCANER`) | Finds signals, logs them and records them | No |
 | 📻 **SELCAL** | Selective calls to aircraft on HF | No |
-| 📻 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV | No |
+| 📻 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV, and sets it from the Internet | No |
 | 📻 **AUDIO LAB** | Audio spectrum, notch on a touch, antenna comparison | One or two tones, to measure |
 | 📻 **EMULA NEO** (test) | `.NEO` games. You supply them; no BIOS needed | No |
 | 🆕 **DX CLUSTER** | Spots from several clusters and websites, with filters. One touch tunes. Needs the ESP32 | No |

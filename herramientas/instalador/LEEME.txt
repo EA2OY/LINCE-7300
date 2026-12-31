@@ -6,7 +6,7 @@ Downloads and double-click Instalar.cmd. Then copy the IC-7300 folder from TARJE
 The apps start in English. Full guide: https://github.com/EA2OY/LINCE-7300
 
 FIRMWARE NO OFICIAL Y SIN GARANTÍA. La 0.9 funciona en una IC-7300
-real, la de EA2OY.
+real, la de EA2OY. La 0.9.1 solo añade poner la radio en hora.
 Puede averiar la radio. Lo instalas por tu cuenta y riesgo. Lee AVISOS.md.
 
 1. Descarga el firmware 1.43 de la web de Icom (hay que aceptar sus condiciones):

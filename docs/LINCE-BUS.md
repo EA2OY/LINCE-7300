@@ -9,7 +9,7 @@ Para quien haga el aparato de fuera (un ESP32, un ordenador...). El código es `
 - Va por la orden CI-V `7F`, que la radio no usa. Las demás órdenes siguen igual.
 - Solo lo ven las apps de LINCE. No pulsa botones de la radio ni toca su menú.
 - **Quien esté en ese cable puede leer la tarjeta y escribir en ella,** y mover una app que transmite. Enciéndelo solo si lo usas.
-- El reloj de la radio no se toca nunca.
+- El reloj de la radio solo cambia en RELOJ, cuando lo pides.
 - En `BUS.TXT`, detrás del número, una `n` quita la hora de Internet.
 
 ## La trama
