@@ -49,6 +49,7 @@ PUBLICO = (struct.pack("<50H", *CTCSS), struct.pack("<8I", 2500, 5000, 10000, 25
            struct.pack("<32H", *(1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577, 0, 0)),   # distancias de DEFLATE (RFC 1951), para los PNG
            struct.pack("<33H", *(0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258, 0, 0, 0)),   # y sus longitudes
            bytes((16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15, 0)),                           # y el orden de sus codigos
+           b"0123456789ABCDEF" + bytes(8), bytes(12) + struct.pack("<8H", 1, 2, 3, 4, 5, 7, 9, 13),                  # las cifras de red.inc; y las distancias de DEFLATE con los ceros de delante (NAVEGADOR). Miradas el 31-12-2026
            bytes(4) + struct.pack("<89H", *IMA),
            struct.pack("<12H", 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334),                             # dias del ano antes de cada mes (DX MAP)
            struct.pack("<6I", 1, 10, 100, 1000, 10000, 100000),                                                    # potencias de diez (APRS). Estas tres filas, miradas el 30-12-2026
