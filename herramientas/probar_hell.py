@@ -13,7 +13,7 @@ def debe(c, t):
 r = Radio("HELL.ICM", "desde", "hell" + ("_en" if EN else ""), OUT, [("IC-7300/LINCE.SET", (b"lang=en" if EN else b"lang=es") + b"\r\nmycall=EA1AAA\r\nmygrid=IN80\r\n")], ruido=300)
 r.pon_hora(0, 30); r.espera("hell.listo", 8000); r.ms(400)
 def gris(ini, fin): b = r.m.uc.mem_read(r.var("he_b"), 65536); return np.array([b[i % 65536] for i in range(ini, fin)], float)
-r.toca(260, 254, 90, 400); r.foto("frec"); r.toca(240, 125, 90, 1200); debe(r.var("dl_hz") == 14063000 and r.var("dl_modo") == 1, f"frecuencia {r.var('dl_hz')}")
+r.toca(260, 254, 90, 400); r.foto("frec"); r.toca(240, 107, 90, 1200); debe(r.var("dl_hz") == 14063000 and r.var("dl_modo") == 1, f"frecuencia {r.var('dl_hz')}")
 TX = "CQ CQ DE DL1XYZ DL1XYZ PSE K"; w0 = r.var("he_w"); d = r.suena(hell(TX, 1400, 12000, 1500), .25, 0); r.ms(3000); r.toca(221, 45, 90, 300); t = r.mem("cfg", 8); debe(abs(int.from_bytes(t[6:8], "little") - 1400) <= 10, f"al tocar coge la senal: {int.from_bytes(t[6:8], 'little')} Hz")
 r.ms(d - 3300); r.foto("inclinada"); L = lee(gris(w0 + 490 * 4, r.var("he_w")), 17); r.paso("leido:", L); debe("XYZ" in L, "se lee")
 for _ in range(15): r.toca(20 if 1 else 119, 254, 60, 60)

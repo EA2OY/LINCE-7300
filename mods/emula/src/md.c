@@ -236,7 +236,9 @@ void k_esc16(uint32_t a, uint32_t v)
 /* ---- una linea ---- */
 #define BO 16                                            /* margen a los lados, para no recortar */
 static uint8_t n_al[3];                                  /* las tejas con prioridad: del plano A, del B y de la ventana. Se apuntan al pasar y se pintan luego */
-static struct { uint16_t e; int16_t q; uint8_t f; } al_[3][48];
+typedef struct { uint16_t e; int16_t q; uint8_t f; } Tapa; _Static_assert(sizeof(Tapa) * 48u * 3u == MD_AL, "");
+
+#define al_ ((Tapa (*)[48])md_al)
 #define APUNTA(k, e_, q_, f_) do { if (n_al[k] < 48u) { al_[k][n_al[k]].e = (uint16_t)(e_); al_[k][n_al[k]].q = (int16_t)(q_); al_[k][n_al[k]++].f = (uint8_t)(f_); } } while (0)
 static inline uint32_t abre4(uint32_t v) { v = (v | v << 8) & 0x00FF00FFu; return (v | v << 4) & 0x0F0F0F0Fu; }      /* 4 medios octetos en 4 octetos */
 static inline void pon4(uint8_t *d, uint32_t v, uint32_t c)

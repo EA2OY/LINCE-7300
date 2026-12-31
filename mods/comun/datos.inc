@@ -5,7 +5,7 @@
 
 volatile uint32_t idioma = 1;                         /* de fabrica, ingles; el castellano se elige en el menu y queda guardado */
 char mi_call[12], mi_grid[8], mi_nombre[13], mi_qth[17];
-volatile uint32_t mi_nr = 1, mi_grande, mi_verde, mi_callar;
+volatile uint32_t mi_nr = 1, mi_grande, mi_verde, mi_callar, mi_sola = 1;
 int32_t mi_utc = 1;
 static const char PROPIO[] = "C:\\IC-705\\LINCE.SET", DE_FT8[] = "C:\\IC-705\\FT8.SET";
 
@@ -48,9 +48,17 @@ uint32_t Col(uint32_t c)
     return !mi_verde ? c : c == 0xFFFFFFFFu ? 0xFF38FF38u : c == 0xFF838183u ? 0xFF1C961Cu : c == 0xFF5AA1CDu ? 0xFFC8FFC8u : c;
 }
 
+uint32_t Fr_Lejos(uint32_t dial, uint32_t hz)
+{
+    const uint32_t once = dial >= 26000000u && dial < 28000000u;
+    return once && (hz < 26000000u || hz >= 28000000u) ? ~0u : hz > dial ? hz - dial : dial - hz;
+}
+
 int Dat_Carga(void)
 {
     char v[12];
+    lee_clave(PROPIO, "auto", v, sizeof v);
+    mi_sola = v[0] != '0';
     lee_clave(PROPIO, "big", v, sizeof v);
     mi_grande = v[0] == '1';
     lee_clave(PROPIO, "green", v, sizeof v);
@@ -88,7 +96,7 @@ int Dat_Carga(void)
 
 void Dat_Guarda(void)
 {
-    char b[200], num[8];
+    char b[240], num[8];
     uint32_t k = sizeof num - 1u, u = mi_nr;
     strcpy(b, idioma ? "lang=en\r\nmycall=" : "lang=es\r\nmycall=");
     strcat(b, mi_call);
@@ -104,7 +112,8 @@ void Dat_Guarda(void)
     strcat(b, num + k);
     strcat(b, mi_grande ? "\r\nbig=1" : "\r\nbig=0");
     strcat(b, mi_verde ? "\r\ngreen=1" : "\r\ngreen=0");
-    strcat(b, mi_callar ? "\r\nmute=1\r\n" : "\r\nmute=0\r\n");
+    strcat(b, mi_callar ? "\r\nmute=1" : "\r\nmute=0");
+    strcat(b, mi_sola ? "\r\nauto=1\r\n" : "\r\nauto=0\r\n");
     ic_file_delete(PROPIO);
     const int f = ic_file_open(PROPIO, 1);
     const uint32_t n = (uint32_t)strlen(b);

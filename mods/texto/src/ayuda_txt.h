@@ -2,10 +2,10 @@
 #include "../../comun/ayuda_comun.h"
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
-    "1. Toca el botón de la izquierda y elige el modo.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y el modo de la radio.\n"
+    "1. Toca el botón de la izquierda y elige el modo.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y el modo de la radio.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "3. El texto recibido sale en la pantalla. También se guarda en la SD.\n4. Las flechas muestran el texto anterior.\n"
     "`MENU`, `BORRAR TEXTO` limpia la pantalla. No borra el archivo.",
-    "1. Touch the left button and choose the mode.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and the radio's mode.\n"
+    "1. Touch the left button and choose the mode.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and the radio's mode.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "3. The received text appears on the screen. It is also saved on the SD card.\n4. The arrows show earlier text.\n"
     "`MENU`, `CLEAR TEXT` clears the screen. It does not delete the file." } },
 { { "VARIAS ESTACIONES", "SEVERAL STATIONS" }, {

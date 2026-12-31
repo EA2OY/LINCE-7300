@@ -226,6 +226,18 @@ Protocolo y órdenes, en `docs/LINCE-BUS.md`. El código es `sdk/src/bus.c`, den
 - **Es un ajuste para todas las apps.** No se apaga app por app. Lo que llega solo lo recibe la que está abierta.
 - **`Cm_Tick`** (`mods/comun/callar.inc`) apaga espectro, NB, NR y notch automático en los juegos y los devuelve, repitiendo si la radio está ocupada. No deja marca en la SD: con un corte de luz se quedan apagados.
 
+## Internet (0.9)
+Lo da un ESP32 con LINCE Web por LINCE-BUS. La radio pregunta y el ESP32 contesta.
+- **Cargador** (`parches/sdk-red.patch`): `ic_red_ask` manda una pregunta, `ic_red_got` recoge la respuesta y nada espera. La pregunta sale por donde la radio deja sus respuestas CI-V. `ic_red_state` dice si el aparato ha hablado en los últimos 5 s.
+- **La hora:** el cargador la pide cada poco y corrige `ic_clock`, solo minutos y segundos: la hora local sigue siendo la de la radio. Así la tienen todas las apps sin cambiarlas. El reloj de la radio no se toca.
+- **En las apps** (`mods/comun/red.inc`): `Red_Pide` baja una página, `Red_Abre` y `Red_Manda` llevan una conexión TCP. Una página cada vez, y 56 octetos por trama. `solar.inc` saca los datos de NOAA.
+- **NAVEGADOR** (`mods/navegador`): `html.c` pasa el HTML a una tira de texto y marcas, y no sabe nada de la radio: se prueba en el PC. `pag.c` la reparte en líneas y la pinta. Las letras salen de la de 15 puntos, ampliadas. Las fotos usan `imagen.c` de ARCHIVOS.
+- **Límites del ESP32:** 64 KB por página, sin `POST`. Por eso no se sube a QRZ, ClubLog ni LoTW.
+- Los instantes guardados con `ahora | 1u` se comparan con signo: pueden ir 1 ms por delante.
+
+## Frecuencia automática (0.9)
+`Men_Bandas` da las frecuencias del modo y `frecuencia()`, en `mods/comun/menu.inc`, elige la más cercana con `Fr_Lejos`. Se mueve la primera vez que se abre la app y al elegir otro modo a mano. No se mueve si el modo cambia solo (RSID, o el dial en FT8), ni sale de 26 a 28 MHz. FT8 y LQ lo llevan en `ui.c`; HELL y APRS, en su `main.c`. Se guarda en `LINCE.SET`, `auto`.
+
 ### LQ (`mods/lq`)
 Los archivos de `src/` incluyen los de `mods/ft8/src` con `LQ` definido. Cambian los tonos de sincronía (`costas.c`) y los mensajes (`lq_msg.c`, `varicode.inc`). Si se toca FT8, hay que probar las dos.
 - **LQ16** es el cuarto modo (`M_LQ16`, solo con `LQ` definido). Es la trama de LQ8 a la mitad de velocidad: símbolo de 320 ms, tonos a 3,125 Hz, turno de 30 s y 25,28 s de emisión. Los 49 vectores oficiales tienen los mismos tonos en los dos.
@@ -346,7 +358,7 @@ powershell -ExecutionPolicy Bypass -File herramientas\compilar.ps1
 ```
 
 La primera vez, el script descarga a `base/` los dos repositorios de JJ1BBY en la versión probada, aplica
-`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch`, `parches/sdk-carpetas.patch` y `parches/sdk-bus.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las treinta apps. Con
+`parches/sdk-voz-larga.patch`, `parches/sdk-sonido.patch`, `parches/sdk-marco.patch`, `parches/sdk-mando.patch`, `parches/sdk-rapida.patch`, `parches/sdk-medidor.patch`, `parches/sdk-carpetas.patch`, `parches/sdk-lista.patch`, `parches/sdk-bus.patch` y `parches/sdk-red.patch`, baja el compilador de Arm (comprueba su SHA-256) y prepara Python. Después compila las treinta y tres apps. Con
 `-SoloPreparar` no compila, y con `-Zip RUTA` usa un compilador ya descargado.
 
 Salen `work\out\mod.dat` (firmware con cargador), `work\out\MODS\` (las apps) y `flash_a.bin` (para el emulador), y una copia lista para
@@ -418,6 +430,9 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_neogeo.py JUEGO.neo [carpeta] [seg=N] [ipt=5]`: abre, mide, juega, guarda y carga. El juego lo pone cada uno. **Ni el juego ni sus fotos van a Git.**
 - `herramientas/probar_lincebus.py puerto|raton|teclas|tarjeta|servicios|apagado [carpeta]`: el bus, con octetos por los dos puertos serie.
 - `herramientas/probar_usb_apps.py texto|ft8|logbook|archivos|juegos|coches|doom|emula|neogeo [carpeta] [ROM]`: teclado y mandos en cada app.
+- `herramientas/esp32_falso.py`: el ESP32 de mentira de las pruebas de la 0.9. Con `probar_cluster.py normal|pierde|sin`, `probar_linceweb.py red|hora|version`, `probar_navegador.py leer|zoom|formu` y `probar_red.py logbook|dxmap|aprs|reloj`, todas con `[carpeta]`.
+- `herramientas/probar_frecuencia.py APP [carpeta] [no]`: la frecuencia automática, y que el dial queda libre.
+- En el PC: `tests/html_pc.c` (HTML, también roto a propósito), `tests/spots_pc.c` (los spots) y `tests/test_qr.py` (el QR, leído con OpenCV).
 - `tests/test_ym2610.py`: tonos, volumen y temporizadores del chip de sonido, en el PC.
 - `herramientas/probar_silencio.py`: que los juegos callan la radio y la devuelven.
 - `herramientas/probar_antena.py 1..6 [carpeta] [en]`: ANTENA, por partes. El emulador no tiene transmisor: la directa y la reflejada se inventan según la frecuencia, y se compara lo medido con lo inventado.

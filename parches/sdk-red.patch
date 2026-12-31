@@ -1,0 +1,319 @@
+diff --git a/core/profiles/7300-1.43.toml b/core/profiles/7300-1.43.toml
+index 04e12a6..a22d50d 100644
+--- a/core/profiles/7300-1.43.toml
++++ b/core/profiles/7300-1.43.toml
+@@ -406,6 +406,12 @@ length = 0x20390033
+ flag = 0x20390034
+ port = 0x20390036
+ busy = [0x20396AD4, 0x20396BC8]
++# Each port's sender (REMOTE 0x20011384, USB 0x20012854): bit 6 "an answer is due", bits 3 and 5 "sending". It takes the answer
++# from the box (+102, up to FD; +202 = 1) when the line is free: the radio can so speak first (sdk/src/bus.c, the network)
++# [V disassembly; V emulator].
++state = [0x20390039, 0x20390042]
++# The radio's own CI-V address, where the program takes it for its answers (0x2000AA9C) [V disassembly].
++own = 0x203DE525
+ 
+ # EA2OY: the spectrum scope's sweep: 475 bytes of level (0..160) at line; at info: +0 a counter, +12 the scope's mode
+ # (0 = centre), +16 half the width and +28 the centre in Hz; span: the centre mode's half width in Hz, as command 27 00 gives them (0x20055AE8)
+diff --git a/sdk/abi/exports.txt b/sdk/abi/exports.txt
+index 3d6b309..a969062 100644
+--- a/sdk/abi/exports.txt
++++ b/sdk/abi/exports.txt
+@@ -139,3 +139,7 @@
+ 134 ic_bus_grid
+ 135 ic_bus_ports
+ 136 ic_bus_tap
++137 ic_red_state
++138 ic_red_ask
++139 ic_red_got
++140 ic_red_clock
+diff --git a/sdk/include/ic705.h b/sdk/include/ic705.h
+index cb96caa..c85c34d 100644
+--- a/sdk/include/ic705.h
++++ b/sdk/include/ic705.h
+@@ -175,6 +175,11 @@ void ic_bus_say(const char *line);       /* a line for the computer: a message r
+ int ic_bus_told(char *o, uint32_t max);  /* a line from the computer, once; 0 = none */
+ int ic_bus_grid(char o[7]);              /* the grid it gave; 0 = none */
+ void ic_bus_tap(uint32_t x, uint32_t y); /* a short touch there, for this module only */
++/* the network of a device on LINCE-BUS (an ESP32): the radio asks, one thing at a time, and nothing here waits */
++int ic_red_state(void);                  /* 1 = such a device has spoken in the last 5 s */
++int ic_red_ask(uint32_t order, const void *d, uint32_t n, uint32_t ms, uint32_t again);   /* 1 = asked; 0 = busy, or no device. ms: how long to wait; again: ms between repeats, 0 = only once */
++int ic_red_got(uint8_t *o, uint32_t max);   /* -1 still waiting (or nothing asked), -2 no answer; else the length of the answer, once */
++int ic_red_clock(int set);               /* ic_clock put right with the device's time: 0 off, 1 on, -1 only ask. Bit 0 on, bit 1 done */
+ int ic_bus_ports(int set);               /* 0 off, 1 REMOTE, 2 USB, 3 both; -1 = only ask */
+ 
+ /* permission "ui.input": while grabbed, what a "key.filter" handler returns is
+diff --git a/sdk/src/bus.c b/sdk/src/bus.c
+index 2080657..a31070d 100644
+--- a/sdk/src/bus.c
++++ b/sdk/src/bus.c
+@@ -129,10 +129,113 @@ void ic__bus_under(uint32_t x, uint32_t y, uint32_t w, uint32_t h)      /* a mod
+     if (drawn && cx < x + w && cx + CW > x && cy < y + h && cy + CH > y) pointer(0);
+ }
+ 
++/* ---- the network: here it is the radio that asks. The question goes where the program leaves its own answers, and the
++ * program's sender puts it on the line when it is free; the answer comes as one more command 7F, and nothing is said back ---- */
++static const uint32_t NBOX[] = { IC_CIV_BUSY }, NST[] = { IC_CIV_STATE };
++static struct { volatile uint32_t st; uint32_t from, end, gap, at, own; uint8_t f[100], a[68]; volatile uint32_t an; uint8_t ord, seq; } nt;      /* st: 0 free, 1 asked, 2 answered, 3 nobody did */
++static volatile uint32_t heard, hport; static uint8_t nseq; static uint32_t n_ask, n_lost;
++static uint32_t nput(uint32_t k, uint32_t v) { if (v >= 0xFBu) { if (k < 98u) nt.f[k++] = 0xFBu; v -= 0xFBu; } if (k < 98u) nt.f[k++] = (uint8_t)v; return k; }
++static int nsend(void)                                    /* 0: the line is not free */
++{
++    volatile uint8_t *const box = (volatile uint8_t *)NBOX[hport ? 1 : 0], *const s = (volatile uint8_t *)NST[hport ? 1 : 0];
++    uint32_t cpsr, ok = 0;
++    __asm__ volatile ("mrs %0, cpsr\n\tcpsid i" : "=r"(cpsr) :: "memory");
++    if (!box[0] && !box[202] && !(*s & 0x68u)) { uint32_t i = 0; do box[102u + i] = nt.f[i]; while (nt.f[i++] != 0xFDu); box[202] = 1; *s |= 0x40u; ok = 1; }
++    __asm__ volatile ("msr cpsr_c, %0" :: "r"(cpsr) : "memory");
++    return (int)ok;
++}
++int ic_red_state(void) { const uint32_t h = heard; return ports && h && (int32_t)(now() - h) < 5000; }
++static int nask(uint32_t ord, const uint8_t *d, uint32_t n, uint32_t ms, uint32_t again, uint32_t own)
++{
++    const uint32_t t = now(); uint32_t c = 0, k = 3;
++    if (!ic_red_state() || n > 64u) return 0;
++    if (nt.st == 1u && nt.own != own) return 0;
++    if (nt.st == 1u && (int32_t)(nt.end - t) > 0) return 0;
++    if (nt.st > 1u && nt.own != own && t - nt.at < 1000u) return 0;      /* somebody has not read his answer yet */
++    nt.st = 0; if (!++nseq) nseq = 1;
++    nt.own = own; nt.ord = (uint8_t)ord; nt.seq = nseq;
++    nt.f[0] = 0xE8u; nt.f[1] = *(volatile uint8_t *)IC_CIV_OWN; nt.f[2] = 0x7Fu;
++    const uint8_t h[3] = { (uint8_t)ord, nseq, (uint8_t)n };
++    for (uint32_t i = 0; i < 3u + n; i++) { const uint32_t v = i < 3u ? h[i] : d[i - 3u]; c = crc8(c, v); k = nput(k, v); }
++    k = nput(k, c); if (k >= 98u) return 0;
++    nt.f[k] = 0xFDu;
++    nt.from = t; nt.end = t + ms; nt.gap = again; n_ask++;
++    nt.at = nsend() ? t : 0; nt.st = 1;
++    return 1;
++}
++static void net_clock(uint32_t t);
++static void net_tick(uint32_t t)
++{
++    if (nt.st == 1u) {
++        if ((int32_t)(t - nt.end) >= 0) { nt.at = t; nt.st = 3; n_lost++; }
++        else if (!nt.at || (nt.gap && t - nt.at >= nt.gap)) { if (nsend()) nt.at = t; }
++    }
++    net_clock(t);
++}
++static int ngot(uint8_t *o, uint32_t max, uint32_t own)
++{
++    if (nt.st < 2u || nt.own != own) return -1;
++    const uint32_t s = nt.st; uint32_t n = nt.an < max ? nt.an : max;
++    if (s == 3u) { nt.st = 0; return -2; }
++    for (uint32_t i = 0; i < n; i++) o[i] = nt.a[i];
++    nt.st = 0;
++    return (int)n;
++}
++int ic_red_ask(uint32_t ord, const void *d, uint32_t n, uint32_t ms, uint32_t again) { return nask(ord, (const uint8_t *)d, n, ms, again, 0); }
++int ic_red_got(uint8_t *o, uint32_t max) { return ngot(o, max, 0); }
++static int net_in(const uint8_t *b, uint32_t n)           /* a frame that is an answer to us */
++{
++    if (b[0] < 0x50u || b[0] > 0x6Fu) return 0;
++    if (nt.st == 1u && b[0] == nt.ord && b[1] == nt.seq) { for (uint32_t i = 0; i < n && i < sizeof nt.a; i++) nt.a[i] = b[3u + i]; nt.an = n; nt.at = now(); __atomic_store_n(&nt.st, 2u, __ATOMIC_SEQ_CST); }
++    return 1;
++}
++
++/* ---- the time: the second the network's clock was at, and our ms counter then. ic_clock keeps the radio's own hour (to the quarter):
++ * only minutes, seconds and the thousandths are put right. The radio's clock itself is never touched ---- */
++static volatile uint32_t ck_on = 1, ck_ok, ck_s, ck_ms;   /* ck_s: seconds of the UTC day at ck_ms */
++static void ck_set(uint32_t s, uint32_t ms) { ck_ok = 0; ck_s = s; ck_ms = ms; __asm__ volatile ("" ::: "memory"); ck_ok = 1; }
++int ic_red_clock(int set) { if (set >= 0) { ck_on = set != 0; if (!set) ck_ok = 0; } return (int)(ck_on | (ck_ok ? 2u : 0u)); }
++int32_t ic__net_fix(uint32_t day, uint32_t part)          /* day: the radio's second of the day, part: ms since that second began */
++{
++    if (!ck_on || !ck_ok) return 0;
++    const uint32_t e = now() - ck_ms;
++    int32_t d = (int32_t)((ck_s + e / 1000u) % 86400u) - (int32_t)day;      /* what is missing, with the time zone in */
++    (void)part;
++    d %= 900; if (d > 450) d -= 900; if (d < -450) d += 900;
++    return d;
++}
++static uint32_t div1000(const uint8_t *d, uint32_t *ms)   /* a 64-bit number of ms: the second of the day, and what is left. 0xFFFFFFFF: not a date */
++{
++    uint32_t r = 0, q = 0, hi = 0;
++    for (int i = 63; i >= 0; i--) { r = r << 1 | (d[i >> 3] >> (i & 7) & 1u); hi = hi << 1 | q >> 31; q <<= 1; if (r >= 1000u) { r -= 1000u; q |= 1u; } }
++    *ms = r;
++    return hi || q < 1735689600u || q > 2524608000u ? ~0u : q % 86400u;
++}
++static void ck_place(const uint8_t *d) { uint32_t ms; const uint32_t s = div1000(d, &ms); if (ck_on && s != ~0u) ck_set(s, now() - ms); }
++static void net_clock(uint32_t t)                         /* the device gives whole seconds: asked often until one goes by, that is where the second begins */
++{
++    static uint32_t next, asked, last, tries, fast, mid; uint8_t a[20];
++    if (!ck_on || !ic_red_state() || (int32_t)(t - next) < 0) return;
++    if (asked) {
++        const int n = ngot(a, sizeof a, 1);
++        if (n == -1) { if (t - asked > 1500u) asked = 0; return; }
++        const uint32_t from = nt.from, got = nt.at; asked = 0;
++        if (n < 18 || !(a[1] & 4u) || r32(a + 12) || r32(a + 8) < 1735689600u) { last = 0; next = t + 5000u; return; }
++        const uint32_t s = r32(a + 8);
++        const uint32_t m0 = mid; mid = from + (got - from) / 2u;
++        if (last && s == last + 1u && got - from < 40u && fast) { ck_set(s % 86400u, m0 + (mid - m0) / 2u); last = tries = fast = 0; next = t + 600000u; return; }
++        fast = got - from < 40u; last = s;
++        if (++tries > 400u) { tries = last = 0; next = t + 60000u; return; }
++        next = t + 10u; return;
++    }
++    if (nt.st == 0u && nask(0x50, 0, 0, 200, 0, 1)) asked = t | 1u; else next = t + 20u;
++}
++
+ void ic__bus_tick(void)                                   /* ui.tick */
+ {
+     if (!ports) return;
+     const uint32_t t = now();
++    net_tick(t);
+     if (t - alive_at > ALIVE) let_go();
+     if (cur_on && t - cur_at > 5000u) { cur_on = 0; pointer(0); }
+     if (cur_on && ic__input_grab) pointer(1); else drawn = 0;
+@@ -235,7 +338,7 @@ static uint32_t answer(uint32_t s, uint32_t q, const uint8_t *d, uint32_t n, uin
+     if (input(s, d, n)) { a[0] = S_OK; return 1; }
+     switch (s) {
+     case PING:
+-        a[0] = 1; a[1] = 0; a[2] = 8; a[3] = 0; a[4] = (uint8_t)ic__sd_loaded; a[5] = 0x1F; a[6] = 0; a[7] = (uint8_t)ic__sd_count; a[8] = (uint8_t)ic__input_grab;
++        a[0] = 1; a[1] = 0; a[2] = 9; a[3] = 0; a[4] = (uint8_t)ic__sd_loaded; a[5] = 0x1F; a[6] = 0; a[7] = (uint8_t)ic__sd_count; a[8] = (uint8_t)ic__input_grab;
+         alive_at = now(); return 9;
+     case APP: {
+         const uint32_t i = n > 1u ? d[1] : 255u;
+@@ -252,9 +355,10 @@ static uint32_t answer(uint32_t s, uint32_t q, const uint8_t *d, uint32_t n, uin
+         if (told_n || !n || n > 63u) { a[0] = told_n ? S_WAIT : S_ARG; return 1; }
+         for (uint32_t i = 0; i < n; i++) told[i] = (char)d[i];
+         told[n] = 0; told_n = n; a[0] = S_OK; return 1;
+-    case PLACE:                                           /* the last 6 bytes: the grid. The time is not used: LINCE sets it by several stations */
++    case PLACE:                                           /* the last 6 bytes: the grid. The first 8, if not all 0: UTC in ms since 1970, for ic_clock */
+         if (n != 16u) { a[0] = S_ARG; return 1; }
+         for (uint32_t i = 0; i < 6u; i++) place[i] = (char)d[10u + i];
++        if (r32(d) | r32(d + 4)) ck_place(d);
+         a[0] = S_OK; return 1;
+     case DIAG:
+         w32(a, n_rx); w32(a + 4, n_tx); a[8] = (uint8_t)n_bad; a[9] = (uint8_t)(n_bad >> 8); a[10] = (uint8_t)n_drop; a[11] = (uint8_t)(n_drop >> 8); w32(a + 12, n_said); return 16;
+@@ -282,7 +386,8 @@ void ic__bus_after(uint32_t a0, uint32_t a1)              /* the radio has run a
+     for (; i < end && i < 100u && n < sizeof b; i++) { uint32_t v = ASK[i]; if (v == 0xFBu && ASK[i + 1u] <= 4u) v += ASK[++i]; b[n++] = (uint8_t)v; }
+     for (uint32_t k = 0; k < n; k++) c = crc8(c, b[k]);
+     if (n < 4u || c || b[2] != n - 4u) { n_bad++; return; }      /* the radio's own FA goes out */
+-    n_rx++;
++    n_rx++; heard = now() | 1u; hport = port;
++    if (net_in(b, n - 4u)) { *(volatile uint8_t *)IC_CIV_FLAG = 0; return; }
+     o[0] = b[0]; o[1] = b[1]; const uint32_t m = answer(b[0], b[1], b + 3, n - 4u, o + 3); o[2] = (uint8_t)m;
+     uint32_t k = 3; ANS[2] = 0x7Fu; c = 0;
+     for (i = 0; i < m + 3u; i++) { c = crc8(c, o[i]); k = put(k, o[i]); }
+diff --git a/sdk/src/launcher.c b/sdk/src/launcher.c
+index cbeaf24..60029d0 100644
+--- a/sdk/src/launcher.c
++++ b/sdk/src/launcher.c
+@@ -201,7 +201,7 @@ static void draw_colour(void)
+     ic__overlay_locked = 0;
+     ic_ui_panel();
+     page_text(t);
+-    ic_ui_title("LINCE 0.8", pages() > 1u ? t : 0);
++    ic_ui_title("LINCE 0.9", pages() > 1u ? t : 0);
+     for (uint32_t r = 0; r < MAX_ROWS; r++) {
+         uint32_t i = first + r, y = ROW_Y + r * ROW_H;
+         if (i >= ic__launch_count) {
+@@ -240,7 +240,7 @@ static void draw(void)
+     ic_overlay_background(0xFF000000u);
+     ic_overlay_clear();
+     ic_overlay_paint(0, 0, 480, 18, 1);
+-    ic_overlay_print(4, 1, "LINCE 0.8", 2, 0);
++    ic_overlay_print(4, 1, "LINCE 0.9", 2, 0);
+     if (pages() > 1u) {
+         char t[8];
+         page_text(t);
+@@ -604,7 +604,7 @@ void ic__launcher_banner(const char *what, const char *name, const char *detail,
+         /* the radio's style: title bar, a window; a failure has the warning mark */
+         int bad = what[0] == 'C';
+         ic_ui_panel();
+-        ic_ui_title("LINCE 0.8", 0);
++        ic_ui_title("LINCE 0.9", 0);
+         ic_gfx_fill(30, 60, 420, 150, IC_COL_BG);
+         ic_gfx_frame(30, 60, 420, 150, 0, IC_COL_DIALOG_FRAME);
+         ic_gfx_frame(31, 61, 418, 148, 0, IC_COL_DIALOG_FRAME);
+@@ -635,7 +635,7 @@ void ic__launcher_banner(const char *what, const char *name, const char *detail,
+     ic_overlay_background(0xFF000000u);
+     ic_overlay_clear();
+     ic_overlay_paint(0, 0, 480, 18, 1);
+-    ic_overlay_print(4, 1, "LINCE 0.8", 2, 0);
++    ic_overlay_print(4, 1, "LINCE 0.9", 2, 0);
+     uint32_t x = ic_overlay_print(24, 96, what, 2, 1);
+     x = ic_overlay_print(x + 12u, 96, name, 2, 1);
+     if (what[0] != 'C')                    /* "CANNOT LOAD <name>" is not going on */
+diff --git a/sdk/src/loader.c b/sdk/src/loader.c
+index d487114..de97436 100644
+--- a/sdk/src/loader.c
++++ b/sdk/src/loader.c
+@@ -941,7 +941,7 @@ static void loader(void *arg)
+     int listed = make_list(60);                            /* up to 30 s for the card */
+     {   /* EA2OY: BUS.TXT: 0 off (as without it), 1 REMOTE, 2 USB, 3 both */
+         char t[8];
+-        if (read_line_file(IC_SD_ROOT "MODS\\BUS.TXT", t, sizeof t) > 0) ic_bus_ports(t[0] & 3);
++        if (read_line_file(IC_SD_ROOT "MODS\\BUS.TXT", t, sizeof t) > 0) { ic_bus_ports(t[0] & 3); ic_red_clock(t[1] != 'n'); }
+     }
+     load_active();
+     if (ic__loader_state == 1)
+diff --git a/sdk/src/runtime.c b/sdk/src/runtime.c
+index 3e070c4..eb869bb 100644
+--- a/sdk/src/runtime.c
++++ b/sdk/src/runtime.c
+@@ -1002,6 +1002,7 @@ static uint32_t days_in(uint32_t month, uint32_t year)
+     return month >= 1u && month <= 12u ? d[month - 1u] : 31u;
+ }
+ 
++int32_t ic__net_fix(uint32_t day_s, uint32_t part_ms);
+ void ic_clock(struct ic_clock *c)
+ {
+     const volatile uint8_t *b = (const volatile uint8_t *)IC_CLOCK_BASE;
+@@ -1020,9 +1021,27 @@ void ic_clock(struct ic_clock *c)
+         clk_set = 1;
+     }
+     since = (ms - clk_ms) / 1000u;
++    const uint32_t part = (ms - clk_ms) % 1000u;
+     __asm__ volatile ("msr cpsr_c, %0" :: "r"(cpsr) : "memory");
+     uint32_t year = 2000u + (w0 & 0xFFu), month = w0 >> 8 & 0xFFu, day = w0 >> 16 & 0xFFu;
+     uint32_t hour = w0 >> 24, min = w1 & 0xFFu, sec = (w1 >> 8 & 0xFFu) + since;
++#ifdef IC_CIV_ASK
++    {   /* EA2OY: the network's time, in the radio's own hour (bus.c): seconds to add, or to take away */
++        const int32_t k = ic__net_fix(hour * 3600u + min * 60u + sec, part);
++        if (k >= 0) sec += (uint32_t)k;
++        else {
++            uint32_t s = hour * 3600u + min * 60u + sec;
++            if (s < (uint32_t)-k) {            /* back over midnight */
++                s += 86400u;
++                if (day > 1u) day--;
++                else { if (month > 1u) month--; else { month = 12u; year--; } day = days_in(month, year); }
++            }
++            s -= (uint32_t)-k; hour = s / 3600u; min = s / 60u % 60u; sec = s % 60u;
++        }
++    }
++#else
++    (void)part;
++#endif
+     min += sec / 60u;
+     sec %= 60u;
+     hour += min / 60u;
+diff --git a/tools/ic705mod/harness.py b/tools/ic705mod/harness.py
+index 405203c..0c4c362 100644
+--- a/tools/ic705mod/harness.py
++++ b/tools/ic705mod/harness.py
+@@ -46,7 +46,7 @@ PERMISSION_FUNCTIONS = {
+                    "ic_cw_busy", "ic_cw_wpm", "ic_cw_breakin"},
+     "radio.preset": {"ic_preset_active", "ic_preset_load", "ic_preset_unload"},
+     "radio.tune": {"ic_radio_tune", "ic_radio_mode"},
+-    "ui.input": {"ic_input_grab", "ic_input_grabbed", "ic_touch", "ic_touch_inject", "ic_dial_delta", "ic_front", "ic_launcher_hold", "ic_bus_key", "ic_bus_pad", "ic_bus_tap", "ic_bus_told", "ic_bus_grid", "ic_bus_ports", "ic_bus_say"},
++    "ui.input": {"ic_input_grab", "ic_input_grabbed", "ic_touch", "ic_touch_inject", "ic_dial_delta", "ic_front", "ic_launcher_hold", "ic_bus_key", "ic_bus_pad", "ic_bus_tap", "ic_bus_told", "ic_bus_grid", "ic_bus_ports", "ic_bus_say", "ic_red_state", "ic_red_ask", "ic_red_got", "ic_red_clock"},
+     "audio.read": set(),
+     "dv.read": set(),        # hook "dv.slowdata": D-STAR slow data received
+     "afsk": set(),           # the AFSK library's receiving functions (libs/afsk: split.py adds them)
+@@ -205,7 +205,7 @@ PROFILE_SECTIONS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+     "preset": (("select", "load", "active", "unload", "list"), ()),
+     "voice_tx": (("send", "stop", "state", "table", "rescan", "rescan_busy", "wav_rate"), ("max_ms_at", "max_ms_stock", "max_ms")),
+     "sound": (("start", "stop", "state", "vox"), ()),
+-    "civ": (("run", "ask", "answer", "length", "flag", "port", "busy"), ()),
++    "civ": (("run", "ask", "answer", "length", "flag", "port", "busy"), ("state", "own")),
+     "scope": (("line", "info", "span"), ()),
+     "meter": (("forward", "reflected", "temp", "cal", "gain", "band", "temp_scale"), ()),
+     "net": (("socket", "close", "connect", "send", "recv", "setsockopt", "resolve", "address", "mode", "status"),
+@@ -1389,6 +1389,9 @@ def core_defines(profile: Profile) -> list[str]:
+         v = profile.data["civ"]
+         out += [f"-DIC_CIV_{k.upper()}={v[k]:#x}u" for k in ("run", "ask", "answer", "length", "flag", "port")]
+         out.append("-DIC_CIV_BUSY=" + ",".join(f"{x:#x}u" for x in v["busy"]))
++        if "state" in v:
++            out.append("-DIC_CIV_STATE=" + ",".join(f"{x:#x}u" for x in v["state"]))
++            out.append(f"-DIC_CIV_OWN={v['own']:#x}u")
+     if "meter" in profile.data:
+         out += [f"-DIC_METER_{k.upper()}={v:#x}u" for k, v in profile.data["meter"].items()]
+     if "scope" in profile.data:

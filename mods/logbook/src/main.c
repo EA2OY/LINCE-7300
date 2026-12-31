@@ -4,17 +4,18 @@
 #include "../../comun/marco/marco.h"
 #include "../../comun/paises.h"
 #include "../../comun/dial.h"
+#include "../../comun/red.h"
 #include "linea.h"
 #include "ayuda_txt.h"
 const char App_marca[] = "logbook.listo";
 static const char RUTA[2][24] = { "C:\\IC-705\\FT8LOG.ADI", "C:\\IC-705\\LINCELOG.ADI" }, TMP[2][24] = { "C:\\IC-705\\FT8LOG.TMP", "C:\\IC-705\\LINCELOG.TMP" }, SET[] = "C:\\IC-705\\LOGBOOK.SET";
 static const char CAB[] = "LINCE 7300\r\n<ADIF_VER:5>3.1.4 <PROGRAMID:10>LINCE-7300 <EOH>\r\n";
-enum { A_CAMPO = 1, A_ACT, A_FILA, A_ESCRIBE, A_LIMPIA, A_APUNTA, A_MODO, A_ATRAS, A_PRO, A_REF, A_YO, A_LOC, A_OTROS, A_EXPORTA, A_AYUDA, A_IDIOMA, A_CIERRA, A_DEJA };
+enum { A_CAMPO = 1, A_ACT, A_FILA, A_ESCRIBE, A_LIMPIA, A_APUNTA, A_MODO, A_ATRAS, A_PRO, A_REF, A_YO, A_LOC, A_OTROS, A_EXPORTA, A_AYUDA, A_IDIOMA, A_CIERRA, A_DEJA, A_RED, A_SERV, A_USU, A_CLA, A_SUBE };
 enum { F_CALL, F_ENV, F_REC, F_REF, F_LOC, F_NOTA, F_HORA, F_FREC, F_N };
-enum { TE_LINEA = 1, TE_CAMPO, TE_REF = 40, TE_YO, TE_LOC };
-enum { DI_BORRA = 1, DI_OTRA };
+enum { TE_LINEA = 1, TE_CAMPO, TE_REF = 40, TE_YO, TE_LOC, TE_USU, TE_CLA };
+enum { DI_BORRA = 1, DI_OTRA, DI_SUBE };
 enum { ME_MODO = 1, ME_FILA, ME_PRO };
-enum { P_LOG, P_ACT };
+enum { P_LOG, P_ACT, P_RED };
 
 /* ---- lo que se guarda: la activacion ---- */
 static struct { uint32_t ver; uint8_t pro, otros, dig, x; char ref[36], yo[16], loc[9], fecha[9]; } act;
@@ -150,6 +151,7 @@ static void mira(void)                                   /* quien es, donde esta
     rep = !fo.call[0] ? 0 : ya(fo.call, fo.ref, fo.hz, fo.modo) ? 1 : ed < 0 && hablado(fo.call) ? 2 : 0;
     mr_cambio = 1;
 }
+#include "red_log.inc"
 static void limpia(void)
 {
     memset(&fo, 0, sizeof fo);
@@ -274,6 +276,7 @@ static void pinta_log(void)
         b[0] = 0; p = b;
         if (hay_q) p = P_s(b, quien.nombre);
         if (km >= 0) { p = P_s(p, "  "); p = P_n(p, (uint32_t)km); p = P_s(p, T(" km  rumbo ", " km  bearing ")); p = P_n(p, (uint32_t)az); }
+        if (r_quien[0] && !strcmp(fo.call, r_call)) { char c2[72]; p = P_s(p, "   "); U_corta(c2, r_quien, (rep == 2 ? 350 : 466) - L_ancho(b, 0), 0); if (L_ancho(b, 0) < 300) P_s(p, c2); }
         L_txt(6, 119, fo.call[0] ? b : T("Toca ESCRIBIR. Vale todo en una línea: EA5TEST 59 57 ES-0123", "Touch WRITE. All on one line: EA5TEST 59 57 ES-0123"), 0, fo.call[0] ? CC : CG);
         if (rep == 2) {
             p = P_s(b, T("Hablado el ", "Worked ")); p = P_n2(p, antes.dia & 31u); *p++ = '-'; p = P_n2(p, antes.dia >> 5 & 15u); *p++ = '-'; P_n2(p, antes.dia >> 9);
@@ -316,7 +319,7 @@ static void pinta_act(void)
     L_caja(0, 0, LW, 34, CP);
     L_linea(26 * 16, 10 * 16, 18 * 16, 17 * 16, 36, CT); L_linea(18 * 16, 17 * 16, 26 * 16, 24 * 16, 36, CT);
     L_txt(48, 9, T("ACTIVACIÓN", "ACTIVATION"), 1, CT);
-    Z_pon(0, 0, 160, 36, A_ATRAS, 0);
+    Z_pon(0, 0, 160, 36, A_ATRAS, 0); U_boton(354, 3, 122, 28, "INTERNET", red_hay == RED_BIEN ? CV : CT, A_RED, 0);
     const uint32_t meta = PRO[act.pro].meta;
     U_dato(6, 40, 152, 48, T("PROGRAMA", "PROGRAM"), act.pro ? PRO[act.pro].n : T("NINGUNO", "NONE"), act.pro ? CC : CT, A_PRO, 0);
     U_corta(b, act.ref[0] ? act.ref : "-", 300, 1);
@@ -335,7 +338,7 @@ static void pinta_act(void)
     U_boton(164, 230, 152, 38, idioma ? "ESPAÑOL" : "ENGLISH", CT, A_IDIOMA, 0);
     U_boton(322, 230, 152, 38, T("CERRAR APP", "CLOSE APP"), CT, A_CIERRA, 0);
 }
-void App_Pinta(void) { L_caja(0, 0, LW, LH, CF); if (pag == P_LOG) pinta_log(); else pinta_act(); }
+void App_Pinta(void) { L_caja(0, 0, LW, LH, CF); if (pag == P_LOG) pinta_log(); else if (pag == P_RED) pinta_red(); else pinta_act(); }
 
 /* ---- el archivo de la activacion: uno por referencia, con el nombre que piden ---- */
 static uint32_t exporta(void)
@@ -409,7 +412,21 @@ static void accion(int a, int g)
     case A_LIMPIA: limpia(); break;
     case A_APUNTA: apunta(); break;
     case A_ACT: pag = P_ACT; break;
-    case A_ATRAS: pag = P_LOG; mira(); break;
+    case A_ATRAS: if (pag == P_RED) { pag = P_ACT; break; } pag = P_LOG; mira(); break;
+    case A_RED: pag = P_RED; break;
+    case A_SERV: rl.serv = (rl.serv + 1u) % N_S; r_ses[0] = r_call[0] = r_pide[0] = r_quien[0] = 0; rl_salva(); break;
+    case A_USU: campo_n = g; strcpy(valor, rl.usu[g]); Te_Abre(TE_USU, g ? T("USUARIO DE eQSL", "eQSL USER") : T("USUARIO", "USER"), valor, 23); break;
+    case A_CLA: campo_n = g; valor[0] = 0; Te_Abre(TE_CLA, T("CLAVE", "PASSWORD"), valor, 31); break;
+    case A_SUBE: {
+        static char t[160];
+        if (r_paso > 2u) { r_acaba(T("PARADO. SUBIDOS: ", "STOPPED. SENT: ")); break; }
+        if (!rl.usu[1][0] || !rl.cla[1][0]) { To_Pon(T("PON TU USUARIO Y TU CLAVE DE eQSL", "SET YOUR eQSL USER AND PASSWORD")); break; }
+        if (!n_qs || carga) { To_Pon(T("NO HAY CONTACTOS", "NO CONTACTS")); break; }
+        if (red_hay != RED_BIEN) { To_Pon(T("NO HAY INTERNET", "NO INTERNET")); break; }
+        p = P_n(P_s(t, T("Nuevos: ", "New: ")), r_cuantos()); p = P_n(P_s(p, T(". En la lista: ", ". In the list: ")), n_qs); P_s(p, T(".\nVan a la cuenta de eQSL que has puesto. Los repetidos no se duplican.", ".\nThey go to the eQSL account you set. Repeated ones are not duplicated."));
+        Di_Abre(DI_SUBE, T("¿SUBIR A eQSL?", "SEND TO eQSL?"), t, "NO", T("TODOS", "ALL"), T("NUEVOS", "NEW ONES"), 0);
+        break;
+    }
     case A_MODO: for (uint32_t i = 0; i < N_MO; i++) { if (i) *p++ = '|'; if (i == mo) *p++ = '*'; p = P_s(p, MO[i].n); } Me_Abre(ME_MODO, 380, 20, ro); break;
     case A_FILA: marca = g; Me_Abre(ME_FILA, 180, 130, T("Cambiar|!Borrar", "Edit|!Delete")); break;
     case A_PRO: for (uint32_t i = 0; i < N_PRO - 1u; i++) { if (i) *p++ = '|'; if (i == act.pro) *p++ = '*'; p = P_s(p, i ? PRO[i].n : T("NINGUNO", "NONE")); } Me_Abre(ME_PRO, 20, 0, ro); break;
@@ -443,7 +460,7 @@ int App_Tecla(uint32_t k)
 {
     if (k == IC_KEY_MULTI) { pag = P_LOG; abre_linea(); return 1; }
     if (k == IC_KEY_MENU) { pag = pag == P_LOG ? P_ACT : P_LOG; mr_cambio = 1; return 1; }
-    if (k == IC_KEY_EXIT && pag == P_ACT) { accion(A_ATRAS, 0); return 1; }
+    if (k == IC_KEY_EXIT && pag != P_LOG) { accion(A_ATRAS, 0); return 1; }
     if (k == IC_KEY_EXIT && ed >= 0) { limpia(); return 1; }
     return 0;
 }
@@ -491,6 +508,7 @@ void App_Texto(int id, int ok)
         mira();
         return;
     }
+    if (id == TE_USU || id == TE_CLA) { const int g = campo_n & 1; if (id == TE_USU) { if (strcmp(rl.usu[g], valor)) rl.hasta[0] = g ? 0 : rl.hasta[0]; strcpy(rl.usu[g], valor); } else { strcpy(rl.cla[g], valor); memset(valor, 0, 32); } r_ses[0] = r_call[0] = 0; rl_salva(); mr_cambio = 1; return; }
     if (id != TE_CAMPO || campo_n != F_NOTA) Li_Mayus(valor);
     if (id == TE_REF) {
         char *d = act.ref;
@@ -547,6 +565,7 @@ void App_Dialogo(int id, int b)
         limpia();
         carga = 1;
     }
+    if (id == DI_SUBE && b > 0) { r_todos = b == 1; r_i = r_bien = r_mal = 0; r_paso = 3; mr_cambio = 1; }
     if (id == DI_OTRA && b == 1) { act.pro = 0; act.ref[0] = act.loc[0] = 0; hora(); strcpy(act.fecha, hoy); salva(); limpia(); carga = 1; }
     marca = -1;
 }
@@ -592,11 +611,11 @@ void App_Abre(void)
     }
     hora();
     if (strcmp(act.fecha, hoy)) { strcpy(act.fecha, hoy); salva(); }
-    pag = P_LOG; li.pos = li.vel = 0;
+    pag = P_LOG; li.pos = li.vel = 0; rl_lee(); Red_Empieza();
     limpia();
     carga = 1;
 }
-void App_Cierra(void) { Adi_Cierra(); Pa_Cierra(); carga = 0; }
+void App_Cierra(void) { Adi_Cierra(); Pa_Cierra(); carga = 0; r_paso = 0; Red_Fuera(); }
 void App_Para(void) {}
 void App_Tick(uint32_t ms, int abierta) { if (abierta) Dl_Tick(ms); }
 void App_Paso(void)
@@ -604,6 +623,7 @@ void App_Paso(void)
     static uint32_t min = 99, uhz, umo, uda, uc = 1;
     Li_Paso(&li);
     if (carga) carga_paso();
+    r_vuelta();
     if (uc && !carga) { van = cuenta(); if (fo.call[0]) mira(); mr_cambio = 1; }
     uc = carga;
     hora();

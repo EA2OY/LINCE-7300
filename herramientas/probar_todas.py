@@ -6,7 +6,7 @@ import re, sys
 from PIL import Image
 from radio_app import Radio
 OUT = sys.argv[1] if len(sys.argv) > 1 else "work/out"
-MARCAS = {"ft8": "ft8.voice_ready", "navtex": "navtex.on", "morse": "morse.on", "juegos": "juegos.on", "panel_y": "paneles.on", "panel_k": "paneles.on", "panel_x": "paneles.on", "panel_i": "paneles.on", "antena": "antena.on", "archivos": "marco.on", "emula": "marco.on", "coches": "marco.on", "doom": "marco.on", "wxfax": "marco.on", "logbook": "marco.on", "dxmap": "marco.on", "fonia": "marco.on", "audiolab": "marco.on", "escaner": "marco.on", "aprs": "marco.on", "selcal": "marco.on", "reloj": "marco.on", "hell": "marco.on", "neogeo": "marco.on", "lq": "ft8.voice_ready"}
+MARCAS = {"ft8": "ft8.voice_ready", "navtex": "navtex.on", "morse": "morse.on", "juegos": "juegos.on", "panel_y": "paneles.on", "panel_k": "paneles.on", "panel_x": "paneles.on", "panel_i": "paneles.on", "antena": "antena.on", "archivos": "marco.on", "emula": "marco.on", "coches": "marco.on", "doom": "marco.on", "wxfax": "marco.on", "logbook": "marco.on", "dxmap": "marco.on", "fonia": "marco.on", "audiolab": "marco.on", "escaner": "marco.on", "aprs": "marco.on", "selcal": "marco.on", "reloj": "marco.on", "hell": "marco.on", "neogeo": "marco.on", "cluster": "marco.on", "linceweb": "marco.on", "navegador": "marco.on", "lq": "ft8.voice_ready"}
 import tomllib; from pathlib import Path
 def _orden(p): return tomllib.loads((p / "module.toml").read_text(encoding="utf-8"))["launcher"]["order"]
 APPS = [(p.name, MARCAS.get(p.name, p.name + ".ready")) for p in sorted((p.parent for p in (Path(__file__).resolve().parents[1] / "mods").glob("*/module.toml")), key=_orden)]      # como salen en la lista
@@ -20,7 +20,7 @@ for vuelta in (1, 2):
     for i, (n, marca) in enumerate(APPS):
         r.lista()
         pag = lambda: r.u32(r.R["ic__launch_page"])
-        for _ in range(6):
+        for _ in range(10):
             if pag() == i // 4: break
             r.toca(449, 162)
         antes = len(r.log())

@@ -22,4 +22,7 @@ const Ay_Tema ay_temas[] = {
     "El sitio sale del locator del contacto. Si no lo hay, del país: es aproximado.",
     "The points are your last 600 contacts from `FT8LOG.ADI` and `LINCELOG.ADI`. Each band has its color.\nTouch a point to see who it is.\n`BANDS` shows only one band. Touch again for the next one.\n"
     "The place comes from the grid of the contact. If there is none, it comes from the country: it is approximate." } },
+{ { "INTERNET", "INTERNET" }, {
+    "Con un ESP32 y LINCE Web hay dos cosas más. Sin él, el mapa va como siempre.\n#QUIÉN ME OYE\nEn `MENU`. Enseña las estaciones que te han oído en dos horas, según PSK Reporter: FT8, FT4, JS8, CW y otros. Se pone al día cada cinco minutos.\nPara volver: `MENU`, `Mis contactos`.\n#EL SOL\nArriba salen el flujo solar y los índices `A` y `K`, de la NOAA.",
+    "With an ESP32 and LINCE Web there are two more things. Without it, the map works as always.\n#WHO HEARS ME\nIn `MENU`. It shows the stations that heard you in two hours, from PSK Reporter: FT8, FT4, JS8, CW and others. Updated every five minutes.\nTo go back: `MENU`, `My contacts`.\n#THE SUN\nAt the top: solar flux and the `A` and `K` indices, from NOAA." } },
 { { 0 }, { 0 } } };

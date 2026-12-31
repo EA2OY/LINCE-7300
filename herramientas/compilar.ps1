@@ -81,6 +81,9 @@ if (-not (Select-String -Quiet "MAX_MODS 48u" "base\ic_cfw_apps\sdk\src\loader.c
 if (-not (Test-Path "base\ic_cfw_apps\sdk\src\bus.c")) {
     git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-bus.patch"; Comprobar "no se pudo aplicar el parche del bus"
 }
+if (-not (Select-String -Quiet -Path "base\ic_cfw_apps\sdk\abi\exports.txt" -Pattern "ic_red_ask")) {
+    git -C "base\ic_cfw_apps" apply "$raiz\parches\sdk-red.patch"; Comprobar "no se pudo aplicar el parche de la red"
+}
 if (-not (Test-Path "base\arm\bin\arm-none-eabi-gcc.exe")) {
     $sha = "864C0C8815857D68A1BBBA2E5E2782255BB922845C71C97636004A3D74F60986"
     if (-not $Zip) {
@@ -108,7 +111,7 @@ Paso "Compilando (unos minutos)"
 $env:PATH = "$raiz\base\arm\bin;$env:PATH"
 $env:IC_EMULATOR = "$raiz\base\ic705-emulator"
 Set-Location "base\ic_cfw_apps"
-& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\lq --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\logbook --mod ..\..\mods\dxmap --mod ..\..\mods\fonia --mod ..\..\mods\audiolab --mod ..\..\mods\escaner --mod ..\..\mods\aprs --mod ..\..\mods\selcal --mod ..\..\mods\reloj --mod ..\..\mods\hell --mod ..\..\mods\juegos --mod ..\..\mods\panel_y --mod ..\..\mods\panel_k --mod ..\..\mods\panel_x --mod ..\..\mods\panel_i --mod ..\..\mods\antena --mod ..\..\mods\wxfax --mod ..\..\mods\archivos --mod ..\..\mods\emula --mod ..\..\mods\neogeo --mod ..\..\mods\coches --mod ..\..\mods\doom --split --sd --out ..\..\work\out
+& "..\venv\Scripts\python.exe" -m tools.ic705mod build --dat $fw --mod ..\..\mods\ft8 --mod ..\..\mods\lq --mod ..\..\mods\texto --mod ..\..\mods\js8 --mod ..\..\mods\imagen --mod ..\..\mods\wspr --mod ..\..\mods\jtty --mod ..\..\mods\navtex --mod ..\..\mods\morse --mod ..\..\mods\logbook --mod ..\..\mods\dxmap --mod ..\..\mods\fonia --mod ..\..\mods\audiolab --mod ..\..\mods\escaner --mod ..\..\mods\aprs --mod ..\..\mods\selcal --mod ..\..\mods\reloj --mod ..\..\mods\hell --mod ..\..\mods\juegos --mod ..\..\mods\panel_y --mod ..\..\mods\panel_k --mod ..\..\mods\panel_x --mod ..\..\mods\panel_i --mod ..\..\mods\antena --mod ..\..\mods\wxfax --mod ..\..\mods\archivos --mod ..\..\mods\emula --mod ..\..\mods\neogeo --mod ..\..\mods\coches --mod ..\..\mods\doom --mod ..\..\mods\cluster --mod ..\..\mods\navegador --mod ..\..\mods\linceweb --split --sd --out ..\..\work\out
 $fallo = $LASTEXITCODE
 Set-Location $raiz
 if ($fallo -ne 0) { Parar "la compilacion ha fallado; el motivo esta en las lineas de arriba" }

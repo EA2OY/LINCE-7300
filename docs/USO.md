@@ -5,7 +5,7 @@
 Mantén `QUICK` y toca la app; repítelo para cerrarla, o usa `CERRAR APP` en su menú. Las apps usan la parte baja de la pantalla y se
 apartan si la radio dibuja ahí: quita el espectro y cierra los menús. Los archivos van a la carpeta `IC-7300` de la SD.
 
-La lista tiene ocho páginas:
+La lista tiene nueve páginas:
 
 1. FT8, LQ, FONÍA y CW/RTTY/PSK/Olivia.
 2. FELD-HELL, JS8, SSTV y WXFAX.
@@ -14,7 +14,8 @@ La lista tiene ocho páginas:
 5. ESCÁNER, RELOJ, JUEGOS y CARRERAS.
 6. EMULA, EMULA NEO, DOOM y ARCHIVOS.
 7. PANEL Y, PANEL K, PANEL X y PANEL I.
-8. ANTENA y AUDIO LAB.
+8. ANTENA, AUDIO LAB, DX CLUSTER y LINCE WEB.
+9. NAVEGADOR.
 
 En la lista de la radio, los nombres salen en inglés: `VOICE`, `SCANNER`, `TIME CHECK`, `GAMES`, `RACING`, `FILES`, `EMULATORS` y `ANTENNA`. Llevan al lado el español.
 
@@ -34,13 +35,16 @@ se guardan en `LINCE.SET`.
 
 | Botón | Para qué |
 |---|---|
-| `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. **La frecuencia solo cambia si tocas una banda** |
+| `BANDA` | Lleva la radio a la frecuencia y al modo del modo digital elegido. Aquí está también `FRECUENCIA AUTOMATICA` |
 | `INDICATIVO`, `LOCATOR` | Ver y cambiar tus datos |
 | `IDIOMA / LANGUAGE` | Idioma, pantalla grande y texto verde |
 | `AYUDA` | Cómo se usa esa app, por temas. La tienen todas las apps |
 | `CERRAR APP` | La cierra |
 
 ![Ayuda, por temas](img/ayuda.png)
+
+**Frecuencia automática:** al abrir la app, o al elegir otro modo, la radio va a la frecuencia de trabajo más cercana. Pasa una sola vez: después el dial es tuyo.
+Si ya estás en una frecuencia del modo, no se mueve. De los 11 metros no te saca. Para quitarla, toca `BANDA` y luego `FRECUENCIA AUTOMATICA`. En FELD-HELL y APRS está en el botón de la frecuencia.
 
 **Pantalla grande:** 13 líneas en vez de 5, con la frecuencia en pequeño arriba. El dial funciona igual. Para volver a la normal, toca esa línea de arriba.
 Al transmitir sale sola la normal, para que veas los medidores. En FT8 no hace falta: toca la lista. SSTV y fax tienen su botón `VER`.
@@ -138,6 +142,7 @@ Pon la radio en hora lo mejor que puedas. A partir de ahí la app afina escuchan
 - **FT2 se corrige solo a medias.** Si tu reloj va atrasado, lo arregla (hasta 1,5 s). Si va adelantado más de medio segundo, las
   señales se salen del turno y no oirás a nadie. Por eso, empieza siempre un minuto en FT8 o FT4: la corrección se conserva.
 - Nunca toca el reloj de la radio. Con `AJUSTAR HORA` apagado, manda el reloj.
+- **Con un ESP32 y LINCE Web,** la hora viene de Internet y no hace falta nada de esto. [Cómo ponerlo](#internet-con-un-esp32).
 
 ## JS8
 
@@ -663,7 +668,7 @@ LINCE no trae juegos. Pon los tuyos en `IC-7300\ROMS`. **No hace falta la BIOS:*
 - Puede que algún juego no arranque.
 
 ## Teclado, ratón y mandos (LINCE-BUS)
-La radio no tiene conector para un teclado USB. Hace falta un aparato aparte que hable con ella por `REMOTE` o por el USB del ordenador. **Ese aparato todavía no existe.** Esta parte está lista en la radio y probada solo en la radio emulada.
+La radio no tiene conector para un teclado USB. Hace falta un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), conectado a `REMOTE` o al USB del ordenador. En la radio, esta parte está probada solo en la emulada.
 
 1. Abre ARCHIVOS.
 2. Toca los tres puntos.
@@ -677,7 +682,7 @@ Sale apagado de fábrica. Déjalo apagado si no lo usas: por ese cable se puede 
 - En LOGBOOK, escribe el contacto y pulsa `Enter`. Otro `Enter` lo apunta.
 - En los juegos valen el teclado y dos mandos. En EMULA y EMULA NEO, `Mandos USB 1 y 2` los cambia entre sí.
 
-Para hacer el aparato: [LINCE-BUS.md](LINCE-BUS.md).
+El protocolo: [LINCE-BUS.md](LINCE-BUS.md).
 
 **El espectro en los juegos.** Mientras juegas, se apagan el espectro, `NB`, `NR` y el notch automático. Al salir vuelven como estaban. Si se va la luz a mitad de un juego, pueden quedarse apagados: enciéndelos tú.
 
@@ -765,3 +770,56 @@ Compara el reloj de la radio con las emisoras de hora CHU y WWV. **No lo cambia.
 - `TONOS`: **transmite** uno o dos tonos, para ver si el equipo distorsiona. Con carga artificial.
 - `ANTENAS`: mide una señal con la antena A y con la B. Repite varias veces.
 - `SEÑAL`: dibuja la señal en el tiempo. Se puede guardar en un CSV.
+
+## Internet, con un ESP32
+Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. **Probado solo en la radio emulada.**
+
+1. Prepara un ESP32-S3 con [LINCE Web](https://github.com/EA2OY/Lince-Web). Allí están el programa y las conexiones.
+2. Abre ARCHIVOS y toca los tres puntos.
+3. Toca `Puertos LINCE-BUS` y elige dónde está el ESP32: `REMOTE`, `USB` o los dos.
+4. Abre LINCE WEB, toca `WIFI` y elige tu red.
+
+**Las claves.** La de tu WiFi la guarda el ESP32, no la radio. Las de HamQTH, QRZ y eQSL quedan en la tarjeta sin cifrar, en `LOGNET.SET`: no prestes esa tarjeta.
+
+| App | Qué gana con Internet |
+|---|---|
+| FT8, LQ, JS8, WSPR y las demás | La hora exacta. El reloj de la radio no se toca |
+| LOGBOOK | Nombre y ciudad de cada indicativo (HamDB, HamQTH o QRZ). Sube a eQSL, y pregunta antes. Está en la página de activaciones, `INTERNET` |
+| DX MAP | `Quién me oye`: las estaciones que te han descifrado, según PSK Reporter. Y el sol |
+| APRS | `MENU`, `Ver también Internet`: en azul, las estaciones de APRS-IS. No manda nada |
+| RELOJ | El flujo solar, los índices A y K, y si la hora de Internet está puesta |
+
+Los datos de HamQTH, QRZ y eQSL no se han probado con cuentas de verdad.
+
+## DX CLUSTER
+![DX CLUSTER, NAVEGADOR y LINCE WEB](img/nuevas_09.png)
+
+Spots de varias fuentes en una lista. Hace falta el ESP32.
+
+- Toca arriba las fuentes que quieras. Se suman: dos clusters a la vez y todas las webs.
+- **Toca un spot y la radio va a su frecuencia y a su modo.** Luego el dial es tuyo.
+- Mantén el dedo en un spot para ver más.
+- El indicativo en verde no está en tu log. En blanco, lo tienes en otra banda. En gris, ya lo tienes en esa.
+- `FILTROS`: bandas, modos, continentes, solo activaciones, o solo lo que no tienes.
+- `SPOT` manda uno. Te lo enseña antes y te pregunta. Los clusters ven tu indicativo.
+
+## NAVEGADOR
+Páginas web en la pantalla de la radio. Hace falta el ESP32.
+
+- Toca un favorito, o escribe arriba. Con palabras, busca en FrogFind. Con una dirección, la abre.
+- Arrastra para moverte. `MULTI` también sube y baja. Al bajar, la barra se esconde.
+- `A-` y `A+` cambian la letra. Toca dos veces para ampliar. Si en el segundo toque no sueltas y mueves el dedo, el tamaño cambia poco a poco.
+- Mantén el dedo en un enlace para ver su dirección o guardarlo. El cuadrito es una foto: tócalo para verla.
+- `EXIT` vuelve a la página anterior.
+- Los favoritos están en `WEBFAV.TXT`, uno por línea: `Nombre|dirección`.
+
+**Lo que no hace.** No tiene JavaScript, ni vídeo, ni sesiones con clave. Muchas páginas de hoy lo necesitan y saldrán a medias o vacías. El ESP32 da los primeros 64 KB. Si una página se corta, toca `VERLA SIMPLIFICADA`: pasa por FrogFind, que ve la dirección que pides. No escribas claves ni datos privados.
+
+## LINCE WEB
+Maneja el ESP32 desde la radio.
+
+- `ESTADO`: su dirección, la señal y un código QR. Enfócalo con el móvil y se abre su página. Tócalo para ver el de su propia WiFi.
+- `WIFI`: busca redes. Toca la tuya y escribe la clave. En verde, las guardadas: toca una para borrarla.
+- `AJUSTES`: la clave de su WiFi, la de su página, el teclado, el ratón y la hora de Internet. **Cambia las claves de fábrica.**
+- `REMOTO`: las puertas para manejar la radio desde un ordenador (Hamlib, CI-V e Icom LAN). Dice si desde fuera se puede transmitir. No abras esas puertas a Internet en tu router.
+- `¿HAY VERSIÓN NUEVA?` mira en GitHub. No instala nada.

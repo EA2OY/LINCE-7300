@@ -136,7 +136,7 @@ actual pide un ordenador moderno.
 
 **Un juego de EMULA NEO no arranca.** Puede pasar: la app está en pruebas. Mira que el archivo sea `.NEO`. Si sigue igual, dinos qué juego es. No nos mandes el juego.
 
-**¿Puedo conectar un teclado o un mando USB?** Directamente, no: la radio no tiene ese conector. LINCE ya entiende LINCE-BUS, pero falta el aparato que va en medio.
+**¿Puedo conectar un teclado o un mando USB?** Directamente, no: la radio no tiene ese conector. Hace falta un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web).
 
 **He salido de un juego y no hay espectro.** Pasa si se fue la luz mientras jugabas. Pulsa `M.SCOPE` y mira también `NB`, `NR` y `NOTCH`.
 
@@ -147,3 +147,22 @@ actual pide un ordenador moderno.
 **FONÍA no enseña mis WAV.** Tienen que estar en `IC-7300\VOZ`, durar 40 segundos como mucho y ser de 8 o 16 bits.
 
 **¿RELOJ pone la radio en hora?** No. Solo dice cuánto adelanta o atrasa. La hora se cambia en `SET`, `Time Set`.
+
+## Apps de la 0.9
+**¿Está probada en una radio?** La 0.9, todavía no: solo en la radio emulada, con un ESP32 simulado.
+
+**¿Necesito Internet?** No. Solo lo necesitan DX CLUSTER, NAVEGADOR y LINCE WEB. Las demás lo usan si está.
+
+**¿La radio tiene WiFi?** No. La WiFi la pone un ESP32 aparte, conectado por cable. [Cómo ponerlo](USO.md#internet-con-un-esp32).
+
+**Las apps no encuentran el ESP32.** Abre ARCHIVOS, menú, `Puertos LINCE-BUS`, y elige `REMOTE` o `USB`. La dirección CI-V de la radio tiene que ser la de fábrica, `94h`.
+
+**Al abrir FT8 la radio cambia de frecuencia.** Va sola a la del modo, una vez. Para quitarlo, toca `MENU`, `BANDA`, `FRECUENCIA AUTOMATICA`.
+
+**Una página sale vacía en NAVEGADOR.** Muchas necesitan JavaScript, y aquí no lo hay. Toca `VERLA SIMPLIFICADA`, o prueba otra página.
+
+**¿Puedo entrar en mi correo o en mi banco con NAVEGADOR?** No. No tiene sesiones con clave. No escribas datos privados.
+
+**¿LINCE manda algo mío a Internet?** Solo lo que hace falta para lo que pides. Los clusters, PSK Reporter y APRS-IS reciben tu indicativo. LOGBOOK manda a HamDB, HamQTH o QRZ el indicativo que buscas, y a eQSL los contactos que confirmes.
+
+**¿Sube el log a QRZ, ClubLog o LoTW?** No. Piden mandar los datos de una forma que el ESP32 aún no sabe hacer. Saca el ADIF y súbelo tú.

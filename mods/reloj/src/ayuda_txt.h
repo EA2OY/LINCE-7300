@@ -9,4 +9,7 @@ const Ay_Tema ay_temas[] = {
 { { "PONER EN HORA", "SET THE CLOCK" }, {
     "La app nunca cambia el reloj. Se pone en los ajustes de la radio: `SET`, `Time Set`.\nPrepara el minuto siguiente y confirma justo cuando empiece, mirando la `HORA PATRÓN`.\nFT8 y JS8 se ajustan solas con las estaciones que oyen: no hace falta clavarlo.",
     "The app never changes the clock. Set it in the radio settings: `SET`, `Time Set`.\nPrepare the next minute and confirm exactly when it starts, looking at the `STANDARD TIME`.\nFT8 and JS8 adjust themselves with the stations they hear: it does not need to be exact." } },
+{ { "INTERNET", "INTERNET" }, {
+    "Con un ESP32 y LINCE Web, las apps toman los minutos y los segundos de Internet. El reloj de la radio no se toca.\nSe apaga en `MENU`, `Hora de Internet`. Así puedes medir el reloj de la radio con las estaciones.\nAbajo salen los datos del sol: flujo (`SFI`) e índices `A` y `K`. Con el `K` alto, las bandas van peor.\nSin Internet, la app va como siempre.",
+    "With an ESP32 and LINCE Web, the apps take minutes and seconds from the Internet. The clock of the radio is not touched.\nTurn it off in `MENU`, `Internet time`. Then you can measure the clock of the radio with the stations.\nBelow you see the sun data: flux (`SFI`) and the `A` and `K` indices. With a high `K`, the bands are worse.\nWithout the Internet, the app works as always." } },
 { { 0 }, { 0 } } };

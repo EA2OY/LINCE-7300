@@ -688,7 +688,7 @@ void App_Menu(int id, int i)
         else if (i == 3) Ma_Ayuda(99);
         else Mr_Cierra();
     } else if (id == M_BUS) {
-        char c = (char)('0' + i); ic_file_delete("S:\\IC-7300\\MODS\\BUS.TXT"); const int f = ic_file_open("S:\\IC-7300\\MODS\\BUS.TXT", 1), ok = f >= 0 && ic_file_write(f, &c, 1) == 1;
+        char c[2] = { (char)('0' + i), ic_red_clock(-1) & 1 ? 's' : 'n' }; ic_file_delete("S:\\IC-7300\\MODS\\BUS.TXT"); const int f = ic_file_open("S:\\IC-7300\\MODS\\BUS.TXT", 1), ok = f >= 0 && ic_file_write(f, c, 2) == 2;
         if (f >= 0) ic_file_close(f);
         ic_bus_ports(i); To_Pon(ok ? T("Puesto y guardado", "Set and saved") : T("Puesto, pero la tarjeta no deja guardarlo", "Set, but the card refuses to save it"));
     } else if (id == M_LISTA) {

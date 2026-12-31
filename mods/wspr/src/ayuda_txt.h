@@ -3,10 +3,10 @@
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
     "WSPR son balizas muy débiles. Sirven para saber hasta dónde llega tu señal.\n"
-    "1. Pon la radio en hora, con 1 s de error o menos.\n2. Abre `MENU`, `BANDA` y toca una banda.\n3. Espera a un minuto par y dos minutos más. Entonces sale la lista.\n"
+    "1. Pon la radio en hora, con 1 s de error o menos.\n2. Abre `MENU`, `BANDA` y toca una banda.\n3. Espera a un minuto par y dos minutos más. Entonces sale la lista.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "El botón de la izquierda cambia entre `WSPR`, `CALIBRAR` y `BALIZAS`.",
     "WSPR stations are very weak beacons. They show how far your signal goes.\n"
-    "1. Set the radio's clock to within 1 s.\n2. Open `MENU`, `BAND` and touch a band.\n3. Wait for an even minute and two minutes more. Then the list appears.\n"
+    "1. Set the radio's clock to within 1 s.\n2. Open `MENU`, `BAND` and touch a band.\n3. Wait for an even minute and two minutes more. Then the list appears.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "The left button changes between `WSPR`, `CALIBRATE` and `BEACONS`." } },
 { { "TRANSMITIR WSPR", "TRANSMIT WSPR" }, {
     "1. Pon en la radio una potencia de 5 W o menos.\n2. Toca `TX`. Pon en `ANUNCIA` esa misma potencia. Este dato no cambia la de la radio.\n3. Elige el tanto por ciento del tiempo. Con 20 % emite uno de cada cinco turnos.\n4. Toca `ACTIVAR`. Empieza en el siguiente minuto par y dura 111 s.\n"

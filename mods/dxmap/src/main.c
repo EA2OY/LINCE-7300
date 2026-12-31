@@ -2,6 +2,10 @@
 #include <string.h>
 #define MARCO_RADIO
 #include "../../comun/marco/marco.h"
+#include "../../comun/red.h"
+extern uint32_t sol_hay;
+void Sol_Paso(void);
+char *Sol_Texto(char *p);
 #include "../../comun/paises.h"
 #include "../../comun/adif.h"
 #define MUNDO_TIERRA
@@ -140,6 +144,44 @@ static int leyendo;
 static const struct { uint8_t b; char n[5]; uint32_t c; } BN[] = { { 0, "", 0 }, { 1, "160m", 0xB06CFF }, { 2, "80m", 0x7C7CFF }, { 3, "60m", 0x50A0FF }, { 4, "40m", 0x40D0F0 }, { 5, "30m", 0x40E0A0 }, { 6, "20m", 0xFFE040 }, { 7, "17m", 0xFFB030 },
     { 8, "15m", 0xFF8040 }, { 9, "12m", 0xFF6060 }, { 10, "11m", 0xFF60A0 }, { 11, "10m", 0xFF70E0 }, { 12, "6m", 0xE0E0E0 } };
 #define N_BN 13u
+/* ---- quien me oye: PSK Reporter, las dos ultimas horas ---- */
+#define PSK_N 62000u
+static uint8_t *pk; static int oyen; static uint32_t oyen_ms;           /* oyen: 0 mis contactos, 1 pidiendo, 2 los que me oyen, 3 no se ha podido */
+static uint32_t atr(const char *a, const char *fin, const char *k, char *o, uint32_t cabe)
+{
+    const uint32_t n = (uint32_t)strlen(k); uint32_t j = 0;
+    for (; a + n < fin; a++) if (!memcmp(a, k, n)) { for (a += n; a < fin && *a != '"' && j + 1u < cabe; a++) o[j++] = *a; break; }
+    o[j] = 0;
+    return j;
+}
+static void psk_fin(int e, uint32_t n)
+{
+    if (!oyen) return;
+    pk[n] = 0; mr_cambio = 1;
+    if (e != 200) { oyen = 3; return; }
+    n_pt = c_pt = busca_i = resueltos = 0;
+    for (const char *p = (const char *)pk; (p = Red_Halla(p, "<receptionReport ")) != 0 && n_pt < N_PT;) {
+        const char *const q = Red_Halla(p, "/>"); char f[12]; uint32_t hz = 0, i = 0;
+        if (!q) break;
+        Pt *const t = &pt[n_pt]; memset(t, 0, sizeof *t);
+        atr(p, q, "receiverCallsign=\"", t->call, sizeof t->call); atr(p, q, "receiverLocator=\"", t->grid, sizeof t->grid); atr(p, q, " frequency=\"", f, sizeof f);
+        for (char *c = f; *c >= '0' && *c <= '9'; c++) hz = hz * 10u + (uint32_t)(*c - '0');
+        const uint32_t b = Adi_Banda(hz); t->ban = (uint8_t)(b < N_BN ? b : 0);
+        while (i < n_pt && (strcmp(pt[i].call, t->call) || pt[i].ban != t->ban)) i++;
+        if (i == n_pt && t->call[0]) n_pt++;
+        p = q;
+    }
+    c_pt = n_pt; oyen = 2; leyendo = 3; ic_log_u32("dxmap.oyen", n_pt);
+}
+static void oyen_paso(void)
+{
+    Red_Paso();
+    if (red_hay != RED_BIEN) { if (oyen == 1) { oyen = 3; mr_cambio = 1; } return; }
+    if (!oyen || leyendo || (oyen_ms && (int32_t)(ahora - oyen_ms) < 300000)) { Sol_Paso(); return; }      /* piden no preguntar antes de cinco minutos */
+    char u[RED_URL], *p = P_s(u, "https://retrieve.pskreporter.info/query?senderCallsign=");
+    p = Red_Url(p, mi_call); P_s(p, "&flowStartSeconds=-7200&rronly=1&rptlimit=130");
+    if (Red_Pide(u, 0, pk, PSK_N, psk_fin)) { oyen_ms = ahora | 1u; if (oyen == 3) oyen = 1; }
+}
 static void log_paso(void)
 {
     static Adi a;
@@ -299,6 +341,12 @@ void App_Pinta(void)
         }
         if (a_xy(sol, &x, &y)) { bola(x, y, 6, 0xFFD020); bola(x, y, 4, 0xFFF8C0); }
         for (uint32_t i = 0; i < n_pt; i++) if (pt[i].est == 1u && (!cfg.banda || pt[i].ban == cfg.banda) && a_xy(pt[i].p, &x, &y)) { L_caja(x - 2, y - 2, 5, 5, 0x101010); L_caja(x - 1, y - 1, 3, 3, pt[i].ban ? BN[pt[i].ban].c : 0xC0C0C0); }
+        if (oyen || (sol_hay && !cfg.vista)) {
+            char t[64], *p = t; uint32_t nv = 0; for (uint32_t i = 0; i < n_pt; i++) nv += !cfg.banda || pt[i].ban == cfg.banda;
+            if (oyen == 2) p = P_n(P_s(p, T("ME OYEN: ", "HEARD BY: ")), nv); else if (oyen) p = P_s(p, oyen == 1 ? T("PREGUNTANDO...", "ASKING...") : T("SIN RESPUESTA", "NO ANSWER"));
+            if (sol_hay && !cfg.vista) { if (oyen) p = P_s(p, "   "); Sol_Texto(p); }
+            L_caja(2, 2, L_ancho(t, 0) + 10, 17, 0x101820); L_txt(7, 5, t, 0, oyen ? CAM : CC);
+        }
         if (yo_hay && ob.hay) { camino(1); camino(0); }
         if (yo_hay && a_xy(yo, &x, &y)) { bola(x, y, 5, 0x101010); bola(x, y, 3, 0x40FF80); }
         if (ob.hay && a_xy(ob.p, &x, &y)) { bola(x, y, 6, 0x101010); bola(x, y, 4, 0xFF4040); bola(x, y, 2, 0xFFFFFF); }
@@ -330,7 +378,7 @@ static void toca_mapa(int x, int y)
 static void pon_yo(void) { yo_hay = geo_loc(mi_grid, &yo); if (!yo_hay) { yo.la = 40.5f; yo.lo = -3.f; } }
 static void accion(int a)
 {
-    static char ro[120];
+    static char ro[180];
     char *p = ro;
     switch (a) {
     case A_BUSCA: texto[0] = 0; Te_Abre(TE_BUSCA, T("INDICATIVO, PREFIJO O LOCATOR", "CALLSIGN, PREFIX OR GRID"), texto, 12); break;
@@ -340,7 +388,7 @@ static void accion(int a)
         for (uint32_t k = 0; k < N_BN; k++) { cfg.banda = (uint8_t)((cfg.banda + 1u) % N_BN); uint32_t i = 0; while (cfg.banda && i < n_pt && pt[i].ban != cfg.banda) i++; if (!cfg.banda || i < n_pt) break; }
         salva();
         break;
-    case A_MENU: p = P_s(p, T("Quitar la marca|Mi locator|Leer los logs|", "Remove the mark|My grid|Read the logs|")); p = P_s(p, idioma ? "Español|" : "English|"); P_s(p, T("Ayuda|Cerrar app", "Help|Close app")); Me_Abre(1, 300, 30, ro); break;
+    case A_MENU: p = P_s(p, T("Quitar la marca|Mi locator|Mis contactos|", "Remove the mark|My grid|My contacts|")); if (oyen) *p++ = '*'; p = P_s(p, T("Quién me oye (Internet)|", "Who hears me (Internet)|")); p = P_s(p, idioma ? "Español|" : "English|"); P_s(p, T("Ayuda|Cerrar app", "Help|Close app")); Me_Abre(1, 270, 6, ro); break;
     default: return;
     }
     mr_cambio = 1;
@@ -413,16 +461,22 @@ void App_Menu(int id, int i)
     (void)id;
     if (i == 0) ob.hay = 0;
     if (i == 1) { strcpy(texto, mi_grid); Te_Abre(TE_LOC, T("MI LOCATOR: 4 LETRAS", "MY GRID: 4 CHARACTERS"), texto, 4); }
-    if (i == 2) leyendo = 1;
-    if (i == 3) { idioma = !idioma; Dat_Guarda(); }
-    if (i == 4) Ma_Ayuda(99);
-    if (i == 5) Mr_Cierra();
+    if (i == 2) { oyen = 0; leyendo = 1; }
+    if (i == 3) {
+        if (red_hay != RED_BIEN) To_Pon(T("HACE FALTA INTERNET (LINCE WEB)", "INTERNET NEEDED (LINCE WEB)"));
+        else if (!mi_call[0]) To_Pon(T("PON TU INDICATIVO EN OTRA APP: FT8, LOGBOOK...", "SET YOUR CALLSIGN IN ANOTHER APP: FT8, LOGBOOK..."));
+        else { if (leyendo) Adi_Cierra(); leyendo = 0; n_pt = 0; oyen = 1; oyen_ms = 0; }
+    }
+    if (i == 4) { idioma = !idioma; Dat_Guarda(); }
+    if (i == 5) Ma_Ayuda(99);
+    if (i == 6) Mr_Cierra();
 }
 int App_Empieza(void)
 {
     static const uint32_t MA[5] = { 0x2C6C9C, 0x3A6284, 0x2A4460, 0x182C44, 0x0E1C2E }, TI[5] = { 0x6CA050, 0x9A8C50, 0x5C5C3C, 0x34402C, 0x202C20 };
     ti = ic_alloc(32400); mapa = ic_alloc(LW * 240); obra = ic_alloc(LW * 240); pt = ic_alloc(N_PT * sizeof *pt);
-    if (!ti || !mapa || !obra || !pt) return 0;
+    pk = ic_alloc(PSK_N + 4u);
+    if (!ti || !mapa || !obra || !pt || !pk) return 0;
     memset(ti, 0, 32400);
     memset(mapa, 0, LW * 240);
     desenrolla();
@@ -439,9 +493,9 @@ void App_Abre(void)
     if (!ok) { memset(&cfg, 0, sizeof cfg); cfg.ver = 1; }
     cfg.zoom = 0; cen.lo = 0; cen.la = 12.f;
     hora(); pon_yo();
-    ob.hay = 0; hay_mapa = 0; o_y = -1; rehaz = 1; leyendo = 1;
+    Red_Empieza(); oyen = 0; ob.hay = 0; hay_mapa = 0; o_y = -1; rehaz = 1; leyendo = 1;
 }
-void App_Cierra(void) { Adi_Cierra(); Pa_Cierra(); leyendo = 0; }
+void App_Cierra(void) { Adi_Cierra(); Pa_Cierra(); leyendo = 0; oyen = 0; Red_Fuera(); }
 void App_Para(void) {}
 void App_Tick(uint32_t ms, int abierta) { (void)ms; (void)abierta; }
 void App_Paso(void)
@@ -449,6 +503,6 @@ void App_Paso(void)
     static int m = -1;
     hora();
     if (u_min != m) { m = u_min; rehaz = 1; mr_cambio = 1; }
-    obra_paso();
+    obra_paso(); oyen_paso();
     if (leyendo && o_y < 0 && !Mr_Encima()) log_paso();
 }

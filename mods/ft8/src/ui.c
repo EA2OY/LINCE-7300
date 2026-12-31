@@ -399,6 +399,35 @@ static const uint8_t set_item[3][SET_N] = { { 0, 1, 2, 9, 8, 7, 6 }, { 10, 3, 11
 #define SET_BTN_W 64u
 
 static volatile uint32_t page;           /* 0 panel, 1 settings, 2 keyboard, 3 menu, 4 bands, 5 help, 6 language */
+/* EA2OY: la primera vez que se abre, y al elegir otro modo, la radio va a la frecuencia de ese modo mas cercana. Una
+ * vez: despues el dial es de quien lo mueva */
+static uint32_t fr_modo = 99, fr_pide;
+static void frecuencia_sola(void)
+{
+    const struct ft8_freq *e, *m = 0;
+    const uint32_t dial = ic_frequency_hz();
+    uint32_t mejor = ~0u;
+    if ((uint32_t)ft8_mode() != fr_modo) {
+        fr_modo = (uint32_t)ft8_mode();
+        fr_pide = 150;
+    }
+    if (!fr_pide || !dial || ft8_lang_ask)
+        return;
+    fr_pide--;
+    for (uint32_t i = 0; mi_sola && (e = ft8_freq_of((int)fr_modo, i)); i++) {
+        const uint32_t d = Fr_Lejos(dial, e->hz);
+        if (d < mejor) {
+            mejor = d;
+            m = e;
+        }
+    }
+    if (m && mejor > FT8_FREQ_NEAR && (ic_radio_mode(1, 0) || ic_radio_tune(m->hz)))
+        return;                                   /* busy: again at the next tick */
+    if (m && mejor > FT8_FREQ_NEAR)
+        ic_log_u32("ft8.sola", m->hz);
+    if (m || !mi_sola)
+        fr_pide = 0;
+}
 static int band_err;                     /* the radio did not take the band: ic_radio_tune's answer */
 static uint32_t kb_item;
 static uint32_t kb_ask;                  /* the keyboard was opened by ask_call (1) or from the menu (2): OK saves; both ways lead to the panel or the menu */
@@ -783,7 +812,9 @@ static void draw_menu_pages(void)
             }
             cbutton(8u + 157u * (i % 3u), 25u + 40u * (i / 3u), 150, 36, IC_BTN_DARK, dial + 500u > e->hz && dial < e->hz + 500u ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, b, 0);
         }
-        if (band_err)
+        if (!band_err)
+            cbutton(168, BTN_Y, 308, 43, IC_BTN_DARK, mi_sola ? IC_STATE_ON_TEAL : IC_STATE_NORMAL, T("FRECUENCIA AUTOMATICA", "AUTO FREQUENCY"), mi_sola ? T("SI", "ON") : "NO");
+        else
             txt(170, (int)BTN_Y + 14, band_err == -2 ? T("ESTA TRANSMITIENDO", "TRANSMITTING NOW") : T("LA RADIO NO LO ADMITE", "REFUSED BY THE RADIO"), 14, IC_COL_WARN, IC_TEXT_LEFT);
     } else if (page == 5) {
         if (shapes())
@@ -833,6 +864,9 @@ static void menu_touch(uint32_t x, uint32_t y)
     if (y >= BTN_Y) {
         if (x < 148u) {
             page = page == 3 ? 0 : 3;
+        } else if (page == 4 && !band_err) {
+            mi_sola = !mi_sola;
+            ft8_cfg_lang(idioma);                        /* saved with the language */
         } else if (page == 3 && x >= 168u && x < 312u) {
             ver = (ver + 1u) % V_CUANTOS;
             panel_first = 0;
@@ -1070,12 +1104,13 @@ void ft8_ui_draw(void)
      * auto_mode its mode is asked for (the worker switches between slots, as the panel's button) */
     if (launched) {
         const struct ft8_freq *e;
+        frecuencia_sola();
         int fi = ft8_freq_at(ic_frequency_hz(), &e);
         if (fi != freq_idx) {
             freq_idx = fi;
             freq_e = e;
             dirty = 1;
-            if (e && ft8_freq_auto_mode() && (int)e->mode != ft8_mode() && ft8_freq_tiene(ft8_mode())) {
+            if (e && ft8_freq_auto_mode() && !fr_pide && (int)e->mode != ft8_mode() && ft8_freq_tiene(ft8_mode())) {
                 ft8_request_mode(e->mode);
                 ic_log_u32("ft8.freq_mode", e->mode);
             }

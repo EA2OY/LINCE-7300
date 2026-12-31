@@ -3,10 +3,10 @@
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
     "JTTY envía texto de teclado con señales débiles. Es un modo nuevo de WSJT-X y aún puede cambiar.\n"
-    "1. Abre `MENU`, `BANDA` y toca una banda. La app pone `USB`.\n2. Espera. El texto sale en la lista.\nNo necesita la radio en hora.\n"
+    "1. Abre `MENU`, `BANDA` y toca una banda. La app pone `USB`.\n2. Espera. El texto sale en la lista.\nNo necesita la radio en hora.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "14090 y 7090 kHz son las frecuencias de WSJT-X. Las demás las propone LINCE.",
     "JTTY sends keyboard text with weak signals. It is a new WSJT-X mode and it can still change.\n"
-    "1. Open `MENU`, `BAND` and touch a band. The app sets `USB`.\n2. Wait. The text appears in the list.\nIt does not need the radio's clock.\n"
+    "1. Open `MENU`, `BAND` and touch a band. The app sets `USB`.\n2. Wait. The text appears in the list.\nIt does not need the radio's clock.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "14090 and 7090 kHz are the WSJT-X frequencies. LINCE suggests the others." } },
 { { "LEER LA LISTA", "THE LIST" }, {
     "Amarillo: es para ti.\nAzul: lo envías tú.\nLa cifra de la izquierda es la señal en dB.\nLas flechas muestran el texto anterior.\n"

@@ -2,9 +2,9 @@
 #include "../../comun/ayuda_comun.h"
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
-    "La app recibe avisos para los barcos. No transmite.\n1. Abre `MENU`, `BANDA`.\n2. Toca una frecuencia de `NAVTEX` o de `DSC`. La app pone la radio.\n3. Espera. Los avisos salen en la pantalla.\n"
+    "La app recibe avisos para los barcos. No transmite.\n1. Abre `MENU`, `BANDA`.\n2. Toca una frecuencia de `NAVTEX` o de `DSC`. La app pone la radio.\n3. Espera. Los avisos salen en la pantalla.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "Las flechas muestran los anteriores.\nEsta app no sustituye al equipo de seguridad de un barco. Si oyes un socorro real, avisa a Salvamento Marítimo.",
-    "The app receives messages for ships. It does not transmit.\n1. Open `MENU`, `BAND`.\n2. Touch a `NAVTEX` or a `DSC` frequency. The app sets the radio.\n3. Wait. The messages appear on the screen.\n"
+    "The app receives messages for ships. It does not transmit.\n1. Open `MENU`, `BAND`.\n2. Touch a `NAVTEX` or a `DSC` frequency. The app sets the radio.\n3. Wait. The messages appear on the screen.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "The arrows show earlier messages.\nThis app does not replace the safety equipment of a ship. If you hear a real distress call, tell the coastguard." } },
 { { "NAVTEX", "NAVTEX" }, {
     "518 kHz: en inglés.\n490 kHz: en el idioma del país.\n4209,5 kHz: para zonas lejanas.\nCada estación emite diez minutos cada cuatro horas. De noche se oyen más.\n"

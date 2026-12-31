@@ -9,7 +9,9 @@ enum { B_ARR = 1, B_ABA = 2, B_IZQ = 4, B_DER = 8, B_A = 16, B_B = 32, B_C = 64,
 /* lo que ve la app */
 extern uint8_t *em_px;                                   /* EW x EH; numeros de color de la maquina */
 extern int em_w, em_h;                                   /* lo que se usa */
-extern uint32_t em_pal[256];                             /* RGB */
+extern uint32_t *em_pal;                                 /* RGB, 256. En ic_alloc: la memoria de la app va justa */
+extern void *md_al;                                      /* MD_AL octetos para Mega Drive, tambien */
+#define MD_AL (3u * 48u * 6u)
 extern int em_npal;
 extern volatile int em_pal_n;                            /* cambia cuando cambia algun color */
 extern uint32_t em_botones, em_bot2;                    /* el segundo, solo con mandos USB */

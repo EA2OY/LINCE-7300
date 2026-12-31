@@ -47,7 +47,8 @@ static int32_t efectos(void)
 #define SILENCIO (511 << 16)
 typedef struct { uint32_t fase, inc; int32_t att, tl; uint32_t a, d, r; uint8_t onda, etapa, sigue; int16_t s; } Op;     /* att: en 0,1875 dB, con 16 bits detras; etapa: 0 callada, 1 sube, 2 baja, 3 aguanta, 4 se suelta */
 typedef struct { Op m, c; int fb, suma, ant, ant2, canal, nota, vel, vol; uint32_t edad, base; uint8_t gm, gc; } Voz;
-static Voz vo[VOCES];
+static Voz *vo;                                          /* al final de la memoria grande: en la de la app no cabe */
+uint32_t I_Voces(void *p) { if (p) { memset(p, 0, VOCES * sizeof *vo); vo = p; } return VOCES * sizeof *vo; }
 static struct { byte prog, vol, bend, vel; } ca[16];
 static const byte *gm;                                   /* GENMIDI, detras de su cabecera */
 static int m_l = -1, m_otra, m_vol, m_pausa;
@@ -140,7 +141,7 @@ static void toca(int c, int n)
         afina(v);
     }
 }
-static void corta(void) { memset(vo, 0, sizeof vo); for (int i = 0; i < VOCES; i++) vo[i].canal = -1; }
+static void corta(void) { memset(vo, 0, VOCES * sizeof *vo); for (int i = 0; i < VOCES; i++) vo[i].canal = -1; }
 void I_StopSong(int h) { (void)h; m_l = -1; corta(); }
 void I_PauseSong(int h) { (void)h; m_pausa = 1; }
 void I_ResumeSong(int h) { (void)h; m_pausa = 0; }

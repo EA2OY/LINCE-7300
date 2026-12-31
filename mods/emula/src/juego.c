@@ -190,7 +190,7 @@ int J_Abre(const char *r, uint32_t tam)
     if (f_rom >= 0) { ic_file_close(f_rom); f_rom = -1; }
     rom_archivo = rom_lee; rom_avance = avance;
     Ar_Vacia();
-    memset(em_px, 0, EW * EH); memset(em_pal, 0, sizeof em_pal);
+    memset(em_px, 0, EW * EH); memset(em_pal, 0, 256u * 4u);
     rom_tam = tam;
     em_region = cfg.region; em_seis = cfg.seis; em_zapper = cfg.pistola && c == 0;
 #ifndef NEO
@@ -231,7 +231,7 @@ static volatile uint32_t aw, ar;
 static int32_t au_u;
 static uint32_t au_f;                                    /* por donde va entre dos muestras, de 65536 */
 static uint32_t *q_col;                                  /* 192: los colores que van a la pantalla */
-static void reserva(void) { q_col = ic_alloc(192u * 4u); pp = ic_alloc(sizeof *pp); foto = ic_alloc(MW * MH); an = ic_alloc(AN * 2u); xs = ic_alloc(LW * 2u); }
+static void reserva(void) { em_pal = ic_alloc(256u * 4u); md_al = ic_alloc(MD_AL); q_col = ic_alloc(192u * 4u); pp = ic_alloc(sizeof *pp); foto = ic_alloc(MW * MH); an = ic_alloc(AN * 2u); xs = ic_alloc(LW * 2u); }
 void Au(int32_t v) { if (aw - ar >= 1300u) return; an[aw % AN] = (int16_t)(v > 32000 ? 32000 : v < -32000 ? -32000 : v); __asm__ volatile ("" ::: "memory"); aw++; }
 int32_t Son_Grabado(void)
 {
@@ -248,7 +248,7 @@ int32_t Son_Grabado(void)
     return au_u;
 }
 
-static int reservado(void) { return pp && foto && an && xs; }
+static int reservado(void) { return em_pal && md_al && q_col && pp && foto && an && xs; }
 /* ---- la imagen en la pantalla ---- */
 #define P0 64u                                           /* desde este numero, los colores del juego; los de antes, para los botones */
 static int gx, gy, gw, gh, ew, eh;

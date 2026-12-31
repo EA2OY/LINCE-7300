@@ -11,6 +11,8 @@ extern volatile uint32_t mi_nr;                          /* el numero de concurs
 extern int32_t mi_utc;                                   /* horas que la radio va por delante de UTC: las de FT8 */
 extern volatile uint32_t mi_callar;                      /* los juegos callan la recepcion */
 extern volatile uint32_t mi_grande, mi_verde;            /* pantalla grande; texto verde sobre negro */
+extern volatile uint32_t mi_sola;                        /* 1: al elegir un modo, la radio va sola a su frecuencia. Luego el dial queda libre */
+uint32_t Fr_Lejos(uint32_t dial, uint32_t hz);           /* lo lejos que cae esa frecuencia de trabajo; ~0: no vale (de 11 m no se sale) */
 uint32_t Col(uint32_t c);                                /* un color de texto de la radio, con el esquema elegido */
 int  Dat_Carga(void);                                    /* hilo: al empezar. Sin idioma guardado, ingles */
 void Dat_Guarda(void);                                   /* hilo */

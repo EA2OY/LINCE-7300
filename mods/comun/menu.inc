@@ -17,7 +17,33 @@ static uint32_t m_on, m_lista, m_vista, m_apertura;      /* m_vista: lo que hay 
 static int m_error;
 static char kb[12];
 
-void Men_Carga(void) { m_elegir = !Dat_Carga(); }
+static volatile uint32_t f_pide, f_lista;                /* f_pide: vueltas que quedan para intentarlo */
+static const Men_Banda *volatile f_antes;                /* las del modo que habia: hasta que no sean otras, no se mueve */
+void Men_Carga(void) { m_elegir = !Dat_Carga(); f_lista = 1; }
+#ifndef FR_CERCA
+#define FR_CERCA 60u                                     /* Hz: mas cerca de una de las suyas, no se toca */
+#endif
+#ifndef FR_SOLAS
+#define FR_SOLAS 99u                                     /* solo va a las primeras de la lista */
+#endif
+static void frecuencia(uint32_t on)                      /* ui.tick. La primera vez que se abre la app, y al elegir otro modo (no si cambia solo, por RSID); despues, el dial es de quien lo mueva */
+{
+    static uint32_t vez, espera;
+    const Men_Banda *b;
+    if (!on || !f_lista || m_elegir) return;
+    if (!vez && ++espera > 50u) { vez = 1; f_pide = 150; }      /* un respiro: que la app lea su ultimo modo */
+    if (!f_pide) return;
+    f_pide--;
+    if (!mi_sola) { f_pide = 0; return; }
+    const uint32_t n = Men_Bandas(&b), dial = ic_frequency_hz();
+    uint32_t mejor = ~0u, k = 0;
+    if (!dial || b == f_antes) return;
+    for (uint32_t i = 0; i < n; i++) { const uint32_t d = Fr_Lejos(dial, b[i].hz); if (d <= FR_CERCA) { f_pide = 0; return; } if (i < FR_SOLAS && d < mejor) { mejor = d; k = i; } }
+    if (mejor == ~0u) { f_pide = 0; return; }
+    if (ic_radio_mode(b[k].modo, 0) || ic_radio_tune(b[k].hz)) return;      /* ocupada: otra vez en la vuelta siguiente */
+    f_pide = 0;
+    ic_log_u32("menu.sola", b[k].hz);
+}
 
 void Men_Hilo(void)
 {
@@ -173,6 +199,8 @@ static int dibuja(uint32_t repinta)
         boton(8, PIE, 150, PIE_H, 0, T("VOLVER", "BACK"), 0);
     if (p == MP_MENU)
         boton(322, PIE, 150, PIE_H, 0, T("CERRAR APP", "CLOSE APP"), 0);
+    if (p == MP_BANDAS && !m_error)
+        boton(168, PIE, 304, PIE_H, mi_sola, T("FRECUENCIA AUTOMATICA", "AUTO FREQUENCY"), mi_sola ? T("SI", "ON") : "NO");
     if (m_error)
         ic_gfx_text(170, PIE + 16u, m_error == -2 ? T("ESTA TRANSMITIENDO", "TRANSMITTING NOW") : T("LA RADIO NO LO ADMITE", "REFUSED BY THE RADIO"), 2, IC_COL_WARN);
     m_paso = 99u;
@@ -181,6 +209,7 @@ static int dibuja(uint32_t repinta)
 
 int Men_Pantalla(uint32_t on, uint32_t *shown, uint32_t *repinta)
 {
+    frecuencia(on);
     if (on && m_elegir && !Men_Abierto())
         Men_Abre(MP_IDIOMA);
     if (m_on && (!Men_Abierto() || !on || !ic_input_grabbed())) {
@@ -284,6 +313,10 @@ int Men_Toca(uint32_t x, uint32_t y)
     if (y >= PIE) {
         if (x < 160u) {
             Men_Exit();
+        } else if (p == MP_BANDAS && !m_error) {
+            mi_sola = !mi_sola;
+            m_guarda = 1;
+            Men_Repinta();
         } else if (p == MP_MENU && x >= 320u) {
             Men_Cierra();
             return MEN_APAGA;
@@ -319,6 +352,9 @@ int Men_Toca(uint32_t x, uint32_t y)
     } else if (p == MP_MODOS) {
         const uint32_t i = rejilla(x, y, 38);
         if (i < Men_Modos(&nom)) {
+            Men_Bandas(&b);
+            f_antes = b;
+            f_pide = 150;
             men_valor = i;
             Men_Cierra();
             return MEN_MODO;

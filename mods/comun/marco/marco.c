@@ -598,6 +598,9 @@ void on_tick(void)
         shown = pintado = 0;
         olvida = 1;
         abrir = pal_hecha = 0;
+#ifdef MARCO_RADIO
+        cogia = 2;                                       /* en cuanto se vea, el dial vuelve a la radio: sin esto, hasta el primer toque no */
+#endif
         return;
     }
     static const int G[4] = { IC_DIAL_MAIN, IC_DIAL_MULTI, IC_DIAL_PBT, IC_DIAL_AF };

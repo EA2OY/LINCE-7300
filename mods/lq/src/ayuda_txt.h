@@ -11,11 +11,11 @@ const Ay_Tema ay_temas[] = {
     "`CQ EA1ABC IN73`\n`EA1ABC EA2XYZ IN91 -03`\n`EA2XYZ EA1ABC R+05`\n`EA1ABC EA2XYZ 73`\n"
     "The page of the mode is lq8.org. It is experimental: it can change.\n`LQ16` is the slowest. It hears signals 3 dB weaker than `LQ8`." } },
 { { "EMPEZAR", "START HERE" }, {
-    "1. Pon la radio en hora.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y `USB`.\n"
+    "1. Pon la radio en hora.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y `USB`.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "3. Espera un turno: 30 s en LQ16, 15 s en LQ8, 7,5 s en LQ4 y 3,75 s en LQ2.\n4. Las estaciones salen en la lista.\n"
     "Toca la lista para verla entera. `VOLVER` la cierra. La app sigue recibiendo.\nEl botón `LQ8` cambia a `LQ4`, `LQ2` y `LQ16`.\n"
     "Para salir: `MENU`, `CERRAR APP`.",
-    "1. Set the radio's clock.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and `USB`.\n"
+    "1. Set the radio's clock.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and `USB`.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "3. Wait one slot: 30 s in LQ16, 15 s in LQ8, 7.5 s in LQ4 and 3.75 s in LQ2.\n4. The stations appear in the list.\n"
     "Touch the list to see all of it. `BACK` closes it. The app keeps receiving.\nThe `LQ8` button changes to `LQ4`, `LQ2` and `LQ16`.\n"
     "To leave: `MENU`, `CLOSE APP`." } },

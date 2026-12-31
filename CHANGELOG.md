@@ -1,5 +1,44 @@
 # Cambios
 
+## 0.9 beta (31-12-2026)
+La radio, con Internet. Tres apps nuevas (ya son treinta y tres), y cada modo va solo a su frecuencia. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
+
+**Probada solo en la radio emulada, con un ESP32 simulado.** Falta probarla en una radio de verdad con un ESP32 de verdad.
+
+Internet llega por un ESP32 con [LINCE Web](https://github.com/EA2OY/Lince-Web), conectado a `REMOTE` o por USB. **No es obligatorio:** sin él, las demás apps funcionan igual que antes. Solo DX CLUSTER, LINCE WEB y NAVEGADOR lo necesitan.
+
+### Apps nuevas
+- **DX CLUSTER.** Los spots de varias fuentes a la vez, en una sola lista.
+  - Clusters: DXFUN, URE, VE7CC, RBN, NC7J y el que tú pongas. Dos a la vez. Webs: POTA, SOTA, WWFF, DX Summit y Spothole.
+  - Toca un spot y la radio va a su frecuencia y a su modo.
+  - Filtros por banda, modo, continente, activaciones y contactos que ya tienes. También manda spots, y pregunta antes.
+- **NAVEGADOR.** Páginas web en la pantalla de la radio.
+  - Entiende HTML5: títulos, listas, tablas, enlaces, formularios sencillos y fotos JPEG, PNG y BMP.
+  - Siete tamaños de letra. El texto se reparte siempre a lo ancho. Se arrastra con el dedo y sigue solo, como en un móvil. Doble toque para ampliar.
+  - Favoritos, historial, búsqueda y versión simplificada de las páginas grandes, con FrogFind.
+  - No tiene JavaScript, ni vídeo, ni sesiones con clave. El ESP32 da los primeros 64 KB de cada página.
+- **LINCE WEB.** Maneja el ESP32 desde la radio: red WiFi, claves, teclado y ratón, y puertas para el mando a distancia. Enseña un código QR para abrir su página en el móvil. Dice si hay una versión nueva de LINCE.
+
+### Internet en las apps que ya estaban
+- **La hora.** FT8, WSPR, JS8 y las demás apps toman la hora de Internet. El reloj de la radio no se toca. Se quita en LINCE WEB, `AJUSTES`.
+- **LOGBOOK.** Busca el nombre y la ciudad de un indicativo en HamDB, HamQTH o QRZ. Sube los contactos a eQSL, y pregunta antes. Los de 11 metros no se suben.
+- **DX MAP.** Enseña en el mapa quién te ha oído, según PSK Reporter. Y el estado del sol: flujo solar, A y K.
+- **APRS.** Suma las estaciones de APRS-IS a las que oye la radio. Solo mira: no manda nada a Internet.
+- **RELOJ.** Los datos del sol y la hora de Internet.
+
+### La frecuencia, sola
+- **Al abrir una app digital, o al elegir otro modo, la radio va a la frecuencia de trabajo más cercana.** Vale en FT8, FT4, FT2, LQ, JS8, JTTY, CW, RTTY, PSK, Olivia, SSTV, fax, WSPR, NAVTEX, FELD-HELL y APRS.
+- Pasa una sola vez. Después el dial es tuyo. Si ya estás en una frecuencia del modo, no se mueve. De los 11 metros no te saca. NAVTEX va siempre a 518 kHz.
+- Se quita en `MENU`, `BANDA`, `FRECUENCIA AUTOMATICA`.
+
+### Arreglos
+- **El dial quedaba parado al abrir algunas apps** (APRS, FELD-HELL, LOGBOOK, DX MAP y otras) hasta el primer toque en la pantalla. Ahora va suelto desde el principio.
+- **LINCE-BUS:** al abrir una app desde fuera con la lista de apps en pantalla, la app se cargaba y no se veía. Ahora la lista se cierra sola.
+
+### El cargador
+- La radio puede preguntar por LINCE-BUS, no solo contestar: `ic_red_state`, `ic_red_ask`, `ic_red_got` e `ic_red_clock`. Está en `parches/sdk-red.patch`.
+- La lista de apps tiene nueve páginas. Arriba pone `LINCE 0.9`.
+
 ## 0.8 beta (30-12-2026)
 Doce apps nuevas (ya son treinta), juegos para dos, un cuarto panel y muchos arreglos. **El cargador cambia: hay que grabar el `mod.dat` nuevo.**
 

@@ -20,6 +20,7 @@ static void foto(const char *s)
 }
 int main(int argc, char **argv)
 {
+    static uint32_t pal[256]; static uint8_t tapa[MD_AL]; em_pal = pal; md_al = tapa;
     char b[600];
     const int n = atoi(argv[2]), kb = argc > 4 ? atoi(argv[4]) : 1200;
     f = fopen(argv[1], "rb"); if (!f) return 2;

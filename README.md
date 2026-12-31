@@ -17,41 +17,34 @@ Mantén pulsado `QUICK`, elige una app de la tarjeta SD y la radio se pone a des
 [![Estado: beta, probada en una IC-7300 real](https://img.shields.io/badge/estado-beta%20·%20probada%20en%20radio%20real-2ea44f)](#-estado)
 [![Licencia GPL v3](https://img.shields.io/badge/licencia-GPL%20v3-blue)](LICENSE)
 
-[Lo nuevo](#-lo-nuevo-de-la-08) · [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
+[Lo nuevo](#-lo-nuevo-de-la-09) · [Pantallas](#-así-se-ve) · [Qué añade](#-qué-añade) · [¿Es para mi radio?](#-es-para-mi-radio) · [Instalar](#-instalar) · [Primeros pasos](#-primeros-pasos) · [Manuales](#-manuales) · [English](#-english)
 
 </div>
 
 > [!WARNING]
-> **La 0.8 funciona en una IC-7300 real, la de EA2OY** (30-12-2026). Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6. Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Aún no se han medido la potencia ni la temperatura al transmitir.
+> **La 0.9 solo se ha probado en la radio emulada,** con un ESP32 simulado. La 0.8 funciona en una IC-7300 real, la de EA2OY (30-12-2026). Aún no se han medido la potencia ni la temperatura al transmitir.
 > Es un firmware no oficial y lo grabas bajo tu responsabilidad. La primera transmisión, siempre con **carga artificial**.
 > Si lo pruebas, [cuéntame cómo te va](https://github.com/EA2OY/LINCE-7300/issues/new/choose): es la mejor ayuda que puedes dar.
 
-La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da treinta apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
+La **IC-7300** tiene pantalla táctil, tarjeta SD y un procesador de sobra, pero para FT8 o SSTV seguía pidiendo un ordenador al lado. **LINCE** le da treinta y tres apps que se abren desde la tarjeta. Van sobre el [cargador de apps de JJ1BBY](https://github.com/JJ1BBY/ic_cfw_apps): la radio sigue siendo la de siempre y, si quitas la SD, las apps desaparecen.
 
 ¿Por qué LINCE? Por el oído. Los pinceles de sus orejas son nuestras antenas.
 
-## 🆕 Lo nuevo de la 0.8
+## 🆕 Lo nuevo de la 0.9
 
-- **Doce apps más:** LQ8/LQ4/LQ2/LQ16, FELD-HELL, APRS, FONÍA, LOGBOOK, DX MAP, ESCÁNER, SELCAL, RELOJ, AUDIO LAB, PANEL I y EMULA NEO.
-- **Juegos para dos** en la misma radio: uno con cada mano, en dieciséis juegos.
-- **Paneles:** la señal en dBm, espectro ampliado y ajustes de tu voz al transmitir.
-- **ANTENA:** corregido el fallo por el que podía no transmitir al medir, y la parada por temperatura antes de tiempo.
-- **FT8:** avisa cuando guarda el contacto. El locator y la distancia ya no se montan.
-- **Modos digitales:** quitan solos el espectro que tapaba la app, y avisan si está puesto DATA.
-- **Juegos:** pueden callar el sonido de la radio.
-- **LINCE-BUS:** la radio ya entiende teclado, ratón y mandos por CI-V. Falta el aparato que va en medio. [El protocolo](docs/LINCE-BUS.md) está abierto, por si quieres hacerlo.
+- **Internet en la radio,** con un ESP32 y [LINCE Web](https://github.com/EA2OY/Lince-Web). No es obligatorio: sin él, todo lo demás funciona igual.
+- **DX CLUSTER:** spots de varios clusters y webs a la vez, con filtros. Toca uno y la radio va a su frecuencia y a su modo.
+- **NAVEGADOR:** páginas web en la pantalla de la radio, con enlaces, fotos, formularios y siete tamaños de letra.
+- **LINCE WEB:** pone la WiFi del ESP32, sus ajustes y el mando a distancia. Con código QR para el móvil.
+- **La hora exacta** en FT8, WSPR y las demás, sin tocar el reloj de la radio.
+- **LOGBOOK, DX MAP, APRS y RELOJ** usan Internet si lo hay: quién es quién, eQSL, quién te oye y cómo está el sol.
+- **Frecuencia automática:** al elegir un modo, la radio va sola a su frecuencia. El dial queda libre.
 
 Hay que grabar el `mod.dat` nuevo. [Todos los cambios y arreglos](CHANGELOG.md).
 
 <table>
 <tr>
-<td valign="top"><img src="docs/img/nuevas_08a.png" alt="LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER" width="100%"><br>LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER.</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/img/nuevas_08b.png" alt="PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB" width="100%"><br>PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB.</td>
-</tr>
-<tr>
-<td valign="top"><img src="docs/img/juegos_dos.png" alt="Seis juegos para dos jugadores" width="100%"><br>Dos jugadores: Bloques, Ladrillos, Invasores, Pong, ajedrez y hundir la flota.</td>
+<td valign="top"><img src="docs/img/nuevas_09.png" alt="DX CLUSTER, NAVEGADOR y LINCE WEB" width="100%"><br>DX CLUSTER, NAVEGADOR y LINCE WEB, en la radio emulada y con datos de ejemplo.</td>
 </tr>
 </table>
 
@@ -97,6 +90,18 @@ Hay que grabar el `mod.dat` nuevo. [Todos los cambios y arreglos](CHANGELOG.md).
 
 <details>
 <summary><b>Más pantallas</b></summary>
+
+<table>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08a.png" alt="LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER" width="100%"><br>LOGBOOK, DX MAP, FONÍA, AUDIO LAB y ESCÁNER.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/nuevas_08b.png" alt="PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB" width="100%"><br>PANEL I, APRS, SELCAL, RELOJ, FELD-HELL y AUDIO LAB.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/img/juegos_dos.png" alt="Seis juegos para dos jugadores" width="100%"><br>Dos jugadores: Bloques, Ladrillos, Invasores, Pong, ajedrez y hundir la flota.</td>
+</tr>
+</table>
 
 <br>
 
@@ -151,17 +156,20 @@ Hay que grabar el `mod.dat` nuevo. [Todos los cambios y arreglos](CHANGELOG.md).
 | ⌨️ **CW, RTTY, PSK y Olivia** | Hasta seis estaciones a la vez en CW, RTTY y PSK. Olivia y Contestia. Cambia solo de modo con RSID | Todos, con teclado y textos preparados |
 | ⚓ **NAVTEX y DSC** | Avisos marítimos y llamadas digitales de barcos | No |
 | 🎧 **MORSE** | Entrenador: letras desde cero, grupos, palabras, indicativos y *pile-up*, por el altavoz | No |
-| 🆕 **LQ8 · LQ4 · LQ2 · LQ16** | Los modos de HB9IPH, con la pantalla de FT8. LQ16 es el que oye señales más débiles | Contesta, llama y apunta el QSO |
-| 🆕 **FELD-HELL** | El texto dibujado, para leerlo con mucho ruido | Con textos preparados |
-| 🆕 **APRS** | Paquetes en HF y en FM: estaciones, distancia y mensajes | Mensajes y baliza, si lo permites |
-| 🆕 **FONÍA** | El último minuto, para oírlo otra vez o guardarlo | Tus mensajes de voz y CQ automático |
-| 🆕 **LOGBOOK** | Cuaderno para fonía, CW y activaciones (POTA, SOTA...) | No |
-| 🆕 **DX MAP** | Línea gris, rumbo, distancia y tus contactos en un mapa | No |
-| 🆕 **ESCÁNER** | Busca señales, las apunta y las graba | No |
-| 🆕 **SELCAL** | Llamadas a los aviones en HF | No |
-| 🆕 **RELOJ** | Compara el reloj de la radio con CHU y WWV | No |
-| 🆕 **AUDIO LAB** | Espectro del audio, notch con el dedo y comparar antenas | Uno o dos tonos, para medir |
-| 🆕 **EMULA NEO** (en pruebas) | Juegos `.NEO`. Los pones tú; no hace falta la BIOS | No |
+| 📻 **LQ8 · LQ4 · LQ2 · LQ16** | Los modos de HB9IPH, con la pantalla de FT8. LQ16 es el que oye señales más débiles | Contesta, llama y apunta el QSO |
+| 📻 **FELD-HELL** | El texto dibujado, para leerlo con mucho ruido | Con textos preparados |
+| 📻 **APRS** | Paquetes en HF y en FM: estaciones, distancia y mensajes | Mensajes y baliza, si lo permites |
+| 📻 **FONÍA** | El último minuto, para oírlo otra vez o guardarlo | Tus mensajes de voz y CQ automático |
+| 📻 **LOGBOOK** | Cuaderno para fonía, CW y activaciones (POTA, SOTA...) | No |
+| 📻 **DX MAP** | Línea gris, rumbo, distancia y tus contactos en un mapa | No |
+| 📻 **ESCÁNER** | Busca señales, las apunta y las graba | No |
+| 📻 **SELCAL** | Llamadas a los aviones en HF | No |
+| 📻 **RELOJ** | Compara el reloj de la radio con CHU y WWV | No |
+| 📻 **AUDIO LAB** | Espectro del audio, notch con el dedo y comparar antenas | Uno o dos tonos, para medir |
+| 📻 **EMULA NEO** (en pruebas) | Juegos `.NEO`. Los pones tú; no hace falta la BIOS | No |
+| 🆕 **DX CLUSTER** | Spots de varios clusters y webs, con filtros. Un toque sintoniza. Con ESP32 | No |
+| 🆕 **NAVEGADOR** | Páginas web: textos, enlaces, fotos y formularios. Con ESP32 | No |
+| 🆕 **LINCE WEB** | Ajustes del ESP32: WiFi, claves, QR y mando a distancia | No |
 | 🗺️ **WXFAX** | Mapas del tiempo por fax: 18 emisoras, horarios y mapas programados | No |
 | 📁 **ARCHIVOS** | Gestor de archivos de la SD: copiar, mover, borrar, y ver fotos, grabaciones y registros ADIF | No |
 | 🎛️ **PANEL Y · K · X · I** | La radio con la cara de otros equipos, en cuatro apps: medidores, espectro, memorias, filtros y niveles. Con los botones y mandos de la radio | No |
@@ -175,7 +183,8 @@ Además:
 
 - 🌍 **En inglés o en español:** empiezan en inglés, se cambia en `IDIOMA / LANGUAGE` y se queda guardado. Con el mismo menú y una ayuda completa en cada app.
 - 🔎 **Pantalla grande y texto verde,** a elegir, en las apps de texto.
-- 🎚️ **Un botón para cada banda:** pone la frecuencia y el modo, y solo cuando lo tocas.
+- 🎚️ **Frecuencia automática:** al elegir un modo, la radio va a su frecuencia. Una vez: luego el dial es tuyo. Se puede quitar.
+- 🌐 **Internet, si quieres:** con un ESP32. Sin él, solo dejan de servir las tres apps que lo necesitan.
 - 🕐 **Se pone en hora sola.** FT8, FT4, FT2 y JS8 comparan tu reloj con el de las estaciones que oyen. Hacen falta varias de acuerdo, así que una que vaya mal no te arrastra. [Cómo lo hace](docs/USO.md#la-hora).
 - 👆 **Contestar con un toque:** toca un indicativo y salen los textos ya rellenos: llamada, informe, concurso, despedida. Se pueden cambiar.
 - 💾 **Todo queda en la SD:** log, imágenes y textos, listos para el ordenador.
@@ -278,7 +287,7 @@ Antes del paso 4, **lee la [guía completa](docs/INSTALACION.md)**: explica las 
 
 ## 🧪 Estado
 
-**Beta 0.8.** Instalada en una **IC-7300 real**, la de EA2OY, y funcionando (30-12-2026). Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
+**Beta 0.9.** Probada en la radio emulada, con un ESP32 simulado. La 0.8 está instalada en una **IC-7300 real**, la de EA2OY, y funciona (30-12-2026). Todavía no hay una prueba de cada app por separado, ni contactos por radio con los modos nuevos. Volver al firmware oficial con `POWER` se probó en esa radio con la 0.6.
 
 En el PC y en la radio emulada:
 
@@ -292,7 +301,9 @@ En el PC y en la radio emulada:
 
 - ANTENA, con una radio simulada y 16 averías: cable suelto, ROE alta, calor, lecturas que fallan...
 
-**Falta en la radio real:** medir la transmisión de cada modo (audio, potencia y temperatura) y comparar ANTENA con otro medidor. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
+- DX CLUSTER, NAVEGADOR, LINCE WEB y lo demás de Internet, con un ESP32 simulado. Con páginas y spots de verdad, guardados antes.
+
+**Falta en la radio real:** probar la 0.9 con un ESP32, medir la transmisión de cada modo (audio, potencia y temperatura) y comparar ANTENA con otro medidor. [Todas las pruebas y sus límites](docs/TECNICO.md#qué-se-ha-comprobado-24-12-2026).
 
 ## ☕ Apoyo voluntario
 
@@ -329,17 +340,17 @@ Licencia **[GPL v3](LICENSE)**, sin garantía de ningún tipo; algunas herramien
 **LINCE 7300 puts FT8, LQ, JS8, JTTY, APRS, SSTV, WSPR, RTTY, PSK31, Olivia, Feld-Hell, CW, NAVTEX, DSC and weather fax inside the original Icom IC-7300, plus a logbook, a DX map, a voice recorder, an antenna analyzer, panels styled after other rigs, a file manager, a morse trainer, games and console emulators, with no computer and no hardware changes.** *Lince* is Spanish for lynx: sharp ears. The apps live on the SD card and run on [JJ1BBY's app loader](https://github.com/JJ1BBY/ic_cfw_apps). Take the card out and they are gone.
 
 > [!WARNING]
-> **Version 0.8 works on a real IC-7300** (30 December 2026). Going back to the official firmware with `POWER` was tested on that radio with 0.6. The apps have not been checked one by one there, and the new modes have not made contacts on the air yet. Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
+> **Version 0.9 has only been tested in the emulated radio,** with a simulated ESP32. Version 0.8 works on a real IC-7300 (30 December 2026). Transmit power and temperature have not been measured yet. It is unofficial firmware, used at your own risk. Make your first transmission into a **dummy load**. [Reports are very welcome](https://github.com/EA2OY/LINCE-7300/issues/new/choose).
 
-**New in 0.8**
+**New in 0.9**
 
-- **Twelve new apps,** thirty in all. They have 🆕 in the table, plus PANEL I.
-- **Two players on one radio,** one with each hand, in sixteen games.
-- **Panels:** signal in dBm, larger spectrum signals and transmit audio settings.
-- **ANTENNA:** fixed a fault that could stop it from transmitting to measure. It also stopped too early because of temperature.
-- **FT8:** it tells you when the contact is saved. The grid and the distance no longer overlap.
-- **Digital modes:** they remove the spectrum scope that covered the app, and warn you if DATA is on.
-- **LINCE-BUS:** the radio understands a keyboard, a mouse and game pads through CI-V. The device in the middle does not exist yet.
+- **Internet on the radio,** with an ESP32 running [LINCE Web](https://github.com/EA2OY/Lince-Web). It is optional: without it, everything else works as before.
+- **DX CLUSTER:** spots from several clusters and websites at the same time, with filters. Touch one and the radio goes to its frequency and mode.
+- **WEB BROWSER:** web pages on the radio's screen, with links, pictures, simple forms and seven text sizes. No JavaScript.
+- **LINCE WEB:** WiFi, settings and remote control of the ESP32, with a QR code for your phone.
+- **Exact time** for FT8, WSPR and the rest. The radio's clock is not touched.
+- **LOGBOOK, DX MAP, APRS and TIME CHECK** use the Internet if there is one: callsign lookup, eQSL upload, who hears you, and the state of the sun.
+- **Auto frequency:** choose a mode and the radio goes to its frequency, once. The dial stays free. You can turn it off.
 
 You must flash the new `mod.dat`. [Full change list](CHANGELOG.md) (in Spanish).
 
@@ -353,17 +364,20 @@ You must flash the new `mod.dat`. [Full change list](CHANGELOG.md) (in Spanish).
 | ⌨️ **CW, RTTY, PSK and Olivia** | Up to six CW, RTTY or PSK stations at once, Olivia, Contestia, RSID | All of them, with an on-screen keyboard and ready-made texts |
 | ⚓ **NAVTEX and DSC** | Maritime messages and digital calls from ships | No |
 | 🎧 **MORSE** | Trainer through the speaker: letters from zero, groups, words, callsigns and pile-up | No |
-| 🆕 **LQ8 · LQ4 · LQ2 · LQ16** | HB9IPH's modes, with the FT8 screen. LQ16 hears the weakest signals | Answers, calls CQ and logs |
-| 🆕 **FELD-HELL** | Text painted on the screen, readable in heavy noise | With prepared texts |
-| 🆕 **APRS** | Packets on HF and FM: stations, distance and messages | Messages and beacon, if you allow it |
-| 🆕 **VOICE** (`FONIA`) | The last minute, to hear it again or save it | Your voice messages, and automatic CQ |
-| 🆕 **LOGBOOK** | Log for voice, CW and activations (POTA, SOTA...) | No |
-| 🆕 **DX MAP** | Grey line, bearing, distance and your contacts on a map | No |
-| 🆕 **SCANNER** (`ESCANER`) | Finds signals, logs them and records them | No |
-| 🆕 **SELCAL** | Selective calls to aircraft on HF | No |
-| 🆕 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV | No |
-| 🆕 **AUDIO LAB** | Audio spectrum, notch on a touch, antenna comparison | One or two tones, to measure |
-| 🆕 **EMULA NEO** (test) | `.NEO` games. You supply them; no BIOS needed | No |
+| 📻 **LQ8 · LQ4 · LQ2 · LQ16** | HB9IPH's modes, with the FT8 screen. LQ16 hears the weakest signals | Answers, calls CQ and logs |
+| 📻 **FELD-HELL** | Text painted on the screen, readable in heavy noise | With prepared texts |
+| 📻 **APRS** | Packets on HF and FM: stations, distance and messages | Messages and beacon, if you allow it |
+| 📻 **VOICE** (`FONIA`) | The last minute, to hear it again or save it | Your voice messages, and automatic CQ |
+| 📻 **LOGBOOK** | Log for voice, CW and activations (POTA, SOTA...) | No |
+| 📻 **DX MAP** | Grey line, bearing, distance and your contacts on a map | No |
+| 📻 **SCANNER** (`ESCANER`) | Finds signals, logs them and records them | No |
+| 📻 **SELCAL** | Selective calls to aircraft on HF | No |
+| 📻 **TIME CHECK** (`RELOJ`) | Compares the radio clock with CHU and WWV | No |
+| 📻 **AUDIO LAB** | Audio spectrum, notch on a touch, antenna comparison | One or two tones, to measure |
+| 📻 **EMULA NEO** (test) | `.NEO` games. You supply them; no BIOS needed | No |
+| 🆕 **DX CLUSTER** | Spots from several clusters and websites, with filters. One touch tunes. Needs the ESP32 | No |
+| 🆕 **WEB BROWSER** (`NAVEGADOR`) | Web pages: text, links, pictures and forms. Needs the ESP32 | No |
+| 🆕 **LINCE WEB** | ESP32 settings: WiFi, keys, QR code and remote control | No |
 | 🗺️ **WXFAX** | Weather maps by fax: 18 stations, schedules and timers | No |
 | 📁 **FILES** (`ARCHIVOS`) | SD card file manager: copy, move, delete, and open photos, recordings and ADIF logs | No |
 | 🎛️ **PANEL Y · K · X · I** | The radio with the face of other rigs, in four apps, with the radio's own buttons and knobs | No |
@@ -373,7 +387,7 @@ You must flash the new `mod.dat`. [Full change list](CHANGELOG.md) (in Spanish).
 | 👾 **DOOM** | The 1993 game, with touch, keys and dial. You supply the WAD file. | No |
 | 🕹️ **EMULA** | Emulator for NES, Game Boy, Master System, Game Gear and Mega Drive. You supply the games | No |
 
-FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps **start in English**; `LANGUAGE / IDIOMA` changes them to Spanish, and the choice is saved. A band button sets frequency and mode for you. LINCE never changes the radio's frequency limits, power or protections.
+FT8, FT4, FT2 and JS8 also **fine-tune their clock from the stations they hear**. The apps **start in English**; `LANGUAGE / IDIOMA` changes them to Spanish, and the choice is saved. Choose a mode and the radio goes to its frequency; the dial stays free. LINCE never changes the radio's frequency limits, power or protections.
 
 **Only for the original IC-7300 with firmware 1.43.** Not for the MK2.
 

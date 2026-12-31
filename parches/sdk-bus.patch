@@ -98,7 +98,7 @@ index 0000000..af782da
 +extern volatile uint32_t ic__sd_count, ic__input_grab, ic__loader_busy, ic__ticks;
 +extern volatile int32_t ic__sd_loaded;
 +extern char ic__sd_name[][24];
-+void ic__loader_choose(uint32_t i);
++void ic__bus_open(uint32_t i);
 +int ic__file_open_bus(const char *path, int write);
 +int ic__dir_taken(void);
 +uint32_t ic__slot_key_filter(uint32_t);
@@ -322,7 +322,7 @@ index 0000000..af782da
 +    case APP: {
 +        const uint32_t i = n > 1u ? d[1] : 255u;
 +        if (n && d[0] == 0u && i < ic__sd_count) { a[0] = S_OK; a[1] = (uint8_t)i; return 2u + cp(a + 2, ic__sd_name[i], 23); }
-+        if (n && d[0] == 1u && i < ic__sd_count) { if (ic__loader_busy) { a[0] = S_WAIT; return 1; } ic__loader_choose(i); a[0] = S_OK; return 1; }
++        if (n && d[0] == 1u && i < ic__sd_count) { if (ic__loader_busy) { a[0] = S_WAIT; return 1; } ic__bus_open(i); a[0] = S_OK; return 1; }
 +        if (n && d[0] == 2u) { esc = 1; a[0] = S_OK; return 1; }      /* EXIT, as with the finger */
 +        a[0] = i == 255u ? S_ARG : S_END; return 1; }
 +    case SAID: {                                          /* the line number asked for, or the oldest kept */
@@ -405,15 +405,25 @@ diff --git a/sdk/src/launcher.c b/sdk/src/launcher.c
 index da663c8..1a99f3e 100644
 --- a/sdk/src/launcher.c
 +++ b/sdk/src/launcher.c
-@@ -293,6 +293,8 @@ static void open_list(void)
+@@ -293,6 +293,9 @@ static void open_list(void)
      ic_log("launcher.open");
  }
  
 +void ic__bus_list(void) { if (!open_now) open_list(); }      /* EA2OY: START + SELECT of a pad (bus.c) */
++void ic__bus_open(uint32_t i) { pending = i + 1u; }          /* EA2OY: a module chosen from outside (bus.c); it opens in ui.tick */
 +
  /* keep: the grab stays a little longer, so the touch or key that closed the
   * list is not also taken by the radio (a tap on its own screen, or EXIT,
   * which would also close the screen under the list). The touch handler lets
+@@ -572,6 +575,8 @@ void ic__launcher_tick(void)
+     uint32_t p = pending;
+     if (p) {
+         pending = 0;
++        if (open_now)                      /* chosen from outside with the list shown: close it, or the module stays under it */
++            close_list(0);
+ #ifdef IC_LOADER
+         ic__loader_choose(p - 1u);
+ #else
 diff --git a/sdk/src/loader.c b/sdk/src/loader.c
 index 058d787..d487114 100644
 --- a/sdk/src/loader.c

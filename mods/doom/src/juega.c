@@ -10,6 +10,8 @@ static volatile int corre;
 static int col_ok, pal_p = -1;
 #define DATOS "C:\\IC-705\\DOOM.BIN"
 #define DATOS_N 106496u
+static uint32_t *j_col;                                  /* 256 */
+uint32_t I_Voces(void *p);
 int J_Memoria(void)
 {
     if (ic_dir_open("S:\\IC-7300") == 0) ic_dir_close();      /* leer carpetas pide 1 KB la primera vez: que sea antes de quedarse con todo */
@@ -18,6 +20,7 @@ int J_Memoria(void)
     zona_n = zona ? n : 0u;
     datos = ic_alloc(DATOS_N);
     if (zona_n) { zona_n -= (sizeof *j_foto + 15u) & ~15u; j_foto = (Ficha *)(void *)((uint8_t *)zona + zona_n); }      /* la foto, al final de la grande: en la otra no cabe todo */
+    if (zona_n) { zona_n -= 1024u; j_col = (uint32_t *)(void *)((uint8_t *)zona + zona_n); memset(j_col, 0, 1024u); zona_n -= (I_Voces(0) + 15u) & ~15u; I_Voces((uint8_t *)zona + zona_n); }
     d_fundido = ic_alloc(LW * LH);
     ic_log_u32("doom.mem", zona_n); ic_log_u32("doom.fundido", !!d_fundido); ic_log_u32("doom.queda", ic_alloc_left());
     return zona && datos && j_foto && d_fundido;
@@ -131,7 +134,7 @@ static uint32_t *pq; static uint32_t p_a, p_n;           /* los de la pantalla q
 static uint8_t bor_c;
 void colores_j(void)
 {
-    static uint32_t q[256];
+    uint32_t *const q = j_col;
     (void)L_color(0xFF000000u); (void)L_color(0xFF000000u | CF);
     bor_c = L_color(0xFFA8B0B8u);
     for (uint32_t i = 1; i < 5u; i++) (void)L_color(0xFF000000u | L_mezcla(0, 0xFFFFFF, (int)(i * 4u)));

@@ -28,6 +28,11 @@ const Ay_Tema ay_temas[] = {
     "Set `MY CALLSIGN` if you use `/P`, and the grid of the place.\n"
     "#HOW MANY\nThe top bar counts the contacts of today, without duplicates. It turns green when you have enough: 10 in POTA and LLOTA, 4 different stations in SOTA, 25 in WWBOTA and 44 in WWFF.\nThe day changes at 00:00 UTC. The count then starts from zero.\n"
     "`COUNT FT8, OTHERS`: adds what you log today with the other apps." } },
+{ { "INTERNET", "INTERNET" }, {
+    "Hace falta un ESP32 con LINCE Web. Sin él, todo lo demás va igual.\nToca la activación, arriba a la izquierda, y luego `INTERNET`.\n#BUSCAR INDICATIVOS\nAl escribir uno salen su nombre y su ciudad. Rellena el locator si está vacío. `HamDB` no pide cuenta y sabe sobre todo los de América. `HamQTH` y `QRZ.com` piden la tuya.\n"
+    "#eQSL\nPon tu usuario y tu clave. `SUBIR A eQSL` manda los contactos de la lista. Los de 11 metros no los admiten.\n#LAS CLAVES\nSe guardan en la SD, en `LOGNET.SET`, sin cifrar.",
+    "You need an ESP32 with LINCE Web. Without it, everything else works the same.\nTouch the activation, top left, and then `INTERNET`.\n#LOOK UP CALLSIGNS\nWhen you type one, you see the name and the city. It fills the grid if it is empty. `HamDB` needs no account and knows mostly the Americas. `HamQTH` and `QRZ.com` need yours.\n"
+    "#eQSL\nSet your user and password. `SEND TO eQSL` sends the contacts of the list. They do not take 11 meters.\n#THE PASSWORDS\nThey are kept on the SD card, in `LOGNET.SET`, not encrypted." } },
 { { "EL ARCHIVO", "THE FILE" }, {
     "Toca `SACAR EL ARCHIVO ADIF`.\nQueda en la carpeta `IC-7300\\LOG` de la SD, con el nombre que pide POTA: indicativo, referencia y fecha.\nCon dos referencias salen dos archivos.\nSúbelo tú a la web del programa.\n"
     "Todo está además en `LINCELOG.ADI`, que comparte con las otras apps. `FT8LOG.ADI` es el de FT8.\nHaz copia de los dos de vez en cuando.",

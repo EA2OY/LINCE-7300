@@ -52,6 +52,12 @@ static void prepara(int i)
 /* ---- la radio ---- */
 static const uint32_t FR[7] = { 3580000, 7040000, 10137000, 14063000, 18104000, 21063000, 28063000 };
 static volatile uint32_t pon_f;
+static void sola(void)                                   /* al abrir: a la frecuencia de Hell mas cercana. Si ya se esta por alli, nada */
+{
+    const uint32_t d = ic_frequency_hz(); uint32_t m = ~0u, k = 0;
+    for (uint32_t i = 0; i < 7u; i++) { const uint32_t l = Fr_Lejos(d, FR[i]); if (l < m) { m = l; k = i; } }
+    if (mi_sola && d && m != ~0u && m > 3000u) pon_f = FR[k];
+}
 void App_Tick(uint32_t t, int abierta)
 {
     static uint32_t v;
@@ -160,7 +166,7 @@ static void accion(int a, int g, int x)
     if (a == A_LETRA) { cfg.letra ^= 1u; guarda = 1; }
     if (a == A_TEXTOS) textos();
     if (a == A_MENU) menu();
-    if (a == A_FREC) { for (uint32_t i = 0; i < 7u; i++) { if (i) *p++ = '|'; p = P_s(P_n(p, FR[i] / 1000u), " kHz"); } Me_Abre(M_FREC, 180, 6, m); }
+    if (a == A_FREC) { for (uint32_t i = 0; i < 7u; i++) { if (i) *p++ = '|'; p = P_s(P_n(p, FR[i] / 1000u), " kHz"); } *p++ = '|'; if (mi_sola) *p++ = '*'; P_s(p, T("Al abrir, ir sola", "Tune when it opens")); Me_Abre(M_FREC, 180, 6, m); }
     mr_cambio = 1;
 }
 void App_Toque(int x, int y, int ev)
@@ -224,7 +230,7 @@ void App_Menu(int id, int i)
 {
     static char d[120];
     if (i < 0) return;
-    if (id == M_FREC) pon_f = FR[i];
+    if (id == M_FREC) { if (i == 7) { mi_sola = !mi_sola; Dat_Guarda(); } else pon_f = FR[i]; }
     if (id == M_TEXTOS) {
         if (i < 4) prepara(i);
         if (i == 4) Te_Abre(TE_LIBRE, T("TEXTO PARA TRANSMITIR", "TEXT TO TRANSMIT"), libre, 60);
@@ -243,6 +249,7 @@ void App_Abre(void)
     if (f >= 0) { ok = ic_file_read(f, &cfg, sizeof cfg) == (int)sizeof cfg && cfg.ver == 1u && cfg.tono >= 300u && cfg.tono <= 2700u && cfg.incl >= -500 && cfg.incl <= 500 && cfg.letra < 2u; ic_file_close(f); }
     if (!ok) { memset(&cfg, 0, sizeof cfg); cfg.ver = 1; cfg.tono = 1000; }
     guarda = 0; tx_quiere = tx_era = 0; rr = rw; He_Empieza(cfg.tono); desde = he_w; for (uint32_t i = 0; i < 480u; i++) esp[i] = -6.f;
+    { static int ya; if (!ya) { ya = 1; sola(); } }
 }
 void App_Cierra(void) { tx_quiere = 0; Voz_Cierra(); if (guarda) { salva(); guarda = 0; } }
 void App_Para(void) { Voz_Cierra(); }

@@ -2,6 +2,10 @@
 #include <string.h>
 #define MARCO_RADIO
 #include "../../comun/marco/marco.h"
+#include "../../comun/red.h"
+extern uint32_t sol_hay;
+void Sol_Paso(void);
+char *Sol_Texto(char *p);
 #include "../../comun/oir.h"
 #include "../../comun/geo.h"
 #include "../../comun/dial.h"
@@ -139,7 +143,7 @@ void App_Pinta(void)
     for (int i = 0; i < 7; i++) { const int x = i < 3 ? 44 + i * 58 : 266 + (i - 3) * 53; if (i == es) U_fuerte(x, 3, i < 3 ? 55 : 51, 28, ES[i].n, CAZ, A_EST, i); else U_boton(x, 3, i < 3 ? 55 : 51, 28, ES[i].n, CT, A_EST, i); }
     /* las dos horas */
     L_redonda(2, 36, 236, 74, CP2, CP, CRA); L_redonda(242, 36, 236, 74, CP2, CP, CRA);
-    L_txt(12, 42, T("HORA PATRÓN, UTC", "STANDARD TIME, UTC"), 0, CG); L_txt(252, 42, T("RELOJ DE LA RADIO", "RADIO CLOCK"), 0, CG);
+    L_txt(12, 42, T("HORA PATRÓN, UTC", "STANDARD TIME, UTC"), 0, CG); L_txt(252, 42, ic_red_clock(-1) == 3 ? T("HORA DE LAS APPS, DE INTERNET", "TIME OF THE APPS, INTERNET") : T("RELOJ DE LA RADIO", "RADIO CLOCK"), 0, CG);
     if (v_est) { hora_g(2, 236, 58, (v_s + (rw - v_n) / 8000u) % 86400u, CV); p = P_s(P_s(b, NOM[v_est]), T("   día ", "   day ")); p = P_n(p, v_dia); if (v_ano) p = P_n(P_s(p, T(" de ", " of ")), v_ano); L_centro(2, 236, 93, b, 0, CG); }
     else { L_centro(2, 236, 62, "-- : -- : --", 1, CG); L_centro(2, 236, 93, tramas ? T("falta otra trama igual", "one more frame needed") : T("sin señal todavía", "no signal yet"), 0, CG); }
     hora_g(242, 236, 58, sdia(&ck), CT);
@@ -162,10 +166,11 @@ void App_Pinta(void)
     L_txt(6, 202, T("Código WWV", "WWV code"), 0, CG);
     for (uint32_t i = 0; i < 60u; i++) { const int v = ho_nb > i ? ho_bits[(ho_nb - 1u - i) % 60u] : -1, x = 474 - (int)i * 6; L_caja(x - 5, 200 + (v == 2 ? 0 : v == 1 ? 5 : 10), 4, v == 2 ? 15 : v == 1 ? 10 : 5, v < 0 ? CRA : v == 2 ? CAM : CC); }
     U_boton(2, 226, 150, 40, T("EMPEZAR OTRA VEZ", "START AGAIN"), CT, A_BORRA, 0);
-    p = P_n(b, dl_hz / 1000u); *p++ = '.'; p = P_n(p, dl_hz / 100u % 10u); P_s(P_s(p, " kHz  "), Dl_Nombre()); L_centro(152, 206, 238, b, 1, CC);
+    p = P_n(b, dl_hz / 1000u); *p++ = '.'; p = P_n(p, dl_hz / 100u % 10u); P_s(P_s(p, " kHz  "), Dl_Nombre()); L_centro(152, 206, sol_hay ? 228 : 238, b, 1, CC);
+    if (sol_hay) { Sol_Texto(b); L_centro(152, 206, 250, b, 0, CAM); }
     U_boton(358, 226, 120, 40, "MENU", CT, A_MENU, 0);
 }
-static void menu(void) { static char m[80]; P_s(P_s(m, idioma ? "Español" : "English"), T("|Ayuda|Cerrar app", "|Help|Close app")); Me_Abre(M_MENU, 300, 110, m); }
+static void menu(void) { static char m[80]; P_s(P_s(m, idioma ? "Español" : "English"), ic_red_clock(-1) & 1 ? T("|*Hora de Internet|Ayuda|Cerrar app", "|*Internet time|Help|Close app") : T("|Hora de Internet|Ayuda|Cerrar app", "|Internet time|Help|Close app")); Me_Abre(M_MENU, 300, 110, m); }
 static void accion(int a, int g) { if (a == A_EST) { pon = g; empieza(); } if (a == A_BORRA) borra(); if (a == A_MENU) menu(); mr_cambio = 1; }
 void App_Toque(int x, int y, int ev)
 {
@@ -180,15 +185,16 @@ void App_Mando(int c, int d) { (void)c; (void)d; }
 const char *App_Pista(int id, const char *t, uint32_t *c) { (void)id; (void)t; (void)c; return 0; }
 void App_Texto(int id, int ok) { (void)id; (void)ok; }
 void App_Dialogo(int id, int b) { (void)id; (void)b; }
-void App_Menu(int id, int i) { (void)id; if (i == 0) { idioma = !idioma; Dat_Guarda(); } if (i == 1) Ma_Ayuda(99); if (i == 2) Mr_Cierra(); mr_cambio = 1; }
+void App_Menu(int id, int i) { (void)id; if (i == 0) { idioma = !idioma; Dat_Guarda(); } if (i == 1) Red_Hora(!(ic_red_clock(-1) & 1)); if (i == 2) Ma_Ayuda(99); if (i == 3) Mr_Cierra(); mr_cambio = 1; }
 int App_Empieza(void) { return 1; }
-void App_Abre(void) { hay_base = 0; yo_hay = geo_loc(mi_grid, &yo); borra(); }
-void App_Cierra(void) { }
+void App_Abre(void) { hay_base = 0; yo_hay = geo_loc(mi_grid, &yo); borra(); Red_Empieza(); }
+void App_Cierra(void) { Red_Fuera(); }
 void App_Para(void) { }
 void App_Paso(void)
 {
     static uint32_t u, f;
     mira_reloj();
+    Red_Paso(); Sol_Paso();
     if (dl_hz && (f > dl_hz + 1000u || dl_hz > f + 1000u)) { f = dl_hz; empieza(); }
     if (rw - rr > NR) empieza();                         /* se ha perdido audio: las muestras ya no cuadran */
     for (uint32_t k = 0; k < 10u && rw - rr >= 160u; k++) { int16_t x[160]; for (uint32_t i = 0; i < 160u; i++) x[i] = ring[rr++ % NR]; Ho_Mete(x, 160); }

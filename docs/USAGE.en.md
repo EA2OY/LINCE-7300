@@ -3,7 +3,7 @@
 *[Esta guía en español](USO.md) (more detailed)*
 
 Hold `QUICK` and touch an app to open it. Do it again to close it, or use `CLOSE APP` in its menu. The apps use the lower part of the
-screen, so turn the spectrum scope off and close the radio's menus. The list has eight pages. Files go to the `IC-7300` folder of the SD card.
+screen, so turn the spectrum scope off and close the radio's menus. The list has nine pages. Files go to the `IC-7300` folder of the SD card.
 
 ## First time
 The apps start in English. To change to Spanish, touch `LANGUAGE / IDIOMA` in the menu or the settings of any app. It is saved, and it applies to all the apps. Your callsign is asked for when you want to transmit. If `MY CALL` is set on the radio it is
@@ -15,10 +15,12 @@ without a callsign.
 
 | Button | What it does |
 |---|---|
-| `BAND` | Sets the radio to the usual frequency and mode. **The frequency only changes when you touch a band** |
+| `BAND` | Sets the radio to the usual frequency and mode. `AUTO FREQUENCY` is here too |
 | `CALLSIGN`, `GRID` | Your details |
 | `IDIOMA / LANGUAGE` | Language, big screen and green text |
 | `HELP` | How to use that app, by topics. All the apps have it |
+
+**Auto frequency:** when you open the app or choose another mode, the radio goes to the nearest working frequency. It does it once; then the dial is yours. If you are already on a frequency of that mode, it does not move. Turn it off in `BAND`, `AUTO FREQUENCY`. In FELD-HELL and APRS it is in the frequency button.
 
 **Big screen:** 13 lines instead of 5, with the frequency in small digits at the top. The dial works as usual. Touch that top line to go back.
 The normal screen returns by itself while transmitting, so you can see the meters. In FT8, just touch the list.
@@ -63,8 +65,27 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **PANEL I** | The fourth panel: two VFOs, bar meters and eight keys for the spectrum | |
 | **EMULA NEO** (test) | `.NEO` cartridge games. **No games are included:** copy your own to `IC-7300\ROMS`. The BIOS is not necessary. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Large games run a little slow. Some games may not start | `ROMS\SAVES` |
 
+## Internet, with an ESP32
+Everything works without the Internet, except DX CLUSTER, LINCE WEB and the browser. **Tested only in the emulated radio.**
+
+1. Prepare an ESP32-S3 with [LINCE Web](https://github.com/EA2OY/Lince-Web). The firmware and the wiring are there.
+2. Open FILES and touch the three dots.
+3. Touch `LINCE-BUS ports` and choose `REMOTE`, `USB` or both.
+4. Open LINCE WEB, touch `WIFI` and choose your network.
+
+The ESP32 keeps the key of your WiFi. The keys of HamQTH, QRZ and eQSL stay on the card, not encrypted, in `LOGNET.SET`: do not lend that card. These three services have not been tested with real accounts.
+
+| App | How to use it |
+|---|---|
+| **DX CLUSTER** | Touch the sources at the top; they add up (two clusters and all the websites). **Touch a spot: the radio goes to its frequency and mode.** Hold it to see more. Green callsign: not in your log. White: worked on another band. Grey: worked on this one. `FILTERS`: bands, modes, continents, activations, not worked. `SPOT` sends one, and asks first |
+| **WEB BROWSER / NAVEGADOR** | Touch a favorite, or type at the top: words search in FrogFind, an address opens. Drag to scroll. `A-` and `A+`, or a double touch, change the text size. Hold a link to save it. The small frame is a picture. `EXIT` goes back. No JavaScript, video or logins. Only the first 64 KB of each page; `SHOW IT SIMPLIFIED` uses FrogFind, which sees the address. Do not type passwords or private data |
+| **LINCE WEB** | Controls the ESP32: `STATUS` (QR code for your phone), `WIFI`, `SETTINGS` (change the factory keys) and `REMOTE` (ports for a computer). Do not open those ports to the Internet in your router |
+| **All the digital modes** | Exact time from the Internet. The radio's clock is not touched |
+| **LOGBOOK** | `INTERNET`, in the activations page: name and city of a callsign, and eQSL upload, which asks first |
+| **DX MAP, APRS, TIME CHECK** | Who hears you (PSK Reporter), APRS-IS stations in blue (it sends nothing), and the solar data |
+
 ## Keyboard, mouse and pads (LINCE-BUS)
-The radio has no connector for a USB keyboard. A separate device must talk to it through `REMOTE` or the computer USB port. **That device does not exist yet.** This part is tested only in the emulated radio.
+The radio has no connector for a USB keyboard. You need an ESP32 with [LINCE Web](https://github.com/EA2OY/Lince-Web), connected to `REMOTE` or to the USB port. On the radio side, this is tested only in the emulated radio.
 
 To switch it on: FILES, three dots, `LINCE-BUS ports`. It is off by default. Leave it off if you do not use it: that cable can write to the card.
 

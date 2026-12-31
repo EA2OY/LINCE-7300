@@ -3,10 +3,10 @@
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
     "La app recibe fotos (SSTV) y mapas del tiempo (fax). Los guarda en la SD.\n"
-    "1. Toca el botón de modo y elige `SSTV` o un `FAX`.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y USB o LSB.\n3. Espera. La imagen empieza sola.\n"
+    "1. Toca el botón de modo y elige `SSTV` o un `FAX`.\n2. Abre `MENU`, `BANDA` y toca una banda. La app pone la frecuencia y USB o LSB.\n3. Espera. La imagen empieza sola.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "`VER` abre la imagen a pantalla completa. `EXIT` vuelve.",
     "The app receives pictures (SSTV) and weather maps (fax). It saves them on the SD card.\n"
-    "1. Touch the mode button and choose `SSTV` or a `FAX`.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and USB or LSB.\n3. Wait. The picture starts by itself.\n"
+    "1. Touch the mode button and choose `SSTV` or a `FAX`.\n2. Open `MENU`, `BAND` and touch a band. The app sets the frequency and USB or LSB.\n3. Wait. The picture starts by itself.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "`OPEN` shows the picture on the full screen. `EXIT` goes back." } },
 { { "RECIBIR SSTV", "RECEIVE SSTV" }, {
     "Deja `AUTO`: la app reconoce el modo.\nSi la foto ya ha empezado, toca `AUTO` y elige el modo a mano.\n"

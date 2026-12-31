@@ -2,6 +2,7 @@
 #include <string.h>
 #define MARCO_RADIO
 #include "../../comun/marco/marco.h"
+#include "../../comun/red.h"
 #include "../../comun/oir.h"
 #include "../../comun/geo.h"
 #include "../../comun/dial.h"
@@ -51,10 +52,32 @@ static char mio[10];
 static char lin[640]; static uint32_t n_lin;             /* para el archivo */
 static uint32_t eco_t;                                   /* un digi ha repetido lo nuestro */
 static void pon_mio(void) { char *p = P_s(mio, mi_call); if (cfg.ssid) { *p++ = '-'; P_n(p, cfg.ssid); } }
+static void oida(const char *de, const char *dest6, const uint8_t *info, uint32_t n_info, int dire)      /* dire: 0 por repetidor, 1 directa, 2 por Internet */
+{
+    static struct aprs_info in;
+    aprs_parse(dest6, info, n_info, &in);
+    Est e;
+    uint32_t i = 0;
+    memset(&e, 0, sizeof e);
+    while (i < n_es && strcmp(es[i].call, de)) i++;
+    if (i < n_es) e = es[i];
+    else { if (n_es < N_ES) n_es++; i = n_es - 1u; strcpy(e.call, de); e.curso = e.kmh = -1; e.alt = APRS_NO_ALT; }
+    for (; i; i--) es[i] = es[i - 1u];
+    e.s = seg(); e.n++;
+    if (dire != 2 || e.n == 1u) e.directo = (uint8_t)dire;       /* lo oido por radio manda */
+    if (in.has_pos && in.kind != APRS_K_OBJECT && in.kind != APRS_K_ITEM) { e.pos = 1; e.p.la = (float)in.lat_e7 / 1e7f; e.p.lo = (float)in.lon_e7 / 1e7f; e.t = in.sym_table; e.c = in.sym_code; if (in.course != APRS_UNKNOWN) { e.curso = in.course; e.kmh = (int16_t)(in.speed_kn * 1852 / 1000); } if (in.alt_m != APRS_NO_ALT) e.alt = in.alt_m; }
+    if (in.text_len) { uint32_t k = 0; for (; k < in.text_len && k < sizeof e.txt - 1u; k++) { const uint8_t c = info[in.text_at + k]; e.txt[k] = (char)(c < 32u || c > 126u ? ' ' : c); } e.txt[k] = 0; for (char *q = e.txt; *q; q++) if (q[0] == '/' && q[1] == 'A' && q[2] == '=' && strlen(q) >= 9u) { memmove(q, q + 9, strlen(q + 9) + 1u); break; } }
+    if (in.has_wx) { char *q = e.txt; if (in.wx_temp != APRS_UNKNOWN) { int c = (in.wx_temp - 32) * 5 / 9; if (c < 0) { *q++ = '-'; c = -c; } q = P_s(P_n(q, (uint32_t)c), " C  "); } if (in.wx_wind != APRS_UNKNOWN) q = P_s(P_n(q, (uint32_t)in.wx_wind * 1609u / 1000u), " km/h  "); if (in.wx_hum != APRS_UNKNOWN) q = P_s(P_n(q, (uint32_t)in.wx_hum), "%  "); if (in.wx_press > 0) q = P_s(P_n(q, (uint32_t)in.wx_press / 10u), " hPa"); }
+    es[0] = e;
+    if (in.kind == APRS_K_MESSAGE && dire != 2) {
+        const int r = aprs_msg_heard(&ms_, de, in.name, (const char *)info + in.text_at, in.text_len, in.msg_id, in.msg_ack, seg(), hh, mm);
+        if (r == MSG_H_NEW) { static char av[40]; P_s(P_s(av, T("MENSAJE DE ", "MESSAGE FROM ")), de); To_Pon(av); }
+        ic_log_u32("aprs.mensaje", (uint32_t)r);
+    }
+}
 static void trama(const uint8_t *b, uint32_t n, int corr)
 {
     static struct aprs_ax25 x;
-    static struct aprs_info in;
     char de[10];
     (void)corr;
     if (aprs_ax25_parse(b, n, &x)) return;
@@ -65,25 +88,39 @@ static void trama(const uint8_t *b, uint32_t n, int corr)
     { char bus[116]; strncpy(bus, p, 115); bus[115] = 0; for (char *q = bus; *q; q++) if (*q == '\r' || *q == '\n') *q = 0; ic_bus_say(bus); }
     aprs_call_text(&x.a[1], de);
     if (!strcmp(de, mio)) { eco_t = ahora | 1u; return; }
-    aprs_parse(x.dest6, x.info, x.info_len, &in);
-    Est e;
-    uint32_t i = 0;
-    memset(&e, 0, sizeof e);
-    while (i < n_es && strcmp(es[i].call, de)) i++;
-    if (i < n_es) e = es[i];
-    else { if (n_es < N_ES) n_es++; i = n_es - 1u; strcpy(e.call, de); e.curso = e.kmh = -1; e.alt = APRS_NO_ALT; }
-    for (; i; i--) es[i] = es[i - 1u];
-    e.s = seg(); e.n++;
-    e.directo = 1;
-    for (uint32_t k = 2; k < x.naddr; k++) if (x.a[k].h) e.directo = 0;
-    if (in.has_pos && in.kind != APRS_K_OBJECT && in.kind != APRS_K_ITEM) { e.pos = 1; e.p.la = (float)in.lat_e7 / 1e7f; e.p.lo = (float)in.lon_e7 / 1e7f; e.t = in.sym_table; e.c = in.sym_code; if (in.course != APRS_UNKNOWN) { e.curso = in.course; e.kmh = (int16_t)(in.speed_kn * 1852 / 1000); } if (in.alt_m != APRS_NO_ALT) e.alt = in.alt_m; }
-    if (in.text_len) { uint32_t k = 0; for (; k < in.text_len && k < sizeof e.txt - 1u; k++) { const uint8_t c = x.info[in.text_at + k]; e.txt[k] = (char)(c < 32u || c > 126u ? ' ' : c); } e.txt[k] = 0; for (char *q = e.txt; *q; q++) if (q[0] == '/' && q[1] == 'A' && q[2] == '=' && strlen(q) >= 9u) { memmove(q, q + 9, strlen(q + 9) + 1u); break; } }
-    if (in.has_wx) { char *q = e.txt; if (in.wx_temp != APRS_UNKNOWN) { int c = (in.wx_temp - 32) * 5 / 9; if (c < 0) { *q++ = '-'; c = -c; } q = P_s(P_n(q, (uint32_t)c), " C  "); } if (in.wx_wind != APRS_UNKNOWN) q = P_s(P_n(q, (uint32_t)in.wx_wind * 1609u / 1000u), " km/h  "); if (in.wx_hum != APRS_UNKNOWN) q = P_s(P_n(q, (uint32_t)in.wx_hum), "%  "); if (in.wx_press > 0) q = P_s(P_n(q, (uint32_t)in.wx_press / 10u), " hPa"); }
-    es[0] = e;
-    if (in.kind == APRS_K_MESSAGE) {
-        const int r = aprs_msg_heard(&ms_, de, in.name, (const char *)x.info + in.text_at, in.text_len, in.msg_id, in.msg_ack, seg(), hh, mm);
-        if (r == MSG_H_NEW) { static char av[40]; P_s(P_s(av, T("MENSAJE DE ", "MESSAGE FROM ")), de); To_Pon(av); }
-        ic_log_u32("aprs.mensaje", (uint32_t)r);
+    int dire = 1;
+    for (uint32_t k = 2; k < x.naddr; k++) if (x.a[k].h) dire = 0;
+    oida(de, x.dest6, x.info, x.info_len, dire);
+}
+/* ---- por Internet: las de alrededor, de la red APRS-IS. Solo se lee ---- */
+static char is_l[400]; static uint32_t is_n, is_ms, is_dicho;
+static void is_linea(char *l)                            /* EA4RCR-10>APE32L,TCPIP*,qAC,APRSTH:!4019.51NL... */
+{
+    char de[10], d6[7]; uint32_t i = 0, j = 0;
+    if (*l == '#') { if (!is_dicho) is_dicho = 1; return; }
+    while (l[i] && l[i] != '>') i++;
+    if (!l[i] || i > 9u || i < 3u) return;
+    memcpy(de, l, i); de[i] = 0; i++;
+    while (j < 6u) d6[j++] = l[i] && l[i] != ',' && l[i] != ':' && l[i] != '-' ? l[i++] : ' ';
+    d6[6] = 0;
+    while (l[i] && l[i] != ':') i++;
+    if (!l[i] || !l[i + 1u] || !strcmp(de, mio)) return;
+    oida(de, d6, (const uint8_t *)l + i + 1u, (uint32_t)strlen(l + i + 1u), 2);
+    mr_cambio = 1; ic_log("aprs.internet");
+}
+static void is_llega(int s, const uint8_t *d, uint32_t n) { (void)s; for (uint32_t k = 0; k < n; k++) { const char c = (char)d[k]; if (c == '\n' || is_n >= sizeof is_l - 1u) { is_l[is_n] = 0; is_n = 0; is_linea(is_l); } else if (c != '\r') is_l[is_n++] = c; } }
+static char *grado(char *p, float v) { if (v < 0.f) { *p++ = '-'; v = -v; } const uint32_t c = (uint32_t)(v * 100.f + .5f); p = P_n(p, c / 100u); *p++ = '.'; return P_n2(p, c % 100u); }
+static void is_paso(void)
+{
+    Red_Paso();
+    const int e = Red_Estado(0), si = cfg.x[0] && yo_hay && red_hay == RED_BIEN;
+    if (!si) { if (e) Red_Cierra(0); return; }
+    if (e == RT_NADA && (!is_ms || (int32_t)(ahora - is_ms) > 30000)) { is_ms = ahora | 1u; is_n = is_dicho = 0; red_llega = is_llega; Red_Abre(0, "rotate.aprs2.net", 14580); }
+    if (e == RT_MAL && (int32_t)(ahora - is_ms) > 5000) Red_Cierra(0);
+    if (e == RT_BIEN && is_dicho == 1u) {                /* clave -1: la red solo deja leer */
+        char b[96], *p = P_s(P_s(b, "user "), mi_call[0] ? mi_call : "N0CALL");
+        p = grado(P_s(p, " pass -1 vers LINCE-7300 0.9 filter r/"), yo.la); *p++ = '/'; p = grado(p, yo.lo); P_s(p, "/100\r\n");
+        if (Red_Manda(0, b)) { is_dicho = 2; To_Pon(T("APRS POR INTERNET: CONECTADO", "APRS OVER INTERNET: CONNECTED")); }
     }
 }
 
@@ -171,7 +208,7 @@ void App_Pinta(void)
             int km, az;
             if (y < 3 || y > 236) continue;
             if (i & 1u) L_caja(0, y, 474, 26, CP);
-            L_txt(6, y + 5, e->call, 1, e->directo ? CV : CT);
+            L_txt(6, y + 5, e->call, 1, e->directo == 2u ? 0x9CB8FFu : e->directo ? CV : CT);
             L_txt(104, y + 7, e->pos ? simbolo(e->t, e->c) : "", 0, CC);
             if (e->pos && yo_hay) { geo_ruta(yo, e->p, &km, &az); P_s(P_n(b, (uint32_t)km), " km"); L_dcha(222, y + 7, b, 0, CT); P_n(b, (uint32_t)az); L_dcha(254, y + 7, b, 0, CAM); }
             edad(b, e->s); L_dcha(306, y + 7, b, 0, CG);
@@ -224,7 +261,7 @@ static void accion(int a, int g, int y)
     char *p = m;
     switch (a) {
     case A_TAB: tab = (uint32_t)g; if (g) for (uint32_t i = 0; i < ms_.n; i++) aprs_msg_read(&ms_, i); break;
-    case A_FREC: for (uint32_t i = 0; i < 4u; i++) p = P_s(P_s(p, FR[i].n), "|"); P_s(P_s(p, T("Aquí mismo, a 300|", "Here, at 300|")), T("Aquí mismo, a 1200", "Here, at 1200")); Me_Abre(M_FREC, 200, 20, m); break;
+    case A_FREC: for (uint32_t i = 0; i < 4u; i++) p = P_s(P_s(p, FR[i].n), "|"); P_s(P_s(p, T("Aquí mismo, a 300|", "Here, at 300|")), T("Aquí mismo, a 1200|", "Here, at 1200|")); p += strlen(p); if (mi_sola) *p++ = '*'; P_s(p, T("Al abrir, ir sola", "Tune when it opens")); Me_Abre(M_FREC, 200, 20, m); break;
     case A_TX: if (tx_si) { tx_si = 0; Voz_Para(); break; } if (puede()) Di_Abre(D_TX, T("DEJAR QUE TRANSMITA", "ALLOW TRANSMISSION"), T("La app transmitirá sola: tus mensajes, los acuses de lo que recibas y la baliza, si la pones. Mira que la frecuencia y la potencia sean las tuyas.", "The app will transmit on its own: your messages, the acknowledgements and the beacon, if you set it. Check the frequency and the power."), T("VOLVER", "BACK"), "TX", 0, 1); break;
     case A_ESCRIBE: if (puede()) { para[0] = 0; Te_Abre(TE_A, T("PARA (INDICATIVO)", "TO (CALLSIGN)"), para, 9); } break;
     case A_YA: if (!puede()) break; if (!tx_si) { To_Pon(T("PRIMERO TOCA TX NO", "FIRST TOUCH TX OFF")); break; } bal_ya = 1; To_Pon(T("BALIZA EN COLA", "BEACON WAITING")); break;
@@ -241,7 +278,7 @@ static void accion(int a, int g, int y)
             if (e->pos) { geo_a_loc(e->p, l); p = P_s(p, l); if (yo_hay) { geo_ruta(yo, e->p, &km, &az); p = P_s(P_n(P_s(p, "   "), (uint32_t)km), T(" km, rumbo ", " km, bearing ")); p = P_n(p, (uint32_t)az); } p = P_s(p, "\n"); }
             if (e->kmh >= 0 && e->curso >= 0) { p = P_s(P_n(p, (uint32_t)e->kmh), T(" km/h, hacia ", " km/h, course ")); p = P_n(p, (uint32_t)e->curso); p = P_s(p, "   "); }
             if (e->alt != APRS_NO_ALT && e->alt >= 0) p = P_s(P_n(P_s(p, T("Altura ", "Height ")), (uint32_t)e->alt), " m   ");
-            p = P_s(P_n(P_s(p, T("Oída ", "Heard ")), e->n), T(" veces, ", " times, ")); P_s(p, e->directo ? T("directa", "direct") : T("por repetidor", "through a repeater"));
+            p = P_s(P_n(P_s(p, T("Oída ", "Heard ")), e->n), T(" veces, ", " times, ")); P_s(p, e->directo == 2u ? T("por Internet", "from the Internet") : e->directo ? T("directa", "direct") : T("por repetidor", "through a repeater"));
             Di_Abre(D_EST, para, di, T("VOLVER", "BACK"), T("MENSAJE", "MESSAGE"), 0, 0);
         }
         break;
@@ -250,7 +287,7 @@ static void accion(int a, int g, int y)
         p = P_s(p, T("|Locator: ", "|Grid: ")); p = P_s(p, cfg.loc[0] ? cfg.loc : mi_grid[0] ? mi_grid : "-");
         p = P_s(p, T("|Número (SSID): ", "|SSID: ")); p = P_n(p, cfg.ssid); p = P_s(p, T("|Símbolo: ", "|Symbol: ")); p = P_s(p, idioma ? SI[cfg.sim].en : SI[cfg.sim].es);
         p = P_s(p, T("|Texto de la baliza|Ruta: ", "|Beacon text|Path: ")); p = P_s(p, cfg.ruta ? RUTA[cfg.ruta] : T("directa", "direct"));
-        p = P_s(p, cfg.ack ? T("|Acuse automático: SÍ|", "|Automatic ACK: YES|") : T("|Acuse automático: NO|", "|Automatic ACK: NO|")); p = P_s(p, idioma ? "Español" : "English"); P_s(p, T("|Ayuda|Cerrar app", "|Help|Close app"));
+        p = P_s(p, cfg.ack ? T("|Acuse automático: SÍ|", "|Automatic ACK: YES|") : T("|Acuse automático: NO|", "|Automatic ACK: NO|")); p = P_s(p, cfg.x[0] ? T("Ver también Internet: SÍ|", "Internet stations too: YES|") : T("Ver también Internet: NO|", "Internet stations too: NO|")); p = P_s(p, idioma ? "Español" : "English"); P_s(p, T("|Ayuda", "|Help"));
         Me_Abre(M_MENU, 190, 4, m); break;
     default: return;
     }
@@ -307,7 +344,8 @@ void App_Menu(int id, int i)
     static char m[200];
     char *p = m;
     if (i < 0) return;
-    if (id == M_FREC) { cfg.baud3 = i < 4 ? FR[i].b3 : i == 4; if (i < 4) pon_f = i; salva(); empieza(); }
+    if (id == M_FREC && i == 6) { mi_sola = !mi_sola; Dat_Guarda(); }
+    else if (id == M_FREC) { cfg.baud3 = i < 4 ? FR[i].b3 : i == 4; if (i < 4) pon_f = i; salva(); empieza(); }
     if (id == M_BAL) { cfg.cada = (uint8_t)i; bal_t = ahora; salva(); }
     if (id == M_SIM) { cfg.sim = (uint8_t)i; salva(); }
     if (id == M_SSID) { static const uint8_t SS[8] = { 0, 1, 5, 7, 9, 10, 13, 15 }; cfg.ssid = SS[i]; salva(); pon_mio(); strcpy(ms_.my, mio); }
@@ -320,9 +358,9 @@ void App_Menu(int id, int i)
         case 4: strcpy(texto, cfg.com); Te_Abre(TE_COM, T("TEXTO DE LA BALIZA", "BEACON TEXT"), texto, 43); break;
         case 5: for (int k = 0; k < 4; k++) { if (k) *p++ = '|'; if (cfg.ruta == k) *p++ = '*'; p = P_s(p, k ? RUTA[k] : T("Directa", "Direct")); } Me_Abre(M_RUTA, 200, 60, m); break;
         case 6: cfg.ack ^= 1u; salva(); break;
-        case 7: idioma = !idioma; Dat_Guarda(); break;
-        case 8: Ma_Ayuda(99); break;
-        case 9: Mr_Cierra(); break;
+        case 7: cfg.x[0] = !cfg.x[0]; is_ms = 0; salva(); if (cfg.x[0]) To_Pon(!yo_hay ? T("PON ANTES EL LOCATOR", "SET THE GRID FIRST") : red_hay != RED_BIEN ? T("SE VERÁN AL HABER INTERNET (LINCE WEB)", "THEY WILL SHOW WITH INTERNET (LINCE WEB)") : T("CONECTANDO...", "CONNECTING...")); break;
+        case 8: idioma = !idioma; Dat_Guarda(); break;
+        case 9: Ma_Ayuda(99); break;
     }
     mr_cambio = 1;
 }
@@ -338,9 +376,15 @@ void App_Abre(void)
     pon_mio(); reloj(); pon_yo();
     aprs_msg_init(&ms_, mio, cfg.num ? cfg.num : 1u);
     tx_si = 0; tx_que = tx_quiere = tx_era = 0; bal_ya = 0; n_es = 0; tramas = 0; n_lin = 0; li.pos = li.vel = 0; tab = 0;
-    empieza();
+    is_ms = 0; Red_Empieza(); empieza();
+    static int ya;                                       /* la primera vez que se abre: a la frecuencia de APRS mas cercana de la misma velocidad */
+    if (!ya) {
+        const uint32_t d = ic_frequency_hz(); uint32_t m = ~0u; int k = 0;
+        for (int i = 0; i < 4; i++) { const uint32_t l = Fr_Lejos(d, FR[i].hz); if (FR[i].b3 == cfg.baud3 && l < m) { m = l; k = i; } }
+        ya = 1; if (mi_sola && d && m != ~0u && m > 100u) pon_f = k;
+    }
 }
-void App_Cierra(void) { tx_si = 0; tx_quiere = 0; Voz_Cierra(); }
+void App_Cierra(void) { Red_Fuera(); tx_si = 0; tx_quiere = 0; Voz_Cierra(); }
 void App_Para(void) { Voz_Cierra(); }
 void App_Paso(void)
 {
@@ -354,6 +398,6 @@ void App_Paso(void)
         if (f >= 0) { char d[8]; char *p = P_n2(d, mes_dia / 100u); *p++ = '-'; p = P_n2(p, mes_dia % 100u); *p++ = ' '; ic_file_write(f, d, 6); lin[n_lin++] = '\r'; lin[n_lin++] = '\n'; ic_file_write(f, lin, n_lin); ic_file_close(f); }
         n_lin = 0;
     }
-    tx_paso(); Li_Paso(&li);
+    is_paso(); tx_paso(); Li_Paso(&li);
     if (ahora - u > 500u) { u = ahora; reloj(); aprs_msg_tick(&ms_, seg()); mr_cambio = 1; }
 }

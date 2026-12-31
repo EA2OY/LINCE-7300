@@ -3,10 +3,10 @@
 const Ay_Tema ay_temas[] = {
 { { "EMPEZAR", "START HERE" }, {
     "JS8 envía mensajes de teclado con señales muy débiles. Funciona con JS8Call.\n"
-    "1. Pon la radio en hora, con 2 s de error o menos.\n2. Abre `MENU`, `BANDA` y toca una banda.\n3. Deja la velocidad en `NORMAL`. Es la que usa casi todo el mundo.\n4. Espera. Los mensajes salen en la lista.\n"
+    "1. Pon la radio en hora, con 2 s de error o menos.\n2. Abre `MENU`, `BANDA` y toca una banda.\n3. Deja la velocidad en `NORMAL`. Es la que usa casi todo el mundo.\n4. Espera. Los mensajes salen en la lista.\nLa radio va sola al abrir la app y al elegir modo. Se quita en `BANDA`.\n"
     "La cifra de la izquierda es la señal en dB.",
     "JS8 sends keyboard messages with very weak signals. It works with JS8Call.\n"
-    "1. Set the radio's clock to within 2 s.\n2. Open `MENU`, `BAND` and touch a band.\n3. Leave the speed at `NORMAL`. Most stations use it.\n4. Wait. The messages appear in the list.\n"
+    "1. Set the radio's clock to within 2 s.\n2. Open `MENU`, `BAND` and touch a band.\n3. Leave the speed at `NORMAL`. Most stations use it.\n4. Wait. The messages appear in the list.\nThe radio tunes itself when you open the app or choose a mode. Turn it off in `BAND`.\n"
     "The number on the left is the signal in dB." } },
 { { "LEER LA LISTA", "THE LIST" }, {
     "Amarillo: es para ti.\nAzul: lo envías tú.\nGris: aún está llegando.\n`[...]` falta un trozo.\n`[?]` el mensaje tiene algún fallo.\n"
