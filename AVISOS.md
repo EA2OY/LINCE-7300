@@ -68,5 +68,6 @@ La licencia de cada archivo está en su primera línea (`SPDX`).
 | CARRERAS: coches, paisajes, rótulos y música propios | EA2OY | GPLv3 |
 | Tabla Varicode de PSK31 | Peter Martinez, G3PLX | Especificación pública |
 | Olivia, a partir de fldigi | Pawel Jalocha, W1HKJ y otros | GPLv3 |
+| VOACAP (`mods/voacap`): idea inspirada en [OpenHamClock](https://github.com/accius/openhamclock) y protocolo público `fetchBandConditions.pl` de [Open HamClock Backend](https://github.com/openhamclock/voacap-service) (`ohb.hamclock.app`); el código y el dibujo son propios | accius, equipo de Open HamClock Backend | Solo idea y protocolo público |
 
 Al compilar se descargan aparte el cargador, el SDK y el emulador de JJ1BBY, y el compilador de Arm, cada uno con su licencia.

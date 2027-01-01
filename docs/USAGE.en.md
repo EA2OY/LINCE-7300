@@ -66,7 +66,7 @@ Check that you may use a frequency, and that it is clear, before you transmit.
 | **EMULA NEO** (test) | `.NEO` cartridge games. **No games are included:** copy your own to `IC-7300\ROMS`. The BIOS is not necessary. `START` begins, `SELECT` is the coin. `A/B`, `SPLIT`, `V/M`, `RIT` are A, B, C, D. Large games run a little slow. Some games may not start | `ROMS\SAVES` |
 
 ## Internet, with an ESP32
-Everything works without the Internet, except DX CLUSTER, LINCE WEB and the browser. With the ESP32, it works on EA2OY's radio.
+Everything works without the Internet, except DX CLUSTER, LINCE WEB, the browser and VOACAP forecasts. With the ESP32, it works on EA2OY's radio.
 
 1. Prepare an ESP32-S3 with [LINCE Web](https://github.com/EA2OY/Lince-Web). The firmware and the wiring are there.
 2. Open FILES and touch the three dots.
@@ -83,6 +83,7 @@ The ESP32 keeps the key of your WiFi. The keys of HamQTH, QRZ and eQSL stay on t
 | **All the digital modes** | Exact time from the Internet |
 | **LOGBOOK** | `INTERNET`, in the activations page: name and city of a callsign, and eQSL upload, which asks first |
 | **DX MAP, APRS, TIME CHECK** | Who hears you (PSK Reporter), APRS-IS stations in blue (it sends nothing), and the solar data |
+| **VOACAP** | Day/night world map and real VOACAP HF propagation forecast (80m to 10m and 24-hour UTC matrix) to any country. Touch a country or `FIND`; set grid, power, antenna, mode and short/long path in `STATION` (`VOACAP.SET`). Queries the public `fetchBandConditions.pl` endpoint at `ohb.hamclock.app` ([Open HamClock Backend](https://github.com/openhamclock/voacap-service)); idea inspired by [OpenHamClock](https://github.com/accius/openhamclock). Never transmits |
 
 ## Keyboard, mouse and pads (LINCE-BUS)
 The radio has no connector for a USB keyboard. You need an ESP32 with [LINCE Web](https://github.com/EA2OY/Lince-Web), connected to `REMOTE` or to the USB port. It works on EA2OY's radio.

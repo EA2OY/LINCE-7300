@@ -233,6 +233,7 @@ Lo da un ESP32 con LINCE Web por LINCE-BUS. La radio pregunta y el ESP32 contest
 - **Poner en hora la radio** (`mods/reloj/src/ponhora.c`, 0.9.1): con `1A 05 00 95` la hora y luego `1A 05 00 94` la fecha. La radio pone los segundos a cero, y por eso se manda al cambiar el minuto. En el emulador llega 0,14 s después. `parches/sdk-reloj.patch` abre solo esas dos órdenes. Prueba: `herramientas/probar_ponhora.py perdida|bien|noche|sin`.
 - **En las apps** (`mods/comun/red.inc`): `Red_Pide` baja una página, `Red_Abre` y `Red_Manda` llevan una conexión TCP. Una página cada vez, y 56 octetos por trama. `solar.inc` saca los datos de NOAA.
 - **NAVEGADOR** (`mods/navegador`): `html.c` pasa el HTML a una tira de texto y marcas, y no sabe nada de la radio: se prueba en el PC. `pag.c` la reparte en líneas y la pinta. Las letras salen de la de 15 puntos, ampliadas. Las fotos usan `imagen.c` de ARCHIVOS.
+- **VOACAP** (`mods/voacap`): mapa día y noche con predicción HF por país usando `Red_Pide` (`GET` a `http://ohb.hamclock.app/ham/HamClock/fetchBandConditions.pl`, protocolo público de [Open HamClock Backend](https://github.com/openhamclock/voacap-service); idea inspirada en [OpenHamClock](https://github.com/accius/openhamclock)). Al abrir cruza `FT8\CTY.BIN` con `PAISES` (`mods/comun/mundo.h`) por FNV-1a en memoria y cierra `CTY.BIN` al instante. Guarda ajustes en `VOACAP.SET`. `voa_proto.h` construye la URL y lee la tabla 24×9 solo con aritmética entera (sin `%f` ni `sscanf`/`strtof`). Pruebas: `tests/test_voacap.c` y `herramientas/probar_voacap.py`.
 - **Límites del ESP32:** 64 KB por página, sin `POST`. Por eso no se sube a QRZ, ClubLog ni LoTW.
 - Los instantes guardados con `ahora | 1u` se comparan con signo: pueden ir 1 ms por delante.
 
@@ -431,7 +432,7 @@ Primero, una vez: desde `base/ic705-emulator`,
 - `herramientas/probar_neogeo.py JUEGO.neo [carpeta] [seg=N] [ipt=5]`: abre, mide, juega, guarda y carga. El juego lo pone cada uno. **Ni el juego ni sus fotos van a Git.**
 - `herramientas/probar_lincebus.py puerto|raton|teclas|tarjeta|servicios|apagado [carpeta]`: el bus, con octetos por los dos puertos serie.
 - `herramientas/probar_usb_apps.py texto|ft8|logbook|archivos|juegos|coches|doom|emula|neogeo [carpeta] [ROM]`: teclado y mandos en cada app.
-- `herramientas/esp32_falso.py`: el ESP32 de mentira de las pruebas de la 0.9. Con `probar_cluster.py normal|pierde|sin`, `probar_linceweb.py red|hora|version`, `probar_navegador.py leer|zoom|formu` y `probar_red.py logbook|dxmap|aprs|reloj`, todas con `[carpeta]`.
+- `herramientas/esp32_falso.py`: el ESP32 de mentira de las pruebas de la 0.9. Con `probar_cluster.py normal|pierde|sin`, `probar_linceweb.py red|hora|version`, `probar_navegador.py leer|zoom|formu`, `probar_voacap.py` y `probar_red.py logbook|dxmap|aprs|reloj`, todas con `[carpeta]`.
 - `herramientas/probar_frecuencia.py APP [carpeta] [no]`: la frecuencia automática, y que el dial queda libre.
 - En el PC: `tests/html_pc.c` (HTML, también roto a propósito), `tests/spots_pc.c` (los spots) y `tests/test_qr.py` (el QR, leído con OpenCV).
 - `tests/test_ym2610.py`: tonos, volumen y temporizadores del chip de sonido, en el PC.

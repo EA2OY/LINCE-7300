@@ -1,0 +1,33 @@
+[module]
+models = ["ic7300"]
+id = "es.ea2oy.voacap"
+name = "VOACAP"
+short = "VOACAP"
+version = "0.9.1"
+authors = ["EA2OY"]
+license = "GPL-3.0-only"
+description = "World map with day/night and VOACAP HF propagation forecast by country, through LINCE Web. / Mapa del mundo con dia y noche y prediccion VOACAP por pais. No transmite."
+sdk = ">=0.2, <0.3"
+
+[firmware]
+supports = ["7300-1.43"]
+
+[hooks]
+"audio.rx" = "on_audio"
+"key.filter" = "on_key"
+"ui.tick" = "on_tick"
+"touch.event" = "on_touch"
+
+[launcher]
+name = "VOACAP"
+entry = "on_launch"
+stop = "on_stop"
+order = 89
+modes = ["any"]
+
+[resources]
+code_bytes = 81920
+ram_bytes = 24576
+
+[permissions]
+list = ["audio.read", "thread", "heap", "fpu", "libc", "log", "ui.draw", "ui.input", "time.read", "radio.read", "sd", "radio.control", "sound"]
