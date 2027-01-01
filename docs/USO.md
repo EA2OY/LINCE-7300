@@ -15,7 +15,7 @@ La lista tiene nueve páginas:
 6. EMULA, EMULA NEO, DOOM y ARCHIVOS.
 7. PANEL Y, PANEL K, PANEL X y PANEL I.
 8. ANTENA, AUDIO LAB, DX CLUSTER y LINCE WEB.
-9. NAVEGADOR.
+9. NAVEGADOR y VOACAP.
 
 En la lista de la radio, los nombres salen en inglés: `VOICE`, `SCANNER`, `TIME CHECK`, `GAMES`, `RACING`, `FILES`, `EMULATORS` y `ANTENNA`. Llevan al lado el español.
 
@@ -779,7 +779,7 @@ Solo cambia el reloj cuando se lo pides. Funciona en la radio emulada; en una de
 - `SEÑAL`: dibuja la señal en el tiempo. Se puede guardar en un CSV.
 
 ## Internet, con un ESP32
-Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. Con el ESP32, funciona en la radio de EA2OY.
+Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB, NAVEGADOR y la predicción de VOACAP. Con el ESP32, funciona en la radio de EA2OY.
 
 1. Prepara un ESP32-S3 con [LINCE Web](https://github.com/EA2OY/Lince-Web). Allí están el programa y las conexiones.
 2. Abre ARCHIVOS y toca los tres puntos.
@@ -795,6 +795,7 @@ Todo LINCE funciona sin Internet, menos DX CLUSTER, LINCE WEB y NAVEGADOR. Con e
 | DX MAP | `Quién me oye`: las estaciones que te han descifrado, según PSK Reporter. Y el sol |
 | APRS | `MENU`, `Ver también Internet`: en azul, las estaciones de APRS-IS. No manda nada |
 | RELOJ | Pone la radio en hora. También el flujo solar, los índices A y K, y si la hora de Internet está puesta |
+| VOACAP | Mapa día y noche con predicción real de propagación HF (80m a 10m y cuadro de 24 horas) hacia cualquier país, consultando `ohb.hamclock.app` (`fetchBandConditions.pl`) |
 
 Los datos de HamQTH, QRZ y eQSL no se han probado con cuentas de verdad.
 
@@ -830,3 +831,11 @@ Maneja el ESP32 desde la radio.
 - `AJUSTES`: la clave de su WiFi, la de su página, el teclado, el ratón y la hora de Internet. **Cambia las claves de fábrica.**
 - `REMOTO`: las puertas para manejar la radio desde un ordenador (Hamlib, CI-V e Icom LAN). Dice si desde fuera se puede transmitir. No abras esas puertas a Internet en tu router.
 - `¿HAY VERSIÓN NUEVA?` mira en GitHub. No instala nada.
+
+## VOACAP
+Mapa del mundo con día y noche y predicción real de propagación HF por país (de 80m a 10m). No transmite.
+
+- Toca un país en el mapa, o pulsa `BUSCAR` (tecla `MULTI`) para escribir un indicativo, prefijo o locator.
+- Toca `ESTACIÓN`, o la pastilla de arriba, para elegir tu grilla, potencia (5 a 1000 W), antena (Dipolo, Vertical, Yagi, L invertida, V inclinada o Isotrópica), modo (SSB, CW, FT8, FT4, RTTY, WSPR o AM) y camino corto o largo. Se guarda en `VOACAP.SET`.
+- Toca `24 HORAS` (tecla `M.SCOPE`) o cualquier tarjeta de banda para ver las 9 bandas en las 24 horas UTC del día. Toca una columna para ver sus porcentajes exactos.
+- Hace falta el ESP32 con LINCE Web conectado a Internet. Consulta el servicio público `fetchBandConditions.pl` de [Open HamClock Backend](https://github.com/openhamclock/voacap-service) (`ohb.hamclock.app`); idea inspirada en [OpenHamClock](https://github.com/accius/openhamclock). Sin Internet, el mapa día y noche sigue funcionando.
